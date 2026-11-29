@@ -39,7 +39,7 @@ export interface LayoutOptions {
 export const REPO_URL = "https://github.com/watispro1/aegis-discord-bot";
 
 /** Public support server, used when SUPPORT_SERVER_URL is not set. */
-export const SUPPORT_SERVER_INVITE = "https://discord.gg/HwTbCYC4PM";
+export const SUPPORT_SERVER_INVITE = "https://discord.gg/DkZUgm3q4F";
 
 /** Top navigation: four plain links. Everything else is in the footer. */
 export const NAV: NavLink[] = [

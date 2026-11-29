@@ -286,7 +286,7 @@ After inviting Aegis to a server:
 5. **Check bot permissions**: run `/diagnostics`; it lists every invite permission Aegis is missing and what it is for. Locks need **Manage Roles** (not Manage Channels)
 6. **Use the dashboard's Get started checklist**: the overview at `/dashboard` lists the setup steps still to do, worked out from the server's settings
 
-Questions go to the support server: https://discord.gg/HwTbCYC4PM.
+Questions go to the support server: https://discord.gg/DkZUgm3q4F.
 
 ---
 
@@ -322,7 +322,7 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `PORT`                    | Optional | HTTP port for web server (default: `3000`; `8080` on FadeHost)  |
 | `SITE_URL`                | Stripe   | Public site URL, used for SEO and canonical links; required only if web checkout is switched back on |
 | `BOT_INVITE_URL`          | Optional | Custom OAuth2 invite URL                                        |
-| `SUPPORT_SERVER_URL`      | Optional | Discord support server invite (default: `https://discord.gg/HwTbCYC4PM`) |
+| `SUPPORT_SERVER_URL`      | Optional | Discord support server invite (default: `https://discord.gg/DkZUgm3q4F`) |
 | `JOIN_WELCOME`            | Optional | `off` disables the one-time welcome posted on server join     |
 | `CONTACT_EMAIL`           | Optional | Contact email shown on the terms and privacy pages              |
 | `DISCORD_PREMIUM_SKU_ID`  | Optional | Discord Monetization Subscription SKU ID; required to sell and grant Premium |

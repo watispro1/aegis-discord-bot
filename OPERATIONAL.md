@@ -11,7 +11,7 @@ The bot relies on several environment variables that must be configured correctl
 - `PORT` (Optional): The port on which the web dashboard runs (defaults to 3000).
 - `SITE_URL` (Optional): The base URL for the web dashboard, used for sitemap generation.
 - `BOT_INVITE_URL` (Optional): A custom invite URL if you don't want to use the auto-generated one.
-- `SUPPORT_SERVER_URL` (Optional): A link to the bot's support server. Defaults to https://discord.gg/HwTbCYC4PM.
+- `SUPPORT_SERVER_URL` (Optional): A link to the bot's support server. Defaults to https://discord.gg/DkZUgm3q4F.
 
 The full list, with the dashboard and Top.gg variables, is in the README and `DEPLOYMENT.md`.
 

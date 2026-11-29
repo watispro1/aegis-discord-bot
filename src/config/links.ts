@@ -7,7 +7,7 @@
  */
 
 const DEFAULT_SITE_URL = "https://aegis-d7af.fadehost.app";
-const DEFAULT_SUPPORT_URL = "https://discord.gg/HwTbCYC4PM";
+const DEFAULT_SUPPORT_URL = "https://discord.gg/DkZUgm3q4F";
 
 /** Accept only http(s) URLs; anything malformed falls back instead of shipping a broken button. */
 function normalizeHttpUrl(value: string | undefined, fallback: string): string {

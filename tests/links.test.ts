@@ -44,7 +44,7 @@ test("links: defaults and SITE_URL override", () => {
     assert.equal(siteBaseUrl(), "https://aegis-d7af.fadehost.app");
     assert.equal(siteUrl(), "https://aegis-d7af.fadehost.app/");
     assert.equal(docsUrl(), "https://aegis-d7af.fadehost.app/docs");
-    assert.equal(supportServerUrl(), "https://discord.gg/HwTbCYC4PM");
+    assert.equal(supportServerUrl(), "https://discord.gg/DkZUgm3q4F");
     assert.equal(inviteUrl(), "https://aegis-d7af.fadehost.app/invite");
   });
 
@@ -59,7 +59,7 @@ test("links: defaults and SITE_URL override", () => {
 test("links: malformed values fall back instead of producing broken buttons", () => {
   withEnv({ SITE_URL: "javascript:alert(1)", SUPPORT_SERVER_URL: "not a url" }, () => {
     assert.equal(siteBaseUrl(), "https://aegis-d7af.fadehost.app");
-    assert.equal(supportServerUrl(), "https://discord.gg/HwTbCYC4PM");
+    assert.equal(supportServerUrl(), "https://discord.gg/DkZUgm3q4F");
   });
 });
 
