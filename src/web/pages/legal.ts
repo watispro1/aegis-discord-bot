@@ -5,8 +5,8 @@ import { DISCORD_BILLING_HTML, DISCORD_PAID_SERVICES_TERMS_URL, billingStatusHtm
 /* Legal */
 
 /** Shown on /terms and /privacy. Change both pages together. */
-export const LEGAL_LAST_UPDATED = "November 20, 2026";
-const LEGAL_LAST_UPDATED_ISO = "2026-11-20";
+export const LEGAL_LAST_UPDATED = "November 28, 2026";
+const LEGAL_LAST_UPDATED_ISO = "2026-11-28";
 
 /** How to reach the maintainer, built only from what is actually configured. */
 function contactLine(cfg: SiteConfig, topic: string): string {
@@ -181,7 +181,7 @@ export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null =
         id: "ending",
         title: "Stopping and suspension",
         html: `<p>You can stop using Aegis at any time by removing it from your server and logging out of the dashboard. We may suspend or end access for a user or server, with or without notice, if these terms are broken, if the law requires it, or to protect Aegis and its users.</p>
-      <p>Removing Aegis does not delete what it has already stored. Some records expire on their own and the rest can be deleted on request; see <a href="/privacy#retention">how long data is kept</a> and <a href="/privacy#deletion">how to ask for deletion</a>.</p>`,
+      <p>Removing Aegis deletes what it stored for your server 14 days later, unless it is added back before then. The server owner can delete it at once with <code class="inline">/config delete-data</code>. See <a href="/privacy#retention">how long data is kept</a> and <a href="/privacy#deletion">how to ask for deletion</a>.</p>`,
       },
       {
         id: "changes",
@@ -220,7 +220,7 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
       "Warnings, cases and staff notes are deleted automatically after one year; member activity counters and dashboard activity after 180 days; economy transactions, closed ModMail transcripts and Incident Mode reports after 90 days; dashboard sessions after 7 days.",
       "The public website has no analytics and no cookies, and the status badges have no tracking. Your theme is kept in your browser only. The dashboard sets two login cookies.",
       `If a server buys Premium${onSale ? "" : " (coming soon on Discord, not on sale yet)"}, Discord processes it as an in-app subscription; it can't be bought on the website. Aegis never sees card details, names, emails or addresses; it stores only Discord's entitlement ID (or, for a subscription bought earlier on the website, Stripe's subscription and customer IDs), the subscription status and renewal date, and the Discord IDs of the server and the buyer.`,
-      `You can ask for data to be deleted; see <a href="#deletion">how</a>.`,
+      `A server's records are deleted 14 days after Aegis is removed from it, and the owner can delete them at any time with <code class="inline">/config delete-data</code>; see <a href="#deletion">how</a>.`,
     ],
     sections: [
       {
@@ -244,12 +244,12 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
       {
         id: "stored",
         title: "What Aegis stores",
-        html: `<p>Aegis keeps its records in a MongoDB database. Every record is tied to a server ID, and one server's records are never shown in another server.</p>
+        html: `<p>Aegis keeps its records in a MongoDB database. A second copy of server settings, cases and warnings is kept in a small database on the Aegis server's own disk; it follows the same retention and deletion rules. Every record is tied to a server ID, and one server's records are never shown in another server.</p>
       <div class="table-wrap">
       <table>
         <thead><tr><th>Data</th><th>What is in it</th><th>How long it is kept</th></tr></thead>
         <tbody>
-          ${row("Server settings", "Logging, welcome, escalation, ticket, verification, starboard, flagged media, automod, Trust Score, Incident Mode, ModMail (including blocked member IDs) and staff digest settings, including blocked word lists and exempt roles and channels; auto-responders; role panels; ModMail snippets; and whether staff dismissed the dashboard's Get started checklist (a yes/no flag).", "Until staff change or remove them, or deletion is requested. Not removed automatically when Aegis leaves a server.")}
+          ${row("Server settings", "Logging, welcome, escalation, ticket, verification, starboard, flagged media, automod, Trust Score, Incident Mode, ModMail (including blocked member IDs) and staff digest settings, including blocked word lists and exempt roles and channels; auto-responders; role panels; ModMail snippets; and whether staff dismissed the dashboard's Get started checklist (a yes/no flag).", "Until staff change or remove them, or until the server's records are deleted (see below).")}
           ${row("Warnings", "Member's user ID, moderator's user ID, reason, optional proof (see below), and whether it was revoked.", "Deleted automatically one year after it was issued, or earlier with <code class=\"inline\">/clearwarnings</code>.")}
           ${row("Moderation cases", "Timeouts, kicks, bans, unbans and similar: member and moderator IDs, action, reason, details, optional proof (see below), revoked state.", "Deleted automatically after one year. Revoking a case keeps it, marked revoked.")}
           ${row("Proof attachments", "When staff attach proof to <code class=\"inline\">/warn</code>, <code class=\"inline\">/timeout</code>, <code class=\"inline\">/kick</code> or <code class=\"inline\">/ban</code>, Aegis stores the attachment's Discord link with the warning or case and shows it in the case and mod log. The file itself stays on Discord; Aegis does not copy it.", "With the warning or case it belongs to (one year). The file lasts as long as Discord keeps it.")}
@@ -269,6 +269,7 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
           ${row("Dashboard sessions", "Your Discord user ID, username, display name, the Discord access token for this login, and your server list with your permissions in each. Only a hash of the session ID is stored.", "7 days after login, or when you log out.")}
           ${row("Dashboard activity", "Server ID, your user ID and username, what you changed, and when. Shown on the server's Activity page and in the Recent activity card on the overview.", "Deleted automatically after 180 days.")}
           ${row("Aegis Premium (only if someone buys it)", "The server ID, the buyer's Discord user ID, Stripe's subscription ID and customer ID (or, for a Discord in-app subscription, Discord's entitlement ID), the subscription status (active, past due, paused or canceled), the end of the current billing period, any scheduled cancellation date, and when Stripe last updated it. Also the IDs of Stripe events already handled, so none is applied twice. No card details or banking credentials are stored by Aegis.", "Subscription records: until deletion is requested (kept after cancellation so a resubscribe or dispute can be matched). Handled event IDs: deleted automatically after 30 days.")}
+          ${row("Other server records", "The week each staff digest was posted (so it is not posted twice), whether the one-time welcome message was sent, and, once Aegis is removed or the owner asks for deletion, when the deletion is due and who asked for it.", "Digest weeks: 400 days. Welcome flag: 30 days. Deletion record: until the deletion is done.")}
           ${row("Dashboard rate limits", "A SHA-256 hash of your IP address and a request count for a one-minute window. The address itself is not stored.", "Deleted about a minute after the window ends.")}
         </tbody>
       </table>
@@ -336,12 +337,14 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
       {
         id: "retention",
         title: "How long data is kept",
-        html: `<p>The table above gives the period for each kind of record. In short: warnings, cases (with their proof links) and staff notes are deleted after one year; member activity counters 180 days after a member's last message; dashboard activity after 180 days; join and leave counts after 120 days; economy transactions, closed ModMail tickets and ended Incident Mode reports after 90 days; dashboard sessions after 7 days; and rate-limit records within minutes. Reminders and timed actions are removed once they have run. Other records are kept until server staff delete them, until deletion is requested, or until Aegis no longer needs them. Removing Aegis from a server does not delete that server's records automatically.</p>`,
+        html: `<p>The table above gives the period for each kind of record. In short: warnings, cases (with their proof links) and staff notes are deleted after one year; member activity counters 180 days after a member's last message; dashboard activity after 180 days; join and leave counts after 120 days; economy transactions, closed ModMail tickets and ended Incident Mode reports after 90 days; dashboard sessions after 7 days; and rate-limit records within minutes. Reminders and timed actions are removed once they have run. Other records are kept until server staff delete them, until deletion is requested, or until Aegis no longer needs them.</p>
+      <p>When Aegis is removed from a server, every record it holds for that server is deleted 14 days after Aegis is removed, unless it is added back before then. Premium subscription records are the exception: they are kept until deletion is requested, so a resubscribe or dispute can be matched. A check runs every six hours to enforce these periods.</p>`,
       },
       {
         id: "deletion",
         title: "Deleting data and your choices",
         html: `<p><strong>Server staff</strong> can delete much of it directly: <code class="inline">/clearwarnings</code> for warnings, <code class="inline">/note delete</code> and <code class="inline">/note clear</code> for staff notes, the relevant commands or dashboard pages for settings, watchlist entries, auto-responders and role panels, and Discord itself for anything Aegis posted.</p>
+      <p><strong>The server owner</strong> can delete everything Aegis stores about the server at once, including Premium subscription records, with <code class="inline">/config delete-data</code>. It asks for confirmation first and cannot be undone. Messages Aegis posted in Discord are not affected.</p>
       <p><strong>Members</strong> can cancel their own reminders with <code class="inline">/remindme cancel</code>. For anything else, start with the staff of the server concerned, since they decide how Aegis is used there.</p>
       <p><strong>To ask us</strong> to delete a server's records, or records about you, use one of the contact options below. We will need to confirm that you manage the server or own the Discord account before deleting anything, and we will tell you if something cannot be deleted, for example because a server needs it to handle an open appeal. Depending on where you live, you may have other rights over your data, such as access or correction; ask the same way.</p>`,
       },
