@@ -13,15 +13,20 @@ export const DELETE_DATA_PROMPT = [
   "**Delete everything Aegis stores about this server?**",
   "This removes settings, warnings, cases, staff notes, appeals, tickets, ModMail transcripts, Incident Mode reports, " +
     "economy balances and shop, giveaways, polls, suggestions, starboard, reminders and timed actions, automod and Trust Score data, " +
-    "dashboard activity and Premium subscription records. It cannot be undone.",
+    "dashboard activity and Premium subscription records. A running Premium subscription's record stays until the subscription ends. It cannot be undone.",
   "Messages Aegis already posted in Discord stay; delete them in Discord. Aegis stays in the server with default settings.",
 ].join("\n\n");
 
 /** The reply after a deletion. Pure. */
 export function deleteDataResult(report: PurgeReport): string {
-  if (report.complete) return `Deleted ${report.total} record(s). Aegis now has no stored data for this server beyond what it records from here on.`;
+  const premiumKept = report.stores.some(s => s.store === "PremiumEntitlement" && s.skipped);
+  const keptNote = premiumKept ? " The record of this server's running Premium subscription stays until it ends; cancel it in Discord, then run this again once it has ended." : "";
+  if (report.complete) {
+    const scope = premiumKept ? "" : " Aegis now has no stored data for this server beyond what it records from here on.";
+    return `Deleted ${report.total} record(s).${scope}${keptNote}`;
+  }
   const failed = report.stores.filter(s => s.error).map(s => s.store).join(", ");
-  return `Deleted ${report.total} record(s), but some stores could not be cleared (${failed}). Aegis retries those automatically within the hour.`;
+  return `Deleted ${report.total} record(s), but some stores could not be cleared (${failed}). Aegis retries those automatically within the hour.${keptNote}`;
 }
 
 export async function runDeleteData(interaction: ChatInputCommandInteraction): Promise<void> {

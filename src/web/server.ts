@@ -55,6 +55,7 @@ import { readStripeConfig } from "../config/stripe";
 import { discordPremiumOffer } from "../config/discordSku";
 import { registerSiteRoutes } from "./siteRoutes";
 import { apiRateLimit, sharedApiRateLimit, assetCacheControl, compression, GZIP_MIN_BYTES, gzipAsync, HtmlCache, htmlCacheKey, prepareAsset, sendAsset, siteErrorHandler, type StaticAsset } from "./serverMiddleware";
+import { trustProxySetting } from "./clientIp";
 
 export { siteErrorHandler };
 
@@ -179,6 +180,9 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}) {
   const origin = siteBaseUrl();
 
   app.disable("x-powered-by");
+  // Behind FadeHost (Cloudflare, then its proxy) req.ip must come from X-Forwarded-For, but only as many
+  // hops as TRUST_PROXY allows (default 1), so a visitor cannot pick their own address.
+  app.set("trust proxy", trustProxySetting());
   // Query strings are parsed flat (no nested objects), so a value is a string or a list of strings.
   app.set("query parser", "simple");
   app.use(legacyHostRedirect());

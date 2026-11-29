@@ -9,6 +9,25 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [2.1.1] - 2026-11-29
+
+### In short
+
+- The dashboard is now at https://aegis-d7af.fadehost.app/dashboard.
+- Logging in uses the new address; the old Fly.io address is no longer used.
+- Nothing else changes: same pages, settings and permissions.
+
+Dashboard 2.1.1. The dashboard moves with the website from aegisdeno.fly.dev
+to FadeHost. Released alongside bot version 3.15.1. Add
+`https://aegis-d7af.fadehost.app/dashboard/callback` as an OAuth2 redirect in
+the Discord Developer Portal, and set `DASHBOARD_REDIRECT_URI` to it or leave
+it unset. No new OAuth scopes.
+
+### Changed
+- The default OAuth2 redirect is
+  `https://aegis-d7af.fadehost.app/dashboard/callback`, following the new
+  default `SITE_URL`.
+
 ## [2.1.0] - 2026-11-20
 
 ### In short

@@ -1,7 +1,13 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { siteBaseUrl } from "../config/links";
 
-/** No old hostnames by default: the site lives at aegisdeno.fly.dev again, so nothing needs redirecting. */
+/** The Fly.io address the site used before it moved to FadeHost. */
+export const FLY_LEGACY_HOST = "aegisdeno.fly.dev";
+
+/**
+ * Off by default. Set LEGACY_HOSTS=aegisdeno.fly.dev on any app that still
+ * answers on the old Fly address to send those visitors to SITE_URL.
+ */
 export const DEFAULT_LEGACY_HOSTS: string[] = [];
 
 /** Hostnames from LEGACY_HOSTS (comma separated), lower-cased, without ports. Unset or empty turns the redirect off. */

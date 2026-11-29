@@ -39,7 +39,7 @@ export function renderSecurity(cfg: SiteConfig): string {
       <li>Report vulnerabilities privately through GitHub's <strong>Report a vulnerability</strong> button, not in public.</li>
       <li>A strict content security policy: no inline scripts or styles, no framing, and no third-party scripts on any page.</li>
       <li>Dashboard session IDs are stored only as hashes; Discord access tokens never reach your browser.</li>
-      <li>Secrets live in environment variables (Fly.io secrets in production), never in the code, and are redacted from logs.</li>
+      <li>Secrets live in environment variables (the host's environment settings in production), never in the code, and are redacted from logs.</li>
     </ul>
   </section>
 
@@ -86,7 +86,7 @@ export function renderSecurity(cfg: SiteConfig): string {
       <p>Alongside it: HSTS for two years, <code class="inline">X-Frame-Options: DENY</code>, <code class="inline">X-Content-Type-Options: nosniff</code>, a strict referrer policy, a permissions policy that turns off the camera, microphone and location, and cross-origin isolation headers. The public API under <code class="inline">/api</code> is rate limited, and request bodies are capped.</p>
 
       <h2 id="secrets">How secrets are kept</h2>
-      <p>The bot token, database connection string, dashboard secrets and webhook keys are read from environment variables. In production they are set as Fly.io secrets, which are encrypted at rest and never written to the repository, the Docker image or this website. Locally they come from a <code class="inline">.env</code> file that git ignores; <code class="inline">.env.example</code> lists the names with empty values.</p>
+      <p>The bot token, database connection string, dashboard secrets and webhook keys are read from environment variables. In production they are set as environment variables in the FadeHost panel and are never written to the repository, the deploy branch or this website. Locally they come from a <code class="inline">.env</code> file that git ignores; <code class="inline">.env.example</code> lists the names with empty values.</p>
       <p>The logger redacts the values of ${secretNames} before anything is written, as well as passwords in connection strings and anything shaped like a Discord token. Shared secrets such as the Top.gg webhook key are compared in constant time.</p>
 
       <h2 id="scope">Scope</h2>
@@ -95,7 +95,7 @@ export function renderSecurity(cfg: SiteConfig): string {
         <li>This website, its API under <code class="inline">/api</code>, and the dashboard under <code class="inline">/dashboard</code>.</li>
         <li>The source code in the <a href="${REPO_URL}" rel="noopener noreferrer">repository</a>.</li>
       </ul>
-      <p>Discord itself, Fly.io and MongoDB are out of scope; report problems with them to those companies. Please do not run denial-of-service tests, spam servers, or access or change data that is not yours. Use your own test server.</p>
+      <p>Discord itself, FadeHost and MongoDB are out of scope; report problems with them to those companies. Please do not run denial-of-service tests, spam servers, or access or change data that is not yours. Use your own test server.</p>
 
       <h2 id="supported">Supported versions</h2>
       <p>Only the latest release gets security fixes: bot ${escapeHtml(cfg.version)} and dashboard ${escapeHtml(DASHBOARD_VERSION)} at the moment. Older versions are not patched.</p>

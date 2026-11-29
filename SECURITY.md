@@ -1,7 +1,7 @@
 # Security policy
 
 Thank you for helping keep Aegis and the servers that use it safe. A short
-version of this policy is on the website at https://aegisdeno.fly.dev/security.
+version of this policy is on the website at https://aegis-d7af.fadehost.app/security.
 
 ## Supported versions
 
@@ -48,13 +48,13 @@ test accounts.
 In scope:
 
 - The Aegis bot and its slash commands.
-- The website at https://aegisdeno.fly.dev, its `/api` endpoints and the web
+- The website at https://aegis-d7af.fadehost.app, its `/api` endpoints and the web
   dashboard under `/dashboard`.
 - The code in this repository.
 
 Out of scope:
 
-- Discord, Fly.io, MongoDB and Top.gg themselves. Report problems with them to
+- Discord, FadeHost, MongoDB and Top.gg themselves. Report problems with them to
   those companies.
 - Denial-of-service or load testing, spam, social engineering, and physical
   attacks.
@@ -121,5 +121,5 @@ is checked, and how. Two guards sit under all of them:
 | AegisDB REST API | `src/database/aegisDb/**` | Token auth, 64 KB JSON bodies, and `validation.ts` checks every field (snowflakes, actions from a fixed list, lengths, integers) before the engine sees it. |
 
 Machine-readable contact details are served at
-https://aegisdeno.fly.dev/.well-known/security.txt, and a short version of this
-policy is at https://aegisdeno.fly.dev/security.
+https://aegis-d7af.fadehost.app/.well-known/security.txt, and a short version of this
+policy is at https://aegis-d7af.fadehost.app/security.

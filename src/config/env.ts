@@ -17,6 +17,7 @@
 import * as dotenv from "dotenv";
 import { missingStripeSettings, webCheckoutEnabled } from "./stripe";
 import { MIN_SESSION_SECRET_LENGTH } from "../web/dashboard/config";
+import { trustProxyProblem, trustedProxyHeaderProblem } from "../web/clientIp";
 
 type Env = Record<string, string | undefined>;
 
@@ -133,6 +134,8 @@ export const ENV_SCHEMA: readonly EnvRule[] = [
   { name: "PORT", description: "web server port", check: v => (/^\d+$/.test(v) && Number(v) > 0 && Number(v) < 65536 ? null : "must be a port number") },
   { name: "LOG_LEVEL", description: "log level", check: oneOf("debug", "info", "warn", "error") },
   { name: "LOG_FORMAT", description: "log format", check: oneOf("json", "pretty") },
+  { name: "TRUST_PROXY", description: "Express trust proxy setting", check: trustProxyProblem },
+  { name: "TRUSTED_PROXY_HEADER", description: "client IP header set by the proxy", check: trustedProxyHeaderProblem },
 ];
 
 export class EnvValidationError extends Error {

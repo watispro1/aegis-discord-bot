@@ -280,6 +280,16 @@ export class AegisRustClient {
     );
   }
 
+  /** Deletes every AegisDB key for one server. Null when the server answers 404 (an AegisDB too old to support it). */
+  async purgeGuild(guildId: string): Promise<{ guild_id: string; deleted: number } | null> {
+    return this.call((db) => ops.purgeGuild(db, guildId), `/api/guilds/${encodeURIComponent(guildId)}/data`, { method: "DELETE" });
+  }
+
+  /** Runs the AegisDB retention sweep. Null when the server answers 404. */
+  async sweepRetention(): Promise<{ results: Array<{ store: string; deleted: number }> } | null> {
+    return this.call((db) => ops.retention(db), "/api/db/retention", { method: "POST" });
+  }
+
   /**
    * Ping AegisDB: true if the engine (in process) or `/health` (external) answers, false otherwise. Side-effect free;
    * starting the embedded backend is main()'s job, not a health probe's.

@@ -1,32 +1,45 @@
-# Domain move (reverted)
+# Domain move: Fly.io to FadeHost
 
-On 2026-11-23 the site was set to move from aegisdeno.fly.dev to a new Fly app,
-aegis-bot-live.fly.dev. Deploys to the new app kept failing with "unauthorized"
-(the repo's `FLY_API_TOKEN` belongs to the account that owns `aegisdeno`), so the
-move was reverted on 2026-11-29.
+On 2026-11-29 the site, dashboard and bot moved from the Fly app `aegisdeno`
+(https://aegisdeno.fly.dev) to FadeHost. The public address is now
+**https://aegis-d7af.fadehost.app**.
 
-The site, dashboard and bot run on the Fly app **aegisdeno** at
-**https://aegisdeno.fly.dev**.
+## How it runs on FadeHost
 
-## What to keep
+- Free plan: 256 MB of memory, a quarter of a CPU, and a 3 GB disk under `/data`.
+- The app deploys from the branch `fadehost-deploy`, not `main`. That branch is
+  `main` plus a prebuilt `dist/`, because running `tsc` on the host is too heavy
+  for the free plan. The "Deploy to FadeHost" workflow rebuilds and force-pushes
+  it on every push to `main`, and FadeHost redeploys on every push to it.
+- Build command `echo prebuilt`, start command `npm start`, `PORT=8080`.
+- AegisDB keeps its files at `/data/aegis-db` (`AEGIS_DB_PATH`), which survives deploys.
+- The web address sleeps after 15 minutes without requests and wakes on the
+  next one. The bot's Discord connection is not affected.
 
-- Discord Developer Portal > OAuth2 > Redirects: keep
-  `https://aegisdeno.fly.dev/dashboard/callback`. If
-  `https://aegis-bot-live.fly.dev/dashboard/callback` was added, it can be removed.
-- Terms and Privacy URLs in the portal: `https://aegisdeno.fly.dev/terms` and
-  `https://aegisdeno.fly.dev/privacy`.
-- top.gg webhook: `https://aegisdeno.fly.dev/api/topgg/webhook`.
-- `SITE_URL` on the `aegisdeno` app: unset, or `https://aegisdeno.fly.dev`.
-  `DASHBOARD_REDIRECT_URI`: unset, or `https://aegisdeno.fly.dev/dashboard/callback`.
-- `LEGACY_HOSTS`: leave unset. The redirect is off by default, and a host that
-  matches `SITE_URL` is never redirected, so the site cannot redirect to itself.
+## What to update
 
-## The aegis-bot-live app
+- Discord Developer Portal > OAuth2 > Redirects: add
+  `https://aegis-d7af.fadehost.app/dashboard/callback`. The old
+  `https://aegisdeno.fly.dev/dashboard/callback` can be removed once the new
+  one works.
+- Terms and Privacy URLs in the portal: `https://aegis-d7af.fadehost.app/terms`
+  and `https://aegis-d7af.fadehost.app/privacy`.
+- top.gg webhook: `https://aegis-d7af.fadehost.app/api/topgg/webhook`.
+- Stripe webhook, if Stripe subscriptions remain:
+  `https://aegis-d7af.fadehost.app/api/stripe/webhook`.
+- `SITE_URL` and `DASHBOARD_REDIRECT_URI` on FadeHost: unset (the defaults are
+  the new address), or set to the new address.
+- The `FLY_API_TOKEN` repository secret is no longer used and can be deleted.
 
-If the `aegis-bot-live` app exists and has machines running with the same
-`DISCORD_TOKEN`, two copies of the bot are logged in at once and commands and
-timers can run twice. Stop it (`fly scale count 0 -a aegis-bot-live`) or delete
-it, and check `fly status -a aegisdeno` shows the only running bot.
+## The old Fly address
 
-The standalone redirect app that used to live in `deploy/redirect-aegisdeno/`
-was removed with the revert; it is in the git history if a move is tried again.
+Only one copy of the bot may run with a given `DISCORD_TOKEN`. Stop the Fly app
+(`fly scale count 0 -a aegisdeno`) once FadeHost is serving, or commands and
+timers can run twice.
+
+`aegisdeno.fly.dev` is a known legacy host (`FLY_LEGACY_HOST` in
+`src/web/legacyHost.ts`). If something still answers on that address, set
+`LEGACY_HOSTS=aegisdeno.fly.dev` there and it sends visitors to the same path
+on `SITE_URL` with a 301. The redirect is off by default, health checks are
+never redirected, and a host that matches `SITE_URL` is never redirected to
+itself.

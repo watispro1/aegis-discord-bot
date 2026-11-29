@@ -51,7 +51,8 @@ function setup() {
   for (const store of MONGO_GUILD_STORES) {
     for (const guildId of [A, B]) {
       const extra = (n: number) => store.timers === "scheduler" ? { _id: `${guildId}-t${n}` } : store.timers === "giveaway" ? { messageId: `${guildId}-m${n}` } : {};
-      models[store.model].insert({ guildId, n: 1, ...extra(1) }, { guildId, n: 2, ...extra(2) });
+      const premium = store.model === "PremiumEntitlement" ? { status: "canceled" } : {};
+      models[store.model].insert({ guildId, n: 1, ...premium, ...extra(1) }, { guildId, n: 2, ...premium, ...extra(2) });
     }
   }
   const e = engine();

@@ -108,13 +108,17 @@ export async function removeDiscordEntitlement(
   return updated;
 }
 
-/** Sync active Discord Entitlements from Discord REST API on startup. */
+/**
+ * Sync active Discord Entitlements from Discord REST API on startup. Ended
+ * and deleted ones are left out, so a record the owner deleted after the
+ * subscription ended is not written back.
+ */
 export async function syncDiscordEntitlements(client: Client, s: PremiumStore = premiumStore()): Promise<number> {
   const sku = discordSkuId();
   if (!sku || !client.application) return 0;
 
   try {
-    const entitlements = await client.application.entitlements.fetch({ skus: [sku] });
+    const entitlements = await client.application.entitlements.fetch({ skus: [sku], excludeEnded: true, excludeDeleted: true });
     let count = 0;
     const now = new Date();
     for (const ent of entitlements.values()) {

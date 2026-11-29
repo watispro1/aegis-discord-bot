@@ -7,7 +7,6 @@
  * fails when a Mongo model with a guildId field, or an AegisDB collection, is
  * neither listed here nor in NOT_GUILD_SCOPED with a reason.
  */
-import type { CollectionName } from "../../database/aegisDb/types";
 import {
   AutomodModel, AutoResponderModel, GiveawayModel, GuildConfigModel, LegacyPluginSettingsModel, ModerationCaseModel,
   PollModel, RolePanelModel, StaffNoteModel, SuggestionModel, TaskModel, TicketModel, VerificationModel, WarningModel,
@@ -46,6 +45,12 @@ export interface MongoGuildStore {
   keepOnLeave?: boolean;
   /** Timers armed in memory for these rows, cancelled before the rows go. */
   timers?: "scheduler" | "giveaway";
+  /**
+   * Rows that stay even on an owner's request, because something outside
+   * Aegis writes them back: a running Premium subscription is re-saved by the
+   * next Discord entitlement sync or Stripe event. They go once it ends.
+   */
+  keepOnRequest?: { filter: Filter; reason: string };
   /** Deleted only after every other store succeeded (the pending-purge record). */
   last?: boolean;
   /** The documented retention window, enforced by the sweep as well as any TTL index. */
@@ -87,7 +92,10 @@ export const MONGO_GUILD_STORES: readonly MongoGuildStore[] = [
   { model: "DashboardAudit", label: "dashboard activity", retention: { field: "createdAt", days: 180 } },
   { model: "DigestRun", label: "staff digest history", retention: { field: "postedAt", days: 400 } },
   { model: "JoinWelcome", label: "join welcome marker", retention: { field: "sentAt", days: 30 } },
-  { model: "PremiumEntitlement", label: "Premium subscription records", keepOnLeave: true },
+  {
+    model: "PremiumEntitlement", label: "Premium subscription records", keepOnLeave: true,
+    keepOnRequest: { filter: { status: { $ne: "canceled" } }, reason: "running subscription kept until it ends; cancel it, then delete again" },
+  },
   { model: "GuildPurge", label: "pending deletion record", last: true },
 ];
 
@@ -100,16 +108,7 @@ export const NOT_GUILD_SCOPED: Readonly<Record<string, string>> = {
   StatusNotice: "public status page notices",
 };
 
-/** AegisDB collections. Every key is `<kind>:<guildId>[:...]`, so the purge matches on the second segment. */
-export const AEGIS_GUILD_COLLECTIONS: readonly CollectionName[] = [
-  "guild_configs", "cases", "warnings", "economy", "starboard", "tickets", "reminders", "counters", "case_refs",
-];
-
-/** AegisDB copies with a documented window: the same year as their Mongo originals. */
-export const AEGIS_RETENTION: Readonly<Partial<Record<CollectionName, { field: string; days: number }>>> = {
-  cases: { field: "created_at", days: YEAR },
-  warnings: { field: "created_at", days: YEAR },
-};
+export { AEGIS_GUILD_COLLECTIONS, AEGIS_RETENTION } from "../../database/aegisDb/guildData";
 
 /** In-memory state tied to a server, cleared by the purge. `before` runs ahead of the database deletes. */
 export const MEMORY_GUILD_STORES = [

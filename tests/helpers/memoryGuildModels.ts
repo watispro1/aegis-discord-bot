@@ -6,10 +6,12 @@ export type Row = Record<string, unknown>;
 
 function matches(row: Row, filter: Record<string, unknown>): boolean {
   return Object.entries(filter).every(([field, want]) => {
+    if (field === "$nor") return !(want as Record<string, unknown>[]).some(f => matches(row, f));
     const have = row[field];
     if (want && typeof want === "object" && !(want instanceof Date)) {
       const ops = want as Record<string, unknown>;
       if ("$lt" in ops) return have instanceof Date && have.getTime() < (ops.$lt as Date).getTime();
+      if ("$ne" in ops) return have !== ops.$ne;
       if ("$lte" in ops) return have instanceof Date && have.getTime() <= (ops.$lte as Date).getTime();
       throw new Error(`Unsupported operator in ${JSON.stringify(ops)}`);
     }

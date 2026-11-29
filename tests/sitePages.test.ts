@@ -63,14 +63,14 @@ test("security.txt has RFC 9116 Contact and a future Expires", () => {
 });
 
 test("terms and privacy share the last-updated date and table of contents", () => {
-  assert.equal(LEGAL_LAST_UPDATED, "November 28, 2026");
+  assert.equal(LEGAL_LAST_UPDATED, "November 29, 2026");
   for (const html of [renderTerms(cfg), renderPrivacy(cfg)]) {
-    assert.ok(html.includes(`Last updated: <time datetime="2026-11-28">November 28, 2026</time>`));
+    assert.ok(html.includes(`Last updated: <time datetime="2026-11-29">November 29, 2026</time>`));
     assert.ok(html.includes('class="toc"') && html.includes('class="toc-mobile"'));
     assert.ok(html.includes('id="contact"'));
     assert.ok(html.includes("/issues"), "GitHub issues as a contact route");
     assert.ok(html.includes('href="/security"'));
-    assert.ok(!html.includes("aegisdeno.fly.dev\">") && !html.includes("support@aegisdeno.fly.dev"), "no invented inbox");
+    assert.ok(!html.includes("aegis-d7af.fadehost.app\">") && !html.includes("support@aegis-d7af.fadehost.app"), "no invented inbox");
     assert.ok(!html.includes("mailto:"), "no email link unless CONTACT_EMAIL is set");
   }
   const withEmail = renderPrivacy({ ...cfg, contactEmail: "privacy@example.com" });
@@ -83,7 +83,7 @@ test("privacy policy matches what the code stores", () => {
     "<code class=\"inline\">identify</code>", "<code class=\"inline\">guilds</code>",
     "aegis_dash", "aegis_oauth", "10 minutes", "7 days", "180 days", "SHA-256",
     "one year", "first 200 characters", "anonymous polls", "Aegis does not keep a copy",
-    "Fly.io", "MongoDB", "Top.gg", "13 in most countries", "14 days after Aegis is removed", "/config delete-data",
+    "FadeHost", "MongoDB", "Top.gg", "13 in most countries", "14 days after Aegis is removed", "/config delete-data",
   ]) {
     assert.ok(html.includes(fact), fact);
   }

@@ -113,11 +113,20 @@ export async function getTask(guildId: string, id: string): Promise<ScheduledTas
   }
 }
 
+/**
+ * A run claim is written under two pairs of names. Some builds deployed
+ * before 3.15.1 claim runs only through `leaseOwner`/`leaseUntil`; this one
+ * uses `claimedBy`/`claimedUntil`. During a rolling deploy both kinds run at once,
+ * so a claim checks both pairs and writes both, and each kind sees the
+ * other's claim. The lease pair can be dropped once no older process runs.
+ */
+const RELEASED_CLAIM = { claimedBy: null, claimedUntil: null, leaseOwner: null, leaseUntil: null };
+
 export async function updateTaskNextRun(guildId: string, id: string, nextExecuteAt: Date): Promise<ScheduledTask | null> {
   try {
     const doc = await TaskModel.findOneAndUpdate(
       { _id: id, guildId },
-      { $set: { executeAt: nextExecuteAt, claimedBy: null, claimedUntil: null } },
+      { $set: { executeAt: nextExecuteAt, ...RELEASED_CLAIM } },
       { returnDocument: "after" }
     ).lean();
     if (!doc) return null;
@@ -130,6 +139,17 @@ export async function updateTaskNextRun(guildId: string, id: string, nextExecute
 /** How long a runner owns a run it claimed; a crashed runner's claim lapses after this. */
 export const TASK_CLAIM_MS = 10 * 60_000;
 
+/** The claim filter: free under both names, expired, or already ours. */
+export function claimFilter(runnerId: string, nowMs: number): Record<string, unknown> {
+  const now = new Date(nowMs);
+  return {
+    $and: [
+      { $or: [{ claimedUntil: null }, { claimedUntil: { $lte: now } }, { claimedBy: runnerId }] },
+      { $or: [{ leaseUntil: null }, { leaseUntil: { $lte: now } }, { leaseOwner: runnerId }] },
+    ],
+  };
+}
+
 /**
  * Claim one run of a task for this runner. It matches only the run the caller
  * was armed for (same executeAt) and only when no other runner holds a live
@@ -138,20 +158,24 @@ export const TASK_CLAIM_MS = 10 * 60_000;
  * database error so the caller can retry.
  */
 export async function claimTask(guildId: string, id: string, executeAt: Date, runnerId: string, nowMs = Date.now()): Promise<boolean> {
+  const until = new Date(nowMs + TASK_CLAIM_MS);
   const doc = await TaskModel.findOneAndUpdate(
-    { _id: id, guildId, executeAt, $or: [{ claimedUntil: null }, { claimedUntil: { $lte: new Date(nowMs) } }, { claimedBy: runnerId }] },
-    { $set: { claimedBy: runnerId, claimedUntil: new Date(nowMs + TASK_CLAIM_MS) } },
+    { _id: id, guildId, executeAt, ...claimFilter(runnerId, nowMs) },
+    { $set: { claimedBy: runnerId, claimedUntil: until, leaseOwner: runnerId, leaseUntil: until } },
     { returnDocument: "after" },
   ).lean();
   return doc !== null;
 }
 
-/** The task as stored now, with when another runner's claim on it ends (null when unclaimed). */
+const dateOrNull = (v: unknown): Date | null => (v ? new Date(v as Date) : null);
+
+/** The task as stored now, with when another runner's claim on it ends (null when unclaimed), under either name. */
 export async function getTaskClaim(guildId: string, id: string): Promise<{ task: ScheduledTask; claimedUntil: Date | null } | null> {
   const doc = await TaskModel.findOne({ _id: id, guildId }).lean();
   if (!doc) return null;
-  const until = (doc as { claimedUntil?: unknown }).claimedUntil;
-  return { task: toTask(doc), claimedUntil: until ? new Date(until as Date) : null };
+  const row = doc as { claimedUntil?: unknown; leaseUntil?: unknown };
+  const ends = [dateOrNull(row.claimedUntil), dateOrNull(row.leaseUntil)].filter((d): d is Date => d !== null);
+  return { task: toTask(doc), claimedUntil: ends.length ? new Date(Math.max(...ends.map(d => d.getTime()))) : null };
 }
 
 export async function getTasksForGuild(
@@ -194,7 +218,7 @@ export async function updateTaskForCreator(
     const set: Record<string, unknown> = {};
     if (patch.payload !== undefined) set.payload = patch.payload;
     // A new time is a new run: no runner's claim carries over to it.
-    if (patch.executeAt !== undefined) Object.assign(set, { executeAt: patch.executeAt, claimedBy: null, claimedUntil: null });
+    if (patch.executeAt !== undefined) Object.assign(set, { executeAt: patch.executeAt, ...RELEASED_CLAIM });
     if (patch.intervalMs !== undefined) set.intervalMs = patch.intervalMs;
     const doc = await TaskModel.findOneAndUpdate({ _id: id, creatorId, type }, { $set: set }, { returnDocument: "after" }).lean();
     return doc ? toTask(doc) : null;

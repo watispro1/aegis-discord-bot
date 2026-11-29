@@ -16,6 +16,7 @@ import { memoryModuleData } from "../moduleDataMemory";
 import { memoryDashboardExtras, type DashboardExtras } from "../extras";
 import { SESSION_COOKIE, SESSION_IDLE_MS, SESSION_TOUCH_MS, SESSION_TTL_MS, cookieNames, csrfToken, fetchSiteAllowed, originAllowed, parseCookies, serializeCookie, verifyCsrf, verifySessionCookie } from "../security";
 import { hasOperatorKeys } from "../../../utils/mongoSafe";
+import { clientIp } from "../../clientIp";
 import { guildIconUrl, userAvatarUrl } from "../cdn";
 import type { SessionData, SessionStore } from "../sessions";
 import { type FormBody, type ValidationContext } from "../validation";
@@ -76,10 +77,9 @@ export interface GuildLocals extends Authed {
   ctx: GuildContext;
 }
 
-/** Fly sets Fly-Client-IP on every request it proxies; fall back to the socket address. */
+/** Rate-limit key: the client address, from a header only when TRUSTED_PROXY_HEADER names one. */
 function clientKey(req: Request): string {
-  const fly = req.headers["fly-client-ip"];
-  return (typeof fly === "string" && fly) || req.ip || req.socket.remoteAddress || "unknown";
+  return clientIp(req);
 }
 
 const RATE_WINDOW_MS = 60_000;

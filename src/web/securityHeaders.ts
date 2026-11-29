@@ -76,12 +76,8 @@ export function secretMatches(received: unknown, expected: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-/** The client address for rate limiting: Fly's Fly-Client-IP, else the socket address. */
-export function clientIp(req: { headers: Record<string, string | string[] | undefined>; ip?: string; socket?: { remoteAddress?: string } }): string {
-  const fly = req.headers["fly-client-ip"];
-  if (typeof fly === "string" && fly.length > 0 && fly.length <= 64) return fly;
-  return req.ip || req.socket?.remoteAddress || "unknown";
-}
+/** The client address for rate limiting; see clientIp.ts for which headers are trusted. */
+export { clientIp } from "./clientIp";
 
 /** A same-site path for a redirect built from user input: anything that could leave the site falls back. */
 export function safeLocalPath(candidate: string, fallback = "/"): string {

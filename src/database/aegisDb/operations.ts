@@ -12,6 +12,7 @@
  */
 import type { AegisDbEngine } from "./engine";
 import type { CaseRecord, EconomyRecord, WarningRecord } from "./types";
+import { purgeAegisGuild, sweepAegisRetention } from "./guildData";
 import {
   isCaseRef,
   isModerationAction,
@@ -291,4 +292,15 @@ export function transactEconomy(db: AegisDbEngine, guildId: string, userId: stri
 
   db.put("economy", key, record);
   return res(200, record);
+}
+
+/** Deletes every key Aegis keeps for one server. */
+export function purgeGuild(db: AegisDbEngine, guildId: string): OpResult {
+  if (!isSnowflake(guildId)) return badRequest("guild id must be a Discord snowflake");
+  return res(200, { guild_id: guildId, deleted: purgeAegisGuild(db, guildId) });
+}
+
+/** Deletes the case and warning copies past their retention window. */
+export function retention(db: AegisDbEngine, nowMs = Date.now()): OpResult {
+  return res(200, { results: sweepAegisRetention(db, nowMs) });
 }

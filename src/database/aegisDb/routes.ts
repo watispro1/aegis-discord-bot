@@ -58,6 +58,7 @@ export function handleAegisDbRequest(
     try {
       if (pathname === "/api/db/stats" && req.method === "GET") return send(ops.stats(db));
       if (pathname === "/api/db/compact" && req.method === "POST") return send(ops.compact(db));
+      if (pathname === "/api/db/retention" && req.method === "POST") return send(ops.retention(db));
 
       const guildMatch = pathname.match(/^\/api\/guilds\/([^/]+)\//);
       if (guildMatch && !isSnowflake(decodeURIComponent(guildMatch[1]))) {
@@ -73,6 +74,10 @@ export function handleAegisDbRequest(
         if (req.method === "PUT") return send(ops.putGuildConfig(db, guildId, await readJsonObject(req)));
         if (req.method === "DELETE") return send(ops.deleteGuildConfig(db, guildId));
       }
+
+      // Everything for one server: DELETE /api/guilds/:guildId/data
+      const guildDataMatch = pathname.match(/^\/api\/guilds\/([^/]+)\/data$/);
+      if (guildDataMatch && req.method === "DELETE") return send(ops.purgeGuild(db, decodeURIComponent(guildDataMatch[1])));
 
       // Cases list / create: /api/guilds/:guildId/cases
       const casesListMatch = pathname.match(/^\/api\/guilds\/([^/]+)\/cases$/);

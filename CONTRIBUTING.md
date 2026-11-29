@@ -14,7 +14,7 @@ pull request.
 - **Conduct.** Everyone taking part is expected to follow the
   [Code of Conduct](./CODE_OF_CONDUCT.md).
 - **Security problems** go through [`SECURITY.md`](./SECURITY.md) (also at
-  https://aegisdeno.fly.dev/security), never a public issue, pull request or the
+  https://aegis-d7af.fadehost.app/security), never a public issue, pull request or the
   support server.
 - **Questions** are welcome in the
   [support server](https://discord.gg/HwTbCYC4PM).
@@ -43,7 +43,7 @@ npm run dev
    working.
 3. Fill in the pull request template: what changed, why, and how you tested it.
 4. CI must pass. The maintainer reviews and merges. Every push to `main`
-   deploys to production on Fly.io, so nothing is pushed to `main` directly.
+   deploys to production on FadeHost, so nothing is pushed to `main` directly.
 
 ## Sign-off (DCO)
 
