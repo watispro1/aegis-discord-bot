@@ -257,7 +257,7 @@ degraded. Its data directory is `AEGIS_DB_PATH` (default `./data/aegis-db`); see
 
 ## Deploying to Fly.io
 
-`fly.toml` and the `Dockerfile` are set up for Fly.io (app `aegisdeno`, primary
+`fly.toml` and the `Dockerfile` are set up for Fly.io (app `aegis-bot-live`, primary
 region `dfw`, one always-on machine). Pushes to `main` deploy automatically from
 GitHub Actions once the checks pass; this needs a `FLY_API_TOKEN` repository
 secret. To deploy by hand:

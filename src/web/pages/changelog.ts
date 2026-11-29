@@ -1,3 +1,4 @@
+import { siteBaseUrl } from "../../config/links";
 import { REPO_URL } from "../layout";
 import {
   CHANGE_KINDS,
@@ -286,12 +287,12 @@ export function renderChangelog(cfg: SiteConfig): string {
       "@context": "https://schema.org",
       "@type": "Blog",
       name: "Aegis changelog",
-      url: `${process.env.SITE_URL || ""}/changelog`,
+      url: `${siteBaseUrl()}/changelog`,
       blogPost: released.slice(0, 10).map(r => ({
         "@type": "BlogPosting",
         headline: `Aegis ${r.version}`,
         datePublished: r.date,
-        url: `${process.env.SITE_URL || ""}/changelog#${r.id}`,
+        url: `${siteBaseUrl()}/changelog#${r.id}`,
       })),
     }),
   });

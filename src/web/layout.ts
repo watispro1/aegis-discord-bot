@@ -1,3 +1,5 @@
+import { siteBaseUrl } from "../config/links";
+
 export interface NavLink {
   label: string;
   href: string;
@@ -118,7 +120,7 @@ export function themePicker(): string {
 export const menuIcon = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>`;
 
 export function layout(o: LayoutOptions): string {
-  const origin = (process.env.SITE_URL || "").replace(/\/$/, "");
+  const origin = siteBaseUrl();
   const canonical = esc(origin ? `${origin}${o.path}` : o.path);
   const ogImage = origin && o.ogImage ? `${origin}${o.ogImage}` : o.ogImage;
   const title = esc(o.title);

@@ -1,3 +1,4 @@
+import { siteBaseUrl } from "../../config/links";
 import { catalogStats } from "../catalog";
 import { getReleases } from "../changelog";
 import { features, faqs, quickstart } from "../content";
@@ -227,7 +228,7 @@ ${audienceSplit()}
           description:
             "A Discord moderation bot: cases, automod, ban appeals, tickets, verification and logging, configured with slash commands.",
           softwareVersion: cfg.version,
-          url: process.env.SITE_URL || "/",
+          url: `${siteBaseUrl()}/`,
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
           // Proprietary, all rights reserved: the licence is the LICENSE file, not an open-source licence.
           license: `${REPO_URL}/blob/main/LICENSE`,
@@ -236,7 +237,7 @@ ${audienceSplit()}
         {
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: `${process.env.SITE_URL || ""}/` },
+            { "@type": "ListItem", position: 1, name: "Home", item: `${siteBaseUrl()}/` },
           ],
         },
       ],

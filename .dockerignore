@@ -42,3 +42,6 @@ tests
 scripts
 
 crates
+
+# Separate app for the old domain
+deploy

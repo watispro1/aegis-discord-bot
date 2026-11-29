@@ -1,3 +1,4 @@
+import { siteBaseUrl } from "../../config/links";
 import { buildCatalog, groupByCategory, catalogStats, type CommandInfo, type OptionInfo, type SubcommandInfo } from "../catalog";
 import { examplesFor, examplesForPath } from "../commandExamples";
 import { type CommandAccess, commandAccess, commandSearchText, filterHref, hasAutocomplete, matchesFilter, parseCommandFilter } from "./commandFilter";
@@ -326,7 +327,7 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
       headline: "Aegis command reference",
       description:
         "Searchable reference for every Aegis slash command, including subcommands, options, required permissions and examples.",
-      url: `${process.env.SITE_URL || ""}/commands`,
+      url: `${siteBaseUrl()}/commands`,
       softwareVersion: cfg.version,
     }),
   });
