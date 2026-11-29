@@ -231,7 +231,7 @@ Set `LOG_LEVEL=debug` in `.env` (or as an environment variable on FadeHost) to s
 ## Still stuck?
 
 1. Run `/diagnostics` in the server and check the FadeHost console or the terminal for the exact error message.
-2. Ask in the support server (https://discord.gg/DkZUgm3q4F, or `SUPPORT_SERVER_URL` if you set your own) with the `/diagnostics` output.
+2. Ask in the support server (https://discord.gg/kyRXD5S89N, or `SUPPORT_SERVER_URL` if you set your own) with the `/diagnostics` output.
 3. Or open an issue on the repository with the error, environment (local/FadeHost), and steps to reproduce. Security problems go through [SECURITY.md](./SECURITY.md) instead.
 
 The website has a shorter guide at https://aegis-d7af.fadehost.app/troubleshooting.

@@ -17,7 +17,7 @@ pull request.
   https://aegis-d7af.fadehost.app/security), never a public issue, pull request or the
   support server.
 - **Questions** are welcome in the
-  [support server](https://discord.gg/DkZUgm3q4F).
+  [support server](https://discord.gg/kyRXD5S89N).
 
 ## Setting up
 

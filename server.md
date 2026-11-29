@@ -3,7 +3,7 @@
 The official place to get help with Aegis, follow releases and suggest features
 is the **AegisDeno Support Server** on Discord:
 
-- Join: https://discord.gg/DkZUgm3q4F (permanent invite, opens on `verify`)
+- Join: https://discord.gg/kyRXD5S89N (permanent invite, opens on `verify`)
 - Website: https://aegis-d7af.fadehost.app
 - Add Aegis to your server: https://aegis-d7af.fadehost.app/invite
 - Dashboard: https://aegis-d7af.fadehost.app/dashboard
@@ -149,7 +149,7 @@ suggested one only drops the stray backticks around it.
 
 `#verify`
 ```text
-Press Verify below to unlock the server. It is a one-click check that keeps raid bots out. Once verified this channel disappears and the rest of the server opens. Stuck? Rejoin with https://discord.gg/DkZUgm3q4F and try again.
+Press Verify below to unlock the server. It is a one-click check that keeps raid bots out. Once verified this channel disappears and the rest of the server opens. Stuck? Rejoin with https://discord.gg/kyRXD5S89N and try again.
 ```
 
 #### `moderator-only`
@@ -220,7 +220,7 @@ New to Aegis? Add it from https://aegis-d7af.fadehost.app/invite, then follow th
 
 `#links`
 ```text
-Official Aegis links. Website: https://aegis-d7af.fadehost.app/ - Invite: https://aegis-d7af.fadehost.app/invite - Dashboard: https://aegis-d7af.fadehost.app/dashboard - Docs: https://aegis-d7af.fadehost.app/docs - Status: https://aegis-d7af.fadehost.app/status - Source: https://github.com/watispro1/aegis-discord-bot - Support server: https://discord.gg/DkZUgm3q4F
+Official Aegis links. Website: https://aegis-d7af.fadehost.app/ - Invite: https://aegis-d7af.fadehost.app/invite - Dashboard: https://aegis-d7af.fadehost.app/dashboard - Docs: https://aegis-d7af.fadehost.app/docs - Status: https://aegis-d7af.fadehost.app/status - Source: https://github.com/watispro1/aegis-discord-bot - Support server: https://discord.gg/kyRXD5S89N
 ```
 
 #### `🗳️-topgg-votes`
@@ -414,7 +414,7 @@ Aegis can only manage roles below its own role, so `AegisDeno` must stay above
 | Security reports | https://aegis-d7af.fadehost.app/security |
 | Terms and privacy | https://aegis-d7af.fadehost.app/terms and https://aegis-d7af.fadehost.app/privacy |
 | Source (proprietary, all rights reserved) | https://github.com/watispro1/aegis-discord-bot |
-| Support server | https://discord.gg/DkZUgm3q4F |
+| Support server | https://discord.gg/kyRXD5S89N |
 
 The old `aegisdeno.fly.dev` address and the old `watispro1/aegisdeno` GitHub
 path are retired. Treat any other site claiming to be Aegis as fake.
@@ -512,7 +512,7 @@ these are for a server admin to fix by hand.
      Aegis needs.
 4. **The old support invite expired.** `discord.gg/HwTbCYC4PM` no longer
    works; the site and docs now use the permanent invite
-   `https://discord.gg/DkZUgm3q4F`.
+   `https://discord.gg/kyRXD5S89N`.
 5. **No staff log channel.** The server has no channel for moderation logs
    or ticket transcripts, so moderation actions and closed tickets are not
    kept anywhere staff can scroll back through. Adding a staff-only `mod-logs` channel and running
@@ -528,7 +528,7 @@ these are for a server admin to fix by hand.
 
 ## 11. Checklist after changing the server
 
-- [ ] The invite https://discord.gg/DkZUgm3q4F still opens on `verify`.
+- [ ] The invite https://discord.gg/kyRXD5S89N still opens on `verify`.
 - [ ] Pressing Verify on a test account gives `👤 Member` and hides `verify`.
 - [ ] A test account can post in `💬-general` and `🤖-bot-commands`, and
       cannot post in the information channels.

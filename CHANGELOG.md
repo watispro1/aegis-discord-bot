@@ -25,7 +25,7 @@ A small release for the website, its themes and the support server guide.
 Released alongside dashboard 2.1.2; the details are in `DASHBOARD_CHANGELOG.md`.
 No slash command definitions changed, so no re-deploy of commands is needed,
 and no new bot permissions. If `SUPPORT_SERVER_URL` is set to
-`https://discord.gg/HwTbCYC4PM`, change it to `https://discord.gg/DkZUgm3q4F`
+`https://discord.gg/HwTbCYC4PM`, change it to `https://discord.gg/kyRXD5S89N`
 or unset it.
 
 ### Changed
@@ -36,7 +36,7 @@ or unset it.
   gaps found on the server on 2026-11-29. `tests/serverDocs.test.ts` checks the
   commands, topics and links against the live definitions.
 - The default support server invite (`SUPPORT_SERVER_URL` unset) is
-  `https://discord.gg/DkZUgm3q4F`, the server's permanent invite, in the site,
+  `https://discord.gg/kyRXD5S89N`, the server's permanent invite, in the site,
   README, docs, issue templates and LICENSE contact line.
 - The Glass theme is labelled Beta again in the picker and the dashboard
   account menu (`BETA_THEMES` in `src/web/layout.ts`).

@@ -14,7 +14,7 @@ test("3.15.2: newest bot release, dated, names the dashboard release", () => {
   assert.ok(bot[0].notes.join(" ").includes("2.1.2"), "names the dashboard release");
   assert.deepEqual(bot[0].sections.map((s) => s.title), ["Changed", "Removed"]);
   const text = bot[0].sections.flatMap((s) => s.items).join(" ");
-  for (const needle of ["server.md", "DkZUgm3q4F", "BETA_THEMES", "aurora.ts", "theme-init.js"]) assert.ok(text.includes(needle), `3.15.2 mentions ${needle}`);
+  for (const needle of ["server.md", "kyRXD5S89N", "BETA_THEMES", "aurora.ts", "theme-init.js"]) assert.ok(text.includes(needle), `3.15.2 mentions ${needle}`);
 });
 
 test("dashboard 2.1.2: newest dashboard release, Aurora removed and Glass in beta", () => {
