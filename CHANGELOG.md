@@ -1,7 +1,9 @@
 # Changelog
 
-Notable changes to Aegis, newest first. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Notable changes to Aegis, newest first. Each release starts with "In short":
+a few plain-English lines on what you will notice. The Added, Changed, Fixed,
+Removed and Security lists below it hold the technical detail. The format
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Version numbers follow the `version` field in `package.json` as it was bumped
 in the git history. Dates are the date of the last commit in each release.
@@ -19,6 +21,7 @@ separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 - Scheduled posts and server logs can go to announcement channels and threads.
 - The website loads faster, and all five themes have clearer colours and focus outlines.
 - Paddle and the website Subscribe button are gone. No new bot permissions and no command re-deploy needed.
+- The website moved to https://aegis-bot-live.fly.dev, with a simpler design. The old address will redirect there.
 
 Premium billing moves from Paddle to Stripe and then to Discord: Aegis
 Premium ($5 a month) is sold only as a Discord native in-app subscription,
@@ -71,6 +74,8 @@ Released alongside dashboard 2.1.0; the details are in
   `package.json`, `src/version.ts`, the README and the two changelogs
   disagree. CI runs the version check, lint, typecheck, unit tests with
   coverage, build and web smoke test.
+- Each release now starts with a short "In short" list in plain words; the website shows it first and folds the technical notes away.
+- A tiny redirect app for the old aegisdeno.fly.dev address (`deploy/redirect-aegisdeno/`), and `LEGACY_HOSTS` so the main app can send old hostnames to `SITE_URL`.
 
 ### Changed
 - Premium is sold only through Discord. Web checkout is hard-disabled in code
@@ -122,6 +127,9 @@ Released alongside dashboard 2.1.0; the details are in
   polish pass.
 - Mongoose updates use `returnDocument` instead of the deprecated `new`
   option.
+- The website moved to https://aegis-bot-live.fly.dev. Links, the dashboard login callback and the sitemap follow `SITE_URL`. See `docs/DOMAIN_MOVE.md` for the Developer Portal steps.
+- Simpler website: four links in the header, Add to Discord and Open dashboard buttons, a shorter home page and plain-language page intros.
+- The changelog page shows one card per release with the plain list first.
 
 ### Fixed
 - AegisDB mirror: a write never overtakes an earlier write for the same key

@@ -1,7 +1,8 @@
 # Dashboard changelog
 
-Changes to the Aegis web dashboard at `/dashboard`, newest first. The format
-follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to the
+Changes to the Aegis web dashboard at `/dashboard`, newest first. Each release
+starts with "In short", a few plain-English lines; the lists below it hold the
+technical detail. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to the
 bot itself are in `CHANGELOG.md`.
 
 The dashboard has its own version numbers, separate from the bot's. The first
@@ -53,6 +54,8 @@ No new OAuth scopes.
   and Aurora polish pass.
 - Empty states: the overview's Open tickets card, the server list and the
   sign-in page use the same empty state as the other cards.
+- The dashboard login page uses plain wording, and the login callback follows `SITE_URL` (https://aegis-bot-live.fly.dev) when `DASHBOARD_REDIRECT_URI` is not set.
+- The dashboard changelog uses the same plain release cards as the bot changelog.
 
 ### Fixed
 - Overview: the Open tickets card no longer says "No open tickets" next to a
