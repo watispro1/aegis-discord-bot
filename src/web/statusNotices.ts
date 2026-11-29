@@ -8,6 +8,7 @@
  * while the database is down.
  */
 import mongoose from "mongoose";
+import "../database/querySafety";
 
 export type NoticeKind = "incident" | "maintenance";
 export type NoticeSeverity = "minor" | "major" | "info";

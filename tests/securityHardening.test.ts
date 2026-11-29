@@ -269,3 +269,23 @@ test("CSRF: mutating routes refuse a missing or foreign token", async () => {
   assert.equal((await post("/dashboard/logout", {})).status, 403);
   assert.ok(jar[HOST_SESSION_COOKIE], "still signed in after a refused logout");
 });
+
+test("query strings: dotted and prototype keys are refused; repeated keys and oversized values cannot change types", async () => {
+  jar = {};
+  await login();
+  listCalls.length = 0;
+  for (const qs of ["user.id=1", "__proto__=1", "constructor=1", "q[$regex]=.*"]) {
+    assert.equal((await get(`/dashboard/${GUILD}/cases?${qs}`)).res.status, 400, qs);
+  }
+  assert.equal(listCalls.length, 0);
+  const repeated = await get(`/dashboard/${GUILD}/cases?user=100000000000000001&user=100000000000000002&q=${"a".repeat(5000)}`);
+  assert.equal(repeated.res.status, 200);
+  const filter = listCalls.at(-1) as Record<string, unknown>;
+  assert.equal(filter.userId, "100000000000000001", "the first value is used; an array is never passed on");
+  assert.equal(typeof filter.query, "string");
+  assert.ok(String(filter.query).length <= 100, "the search text is capped");
+  const html = await (await get("/dashboard")).res.text();
+  const csrf = html.match(/name="_csrf" value="([^"]+)"/)?.[1] ?? "";
+  assert.equal((await post("/dashboard/refresh", { _csrf: csrf, "a.b": "1" })).status, 400);
+  assert.equal((await post("/dashboard/refresh", { _csrf: csrf, __proto__x: "1", constructor: "1" })).status, 400);
+});

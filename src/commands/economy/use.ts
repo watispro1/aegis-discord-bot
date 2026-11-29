@@ -32,7 +32,7 @@ export const command: Command = {
     .setName("use")
     .setDescription("Use an item from your inventory, such as a role pass, rob shield or work boost.")
     .setContexts(InteractionContextType.Guild)
-    .addStringOption(o => o.setName("item").setDescription("Item to use; the list shows only items that do something").setRequired(true).setAutocomplete(true)),
+    .addStringOption(o => o.setName("item").setMaxLength(100).setDescription("Item to use; the list shows only items that do something").setRequired(true).setAutocomplete(true)),
   category: "economy",
   guildOnly: true,
   cooldownMs: 3000,

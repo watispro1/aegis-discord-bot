@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import "./querySafety";
 import { logger } from "../utils/logger";
 
 export async function connectDatabase(): Promise<void> {

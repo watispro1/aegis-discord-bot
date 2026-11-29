@@ -1,5 +1,6 @@
 /** Economy models: per-server settings, wallets and banks (with persisted cooldowns, daily limits, work XP, shields and boosts), transactions (90-day TTL), shop items and inventories. */
 import mongoose from "mongoose";
+import "./querySafety";
 import { TRANSACTION_TTL_DAYS } from "../services/economyLogic";
 
 const EconomyConfigSchema = new mongoose.Schema({

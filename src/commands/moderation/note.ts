@@ -44,7 +44,7 @@ export const command: Command = {
         .setName("delete")
         .setDescription("Delete a specific staff note by ID.")
         .addStringOption(opt =>
-          opt.setName("id").setDescription("The note ID (from /note view); suggestions as you type").setRequired(true).setAutocomplete(true)
+          opt.setName("id").setMaxLength(100).setDescription("The note ID (from /note view); suggestions as you type").setRequired(true).setAutocomplete(true)
         )
     )
     .addSubcommand(sub =>

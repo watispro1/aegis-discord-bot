@@ -114,7 +114,7 @@ export const command: Command = {
         .setName("end")
         .setDescription("End a giveaway early and draw winners.")
         .addStringOption(opt =>
-          opt.setName("message_id").setDescription("The giveaway: pick one, or paste its message ID or link").setRequired(true).setAutocomplete(true)
+          opt.setName("message_id").setMaxLength(100).setDescription("The giveaway: pick one, or paste its message ID or link").setRequired(true).setAutocomplete(true)
         )
     )
     .addSubcommand(sub =>
@@ -122,7 +122,7 @@ export const command: Command = {
         .setName("cancel")
         .setDescription("Cancel a running giveaway without drawing any winners.")
         .addStringOption(opt =>
-          opt.setName("message_id").setDescription("The giveaway: pick one, or paste its message ID or link").setRequired(true).setAutocomplete(true)
+          opt.setName("message_id").setMaxLength(100).setDescription("The giveaway: pick one, or paste its message ID or link").setRequired(true).setAutocomplete(true)
         )
     )
     .addSubcommand(sub =>
@@ -130,7 +130,7 @@ export const command: Command = {
         .setName("reroll")
         .setDescription("Reroll a completed giveaway to pick new winners.")
         .addStringOption(opt =>
-          opt.setName("message_id").setDescription("The ended giveaway: pick one, or paste its message ID or link").setRequired(true).setAutocomplete(true)
+          opt.setName("message_id").setMaxLength(100).setDescription("The ended giveaway: pick one, or paste its message ID or link").setRequired(true).setAutocomplete(true)
         )
         .addIntegerOption(opt =>
           opt.setName("winners").setDescription("Number of winners to reroll (default: same as original)").setMinValue(1).setMaxValue(20).setRequired(false)

@@ -54,7 +54,7 @@ export const command: Command = {
       sub
         .setName("view")
         .setDescription("View one moderation case or warning in full.")
-        .addStringOption(opt => opt.setName("case_id").setDescription("Case ID; start typing to pick a recent case").setRequired(true).setAutocomplete(true))
+        .addStringOption(opt => opt.setName("case_id").setMaxLength(100).setDescription("Case ID; start typing to pick a recent case").setRequired(true).setAutocomplete(true))
     )
     .addSubcommand(sub =>
       sub
@@ -70,14 +70,14 @@ export const command: Command = {
       sub
         .setName("edit")
         .setDescription("Rewrite the reason on a moderation case or warning.")
-        .addStringOption(opt => opt.setName("case_id").setDescription("Case ID; start typing to pick a recent case").setRequired(true).setAutocomplete(true))
+        .addStringOption(opt => opt.setName("case_id").setMaxLength(100).setDescription("Case ID; start typing to pick a recent case").setRequired(true).setAutocomplete(true))
         .addStringOption(opt => opt.setName("reason").setDescription("The new reason: pick a preset or type your own").setRequired(true).setMaxLength(512).setAutocomplete(true))
     )
     .addSubcommand(sub =>
       sub
         .setName("delete")
         .setDescription("Permanently delete a case record (Administrator). Does not undo the action.")
-        .addStringOption(opt => opt.setName("case_id").setDescription("Case ID; start typing to pick a recent case").setRequired(true).setAutocomplete(true))
+        .addStringOption(opt => opt.setName("case_id").setMaxLength(100).setDescription("Case ID; start typing to pick a recent case").setRequired(true).setAutocomplete(true))
     )
     .addSubcommand(sub =>
       sub
