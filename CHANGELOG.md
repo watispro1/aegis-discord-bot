@@ -134,6 +134,9 @@ Released alongside dashboard 2.1.0; the details are in
 - Website: the Aurora theme keeps the status and action colours on tags;
   tables no longer overflow on 360 to 414 px screens; `/commands` subcommand
   links land below the sticky toolbar.
+- Giveaways: ending a giveaway with a message ID from another server (or
+  one that was already ended) no longer cancels that giveaway's auto-end
+  timer.
 
 ### Removed
 - Paddle billing: its configuration, API client, IP allowlist, signature
