@@ -141,6 +141,9 @@ Released alongside dashboard 2.1.0; the details are in
   claimed before it is delivered, so two bot processes (a rolling deploy or a
   second machine) no longer send it twice; a claim left by a process that
   died lapses after 10 minutes.
+- Incident Mode: if the bot restarted right after pausing invites at the
+  start of an incident, invites now resume when the incident ends instead of
+  staying paused.
 
 ### Removed
 - Paddle billing: its configuration, API client, IP allowlist, signature

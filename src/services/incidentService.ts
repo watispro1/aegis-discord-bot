@@ -118,6 +118,8 @@ export function createIncidentService(deps: IncidentServiceDeps) {
         if (!state || !state.canChange) invitesNote = "Invites not paused: Aegis needs Manage Server.";
         else if (state.disabled) invitesNote = "Invites were already paused, so they stay paused after the incident.";
         else {
+          // Recorded before the pause, like the channel changes, so a crash right after still resumes invites.
+          await deps.store.saveChanges(rec.id, plan.changes, true);
           try { await deps.ops.setInvitesDisabled(guildId, true, auditReason); invitesPaused = true; }
           catch { invitesNote = "Invites could not be paused."; }
         }
