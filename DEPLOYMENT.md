@@ -157,6 +157,31 @@ After first deploy, verify the following in the FadeHost console:
   a directory lock, so the app runs exactly one process.
 - `fly.toml` and the Fly.io settings in it are no longer used.
 
+### Client IP behind the proxy
+
+The dashboard and `/api` rate limits count requests per client IP. On FadeHost a
+request passes through Cloudflare and then FadeHost's own proxy (responses carry
+`server: cloudflare` and `via: 1.1 Caddy`) before it reaches the app, so the
+connecting address is the proxy's, not the visitor's. FadeHost's docs do not say
+which headers it forwards, so the default is the conservative one:
+
+- **Default:** `TRUST_PROXY=1`. Express trusts one proxy hop and takes `req.ip`
+  from the last entry in `X-Forwarded-For`, the one the proxy in front of the app
+  added. Whatever a visitor puts earlier in that header is ignored, so nobody can
+  choose their own rate-limit bucket. If that proxy records Cloudflare's edge
+  address rather than the visitor's, visitors behind the same Cloudflare edge share
+  a bucket: limits get stricter, never looser.
+- **No header is trusted by default.** `Fly-Client-IP`, `CF-Connecting-IP` and
+  `X-Real-IP` are ignored unless `TRUSTED_PROXY_HEADER` names one.
+- **Per-visitor limits on FadeHost:** set `TRUSTED_PROXY_HEADER=cf-connecting-ip`
+  to read Cloudflare's visitor address. Do this only while the app is reachable
+  solely through Cloudflare: anyone who can reach it directly can send that header
+  with any value. A missing or invalid value falls back to `req.ip`.
+- **Elsewhere:** `TRUST_PROXY` takes a hop count, `true`, `false` (use the socket
+  address; for running with no proxy) or a comma-separated list of proxy IPs or
+  CIDR ranges. Behind Fly.io again, `TRUSTED_PROXY_HEADER=fly-client-ip`.
+  A malformed value of either variable is reported by the startup check.
+
 ### Run one instance
 
 Aegis is built to run as **one process**. Do not run more than one, and do not run a
@@ -304,6 +329,8 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `DISCORD_CLIENT_SECRET`   | Dashboard | OAuth2 client secret; the dashboard is off without it          |
 | `DASHBOARD_SESSION_SECRET`| Dashboard | Signs session cookies and CSRF tokens; 32+ characters          |
 | `DASHBOARD_REDIRECT_URI`  | Optional | OAuth2 redirect (default: `https://aegis-d7af.fadehost.app/dashboard/callback`) |
+| `TRUST_PROXY`             | Optional | Express `trust proxy` for the client IP behind FadeHost's proxy: hop count, `true`, `false` or proxy IPs/CIDRs (default: `1`) |
+| `TRUSTED_PROXY_HEADER`    | Optional | One header to read the client IP from, e.g. `cf-connecting-ip`; off by default (see "Client IP behind the proxy") |
 | `RATE_LIMIT_STORE`        | Optional | Dashboard and `/api` rate-limit counters: `memory` (default) or `mongo` (shared across instances) |
 | `TOPGG_TOKEN`             | Optional | Posts the server count to Top.gg every 30 minutes               |
 | `TOPGG_WEBHOOK_AUTH`      | Optional | Shared secret for the Top.gg vote webhook                       |
@@ -367,7 +394,7 @@ URL as a redirect in the portal. The two must match character for character.
   logging is on) with the dashboard user's mention, like slash command changes.
 - Changes made in the dashboard are also kept per server in the
   `dashboardaudits` collection (TTL 180 days) and shown on its Activity page.
-- Rate limits per client IP (from `Fly-Client-IP` when present, else the connecting address): 20 login requests, 30 form
+- Rate limits per client IP (see "Client IP behind the proxy" under Hosting Notes): 20 login requests, 30 form
   posts and 240 page views per minute. By default the counters live in memory
   in each process: no database round trip per request, and they reset on
   restart. That is correct for the usual single process.

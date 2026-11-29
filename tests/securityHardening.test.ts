@@ -47,13 +47,13 @@ test("security headers: HSTS, nosniff, frame denial, referrer, permissions and i
   assert.ok(!isCrossOriginResource("/assets/site.js"));
 });
 
-test("helpers: constant-time secret check, client IP from Fly, local-only redirect paths", () => {
+test("helpers: constant-time secret check, client IP ignores spoofable headers, local-only redirect paths", () => {
   assert.equal(secretMatches("abc", "abc"), true);
   assert.equal(secretMatches("abd", "abc"), false);
   assert.equal(secretMatches(["abc"], "abc"), false);
   assert.equal(secretMatches("abc", ""), false);
-  assert.equal(clientIp({ headers: { "fly-client-ip": "203.0.113.5" }, ip: "10.0.0.1" }), "203.0.113.5");
-  assert.equal(clientIp({ headers: {}, ip: "10.0.0.1" }), "10.0.0.1");
+  assert.equal(clientIp({ headers: { "fly-client-ip": "203.0.113.5" }, ip: "10.0.0.1" }, ""), "10.0.0.1");
+  assert.equal(clientIp({ headers: {}, ip: "10.0.0.1" }, ""), "10.0.0.1");
   assert.equal(safeLocalPath("/commands#cmd-ban"), "/commands#cmd-ban");
   for (const bad of ["//evil.com", "/\\evil.com", "https://evil.com", "javascript:alert(1)", "/a\r\nSet-Cookie: x"]) assert.equal(safeLocalPath(bad), "/", bad);
 });

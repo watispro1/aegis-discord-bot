@@ -7,7 +7,7 @@ import { memoryRateLimitStore, type RateLimitStore } from "../src/web/dashboard/
 
 function call(mw: ReturnType<typeof sharedApiRateLimit>, ip: string): Promise<number> {
   return new Promise((resolve) => {
-    const req = { headers: { "fly-client-ip": ip }, ip } as unknown as Request;
+    const req = { headers: {}, ip } as unknown as Request;
     const res = {
       setHeader() { return res; },
       status(code: number) { resolve(code); return res; },

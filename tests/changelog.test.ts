@@ -427,9 +427,9 @@ test("3.15.1: newest bot release, the review fixes and the move to FadeHost", ()
   const notes = bot[0].notes.join(" ");
   assert.ok(notes.includes("2.1.1"), "names the dashboard release");
   for (const needle of ["FadeHost", "fadehost-deploy", "https://aegis-d7af.fadehost.app/dashboard/callback", "FLY_API_TOKEN"]) assert.ok(notes.includes(needle), `notes mention ${needle}`);
-  assert.deepEqual(bot[0].sections.map((s) => s.title), ["Added", "Changed", "Fixed"]);
+  assert.deepEqual(bot[0].sections.map((s) => s.title), ["Added", "Changed", "Fixed", "Security"]);
   const text = bot[0].sections.flatMap((s) => s.items).join(" ");
-  for (const needle of ["AEGIS_BACKEND_URL", "every guild-scoped", "next sweep", "running subscription", "leaseOwner", "LEGACY_HOSTS=aegisdeno.fly.dev", "Deploy to FadeHost"]) assert.ok(text.includes(needle), `3.15.1 mentions ${needle}`);
+  for (const needle of ["AEGIS_BACKEND_URL", "every guild-scoped", "next sweep", "running subscription", "leaseOwner", "LEGACY_HOSTS=aegisdeno.fly.dev", "Deploy to FadeHost", "Fly-Client-IP", "TRUST_PROXY", "TRUSTED_PROXY_HEADER", "cf-connecting-ip"]) assert.ok(text.includes(needle), `3.15.1 mentions ${needle}`);
 });
 
 test("3.15.0: Premium sold only through Discord, and everything else that shipped", () => {

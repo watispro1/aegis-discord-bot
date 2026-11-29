@@ -52,7 +52,7 @@ const requestCounts = new Map<string, { count: number; windowStartedAt: number }
 
 export function apiRateLimit(req: Request, res: Response, next: NextFunction): void {
   const now = Date.now();
-  // Behind Fly's proxy req.ip is the proxy, so every visitor shared one bucket.
+  // req.ip honours `trust proxy` (TRUST_PROXY); a header is read only when TRUSTED_PROXY_HEADER names it.
   const key = clientIp(req);
   const current = requestCounts.get(key);
   const entry = !current || now - current.windowStartedAt >= RATE_WINDOW_MS

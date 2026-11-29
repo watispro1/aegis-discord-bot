@@ -20,6 +20,7 @@ separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 - A running Premium subscription's record is kept until it ends, instead of coming back after a deletion.
 - Servers Aegis was removed from while offline are found even when they never saved settings.
 - Reminders and timed actions are not sent twice while an older and a newer copy of the bot overlap during a deploy.
+- Rate limits no longer trust the Fly-only `Fly-Client-IP` header, so a visitor can't fake their address to dodge or fill a limit.
 
 Hosting moves from Fly.io to FadeHost, and this release fixes five review
 findings on pull requests #82 and #83 in server data deletion and task claims. The
@@ -68,6 +69,17 @@ no new bot permissions. Released alongside dashboard 2.1.1; the details are in
 - Scheduled tasks: a run claim is written and checked under both
   `claimedBy`/`claimedUntil` and the `leaseOwner`/`leaseUntil` fields older
   builds use, so a rolling deploy never delivers a run twice.
+
+### Security
+- Rate-limit client IP: the dashboard and `/api` limits no longer read
+  `Fly-Client-IP`, which any client could send now that the app is not behind
+  Fly. They use Express's `req.ip` with `trust proxy` set from the new
+  `TRUST_PROXY` variable (default `1`: the last X-Forwarded-For hop, added by
+  the proxy in front of the app). The new `TRUSTED_PROXY_HEADER` variable
+  (for example `cf-connecting-ip`) names one header to read the address from
+  instead; it is off by default and an invalid value falls back to `req.ip`.
+  Both are checked at startup. `src/web/clientIp.ts`; tests in
+  `tests/clientIp.test.ts`.
 
 ## [3.15.0] - 2026-11-20
 
