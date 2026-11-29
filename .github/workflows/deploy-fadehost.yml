@@ -1,0 +1,46 @@
+name: Deploy to FadeHost
+
+# FadeHost's free plan cannot run tsc, so the app deploys from the
+# fadehost-deploy branch: main plus a prebuilt dist/. FadeHost redeploys on
+# every push to that branch (build command `echo prebuilt`, start `npm start`).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fadehost-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and push fadehost-deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Commit dist and push fadehost-deploy
+        run: |
+          sha="$(git rev-parse --short HEAD)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B fadehost-deploy
+          git add -f dist
+          git commit -m "Add prebuilt dist for FadeHost (built from main ${sha})"
+          git push --force origin fadehost-deploy

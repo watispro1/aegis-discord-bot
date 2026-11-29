@@ -11,6 +11,64 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [3.15.1] - 2026-11-29
+
+### In short
+
+- The website and dashboard moved to https://aegis-d7af.fadehost.app. The old aegisdeno.fly.dev address is no longer used.
+- `/config delete-data` now also clears an external AegisDB.
+- A running Premium subscription's record is kept until it ends, instead of coming back after a deletion.
+- Servers Aegis was removed from while offline are found even when they never saved settings.
+- Reminders and timed actions are not sent twice while an older and a newer copy of the bot overlap during a deploy.
+
+Hosting moves from Fly.io to FadeHost, and this release fixes five review
+findings on pull requests #82 and #83 in server data deletion and task claims. The
+bot now runs on FadeHost's free plan from the `fadehost-deploy` branch, which
+the new "Deploy to FadeHost" workflow rebuilds from `main` on every push.
+Upgrade notes: in the Discord Developer Portal, add
+`https://aegis-d7af.fadehost.app/dashboard/callback` as an OAuth2 redirect and
+point the Terms and Privacy URLs and the top.gg webhook at the new address. If
+`SITE_URL` or `DASHBOARD_REDIRECT_URI` were set, set them to the new address
+or unset them. The `FLY_API_TOKEN` repository secret is no longer used. No
+slash command definitions changed, so no re-deploy of commands is needed, and
+no new bot permissions. Released alongside dashboard 2.1.1; the details are in
+`DASHBOARD_CHANGELOG.md`.
+
+### Added
+- AegisDB: `DELETE /api/guilds/:guildId/data` deletes every key for one
+  server and `POST /api/db/retention` runs the retention sweep, so the bot can
+  reach an external AegisDB (`AEGIS_BACKEND_URL`) for both.
+- `docs/DOMAIN_MOVE.md` and `DEPLOYMENT.md` describe the FadeHost setup.
+
+### Changed
+- Website, dashboard, bot links and docs use https://aegis-d7af.fadehost.app.
+  The default `SITE_URL` and `DASHBOARD_REDIRECT_URI` follow it.
+- Deploys: the "Deploy to FadeHost" workflow builds `dist/` on every push to
+  `main` and force-pushes it with `main` to the `fadehost-deploy` branch. The
+  Fly.io deploy job is gone; `fly.toml` is kept but no longer used.
+- `aegisdeno.fly.dev` can be sent to the new address by setting
+  `LEGACY_HOSTS=aegisdeno.fly.dev`; the redirect stays off by default.
+- Privacy Policy and Terms name FadeHost as the host, and the Privacy Policy
+  says a running Premium subscription's record is kept until it ends (last
+  updated 2026-11-29).
+
+### Fixed
+- Server data deletion: with `AEGIS_BACKEND_URL` set, the purge and the
+  retention sweep go through the external AegisDB instead of skipping it. An
+  AegisDB that does not support the new route leaves the deletion incomplete
+  and queued for a retry.
+- Offline departures: the startup check finds servers from every guild-scoped
+  store, not only saved settings, so a server with only moderation records is
+  queued for deletion too.
+- Offline departures: a startup check that fails (for example while MongoDB is
+  down) runs again on the next sweep.
+- Premium: an owner's deletion keeps the record of a running subscription and
+  says so, since Discord or Stripe would write it back; ended records are
+  deleted. The startup entitlement sync skips ended and deleted entitlements.
+- Scheduled tasks: a run claim is written and checked under both
+  `claimedBy`/`claimedUntil` and the `leaseOwner`/`leaseUntil` fields older
+  builds use, so a rolling deploy never delivers a run twice.
+
 ## [3.15.0] - 2026-11-20
 
 ### In short

@@ -113,7 +113,7 @@ const ISSUES: { group: string; id: string; items: { q: string; a: string }[] }[]
       {
         q: "The bot crashes on start with MongoServerSelectionError",
         a: `<ol>
-          <li>In MongoDB Atlas, allow your host's IP under <strong>Network Access</strong>. Hosts with changing IPs (Fly.io and similar) need <code>0.0.0.0/0</code>.</li>
+          <li>In MongoDB Atlas, allow your host's IP under <strong>Network Access</strong>. Hosts with changing IPs (FadeHost and similar) need <code>0.0.0.0/0</code>.</li>
           <li>URL-encode special characters such as <code>@</code>, <code>#</code> and <code>/</code> in the password.</li>
           <li>Check the connection string starts with <code>mongodb+srv://</code>.</li>
         </ol>`,

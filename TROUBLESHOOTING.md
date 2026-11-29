@@ -25,7 +25,7 @@ The bot found `MONGO_URI` but couldn't actually connect.
 **Common causes:**
 
 - Wrong password in the connection string (URL-encode special characters, e.g. `@` → `%40`).
-- MongoDB Atlas IP allow-list doesn't include your machine or the Fly.io region. Add `0.0.0.0/0` temporarily to test.
+- MongoDB Atlas IP allow-list doesn't include your machine or the host. Add `0.0.0.0/0` temporarily to test.
 - Cluster is paused (Atlas free tier auto-pauses after 60 days of inactivity; click **Resume** in the Atlas UI).
 
 ---
@@ -114,7 +114,7 @@ The result lists why: the ID is you, Aegis or the owner, the member's top role i
 
 ### A reminder or scheduled message never arrived
 
-1. Check `fly logs` (or console in dev) for `Task <id> failed` or `Task <id> delivered`.
+1. Check the FadeHost console (or the terminal in dev) for `Task <id> failed` or `Task <id> delivered`.
 2. If the task exists in DB but no timer ran, the bot may have restarted after the task was created. On next boot, all pending tasks are re-queued from the database automatically.
 3. If the bot was offline when the task was due, it will fire immediately on next startup (overdue tasks are caught during init).
 
@@ -189,29 +189,35 @@ for Create Private Threads, Send Messages in Threads and Manage Threads.
 
 ---
 
-## Fly.io deployment issues
+## FadeHost deployment issues
 
-### "fly deploy" fails with "image build failed"
+### The deploy did not pick up a change
 
-Check the Dockerfile for correct Node version. The project requires Node 22+ (`engines` in `package.json`). Verify `node_modules` is listed in `.dockerignore`.
+FadeHost deploys the `fadehost-deploy` branch, not `main`. Check that the
+"Deploy to FadeHost" workflow ran on your push to `main` and succeeded; run it
+again from the Actions tab if needed. A failing `npm run build` stops it before
+anything is pushed.
 
-### Bot repeatedly restarts on Fly.io
+### Bot repeatedly restarts on FadeHost
 
-Check `fly logs` for the crash reason. Common causes:
+Check the app's console on FadeHost for the crash reason. Common causes:
 
-- Missing secret (DISCORD_TOKEN, MONGO_URI): run `fly secrets list` to verify they're set.
-- Memory exhaustion: upgrade from 256MB to 512MB or 1GB in `fly.toml`.
-- MongoDB connection refused: check Atlas IP allowlist includes Fly.io IPs.
+- A missing variable (DISCORD_TOKEN, MONGO_URI): the startup error lists every one.
+- Memory: the free plan has 256 MB. Building on the host is too heavy, which is
+  why the build command is `echo prebuilt` and `dist/` comes prebuilt.
+- MongoDB connection refused: the Atlas IP allowlist needs `0.0.0.0/0`, since
+  a free app has no fixed outbound IP.
 
-### `fly secrets set` shows no confirmation
+### The website is slow to answer the first time
 
-This is normal. Fly.io silently accepts secrets. Run `fly secrets list` to confirm they appear.
+On the free plan the web address sleeps after 15 minutes without requests and
+wakes on the next one. The bot itself stays connected to Discord.
 
 ---
 
 ## Getting more debug info
 
-Set `LOG_LEVEL=debug` in `.env` (or as a Fly.io secret) to see verbose output including:
+Set `LOG_LEVEL=debug` in `.env` (or as an environment variable on FadeHost) to see verbose output including:
 
 - Every automod rule evaluation
 - Task scheduling and cancellation
@@ -224,8 +230,8 @@ Set `LOG_LEVEL=debug` in `.env` (or as a Fly.io secret) to see verbose output in
 
 ## Still stuck?
 
-1. Run `/diagnostics` in the server and check `fly logs` or the console for the exact error message.
+1. Run `/diagnostics` in the server and check the FadeHost console or the terminal for the exact error message.
 2. Ask in the support server (https://discord.gg/HwTbCYC4PM, or `SUPPORT_SERVER_URL` if you set your own) with the `/diagnostics` output.
-3. Or open an issue on the repository with the error, environment (local/fly), and steps to reproduce. Security problems go through [SECURITY.md](./SECURITY.md) instead.
+3. Or open an issue on the repository with the error, environment (local/FadeHost), and steps to reproduce. Security problems go through [SECURITY.md](./SECURITY.md) instead.
 
-The website has a shorter guide at https://aegisdeno.fly.dev/troubleshooting.
+The website has a shorter guide at https://aegis-d7af.fadehost.app/troubleshooting.

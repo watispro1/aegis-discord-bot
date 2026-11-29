@@ -3,7 +3,7 @@
  * missing the dashboard is off: its routes show a "not configured" page and
  * nothing else on the site changes.
  */
-export const DEFAULT_REDIRECT_URI = "https://aegisdeno.fly.dev/dashboard/callback";
+export const DEFAULT_REDIRECT_URI = "https://aegis-d7af.fadehost.app/dashboard/callback";
 
 /** `${SITE_URL}/dashboard/callback` when SITE_URL is a valid http(s) origin, so moving domains only needs SITE_URL. */
 function redirectFromSiteUrl(siteUrl: string | undefined): string | null {

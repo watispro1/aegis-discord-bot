@@ -76,21 +76,21 @@ export async function purgeOnRequest(guildId: string, userId: string, store: Pen
 }
 
 /**
- * Starts the grace period for servers that have settings saved but that Aegis
- * is no longer in, such as a removal while the bot was offline. Returns how
+ * Starts the grace period for servers that Aegis holds data for but is no
+ * longer in, such as a removal while the bot was offline. Returns how
  * many were queued. Does nothing when the bot sees no servers at all, so a
  * cold cache can never queue every server.
  */
 export async function queueMissingGuilds(
   isInGuild: (guildId: string) => boolean,
   guildCount: number,
-  listSavedGuildIds: () => Promise<string[]>,
+  listStoredGuildIds: () => Promise<string[]>,
   store: PendingPurgeStore = mongoPendingPurges,
   nowMs = Date.now(),
 ): Promise<number> {
   if (guildCount === 0) return 0;
   let queued = 0;
-  for (const guildId of await listSavedGuildIds()) {
+  for (const guildId of await listStoredGuildIds()) {
     if (isInGuild(guildId)) continue;
     await store.scheduleLeave(guildId, leavePurgeAt(nowMs));
     queued++;

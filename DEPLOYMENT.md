@@ -1,6 +1,6 @@
 # Aegis Deployment Checklist
 
-A step-by-step guide for deploying Aegis to production on Fly.io with MongoDB Atlas.
+A step-by-step guide for deploying Aegis to production on FadeHost with MongoDB Atlas.
 
 > Aegis is proprietary (see [`LICENSE`](./LICENSE)). This guide is for the
 > maintainer's deployment and for anyone the maintainer has given written
@@ -11,7 +11,7 @@ A step-by-step guide for deploying Aegis to production on Fly.io with MongoDB At
 ## Prerequisites
 
 - [ ] Node.js 22+ installed locally
-- [ ] [Fly CLI](https://fly.io/docs/hands-on/install-flyctl/) installed and authenticated (`fly auth login`)
+- [ ] A [FadeHost](https://fadehost.com) account with the GitHub repository connected
 - [ ] A [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster created (M0 free tier is fine)
 - [ ] A Discord application created at [discord.com/developers](https://discord.com/developers/applications)
 
@@ -44,7 +44,7 @@ A step-by-step guide for deploying Aegis to production on Fly.io with MongoDB At
 
 - [ ] Create a new cluster (M0 free tier or higher)
 - [ ] Create a database user (username + strong password)
-- [ ] Under **Network Access**, add your Fly.io deployment region's IP range, or use `0.0.0.0/0` (restrict later)
+- [ ] Under **Network Access**, use `0.0.0.0/0`: FadeHost does not give a free app a fixed outbound IP
 - [ ] Go to **Connect → Drivers** → copy the connection string → replace `<password>` → `MONGO_URI`
   - Format: `mongodb+srv://USERNAME:PASSWORD@cluster.mongodb.net/aegis?retryWrites=true&w=majority`
 - [ ] Verify connection locally: `node -e "const m = require('mongoose'); m.connect(process.env.MONGO_URI).then(() => { console.log('OK'); process.exit(0); })"`
@@ -67,67 +67,79 @@ A step-by-step guide for deploying Aegis to production on Fly.io with MongoDB At
 
 ---
 
-## 4. Fly.io Deployment
+## 4. FadeHost Deployment
 
-### 4a. App creation (first time only)
+Production runs on FadeHost at https://aegis-d7af.fadehost.app. The `fly.toml`
+in the repository is no longer used; it stays for reference only.
 
-```bash
-fly launch --no-deploy
+### 4a. The app (first time only)
+
+Create a bot or app on FadeHost from this repository with:
+
+- Plan: free (256 MB of memory, a quarter of a CPU, 3 GB under `/data`)
+- Branch: `fadehost-deploy`. It is `main` plus a prebuilt `dist/`, because
+  building with `tsc` on the host is too heavy for the free plan. The "Deploy
+  to FadeHost" workflow keeps it up to date (see "Automatic deploys from GitHub").
+- Build command: `echo prebuilt`
+- Start command: `npm start`
+- A web address, which is `https://aegis-d7af.fadehost.app`. On the free plan
+  it sleeps after 15 minutes without requests and wakes on the next one; the
+  bot's Discord connection keeps running.
+
+### 4b. Set production environment variables
+
+In the app's settings on FadeHost, set:
+
+```env
+DISCORD_TOKEN="your-bot-token"
+DISCORD_APPLICATION_ID="your-app-id"
+MONGO_URI="mongodb+srv://..."
+NODE_ENV="production"
+BOT_ENV="production"
+LOG_LEVEL="info"
+PORT="8080"
+AEGIS_DB_PATH="/data/aegis-db"
+AEGIS_BACKEND_SECRET="<output of: openssl rand -hex 32>"
 ```
 
-- Accept the `fly.toml` config
-- Do not create a Postgres database (using MongoDB Atlas instead)
+`SITE_URL` defaults to `https://aegis-d7af.fadehost.app`; set it only for
+another address. Optional:
 
-### 4b. Set production secrets
-
-```bash
-fly secrets set \
-  DISCORD_TOKEN="your-bot-token" \
-  DISCORD_APPLICATION_ID="your-app-id" \
-  MONGO_URI="mongodb+srv://..." \
-  SITE_URL="https://your-app.fly.dev" \
-  BOT_ENV="production" \
-  LOG_LEVEL="info"
-```
-
-Optional secrets:
-
-```bash
-fly secrets set \
-  SUPPORT_SERVER_URL="https://discord.gg/your-invite" \
-  BOT_INVITE_URL="https://discord.com/oauth2/authorize?..." \
-  CONTACT_EMAIL="you@example.com" \
-  DISCORD_CLEAR_GUILD_IDS="guild-id-1,guild-id-2"
+```env
+SUPPORT_SERVER_URL="https://discord.gg/your-invite"
+BOT_INVITE_URL="https://discord.com/oauth2/authorize?..."
+CONTACT_EMAIL="you@example.com"
+DISCORD_CLEAR_GUILD_IDS="guild-id-1,guild-id-2"
 ```
 
 > **Do not set `DISCORD_TEST_GUILD_ID` in production.** It registers commands guild-only and they won't appear globally.
 
 ### 4c. Deploy
 
-```bash
-fly deploy
-```
+Push to `main`. The workflow rebuilds `fadehost-deploy`, and FadeHost deploys
+every push to that branch. To deploy by hand, run the workflow from the Actions
+tab (it has a manual trigger).
 
 ### 4d. Verify deployment
 
 ```bash
-fly status                          # Machines should be "started"
-fly logs                            # Watch for startup messages
-curl https://your-app.fly.dev/health  # Should return {"status":"ok",...}
+curl https://aegis-d7af.fadehost.app/health  # Should return {"status":"ok",...}
 ```
+
+Watch the startup lines in the app's console on FadeHost.
 
 ---
 
 ## 5. Production Health Checks
 
-After first deploy, verify the following in `fly logs`:
+After first deploy, verify the following in the FadeHost console:
 
 | Log line                                                   | Meaning                        |
 | ---------------------------------------------------------- | ------------------------------ |
 | `connected to mongodb`                                     | DB connected                   |
 | `registering X commands globally`                          | Commands being sent to Discord |
 | `registered X global commands`                             | Registration done              |
-| `Website listening on port 3000`                           | Web server up                  |
+| `Website listening on port 8080`                           | Web server up                  |
 | `logged in as Aegis#XXXX`                                  | Bot online                     |
 | `Scheduler initialised: X pending, Y overdue`              | Tasks loaded                   |
 
@@ -135,20 +147,19 @@ After first deploy, verify the following in `fly logs`:
 
 ---
 
-## 6. Fly.io Configuration Notes
+## 6. Hosting Notes
 
-The `fly.toml` is configured with:
-
-- `auto_stop_machines = 'off'`: bot stays running 24/7 (required; Discord connections drop if the process sleeps)
-- `min_machines_running = 1`: always at least one machine running
-- `internal_port = 3000`: matches the default `PORT` value in the app
-- `force_https = true`: Fly terminates TLS; the app sees plain HTTP internally
-- `[mounts]`: the `aegis_data` volume at `/data` holds AegisDB. A Fly volume attaches to
-  one machine, so the app runs exactly one machine.
+- The app needs one always-running process: the Discord connection drops if
+  the process stops. FadeHost keeps a free bot running; only its web address
+  sleeps when idle.
+- `PORT=8080` is the port FadeHost serves the web address from.
+- AegisDB lives in `/data/aegis-db`, on the disk that survives deploys. It is
+  a directory lock, so the app runs exactly one process.
+- `fly.toml` and the Fly.io settings in it are no longer used.
 
 ### Run one instance
 
-Aegis is built to run as **one process**. Do not `fly scale count 2`, and do not run a
+Aegis is built to run as **one process**. Do not run more than one, and do not run a
 second copy against the same bot token or database while one is live.
 
 What breaks with two:
@@ -167,8 +178,10 @@ What is already safe if two processes overlap briefly (for example during a depl
 - **Scheduled tasks** (reminders, timed unbans and role removals, channel unlocks, ticket
   auto-close, verification kicks, scheduled messages, the weekly digest): before a timer
   fires, the process claims that run with an atomic update on the task document
-  (`claimedBy`, `claimedUntil`; `claimTask` in `src/services/scheduler.ts`). The other process
-  sees the run taken, or already moved on, and does not fire it. A claim lasts 10 minutes, so a
+  (`claimedBy`, `claimedUntil`; `claimTask` in `src/services/scheduler.ts`). The claim is also
+  written and checked under `leaseOwner` and `leaseUntil`, the names some builds before 3.15.1
+  use, so an older and a newer process overlapping during a deploy also see each other's
+  claims. The other process sees the run taken, or already moved on, and does not fire it. A claim lasts 10 minutes, so a
   process that crashes mid-run is taken over once it expires.
 - **Giveaways, economy claims, poll votes and suggestion votes** use compare-and-set
   updates, so a duplicate end or claim is a no-op.
@@ -179,10 +192,10 @@ for the in-memory state above; that is not supported today.
 
 ### Health check endpoint
 
-Fly.io uses `/health` for its HTTP health checks automatically. The endpoint returns:
+`/health` is the endpoint to point a host's or an uptime monitor's health check at. It returns:
 
 - `{"status":"ok"}` when the bot is connected to Discord
-- `{"status":"degraded"}` during startup (before Discord login completes). This is normal; Fly waits for it to resolve
+- `{"status":"degraded"}` during startup (before Discord login completes). This is normal and resolves once the bot is logged in
 
 ---
 
@@ -190,30 +203,22 @@ Fly.io uses `/health` for its HTTP health checks automatically. The endpoint ret
 
 ```bash
 npm run build       # Verify no TypeScript errors first
-git push            # If using GitHub Actions CI
-# or
-fly deploy          # Direct deploy from local
+git push            # Through a pull request to main; the workflow deploys it
 ```
 
 ---
 
 ## 8. Rollback
 
-```bash
-fly releases          # List releases
-fly deploy --image <release-id>  # Roll back to a specific image
-```
+Revert the change on `main` and let the workflow redeploy, or roll back to an
+earlier deploy from the app's deploy history on FadeHost.
 
 ---
 
 ## 9. Monitoring & Maintenance
 
-```bash
-fly logs              # Tail live logs
-fly ssh console       # Shell into the running machine
-fly scale show        # View current machine resources
-fly secrets list      # List set secret names (values are hidden)
-```
+The app's page on FadeHost has the live console (logs), its files under
+`/data`, the environment variables, and the deploy history.
 
 ### Data stores: MongoDB and AegisDB
 
@@ -227,8 +232,8 @@ fly secrets list      # List set secret names (values are hidden)
   are retried from a small in-memory queue and dropped after a few attempts, and `/status`
   shows AegisDB as degraded while the bot stays operational. Nothing is lost from MongoDB.
 - **Storage**: write-ahead log `ts-wal.jsonl` and snapshot `ts-snapshot.json` in
-  `AEGIS_DB_PATH` (`/data/aegis-db` on the Fly volume). The engine compacts every 5 minutes
-  and on shutdown. To back it up, copy `ts-snapshot.json` (and `ts-wal.jsonl`) off the volume;
+  `AEGIS_DB_PATH` (`/data/aegis-db` on FadeHost). The engine compacts every 5 minutes
+  and on shutdown. To back it up, copy `ts-snapshot.json` (and `ts-wal.jsonl`) out of `/data/aegis-db` (the Files tab or SFTP);
   restore by stopping the bot and placing them in an empty data directory.
 - **HTTP API**: the engine also listens on `127.0.0.1:$AEGIS_DB_PORT` (default 4000) for
   outside tools, protected by `AEGIS_BACKEND_SECRET`. If that port is taken the engine still
@@ -274,7 +279,7 @@ required variables:
   switched back on, `SITE_URL` and all four `STRIPE_*` values become required.
 
 A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image sets
-`NODE_ENV=production`, so on Fly only `fly secrets` count.
+`NODE_ENV=production`, so set `NODE_ENV=production` on FadeHost and only the variables set there count.
 
 | Variable                  | Required | Description                                                     |
 | ------------------------- | -------- | --------------------------------------------------------------- |
@@ -289,7 +294,7 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `BOT_OWNER_IDS`           | Optional | Comma-separated owner user IDs for `/developer` and `/sync`. Fallback when unset (and `DISCORD_OWNER_ID` unset): `1320058519642177668` |
 | `DISCORD_OWNER_ID`        | Optional | Legacy single owner ID, added to `BOT_OWNER_IDS`                |
 | `AEGIS_BACKEND_SECRET`    | Production | AegisDB shared secret; required outside development/test      |
-| `PORT`                    | Optional | HTTP port for web server (default: `3000`)                      |
+| `PORT`                    | Optional | HTTP port for web server (default: `3000`; `8080` on FadeHost)  |
 | `SITE_URL`                | Stripe   | Public site URL, used for SEO and canonical links; required only if web checkout is switched back on |
 | `BOT_INVITE_URL`          | Optional | Custom OAuth2 invite URL                                        |
 | `SUPPORT_SERVER_URL`      | Optional | Discord support server invite (default: `https://discord.gg/HwTbCYC4PM`) |
@@ -298,12 +303,12 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `DISCORD_PREMIUM_SKU_ID`  | Optional | Discord Monetization Subscription SKU ID; required to sell and grant Premium |
 | `DISCORD_CLIENT_SECRET`   | Dashboard | OAuth2 client secret; the dashboard is off without it          |
 | `DASHBOARD_SESSION_SECRET`| Dashboard | Signs session cookies and CSRF tokens; 32+ characters          |
-| `DASHBOARD_REDIRECT_URI`  | Optional | OAuth2 redirect (default: `https://aegisdeno.fly.dev/dashboard/callback`) |
+| `DASHBOARD_REDIRECT_URI`  | Optional | OAuth2 redirect (default: `https://aegis-d7af.fadehost.app/dashboard/callback`) |
 | `RATE_LIMIT_STORE`        | Optional | Dashboard and `/api` rate-limit counters: `memory` (default) or `mongo` (shared across instances) |
 | `TOPGG_TOKEN`             | Optional | Posts the server count to Top.gg every 30 minutes               |
 | `TOPGG_WEBHOOK_AUTH`      | Optional | Shared secret for the Top.gg vote webhook                       |
 | `AEGIS_BACKEND_SECRET`    | Production | Secret for AegisDB's HTTP API; AegisDB (secondary store) does not start without it outside development |
-| `AEGIS_DB_PATH`           | Optional | AegisDB data directory (default `./data/aegis-db`; Docker image: `/data/aegis-db`) |
+| `AEGIS_DB_PATH`           | Optional | AegisDB data directory (default `./data/aegis-db`; `/data/aegis-db` on FadeHost and in the Docker image) |
 | `AEGIS_DB_PORT`           | Optional | Port of AegisDB's local HTTP API for outside tools (default `4000`) |
 | `AEGIS_BACKEND_URL`       | Optional | Use an external AegisDB over HTTP instead of the in-process engine (normally unset) |
 
@@ -319,7 +324,7 @@ then every `/dashboard` page says "not configured" and nothing else changes.
 1. Open https://discord.com/developers/applications and pick the Aegis application.
 2. Go to **OAuth2**.
 3. Under **Redirects**, click **Add Redirect** and enter exactly:
-   `https://aegisdeno.fly.dev/dashboard/callback`
+   `https://aegis-d7af.fadehost.app/dashboard/callback`
    Then click **Save Changes**.
 4. On the same page, under **Client Secret**, click **Reset Secret** (or copy it if
    you have it) and keep it for the next step. Resetting invalidates the old one.
@@ -327,16 +332,14 @@ then every `/dashboard` page says "not configured" and nothing else changes.
 The dashboard asks for the `identify` and `guilds` scopes only. You do not need to
 tick them in the URL Generator; the login link sets them.
 
-### 2. Fly secrets
+### 2. Environment variables on FadeHost
 
-```bash
-fly secrets set \
-  DISCORD_CLIENT_SECRET="paste-the-client-secret" \
-  DASHBOARD_SESSION_SECRET="$(openssl rand -hex 32)" \
-  -a aegisdeno
+```env
+DISCORD_CLIENT_SECRET="paste-the-client-secret"
+DASHBOARD_SESSION_SECRET="<output of: openssl rand -hex 32>"
 ```
 
-Setting secrets restarts the machines. `DISCORD_APPLICATION_ID` is already set and
+Changing variables restarts the app. `DISCORD_APPLICATION_ID` is already set and
 doubles as the OAuth2 client ID.
 
 If the site is served from another hostname, also set
@@ -345,11 +348,11 @@ URL as a redirect in the portal. The two must match character for character.
 
 ### 3. Check it
 
-1. Open https://aegisdeno.fly.dev/dashboard. It should show **Log in with Discord**
+1. Open https://aegis-d7af.fadehost.app/dashboard. It should show **Log in with Discord**
    instead of "not configured".
 2. Log in. You should see the servers where you have Manage Server and Aegis is a
    member, and an **Add Aegis** link for servers you manage without it.
-3. `fly logs -a aegisdeno` shows `Dashboard: user <id> signed in`. Secrets and
+3. The FadeHost console shows `Dashboard: user <id> signed in`. Secrets and
    tokens are never logged.
 
 ### Notes
@@ -364,13 +367,12 @@ URL as a redirect in the portal. The two must match character for character.
   logging is on) with the dashboard user's mention, like slash command changes.
 - Changes made in the dashboard are also kept per server in the
   `dashboardaudits` collection (TTL 180 days) and shown on its Activity page.
-- Rate limits per client IP (from `Fly-Client-IP`): 20 login requests, 30 form
+- Rate limits per client IP (from `Fly-Client-IP` when present, else the connecting address): 20 login requests, 30 form
   posts and 240 page views per minute. By default the counters live in memory
   in each process: no database round trip per request, and they reset on
-  restart. That is correct for the usual single Fly machine.
-- Running more than one machine (not supported for the bot; see "Run one
-  instance")? Set `RATE_LIMIT_STORE=mongo`
-  (`fly secrets set RATE_LIMIT_STORE=mongo -a aegisdeno`) so every machine
+  restart. That is correct for the usual single process.
+- Running more than one process (not supported for the bot; see "Run one
+  instance")? Set `RATE_LIMIT_STORE=mongo` so every process
   shares one count, for the dashboard and the public `/api` limit. Counters then live in the `dashboardratelimits` collection
   (one document per client and minute, keyed by a hash of the IP, removed by a
   TTL index) and survive restarts; if MongoDB is unreachable they fall back to
@@ -404,9 +406,9 @@ Re-enabling web purchase would be a code change and an owner decision, not a dep
 1. Open https://discord.com/developers/applications and select your Aegis application.
 2. Go to **Monetization → SKUs**.
 3. Create a **Guild Subscription** SKU (e.g. "Aegis Premium Server Subscription") at **USD 5.00/month**, matching the `$5 / month` shown on the site (`PREMIUM_PRICE_LABEL` in `src/config/premium.ts`). Discord shows each buyer the price in their local currency and adds tax where it applies, so the amount they see in Discord may differ slightly; the site says so.
-4. Copy the SKU ID (a snowflake number) and set it as an environment variable or Fly secret:
-   ```bash
-   fly secrets set DISCORD_PREMIUM_SKU_ID="your-sku-id" -a aegisdeno
+4. Copy the SKU ID (a snowflake number) and set it as an environment variable on FadeHost:
+   ```env
+   DISCORD_PREMIUM_SKU_ID="your-sku-id"
    ```
 5. `DISCORD_APPLICATION_ID` must be set too (it already is for the bot). With both set:
    - `/premium`, `/pricing` and the dashboard Premium page show **Subscribe in Discord**, linking to `https://discord.com/application-directory/<DISCORD_APPLICATION_ID>/store/<DISCORD_PREMIUM_SKU_ID>`, with how-to copy (open Aegis's profile in Discord → Subscribe, or use `/premium` in a server).
@@ -422,33 +424,35 @@ If you still have Stripe subscribers, keep these set:
 
 1. **Developers > API keys**: the Secret key (`sk_test_...`/`sk_live_...`) and Publishable key (`pk_test_...`/`pk_live_...`).
 2. **Product catalog**: the existing "Aegis Premium" price ID (`price_...`).
-3. **Developers > Webhooks**: the endpoint `https://aegisdeno.fly.dev/api/stripe/webhook` with events
+3. **Developers > Webhooks**: the endpoint `https://aegis-d7af.fadehost.app/api/stripe/webhook` with events
    `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`,
    `customer.subscription.paused`, `customer.subscription.resumed`, `checkout.session.completed`,
    `invoice.payment_succeeded`, `invoice.payment_failed`, and its signing secret (`whsec_...`).
 
-```bash
-fly secrets set \
-  STRIPE_SECRET_KEY=sk_... \
-  STRIPE_PUBLISHABLE_KEY=pk_... \
-  STRIPE_PRICE_ID=price_... \
-  STRIPE_WEBHOOK_SECRET=whsec_...
+```env
+STRIPE_SECRET_KEY=sk_...
+STRIPE_PUBLISHABLE_KEY=pk_...
+STRIPE_PRICE_ID=price_...
+STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
 Test webhooks locally with the Stripe CLI: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 
 ## Automatic deploys from GitHub
 
-Every push to `main` runs the CI checks (version lockstep check, lint, typecheck, tests with a coverage summary, and the web smoke test). If they pass, the
-`deploy` job runs `flyctl deploy --remote-only`.
+Every push runs the CI checks (version lockstep check, lint, typecheck, tests
+with a coverage summary, and the web smoke test).
 
-One-time setup:
+Every push to `main` also runs the "Deploy to FadeHost" workflow
+(`.github/workflows/deploy-fadehost.yml`): `npm ci`, `npm run build`, then it
+commits `dist/` (force-added, since it is ignored on `main`) on top of `main`
+and force-pushes the result to the `fadehost-deploy` branch. FadeHost deploys
+every push to that branch. The workflow uses the default `GITHUB_TOKEN` with
+`contents: write`, so there is no secret to set up. It does not wait for CI;
+keep `main` protected so only reviewed, passing pull requests reach it.
 
-1. Create a deploy token scoped to this app: `fly tokens create deploy -a aegisdeno`
-2. In GitHub, go to Settings → Secrets and variables → Actions → New repository secret.
-   Name it `FLY_API_TOKEN` and paste the token.
-
-To redeploy without a code change, re-run the latest CI workflow on `main` from the Actions tab.
+To redeploy without a code change, run "Deploy to FadeHost" from the Actions
+tab. The old Fly.io deploy job and its `FLY_API_TOKEN` secret are no longer used.
 
 Slash commands are registered on every boot (`registerCommands()` in `src/main.ts`),
 so a deploy also syncs them. In global mode Discord can take up to an hour to show changes;

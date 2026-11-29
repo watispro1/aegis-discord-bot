@@ -94,7 +94,7 @@ test("security: data handling, CSP, secrets and reporting match the code", () =>
   const h = securityHeaders("/");
   assert.equal(h["X-Frame-Options"], "DENY");
   assert.match(h["Strict-Transport-Security"], /max-age=63072000/, "two years, as the page says");
-  assert.ok(html.includes("Fly.io secrets") && html.includes("environment variables"));
+  assert.ok(html.includes("FadeHost panel") && html.includes("environment variables"));
   assert.ok(html.includes("Report a vulnerability") && html.includes("/issues") && html.includes("https://discord.gg/HwTbCYC4PM"), "reporting routes");
   assert.ok(renderSecurity({ ...cfg, supportUrl: "https://discord.gg/custom" }).includes("https://discord.gg/custom"), "configured support server wins");
   assert.ok(renderPrivacy(cfg).includes('<a href="/security">security page</a>'), "privacy links security");

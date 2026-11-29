@@ -42,12 +42,12 @@ The main admin commands:
 
 ## Deployment Checks
 
-Aegis runs on Fly.io. Before a rollout:
-1. **Secrets Validation**: `DISCORD_TOKEN`, `MONGO_URI` and the rest are set with `fly secrets set`.
+Aegis runs on FadeHost (see `DEPLOYMENT.md`). Before a rollout:
+1. **Secrets Validation**: `DISCORD_TOKEN`, `MONGO_URI` and the rest are set as environment variables on FadeHost.
 2. **Database Availability**: The bot exits at startup if it cannot reach MongoDB. Check your cluster's connection limits and network allowlists.
 3. **Smoke Tests**: Run `npm run test` before deployment to verify web endpoint health and API responses. It checks status codes, cache and security headers (CSP, HSTS) and the JSON endpoints.
 4. **Discord Intent and Permissions**: Verify that your bot has been granted the `Server Members` intent (if necessary for fetching member data) and `Message Content` intent (automod needs it to read messages) via the Discord Developer Portal.
-5. **Logs**: Monitor your deployment using `fly logs`. Startup logs one line each for the DB connection, command registration and the web server.
+5. **Logs**: Monitor your deployment in the FadeHost console. Startup logs one line each for the DB connection, command registration and the web server.
    Discord rate limits show up as `Discord rate limit on <METHOD> <route>` (at most once a minute per route), and `invalid Discord API requests` warns before Discord's 10,000-per-10-minutes IP ban.
 6. **Shutdown**: On SIGTERM/SIGINT the bot stops timers, disconnects from Discord, flushes activity counters and closes MongoDB, in that order, once. If that takes more than 10 seconds it exits with code 1 and logs `shutdown did not finish`.
 

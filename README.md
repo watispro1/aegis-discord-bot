@@ -1,6 +1,6 @@
 # Aegis
 
-> **Node.js, not Deno:** despite the old `AegisDeno` name (still the Fly app and package name), Aegis is a Node.js 22 app (TypeScript, discord.js v14, Express, MongoDB).
+> **Node.js, not Deno:** despite the old `AegisDeno` name (still the package name), Aegis is a Node.js 22 app (TypeScript, discord.js v14, Express, MongoDB).
 
 Aegis is a moderation bot for Discord, run from slash commands. It handles
 warnings, timeouts, bans and the case log behind them, plus automod, Incident
@@ -10,24 +10,24 @@ review cases and change settings in a web dashboard.
 
 | | |
 | --- | --- |
-| Website | https://aegisdeno.fly.dev |
+| Website | https://aegis-d7af.fadehost.app |
 | Add to Discord | the **Add to Discord** button on the website |
-| Command reference | https://aegisdeno.fly.dev/commands |
-| Web dashboard | https://aegisdeno.fly.dev/dashboard |
-| Docs and FAQ | https://aegisdeno.fly.dev/docs |
-| Status | https://aegisdeno.fly.dev/status |
-| Why Aegis | https://aegisdeno.fly.dev/why |
-| Roadmap | https://aegisdeno.fly.dev/roadmap |
+| Command reference | https://aegis-d7af.fadehost.app/commands |
+| Web dashboard | https://aegis-d7af.fadehost.app/dashboard |
+| Docs and FAQ | https://aegis-d7af.fadehost.app/docs |
+| Status | https://aegis-d7af.fadehost.app/status |
+| Why Aegis | https://aegis-d7af.fadehost.app/why |
+| Roadmap | https://aegis-d7af.fadehost.app/roadmap |
 | Support server | https://discord.gg/HwTbCYC4PM |
-| Security | https://aegisdeno.fly.dev/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
-| Current version | bot 3.15.0, dashboard 2.1.0 |
+| Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
+| Current version | bot 3.15.1, dashboard 2.1.1 |
 
 > **Self-hosting and the source.** The source code is public so it can be read
 > and reviewed. It is not open source: copying, modifying, redistributing or
 > running your own copy, public or private, needs written permission from the
 > maintainer (see [Licence](#licence), the [`LICENSE`](./LICENSE) file and
 > section "Source code and licence" of the
-> [Terms](https://aegisdeno.fly.dev/terms#source)). Using the bot in your server
+> [Terms](https://aegis-d7af.fadehost.app/terms#source)). Using the bot in your server
 > does not give you any rights to the code, name or branding.
 
 ## Contents
@@ -35,7 +35,7 @@ review cases and change settings in a web dashboard.
 - [What it does](#what-it-does)
 - [Permissions](#permissions)
 - [Running it yourself](#running-it-yourself)
-- [Deploying to Fly.io](#deploying-to-flyio)
+- [Deploying to FadeHost](#deploying-to-fadehost)
 - [Development and tests](#development-and-tests)
 - [Project documents](#project-documents)
 - [Licence](#licence)
@@ -43,7 +43,7 @@ review cases and change settings in a web dashboard.
 ## What it does
 
 Every command, option and permission is listed on the
-[commands page](https://aegisdeno.fly.dev/commands), which is generated from the
+[commands page](https://aegis-d7af.fadehost.app/commands), which is generated from the
 command definitions in `src/commands`, so it always matches what the bot
 registers. In short:
 
@@ -142,7 +142,7 @@ stored in MongoDB and restored after a restart. Starboard posts, ModMail relays
 and ticket transcripts leave out media Discord flags as explicit, gore or
 self-harm unless the channel is age-restricted (`/config media-safety`).
 
-**Web dashboard.** At [`/dashboard`](https://aegisdeno.fly.dev/dashboard),
+**Web dashboard.** At [`/dashboard`](https://aegis-d7af.fadehost.app/dashboard),
 people with Manage Server or Administrator log in with Discord (`identify` and
 `guilds` scopes only) to see a server overview with a first-run Get started
 checklist and recent activity, browse and filter cases, edit a reason or revoke
@@ -153,8 +153,8 @@ community settings. An Activity page shows who changed what. Everything it does
 is also available as a slash command.
 
 What the bot and dashboard store, and for how long, is in the
-[privacy policy](https://aegisdeno.fly.dev/privacy). The rules for using them
-are in the [terms of service](https://aegisdeno.fly.dev/terms).
+[privacy policy](https://aegis-d7af.fadehost.app/privacy). The rules for using them
+are in the [terms of service](https://aegis-d7af.fadehost.app/terms).
 
 ## Permissions
 
@@ -178,7 +178,7 @@ A lock needs **Manage Roles** (shown as *Manage Permissions* in a channel's
 settings), plus View Channel and Send Messages in that channel, not Manage
 Channels. Members running `/lock` need Manage Channels. `/diagnostics` lists
 anything Aegis is missing. The full table is on the
-[docs page](https://aegisdeno.fly.dev/docs#permissions-bot).
+[docs page](https://aegis-d7af.fadehost.app/docs#permissions-bot).
 
 ## Running it yourself
 
@@ -216,14 +216,14 @@ Fill in `.env`. Every variable the code reads:
 | `LOG_LEVEL` | no | `debug`, `info` (default), `warn` or `error`. |
 | `LOG_FORMAT` | no | `json` (one JSON object per line, no colours) or `pretty`. Defaults to `json` when `NODE_ENV=production`, else `pretty`. |
 | `SITE_URL` | in production | Public origin of the website, no trailing slash. Used for canonical URLs, Open Graph tags, `sitemap.xml` and `security.txt`. |
-| `PORT` | no | Website port. Defaults to 3000, which is what `fly.toml` exposes. |
+| `PORT` | no | Website port. Defaults to 3000; FadeHost uses 8080. |
 | `BOT_INVITE_URL` | no | Base invite URL (must be an https discord.com link, otherwise it is ignored); the client ID, computed permissions, scopes and `integration_type=0` are added to it. |
 | `SUPPORT_SERVER_URL` | no | Support server link shown on the website, legal pages and the bot's Support buttons. Defaults to https://discord.gg/HwTbCYC4PM. |
 | `JOIN_WELCOME` | no | Set to `off` to stop the one-time "Thanks for adding Aegis! Run /help" message Aegis posts when it joins a server. On by default. |
 | `CONTACT_EMAIL` | no | Email shown on the terms and privacy pages. Without it they point to the support server and GitHub issues. |
 | `DISCORD_CLIENT_SECRET` | for the dashboard | OAuth2 client secret from the Developer Portal. |
 | `DASHBOARD_SESSION_SECRET` | for the dashboard | At least 32 characters; signs session cookies and CSRF tokens. Generate with `openssl rand -hex 32`. |
-| `DASHBOARD_REDIRECT_URI` | no | Must match a redirect under OAuth2 in the Developer Portal. Defaults to `https://aegisdeno.fly.dev/dashboard/callback`; locally use `http://localhost:3000/dashboard/callback`. |
+| `DASHBOARD_REDIRECT_URI` | no | Must match a redirect under OAuth2 in the Developer Portal. Defaults to `https://aegis-d7af.fadehost.app/dashboard/callback`; locally use `http://localhost:3000/dashboard/callback`. |
 | `TOPGG_TOKEN` | no | Posts the server count to Top.gg every 30 minutes. |
 | `TOPGG_WEBHOOK_AUTH` | no | Shared secret for the Top.gg vote webhook. The webhook answers 503 until it is set. |
 
@@ -254,17 +254,14 @@ dropped, MongoDB still has everything, and the status page shows AegisDB as
 degraded. Its data directory is `AEGIS_DB_PATH` (default `./data/aegis-db`); see
 [`DEPLOYMENT.md`](./DEPLOYMENT.md) for its settings and backups.
 
-## Deploying to Fly.io
+## Deploying to FadeHost
 
-`fly.toml` and the `Dockerfile` are set up for Fly.io (app `aegisdeno`, primary
-region `dfw`, one always-on machine). Pushes to `main` deploy automatically from
-GitHub Actions once the checks pass; this needs a `FLY_API_TOKEN` repository
-secret. To deploy by hand:
-
-```bash
-fly secrets set DISCORD_TOKEN="..." DISCORD_APPLICATION_ID="..." MONGO_URI="..." SITE_URL="https://your-app.fly.dev"
-fly deploy
-```
+Aegis runs on FadeHost's free plan at https://aegis-d7af.fadehost.app. FadeHost
+deploys the `fadehost-deploy` branch, which is `main` plus a prebuilt `dist/`
+(build command `echo prebuilt`, start command `npm start`, `PORT=8080`, AegisDB
+in `/data/aegis-db`). The "Deploy to FadeHost" workflow rebuilds that branch on
+every push to `main`; run it from the Actions tab to redeploy by hand. `fly.toml`
+is no longer used.
 
 [`DEPLOYMENT.md`](./DEPLOYMENT.md) (including the Web dashboard section),
 [`OPERATIONAL.md`](./OPERATIONAL.md) and
@@ -315,13 +312,13 @@ by Express, with no framework and no build step for the front end.
 ## Project documents
 
 - [`CHANGELOG.md`](./CHANGELOG.md): bot releases (also at
-  https://aegisdeno.fly.dev/changelog and as an Atom feed at `/changelog.xml`).
+  https://aegis-d7af.fadehost.app/changelog and as an Atom feed at `/changelog.xml`).
 - [`DASHBOARD_CHANGELOG.md`](./DASHBOARD_CHANGELOG.md): dashboard releases
-  (https://aegisdeno.fly.dev/dashboard/changelog).
+  (https://aegis-d7af.fadehost.app/dashboard/changelog).
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md): setup, branches, sign-off, tests and
   changelog rules.
 - [`SECURITY.md`](./SECURITY.md): how to report a vulnerability privately
-  (short version at https://aegisdeno.fly.dev/security).
+  (short version at https://aegis-d7af.fadehost.app/security).
 - [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md): Contributor Covenant 2.1.
 - [`DEPLOYMENT.md`](./DEPLOYMENT.md), [`OPERATIONAL.md`](./OPERATIONAL.md) and
   [`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md): deploying, running and fixing
@@ -329,8 +326,8 @@ by Express, with no framework and no build step for the front end.
 - [`server.md`](./server.md): the setup playbook for the official support
   server.
 - [`LICENSE`](./LICENSE): the proprietary licence.
-- [Terms of Service](https://aegisdeno.fly.dev/terms) and
-  [Privacy Policy](https://aegisdeno.fly.dev/privacy).
+- [Terms of Service](https://aegis-d7af.fadehost.app/terms) and
+  [Privacy Policy](https://aegis-d7af.fadehost.app/privacy).
 
 ## Licence
 
@@ -339,7 +336,7 @@ and `package.json` says `"license": "UNLICENSED"`, npm's marker for code that
 is not offered under any licence. The source is public so it can be read and
 reviewed, but copying, modifying, redistributing or running your own copy,
 public or private, needs written permission from the maintainer, as section
-"Source code and licence" of the [Terms](https://aegisdeno.fly.dev/terms#source)
+"Source code and licence" of the [Terms](https://aegis-d7af.fadehost.app/terms#source)
 says. Ask in the [support server](https://discord.gg/HwTbCYC4PM) or open an
 issue.
 

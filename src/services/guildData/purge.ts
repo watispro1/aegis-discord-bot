@@ -7,8 +7,9 @@
  * `last` store) is kept until a run succeeds everywhere, so the retention
  * sweep retries.
  */
-import type { AegisDbEngine } from "../../database/aegisDb/engine";
-import { getAegisDbEngine } from "../../database/aegisDb";
+import { externalBackendUrl, getAegisDbEngine } from "../../database/aegisDb";
+import { purgeAegisGuild, type AegisEngineLike, type AegisSweepResult } from "../../database/aegisDb/guildData";
+import { getRustClient } from "../../database/rustClient";
 import { dropMirrorJobsForGuild } from "../aegisMirror";
 import { dropGuildActivity } from "../memberActivity";
 import { cancelGuildRechecks } from "../lowTrustSync";
@@ -43,12 +44,28 @@ export interface PurgeReport {
   stores: StoreResult[];
 }
 
-/** AegisDB engine surface the purge needs. */
-export type AegisEngineLike = Pick<AegisDbEngine, "prefixScan" | "delete">;
+export type { AegisEngineLike };
+
+/**
+ * An external AegisDB server (AEGIS_BACKEND_URL). Each call answers null when
+ * the server does not know the route, which counts as a failure so the
+ * deletion stays queued.
+ */
+export interface AegisRemote {
+  purgeGuild(guildId: string): Promise<{ deleted: number } | null>;
+  sweepRetention(): Promise<{ results: AegisSweepResult[] } | null>;
+}
+
+/** The external AegisDB this process writes to, or null when it uses the in-process engine. */
+export function configuredAegisRemote(): AegisRemote | null {
+  return externalBackendUrl() ? getRustClient() : null;
+}
 
 export interface PurgeDeps {
   model(name: string): GuildModel;
   aegis(): AegisEngineLike | null;
+  /** Used when there is no in-process engine. Leave out for no external AegisDB. */
+  aegisRemote?(): AegisRemote | null;
   memory: Record<MemoryStoreName, (guildId: string) => number | Promise<number>>;
   cancelTask(id: string): boolean;
   cancelGiveaway(messageId: string): boolean;
@@ -58,6 +75,7 @@ export function defaultPurgeDeps(): PurgeDeps {
   return {
     model: mongoModel,
     aegis: getAegisDbEngine,
+    aegisRemote: configuredAegisRemote,
     cancelTask,
     cancelGiveaway: cancelGiveawayTimer,
     memory: {
@@ -76,34 +94,44 @@ export function defaultPurgeDeps(): PurgeDeps {
 
 const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err)).slice(0, 300);
 
-async function cancelTimers(store: MongoGuildStore, model: GuildModel, guildId: string, deps: PurgeDeps): Promise<void> {
+async function cancelTimers(store: MongoGuildStore, model: GuildModel, filter: Record<string, unknown>, deps: PurgeDeps): Promise<void> {
   if (store.timers === "scheduler") {
-    for (const id of await model.distinct("_id", { guildId })) deps.cancelTask(String(id));
+    for (const id of await model.distinct("_id", filter)) deps.cancelTask(String(id));
   } else if (store.timers === "giveaway") {
-    for (const id of await model.distinct("messageId", { guildId })) deps.cancelGiveaway(String(id));
+    for (const id of await model.distinct("messageId", filter)) deps.cancelGiveaway(String(id));
   }
 }
 
-async function purgeMongoStore(store: MongoGuildStore, guildId: string, deps: PurgeDeps): Promise<StoreResult> {
+async function purgeMongoStore(store: MongoGuildStore, guildId: string, deps: PurgeDeps, reason: PurgeReason = "request"): Promise<StoreResult> {
   try {
     const model = deps.model(store.model);
-    await cancelTimers(store, model, guildId, deps);
-    const res = await model.deleteMany({ guildId });
-    return { store: store.model, deleted: res.deletedCount ?? 0 };
+    const keep = reason === "request" ? store.keepOnRequest : undefined;
+    const filter = keep ? { guildId, $nor: [keep.filter] } : { guildId };
+    await cancelTimers(store, model, filter, deps);
+    const res = await model.deleteMany(filter);
+    const kept = keep ? (await model.distinct("_id", { guildId, ...keep.filter })).length : 0;
+    return { store: store.model, deleted: res.deletedCount ?? 0, ...(kept ? { skipped: `${kept} ${keep!.reason}` } : {}) };
   } catch (err) {
     return { store: store.model, deleted: 0, error: errorText(err) };
   }
 }
 
-/** Deletes every AegisDB key whose second segment is the guild ID. */
-export function purgeAegisDb(engine: AegisEngineLike, guildId: string): number {
-  let deleted = 0;
-  for (const col of AEGIS_GUILD_COLLECTIONS) {
-    for (const [key] of engine.prefixScan(col, "")) {
-      if (key.split(":")[1] === guildId && engine.delete(col, key)) deleted++;
-    }
+/**
+ * AegisDB: the in-process engine when this process runs one, otherwise the
+ * external server. Skipped only when there is neither.
+ */
+async function purgeAegisStore(guildId: string, deps: PurgeDeps): Promise<StoreResult> {
+  try {
+    const engine = deps.aegis();
+    if (engine) return { store: "aegisdb", deleted: purgeAegisGuild(engine, guildId) };
+    const remote = deps.aegisRemote?.() ?? null;
+    if (!remote) return { store: "aegisdb", deleted: 0, skipped: "not running in this process" };
+    const res = await remote.purgeGuild(guildId);
+    if (!res) return { store: "aegisdb", deleted: 0, error: "the external AegisDB does not support server deletion; update it" };
+    return { store: "aegisdb", deleted: Number(res.deleted) || 0 };
+  } catch (err) {
+    return { store: "aegisdb", deleted: 0, error: errorText(err) };
   }
-  return deleted;
 }
 
 async function runMemory(when: "before" | "after", guildId: string, deps: PurgeDeps): Promise<StoreResult[]> {
@@ -129,15 +157,10 @@ export async function purgeGuildData(guildId: string, reason: PurgeReason, deps:
       stores.push({ store: store.model, deleted: 0, skipped: "kept when Aegis leaves; deleted on request" });
       continue;
     }
-    stores.push(await purgeMongoStore(store, guildId, deps));
+    stores.push(await purgeMongoStore(store, guildId, deps, reason));
   }
 
-  try {
-    const engine = deps.aegis();
-    stores.push(engine ? { store: "aegisdb", deleted: purgeAegisDb(engine, guildId) } : { store: "aegisdb", deleted: 0, skipped: "not running in this process" });
-  } catch (err) {
-    stores.push({ store: "aegisdb", deleted: 0, error: errorText(err) });
-  }
+  stores.push(await purgeAegisStore(guildId, deps));
 
   stores.push(...await runMemory("after", guildId, deps));
 

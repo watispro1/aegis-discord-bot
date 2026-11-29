@@ -5,8 +5,8 @@ import { DISCORD_BILLING_HTML, DISCORD_PAID_SERVICES_TERMS_URL, billingStatusHtm
 /* Legal */
 
 /** Shown on /terms and /privacy. Change both pages together. */
-export const LEGAL_LAST_UPDATED = "November 28, 2026";
-const LEGAL_LAST_UPDATED_ISO = "2026-11-28";
+export const LEGAL_LAST_UPDATED = "November 29, 2026";
+const LEGAL_LAST_UPDATED_ISO = "2026-11-29";
 
 /** How to reach the maintainer, built only from what is actually configured. */
 function contactLine(cfg: SiteConfig, topic: string): string {
@@ -82,7 +82,7 @@ export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null =
     lead: "The rules for using Aegis, its dashboard and this website, in plain words.",
     path: "/terms",
     metaTitle: "Terms of Service | Aegis",
-    description: "The terms for using the Aegis Discord bot, its web dashboard and the aegisdeno.fly.dev website.",
+    description: "The terms for using the Aegis Discord bot, its web dashboard and the aegis-d7af.fadehost.app website.",
     glance: [
       "Every Aegis feature is free. Aegis Premium is an optional subscription for a server that only raises a few limits and adds a badge; nothing free is locked behind it.",
       `${billingStatusHtml(onSale)} See <a href="#premium">Aegis Premium and payments</a>.`,
@@ -164,7 +164,7 @@ export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null =
       {
         id: "third-parties",
         title: "Services Aegis relies on",
-        html: `<p>Aegis runs on Discord and depends on other providers to host it and store its data, such as Fly.io and a MongoDB database host, and on Discord to process and bill Aegis Premium (and Stripe for subscriptions bought earlier on the website). Your use of Discord is covered by Discord's own terms. We are not responsible for the availability or practices of those services. The <a href="/privacy#sharing">Privacy Policy</a> lists what each one receives.</p>`,
+        html: `<p>Aegis runs on Discord and depends on other providers to host it and store its data, such as FadeHost and a MongoDB database host, and on Discord to process and bill Aegis Premium (and Stripe for subscriptions bought earlier on the website). Your use of Discord is covered by Discord's own terms. We are not responsible for the availability or practices of those services. The <a href="/privacy#sharing">Privacy Policy</a> lists what each one receives.</p>`,
       },
       {
         id: "disclaimer",
@@ -268,7 +268,7 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
           ${row("Join and leave counts", "Per server and UTC day: how many members joined and left. No user IDs. Used for the dashboard's analytics.", "Deleted automatically after 120 days.")}
           ${row("Dashboard sessions", "Your Discord user ID, username, display name, the Discord access token for this login, and your server list with your permissions in each, and when the session was last used. Only a hash of the session ID is stored.", "7 days after login, after 48 hours unused, or when you log out (Sign out everywhere ends all of them).")}
           ${row("Dashboard activity", "Server ID, your user ID and username, what you changed, and when. Shown on the server's Activity page and in the Recent activity card on the overview.", "Deleted automatically after 180 days.")}
-          ${row("Aegis Premium (only if someone buys it)", "The server ID, the buyer's Discord user ID, Stripe's subscription ID and customer ID (or, for a Discord in-app subscription, Discord's entitlement ID), the subscription status (active, past due, paused or canceled), the end of the current billing period, any scheduled cancellation date, and when Stripe last updated it. Also the IDs of Stripe events already handled, so none is applied twice. No card details or banking credentials are stored by Aegis.", "Subscription records: until deletion is requested (kept after cancellation so a resubscribe or dispute can be matched). Handled event IDs: deleted automatically after 30 days.")}
+          ${row("Aegis Premium (only if someone buys it)", "The server ID, the buyer's Discord user ID, Stripe's subscription ID and customer ID (or, for a Discord in-app subscription, Discord's entitlement ID), the subscription status (active, past due, paused or canceled), the end of the current billing period, any scheduled cancellation date, and when Stripe last updated it. Also the IDs of Stripe events already handled, so none is applied twice. No card details or banking credentials are stored by Aegis.", "Subscription records: until deletion is requested (kept after cancellation so a resubscribe or dispute can be matched). A running subscription's record is kept until the subscription ends, because Discord or Stripe would write it back; delete again after that. Handled event IDs: deleted automatically after 30 days.")}
           ${row("Other server records", "The week each staff digest was posted (so it is not posted twice), whether the one-time welcome message was sent, and, once Aegis is removed or the owner asks for deletion, when the deletion is due and who asked for it.", "Digest weeks: 400 days. Welcome flag: 30 days. Deletion record: until the deletion is done.")}
           ${row("Dashboard rate limits", "A SHA-256 hash of your IP address and a request count for a one-minute window. The address itself is not stored.", "Deleted about a minute after the window ends.")}
         </tbody>
@@ -320,7 +320,7 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
         title: "Who receives data",
         html: `<ul>
         <li><strong>Discord</strong>, which Aegis runs on. Everything Aegis does in a server goes through Discord and is covered by <a href="https://discord.com/privacy" rel="noopener noreferrer">Discord's Privacy Policy</a>.</li>
-        <li><strong>Fly.io</strong>, which hosts the bot and this website. The app's primary region is Dallas, United States.</li>
+        <li><strong>FadeHost</strong>, which hosts the bot and this website. The app runs in one of FadeHost's regions (United States, Canada, France or Singapore), and the website's address is served through Cloudflare's proxy.</li>
         <li><strong>Our MongoDB database host</strong>, which stores the records listed above.</li>
         <li><strong>Discord</strong> also sells and bills Aegis Premium, which is available only as a Discord in-app subscription. Discord tells Aegis only which server and user the subscription (entitlement) belongs to and whether it is active; the purchase is covered by Discord's <a href="${DISCORD_PAID_SERVICES_TERMS_URL}" rel="noopener noreferrer">Paid Services Terms</a> and Privacy Policy.</li>
         <li><strong>Top.gg</strong>, which receives only Aegis's total server count, when that integration is turned on.</li>
