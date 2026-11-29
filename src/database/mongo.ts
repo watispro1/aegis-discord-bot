@@ -393,6 +393,6 @@ const LegacyPluginSettingsSchema = new mongoose.Schema({
 }, { collection: "pluginconfigs", autoIndex: false, autoCreate: false });
 export const LegacyPluginSettingsModel = mongoose.model("LegacyPluginSettings", LegacyPluginSettingsSchema);
 
-// extraModels.ts (starboard, watchlist, appeals, automod, activity) and dashboardModels.ts, re-exported for existing imports.
+// extraModels.ts and dashboardModels.ts, re-exported; as imports they load first, registering querySafety.ts before the models above.
 export * from "./extraModels";
 export * from "./dashboardModels";

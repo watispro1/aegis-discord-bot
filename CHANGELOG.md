@@ -62,6 +62,8 @@ Released alongside dashboard 2.1.0; the details are in
   `package.json`, `src/version.ts`, the README and the two changelogs
   disagree. CI runs the version check, lint, typecheck, unit tests with
   coverage, build and web smoke test.
+- Dependabot checks npm packages and GitHub Actions weekly, and CI fails on a
+  high or critical advisory in a production dependency (`npm audit`).
 
 ### Changed
 - Premium is sold only through Discord. Web checkout is hard-disabled in code
@@ -113,6 +115,9 @@ Released alongside dashboard 2.1.0; the details are in
   polish pass.
 - Mongoose updates use `returnDocument` instead of the deprecated `new`
   option.
+- Scheduled tasks are claimed with a short lease before they fire, so two bot
+  processes overlapping during a deploy cannot send a reminder or lift a ban
+  twice. With `RATE_LIMIT_STORE=mongo` the public `/api` limit is shared too.
 
 ### Fixed
 - AegisDB mirror: a write never overtakes an earlier write for the same key
@@ -160,6 +165,7 @@ Released alongside dashboard 2.1.0; the details are in
   the cargo steps in CI.
 - 19 CSS classes nothing rendered, with a test that fails when the stylesheet
   defines a class no source file uses.
+- The deprecated `/trustscore` alias. Use `/trust user`.
 
 ### Security
 - Dashboard: state-changing requests are rejected when `Sec-Fetch-Site` says
@@ -170,6 +176,10 @@ Released alongside dashboard 2.1.0; the details are in
   scripts, frames or the payment feature; only the billing portal stays
   reachable.
 - `/health` exposes only mirror queue counts, never job names or error text.
+- Input validation: every database query passes a check that refuses
+  `$where`, `$function`, `$accumulator` and prototype keys; settings imports
+  are limited in depth, string length and list size; every free-text command
+  option and modal field has a maximum length. The audit is in `SECURITY.md`.
 - Dashboard: a session unused for 48 hours now signs out, and the account
   menu has Sign out everywhere, which ends every dashboard session for your
   Discord account.

@@ -1,5 +1,6 @@
 /** Web dashboard collections: sessions, rate-limit buckets and the audit log. Split out of mongo.ts. */
 import mongoose from "mongoose";
+import "./querySafety";
 
 // Web dashboard sessions
 

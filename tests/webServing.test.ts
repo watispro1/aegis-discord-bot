@@ -234,7 +234,10 @@ test("rate limits: memory by default, Mongo only with RATE_LIMIT_STORE=mongo", a
   const docs = readFileSync(join(__dirname, "..", "DEPLOYMENT.md"), "utf8");
   assert.match(docs, /RATE_LIMIT_STORE=mongo/);
   const serverSrc = readFileSync(join(__dirname, "..", "src", "web", "server.ts"), "utf8");
-  assert.match(serverSrc, /rateLimits: rateLimitStoreFromEnv\(\)/);
+  // One store from the environment, used by the dashboard and (when shared) the /api limit.
+  assert.match(serverSrc, /const rateLimits = rateLimitStoreFromEnv\(\)/);
+  assert.match(serverSrc, /^\s+rateLimits,$/m);
+  assert.match(serverSrc, /sharedApiRateLimit\(rateLimits\)/);
 });
 
 test("cachedBotView: guild summary and lookups are reused, and invalidate(guildId) drops them", async () => {

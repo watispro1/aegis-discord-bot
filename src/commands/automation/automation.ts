@@ -74,7 +74,7 @@ export const command: Command = {
       sub
         .setName("cancel")
         .setDescription("Cancel a reminder or scheduled message.")
-        .addStringOption(opt => opt.setName("id").setDescription("Task ID; start typing to pick one of your tasks").setRequired(true).setAutocomplete(true))
+        .addStringOption(opt => opt.setName("id").setMaxLength(100).setDescription("Task ID; start typing to pick one of your tasks").setRequired(true).setAutocomplete(true))
     )
     .addSubcommand(sub =>
       sub

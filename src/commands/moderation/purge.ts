@@ -106,10 +106,10 @@ export const command: Command = {
       opt.setName("reason").setDescription("Reason for the purge, recorded in the mod log (suggestions as you type)").setRequired(false).setMaxLength(256).setAutocomplete(true)
     )
     .addStringOption(opt =>
-      opt.setName("before_message").setDescription("Only messages older than this one: paste a message link or ID").setRequired(false)
+      opt.setName("before_message").setMaxLength(200).setDescription("Only messages older than this one: paste a message link or ID").setRequired(false)
     )
     .addStringOption(opt =>
-      opt.setName("after_message").setDescription("Only messages newer than this one (clear everything since): message link or ID").setRequired(false)
+      opt.setName("after_message").setMaxLength(200).setDescription("Only messages newer than this one (clear everything since): message link or ID").setRequired(false)
     )
     .addBooleanOption(opt =>
       opt.setName("keep_pinned").setDescription("Protect pinned messages from being deleted (default: true)").setRequired(false)

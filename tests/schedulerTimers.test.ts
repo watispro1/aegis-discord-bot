@@ -96,11 +96,15 @@ test("restart: future tasks are re-armed, recent overdue ones fire once, stale o
 test("Node fires a timer over 2^31-1 ms almost at once, which is why the scheduler chunks", async () => {
   mock.timers.reset();
   const warn = mock.method(process, "emitWarning", () => undefined);
-  const started = Date.now();
-  const fired = await new Promise<number>(r => { setTimeout(() => r(Date.now()), MAX_TIMEOUT_MS + 1).unref(); });
-  warn.mock.restore();
-  assert.ok(fired - started < 1000, "an overflowing delay runs after ~1 ms");
-  mock.timers.enable({ apis: ["setTimeout", "Date"], now: T0 });
+  try {
+    const started = Date.now();
+    // Not unref'd: the pending timer must keep the event loop alive until it fires.
+    const fired = await new Promise<number>(r => { setTimeout(() => r(Date.now()), MAX_TIMEOUT_MS + 1); });
+    assert.ok(fired - started < 1000, "an overflowing delay runs after ~1 ms");
+  } finally {
+    warn.mock.restore();
+    mock.timers.enable({ apis: ["setTimeout", "Date"], now: T0 });
+  }
 });
 
 test("a 40-day task waits through chunked timers and fires once at its time, not early", async () => {

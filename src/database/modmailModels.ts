@@ -1,5 +1,6 @@
 /** ModMail tickets, snippets, and the weekly digest's idempotency record. */
 import mongoose from "mongoose";
+import "./querySafety";
 
 const ModmailLineSchema = new mongoose.Schema({
   authorId: { type: String, required: true },
