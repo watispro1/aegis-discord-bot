@@ -144,6 +144,8 @@ Released alongside dashboard 2.1.0; the details are in
 - Incident Mode: if the bot restarted right after pausing invites at the
   start of an incident, invites now resume when the incident ends instead of
   staying paused.
+- Incident Mode: after a restart cut a start short, the end report no
+  longer says channels the start never reached were changed by hand.
 
 ### Removed
 - Paddle billing: its configuration, API client, IP allowlist, signature
