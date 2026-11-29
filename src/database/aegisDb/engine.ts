@@ -6,7 +6,7 @@ import { DirLock } from "./dirLock";
 import type { CollectionName, WalEntry } from "./types";
 import { logger } from "../../utils/logger";
 
-const VALID_COLLECTIONS: CollectionName[] = [
+export const VALID_COLLECTIONS: readonly CollectionName[] = [
   "guild_configs",
   "cases",
   "warnings",

@@ -34,8 +34,6 @@ import {
 
 const giveawayTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-// Helpers
-
 export const fmtDuration = formatDurationLong;
 
 /** Accept a bare message ID or a pasted message link (…/channels/<guild>/<channel>/<message>). */
@@ -99,6 +97,14 @@ export function scheduleGiveawayEnd(client: Client, guildId: string, messageId: 
     }
   }, Math.min(delay, MAX_TIMEOUT_MS));
   giveawayTimers.set(messageId, handle);
+}
+
+/** Stops the end timer for one giveaway, if this process has one armed. */
+export function cancelGiveawayTimer(messageId: string): boolean {
+  const handle = giveawayTimers.get(messageId);
+  if (handle === undefined) return false;
+  clearTimeout(handle);
+  return giveawayTimers.delete(messageId);
 }
 
 /**
@@ -312,8 +318,6 @@ async function announceEnd(client: Client, doc: TransitionGiveaway, winners: str
   }
   await notifyWinners(client, giveaway, winners, "won");
 }
-
-// Shared reroll logic
 
 /**
  * Pick new winners for an ended giveaway, skipping everyone who already won it.

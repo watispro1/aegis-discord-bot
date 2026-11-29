@@ -12,6 +12,7 @@ import { getGuildConfig, updateGuildConfig } from "../../services/configuration"
 import { runConfigOverview } from "../shared/configOverview";
 import { mediaSafetySummary, normalizeMediaSafety } from "../../services/mediaSafety";
 import { memberTopRolePosition, roleAboveActor } from "../../permissions/hierarchy";
+import { runDeleteData } from "./kit/deleteData";
 import { botChannelProblem, botRoleProblem, dashboardRow, POST_EMBED_PERMISSIONS, type DashboardPage } from "./kit/setupKit";
 
 /** "✅ Enabled → #channel", or a warning when it is on without a channel. Pure. */
@@ -105,6 +106,9 @@ export const command: Command = {
             )
         )
     )
+    .addSubcommand(sub =>
+      sub.setName("delete-data").setDescription("Server owner only: delete everything Aegis stores about this server.")
+    )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
   guildOnly: true,
@@ -115,6 +119,10 @@ export const command: Command = {
     const guildId = interaction.guildId!;
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    if (sub === "delete-data") {
+      await runDeleteData(interaction);
+      return;
+    }
     try {
       const config = await getGuildConfig(guildId);
 

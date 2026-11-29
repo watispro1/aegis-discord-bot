@@ -64,6 +64,8 @@ Released alongside dashboard 2.1.0; the details are in
   coverage, build and web smoke test.
 - Dependabot checks npm packages and GitHub Actions weekly, and CI fails on a
   high or critical advisory in a production dependency (`npm audit`).
+- `/config delete-data`: the server owner deletes everything Aegis stores
+  about the server, after a confirmation.
 
 ### Changed
 - Premium is sold only through Discord. Web checkout is hard-disabled in code
@@ -118,6 +120,15 @@ Released alongside dashboard 2.1.0; the details are in
 - Scheduled tasks are claimed with a short lease before they fire, so two bot
   processes overlapping during a deploy cannot send a reminder or lift a ban
   twice. With `RATE_LIMIT_STORE=mongo` the public `/api` limit is shared too.
+- When Aegis is removed from a server, all of that server's records are
+  deleted 14 days later unless it is added back; Premium records are kept
+  until deletion is requested. Removals while the bot was offline are caught
+  at startup.
+- One registry lists every store with per-server data; a test fails when a
+  model with a `guildId` is missing from it.
+- Privacy and Terms (updated 2026-11-28) describe deletion on removal and
+  `/config delete-data`, and mention the AegisDB copy of settings, cases and
+  warnings.
 
 ### Fixed
 - AegisDB mirror: a write never overtakes an earlier write for the same key
@@ -183,6 +194,9 @@ Released alongside dashboard 2.1.0; the details are in
 - Dashboard: a session unused for 48 hours now signs out, and the account
   menu has Sign out everywhere, which ends every dashboard session for your
   Discord account.
+- A retention sweep every six hours enforces the privacy page's periods even
+  where a TTL index is missing, deletes expired watchlist entries, and
+  expires the AegisDB copies of cases and warnings after one year.
 
 ## [3.14.1] - 2026-11-18
 
