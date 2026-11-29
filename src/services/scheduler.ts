@@ -117,7 +117,7 @@ export async function updateTaskNextRun(guildId: string, id: string, nextExecute
   try {
     const doc = await TaskModel.findOneAndUpdate(
       { _id: id, guildId },
-      { $set: { executeAt: nextExecuteAt } },
+      { $set: { executeAt: nextExecuteAt, leaseUntil: null, leaseOwner: null } },
       { returnDocument: "after" }
     ).lean();
     if (!doc) return null;
@@ -166,7 +166,7 @@ export async function updateTaskForCreator(
   try {
     const set: Record<string, unknown> = {};
     if (patch.payload !== undefined) set.payload = patch.payload;
-    if (patch.executeAt !== undefined) set.executeAt = patch.executeAt;
+    if (patch.executeAt !== undefined) Object.assign(set, { executeAt: patch.executeAt, leaseUntil: null, leaseOwner: null });
     if (patch.intervalMs !== undefined) set.intervalMs = patch.intervalMs;
     const doc = await TaskModel.findOneAndUpdate({ _id: id, creatorId, type }, { $set: set }, { returnDocument: "after" }).lean();
     return doc ? toTask(doc) : null;

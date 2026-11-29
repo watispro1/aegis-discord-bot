@@ -1,5 +1,6 @@
 /** Starboard, Ghost Watch, ban appeals, automod hit log and member activity models. Split out of mongo.ts. */
 import mongoose from "mongoose";
+import "./querySafety";
 
 // Starboard
 

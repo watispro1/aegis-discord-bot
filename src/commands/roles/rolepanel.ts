@@ -62,7 +62,7 @@ export const command: Command = {
       sub
         .setName("delete")
         .setDescription("Delete a role panel and its message (asks to confirm).")
-        .addStringOption(opt => opt.setName("id").setDescription("Panel; start typing its title to pick it").setRequired(true).setAutocomplete(true))
+        .addStringOption(opt => opt.setName("id").setMaxLength(100).setDescription("Panel; start typing its title to pick it").setRequired(true).setAutocomplete(true))
     ),
 
   category: "roles",

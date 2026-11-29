@@ -4,6 +4,7 @@
  * counts are kept: no user IDs.
  */
 import mongoose from "mongoose";
+import "../database/querySafety";
 import { logger } from "../utils/logger";
 
 const MemberFlowSchema = new mongoose.Schema({

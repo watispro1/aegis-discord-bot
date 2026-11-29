@@ -6,6 +6,7 @@
  * server, which makes starting one concurrency-safe across processes.
  */
 import mongoose from "mongoose";
+import "../database/querySafety";
 import { randomUUID } from "node:crypto";
 import {
   INCIDENT_TIMELINE_MAX,

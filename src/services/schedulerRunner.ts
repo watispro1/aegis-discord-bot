@@ -21,6 +21,7 @@ import { formatDurationLong } from "../utils/duration";
 import { addModerationCase } from "./moderationCases";
 import { deliverPersonalReminder, performChannelUnlock, performTimedUnban } from "./scheduledActions";
 import { runDigestTask } from "./digestService";
+import { claimTaskRun } from "./taskLease";
 
 const activeTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -34,6 +35,15 @@ const retryCount = new Map<string, number>();
 async function executeTask(client: Client, task: ScheduledTask): Promise<void> {
   const taskId = task.id!;
   let shouldRetry = false;
+  // Another bot process may hold the same task: only the one that claims this run fires it.
+  const claim = await claimTaskRun(task);
+  if (claim.kind !== "claimed") {
+    activeTimers.delete(taskId);
+    if (claim.kind === "taken") {
+      activeTimers.set(taskId, setTimeout(() => void executeTask(client, task), Math.max(1_000, claim.until.getTime() - Date.now() + 1_000)));
+    }
+    return;
+  }
 
   try {
     if (task.type === "staff_digest") {

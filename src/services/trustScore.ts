@@ -1,5 +1,5 @@
 /**
- * Pure trust-score maths used by /trustscore. The command fetches active
+ * Pure trust-score maths used by /trust user. The command fetches active
  * warning and infraction counts plus message activity, then hands everything
  * to calculateTrustProfile().
  */
@@ -144,7 +144,7 @@ export function calculateTrustProfile({
 
 /**
  * Plain-language reasons behind a score, biggest effect first. Used for the
- * "Why" field on /trustscore.
+ * "Why" field on /trust user.
  */
 export function explainTrust(p: TrustProfile): string[] {
   const b = p.breakdown;
