@@ -29,7 +29,7 @@ The main admin commands:
 - `/massban`: Ban up to 50 user IDs at once (Ban Members). Same hierarchy rules as `/ban`, confirmation, re-check before acting, one case per ban, one mod-log entry. No DMs or appeal codes. 30-second cooldown per moderator.
 - `/purge`: Filtered bulk message deletion with preview prompt, audit reason logging, and progress bar.
 - `/incident start|end|status|auto`: Incident Mode for raids (slowmode, lockdown, join gate, paused invites), restored exactly when it ends.
-- `/trust user|config`: the explainable Trust Score and its server settings (preset, low-trust threshold, low-trust role, link filter and Incident gate). `/trustscore` is a deprecated alias of `/trust user`.
+- `/trust user|config`: the explainable Trust Score and its server settings (preset, low-trust threshold, low-trust role, link filter and Incident gate).
 - `/modmail setup`, `/digest setup`: ModMail via DMs and the weekly staff digest.
 - `/developer`: Restricted bot-owner diagnostics for live heap memory, cached guilds, and loaded commands.
 - `/sync`: Live slash command re-registration without process restarts.

@@ -88,7 +88,7 @@ export function renderDocs(cfg: SiteConfig): string {
 /automod caps limit percent:70`)}
 
       ${docHeading("trustscore", "Trust score")}
-      <p><code>/trust user user:@member</code> returns a score from 0 to 100 and shows how it was reached; only you see the reply. <code>/trustscore</code> still works as a deprecated alias with the same reply (it also takes <code>ephemeral:false</code>). The table below describes the original v1 factors; <code>/trust user</code> lists the exact factors and points for each member.</p>
+      <p><code>/trust user user:@member</code> returns a score from 0 to 100 and shows how it was reached; only you see the reply. The table below describes the original v1 factors; <code>/trust user</code> lists the exact factors and points for each member.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Part</th><th>Points</th><th>How</th></tr></thead>
