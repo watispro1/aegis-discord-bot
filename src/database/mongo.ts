@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import "./querySafety";
 import { logger } from "../utils/logger";
 
 export async function connectDatabase(): Promise<void> {
@@ -25,7 +24,6 @@ export async function closeDatabase(): Promise<void> {
   logger.info("Closed MongoDB connection.");
 }
 
-// Schemas & Models
 const GuildConfigSchema = new mongoose.Schema({
   guildId: { type: String, required: true, unique: true },
   prefix: { type: String, default: "!", maxlength: 16 },
@@ -395,6 +393,6 @@ const LegacyPluginSettingsSchema = new mongoose.Schema({
 }, { collection: "pluginconfigs", autoIndex: false, autoCreate: false });
 export const LegacyPluginSettingsModel = mongoose.model("LegacyPluginSettings", LegacyPluginSettingsSchema);
 
-// extraModels.ts (starboard, watchlist, appeals, automod, activity) and dashboardModels.ts, re-exported for existing imports.
+// extraModels.ts and dashboardModels.ts, re-exported; as imports they load first, registering querySafety.ts before the models above.
 export * from "./extraModels";
 export * from "./dashboardModels";
