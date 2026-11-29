@@ -6,8 +6,7 @@ import { FEATURE_CATEGORIES, HEADLINE } from "./featuresData";
 import { icon, iconSprite, type IconId } from "./icons";
 import { botShowcase } from "./botReplies";
 import { REPO_URL } from "../layout";
-import { audienceSplit, differentiators, whatsNewStrip } from "./homeSections";
-import { type SiteConfig, type Stats, cmdBlock, endNote, escapeHtml, faqBlock, fmtNum, fmtUptime, jsonLd, page, safeUrl, slashInput, statStrip, statusWord } from "./shared";
+import { type SiteConfig, type Stats, cmdBlock, endNote, escapeHtml, faqBlock, fmtNum, fmtUptime, jsonLd, page, safeUrl, slashInput, statusWord } from "./shared";
 
 /* Home */
 
@@ -26,39 +25,28 @@ export const HOME_FEATURE_LINKS: Record<string, { anchor: string; icon: IconId }
   automation: { anchor: "automation", icon: "clock" },
 };
 
-function fmtDate(iso: string): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(d.getTime())
-    ? iso
-    : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+/** First "In short" bullet of the newest release, as plain text, for the hero's "New" line. */
+function newestLine(): { id: string; version: string; text: string } | null {
+  const r = getReleases().find(x => x.date);
+  if (!r) return null;
+  const first = r.summary[0] ?? r.notes[0] ?? "";
+  const text = first.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+  return { id: r.id, version: r.version, text };
 }
 
 export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): string {
   const st = statusWord(stats.ping, online);
   const cs = catalogStats();
-  const latest = getReleases()[0];
-
-  const highlights = HEADLINE.map(h => `<li class="home-highlight">
-        <a href="/features${escapeHtml(h.href)}">
-          ${icon(h.icon, "f-icon lg")}
-          <strong>${escapeHtml(h.title)}</strong>
-          <span><b>${escapeHtml(h.outcome)}</b> ${escapeHtml(h.text)}</span>
-        </a>
-      </li>`).join("\n      ");
+  const latest = newestLine();
 
   const featureCards = features.map(f => {
     const link = HOME_FEATURE_LINKS[f.id] ?? { anchor: "", icon: "shield" as IconId };
     const href = link.anchor ? `/features#${link.anchor}` : "/features";
     const docs = `/docs#${f.docs ?? f.id}`;
     return `<li class="home-feature">
-        <div class="home-feature-head">${icon(link.icon)}<h3><a href="${docs}">${escapeHtml(f.title)}</a></h3></div>
-        <p><strong>${escapeHtml(f.outcome)}</strong> ${escapeHtml(f.short)}</p>
-        <div class="home-feature-start">
-          <span class="faint">Start with</span>
-          <code>${escapeHtml(f.start)}</code>
-          <button class="copy-btn sm-copy" type="button" data-js-only data-copy="${escapeHtml(f.start)}" aria-label="Copy ${escapeHtml(f.start)}">Copy</button>
-        </div>
-        <p class="home-feature-links"><a href="${docs}">Docs<span class="visually-hidden"> for ${escapeHtml(f.title)}</span></a> <span aria-hidden="true">·</span> <a href="${href}">Features<span class="visually-hidden">: ${escapeHtml(f.title)}</span></a></p>
+        <div class="home-feature-head">${icon(link.icon)}<h3><a href="${href}">${escapeHtml(f.title)}</a></h3></div>
+        <p><strong>${escapeHtml(f.outcome)}</strong></p>
+        <p class="home-feature-start"><span class="faint">Try</span> <code>${escapeHtml(f.start)}</code> <a class="faint" href="${docs}">How it works<span class="visually-hidden">: ${escapeHtml(f.title)}</span></a></p>
       </li>`;
   }).join("\n      ");
 
@@ -71,15 +59,6 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
         </div>
       </li>`).join("\n      ");
 
-  const strip = statStrip([
-    { label: "Servers", value: `<span data-live="guilds">${fmtNum(stats.guilds)}</span>`, note: "using Aegis now" },
-    { label: "Commands", value: `<a href="/commands">${cs.commands}</a>`, note: `in ${cs.categories} categories` },
-    { label: "Subcommands", value: `${fmtNum(cs.subcommands)}`, note: `${fmtNum(cs.options)} options` },
-    latest && latest.date
-      ? { label: "Latest release", value: `<a href="/changelog#${escapeHtml(latest.id)}">v${escapeHtml(latest.version)}</a>`, note: `<time datetime="${escapeHtml(latest.date)}">${escapeHtml(fmtDate(latest.date))}</time>` }
-      : { label: "Version", value: `v${escapeHtml(cfg.version)}` },
-  ], "Aegis in numbers");
-
   const healthy = st.cls === "ok";
   const body = `${iconSprite()}
 <div class="wrap">
@@ -89,24 +68,24 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
         <span class="dot${healthy ? "" : " danger"}" data-status-dot aria-hidden="true"></span>
         <span data-status-state>${escapeHtml(st.label)}</span>
         <span class="live-pill-sep" aria-hidden="true">·</span>
-        <span>gateway <span data-live="ping" data-suffix=" ms">${fmtNum(stats.ping)} ms</span></span>
+        <span>in <span data-live="guilds">${fmtNum(stats.guilds)}</span> servers</span>
         <span class="live-pill-sep" aria-hidden="true">·</span>
         <span>up <span data-uptime-from="${Math.max(0, Math.floor(stats.uptime))}">${escapeHtml(fmtUptime(stats.uptime))}</span></span>
       </a>
-      <p class="eyebrow">Moderation that keeps up with your community</p>
-      <h1 id="hero-title">Moderation for Discord that shows its work.</h1>
-      <p class="lead">Aegis handles warnings, timeouts, bans and the case log behind them, plus automod, raid response, ban appeals, tickets, verification and logging. You run it with slash commands in your server, and server managers can review cases and change settings in the <a href="/dashboard">web dashboard</a>.</p>
+      <p class="eyebrow">Free Discord moderation bot</p>
+      <h1 id="hero-title">Keep your Discord server safe and friendly.</h1>
+      <p class="lead">Aegis helps your mods warn, mute and ban rule-breakers, stops spam on its own, and keeps a record of everything. You set it up with slash commands, or in the web dashboard.</p>
       <div class="btn-row">
         <a class="btn" href="${safeUrl(cfg.inviteUrl)}">Add to Discord</a>
-        <a class="btn ghost" href="/dashboard">Open the dashboard</a>
-        <a class="btn ghost" href="/commands">Browse ${cs.commands} commands</a>
+        <a class="btn ghost" href="/dashboard">Open dashboard</a>
       </div>
+      <p class="home-sub"><a href="/commands">See all ${cs.commands} commands</a> <span aria-hidden="true">·</span> <a href="/docs#quickstart">Setup guide</a></p>
       <ul class="home-assurances" aria-label="Good to know">
-        <li>${icon("check", "f-icon sm")}No Administrator permission</li>
         <li>${icon("check", "f-icon sm")}Free, nothing locked</li>
-        <li>${icon("check", "f-icon sm")}Records expire after a year</li>
-        <li>${icon("check", "f-icon sm")}Web dashboard included</li>
+        <li>${icon("check", "f-icon sm")}No Administrator permission</li>
+        <li>${icon("check", "f-icon sm")}Records deleted after a year</li>
       </ul>
+      ${latest ? `<p class="home-new"><span class="home-new-tag">New in ${escapeHtml(latest.version)}</span> ${escapeHtml(latest.text)} <a href="/changelog#${escapeHtml(latest.id)}">What's new</a></p>` : ""}
     </div>
 
     <div class="hero-aside">
@@ -132,39 +111,16 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
         </div>
         ${slashInput("trust user", [["user", "@quickcash99"]])}
       </div>
-      <p class="hero-caption">Simplified example. The names are made up; the fields match the real reply.</p>
+      <p class="hero-caption">Example reply. The names are made up.</p>
     </div>
   </section>
-
-  ${strip}
-  ${whatsNewStrip()}
 </div>
-
-${differentiators()}
-
-<div class="section"><div class="wrap">
-  ${botShowcase({ id: "proof", title: "See what it actually says", lead: "Two real replies, recreated: a Trust Score with every point explained, and Incident Mode switched on during a raid. The names are made up." })}
-</div></div>
-
-${audienceSplit()}
-
-<section class="section" aria-labelledby="highlights-title">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="highlights-title">Built for the bad days</h2>
-      <p>The parts that matter most when a server is under pressure.</p>
-    </div>
-    <ul class="home-highlights">
-      ${highlights}
-    </ul>
-  </div>
-</section>
 
 <section class="section" aria-labelledby="what-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="what-title">Everything it does</h2>
-      <p>Each card links to its section in the <a href="/docs">docs</a> and on the <a href="/features">features page</a>. The command is where you would start.</p>
+      <h2 id="what-title">What Aegis does</h2>
+      <p>Pick the parts you need. Everything is free. <a href="/features">See every feature</a>.</p>
     </div>
     <ul class="home-features">
       ${featureCards}
@@ -173,38 +129,27 @@ ${audienceSplit()}
 </section>
 
 <section class="section" aria-labelledby="setup-title">
-  <div class="wrap two-col home-setup">
-    <div>
-      <div class="section-head">
-        <h2 id="setup-title">Set up in about five minutes</h2>
-        <p>The <a href="/docs#quickstart">quickstart</a> has the longer version. What's coming next is on the <a href="/roadmap">roadmap</a>.</p>
-      </div>
-      <ol class="home-steps">
+  <div class="wrap home-setup">
+    <div class="section-head">
+      <h2 id="setup-title">Set it up in five minutes</h2>
+      <p>Four steps. The <a href="/docs#quickstart">setup guide</a> has more detail.</p>
+    </div>
+    <ol class="home-steps">
       ${steps}
-      </ol>
-    </div>
-    <div>
-      <div class="section-head">
-        <h2 id="know-title">Good to know</h2>
-        <p>The reasoning behind each of these is on <a href="/why">Why Aegis</a>.</p>
-      </div>
-      <ul class="notes home-notes" aria-labelledby="know-title">
-        <li><strong>No Administrator.</strong> The invite asks only for the permissions its commands use. You can read the <a href="/docs#permissions">full list</a> before inviting.</li>
-        <li><strong>Role order matters.</strong> Discord will not let a bot act on someone whose top role is above its own. Drag the Aegis role above the roles it should moderate.</li>
-        <li><strong>Records expire.</strong> Warnings, cases and staff notes are deleted after a year.</li>
-        <li><strong>Per-server data.</strong> Nothing is shared between servers. See the <a href="/privacy">privacy policy</a>.</li>
-        <li><strong>Free.</strong> No locked features; optional <a href="/premium">Premium</a> only raises a few limits.</li>
-        <li><strong>Open to read.</strong> Every command on the <a href="/commands">commands page</a> is generated from the bot's own definitions.</li>
-      </ul>
-    </div>
+    </ol>
+    <p class="home-tip"><strong>Tip:</strong> Aegis can only act on members whose top role is below its own. In Server Settings, drag the Aegis role above the roles it should moderate.</p>
   </div>
 </section>
 
+<div class="section"><div class="wrap">
+  ${botShowcase({ id: "proof", title: "See what it looks like", lead: "Two real replies, recreated with made-up names: a Trust Score that explains itself, and Incident Mode during a raid." })}
+</div></div>
 
 <section class="section" aria-labelledby="faq-title">
   <div class="wrap">
     <div class="section-head">
       <h2 id="faq-title">Questions</h2>
+      <p>More answers in the <a href="/docs">guides</a>, or ask in the support server. Curious why it works this way? Read <a href="/why">Why Aegis</a>.</p>
     </div>
     ${faqBlock(faqs)}
     ${endNote(cfg, `By adding Aegis you accept the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.`)}
@@ -212,9 +157,9 @@ ${audienceSplit()}
 </section>`;
 
   return page(cfg, {
-    title: "Aegis: a Discord moderation bot",
+    title: "Aegis: a free Discord moderation bot",
     description:
-      "Aegis is a Discord moderation bot: warnings, timeouts, bans and case logs, plus automod, ban appeals, tickets, verification and logging. Configured with slash commands.",
+      "Aegis is a free Discord bot that helps you warn, mute and ban rule-breakers, stop spam automatically and keep a record of everything.",
     path: "/",
     body,
     headExtra: jsonLd({

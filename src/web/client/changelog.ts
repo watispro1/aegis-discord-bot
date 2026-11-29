@@ -12,7 +12,7 @@ export const jsChangelog = String.raw`  /* ── Changelog ──────�
     var clReleases = Array.prototype.slice.call(clRoot.querySelectorAll('.release')).map(function (el) {
       var body = el.querySelector('.release-body');
       var head = el.querySelector('.release-head');
-      var notes = Array.prototype.slice.call(el.querySelectorAll('.release-summary')).map(function (p) { return p.textContent; }).join(' ');
+      var notes = Array.prototype.slice.call(el.querySelectorAll('.release-summary, .release-short li')).map(function (p) { return p.textContent; }).join(' ');
       return {
         el: el,
         body: body,

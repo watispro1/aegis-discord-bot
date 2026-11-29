@@ -11,6 +11,15 @@ separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 
 ## [3.15.0] - 2026-11-20
 
+### In short
+
+- Aegis Premium ($5 a month) will be sold only inside Discord. Until it is set up there, it shows "Coming soon on Discord".
+- The bot starts up, shuts down and restarts its timers more safely, so unbans and reminders are not missed after a restart.
+- Votes on polls and suggestions, giveaway entries and role panel buttons are more reliable when lots of people click at once.
+- Scheduled posts and server logs can go to announcement channels and threads.
+- The website loads faster, and all five themes have clearer colours and focus outlines.
+- Paddle and the website Subscribe button are gone. No new bot permissions and no command re-deploy needed.
+
 Premium billing moves from Paddle to Stripe and then to Discord: Aegis
 Premium ($5 a month) is sold only as a Discord native in-app subscription,
 and web checkout is turned off. Premium stays not for sale ("Coming soon on
@@ -157,6 +166,13 @@ Released alongside dashboard 2.1.0; the details are in
 
 ## [3.14.1] - 2026-11-18
 
+### In short
+
+- The dashboard got a full redesign with its own sidebar and top bar.
+- The Glass theme is out of beta.
+- New Aurora theme (beta): a bright, light look.
+- The theme button shows only the icon for the theme you picked.
+
 Website and dashboard release: the redesigned dashboard 2.0.0, the Glass
 theme out of beta and a new Aurora theme in beta. No bot command changes, so
 no re-deploy of commands is needed. No migration, permissions or environment
@@ -181,6 +197,15 @@ variables. Released alongside dashboard 2.0.0; the details are in
   theme's icon (every theme except Light was affected).
 
 ## [3.14.0] - 2026-11-14
+
+### In short
+
+- Lots of commands got easier: autocomplete for /unban, paged lists instead of cut-off text, and clearer errors.
+- Aegis asks before risky actions like removing a shop item or closing a ticket.
+- New /suggest list, plus jump buttons after you post with /announce, /embed, /giveaway or /poll.
+- /help has back, next and Home buttons.
+- Many bug fixes: /ban, /kick, /warn, /daily, /ticket setup, /automod and more.
+- /automod no longer posts blocked words in public.
 
 Command upgrades across moderation, general and community, economy, and
 config, automod and server setup, with the bug fixes found along the way.
@@ -278,6 +303,13 @@ dashboard 1.9.0.
 
 ## [3.13.0] - 2026-11-14
 
+### In short
+
+- A Trust Score bar (ten coloured squares) in /trust user and /userinfo.
+- Aegis is now proprietary: the code can be read but not reused.
+- Updated Terms of Service and Privacy Policy, including how long reminders and activity data are kept.
+- Setup docs now ask for Node.js 22.
+
 Trust Score bar, licence change and updated Terms and Privacy. **From this
 version Aegis is proprietary: the licence changed from MIT to "all rights
 reserved".** The source stays public so it can be read and reviewed, but
@@ -318,6 +350,12 @@ dashboard 1.8.0.
 
 ## [3.12.1] - 2026-11-14
 
+### In short
+
+- The Support server button now points to the new invite: discord.gg/HwTbCYC4PM.
+- Self-hosters can still set their own support link.
+- Nothing else changed in this release.
+
 Support server link update. The bot's Support server buttons (`/help` and the
 welcome message) now open the new invite when `SUPPORT_SERVER_URL` is not set.
 No command changes, so no re-registration is needed. No migration, new
@@ -328,6 +366,15 @@ permissions or environment variables.
   configured `SUPPORT_SERVER_URL` still takes precedence.
 
 ## [3.12.0] - 2026-11-12
+
+### In short
+
+- New "Remind Me About This": right-click any message to get a reminder later.
+- Slowmode can turn itself off after a set time.
+- /purge can target invites, attachments, mentions or stickers, and small purges happen right away.
+- Economy lists (/leaderboard, /transactions) have page buttons.
+- /remindme understands times like "1d 12h" or "2 weeks".
+- When the role order blocks an action, Aegis names both roles so you know what to fix.
 
 Moderation, utility and economy commands overhaul: quick purges, a Remind Me
 About This context menu, timed slowmode, richer `/roleinfo` and `/serverinfo`,
@@ -379,6 +426,14 @@ new permissions or environment variables.
 
 ## [3.11.0] - 2026-11-12
 
+### In short
+
+- When something fails, you get a short error ID to share with support.
+- Right-click a member for User Info and Avatar, or a message to Report it to staff.
+- Friendlier messages for missing permissions and role order problems.
+- Cooldowns show exactly when you can use a command again.
+- /userinfo was rebuilt and has a private option.
+
 Command improvements and quality of life: error IDs on failures, plain-word
 explanations for Discord refusals, reworked `/userinfo` and `/avatar`, and
 right-click (Apps) commands. Upgrade notes: three new context menus (User
@@ -422,6 +477,14 @@ migration, new permissions or environment variables.
   cooldown, "None", or the 1.5s default.
 
 ## [3.10.0] - 2026-11-11
+
+### In short
+
+- Economy: work levels, daily bank interest and a dice game.
+- /rob is new and off by default. Only wallet money can be stolen.
+- Shop items you can /use, like a rob shield.
+- /transactions shows your recent money history.
+- Fixes that stop people from cheating the economy.
 
 Economy expansion and exploit hardening: work levels, daily bank interest,
 optional robbing, shop effect items, dice, personal transaction history and
@@ -474,6 +537,14 @@ Robbing stays off until a manager turns it on.
   refused before any coins move.
 
 ## [3.9.0] - 2026-11-11
+
+### In short
+
+- /massban bans up to 50 users at once.
+- The join log warns about likely alt or throwaway accounts.
+- /case user has filters and page buttons.
+- Automod no longer stacks punishments when someone spams a burst of messages.
+- The website changelog got a new timeline look.
 
 Moderation reliability and quality-of-life. Upgrade notes: one new slash
 command (`/massban`) and new options on `/case user`, so commands are
@@ -532,6 +603,13 @@ No new permissions or environment variables.
 
 ## [3.8.0] - 2026-11-05
 
+### In short
+
+- Economy: a bank, /weekly rewards, /crime and optional gambling.
+- Shop items can give a role for a set number of hours.
+- Media that Discord flags as explicit or gory is hidden automatically (on by default).
+- /pay has limits to stop abuse, like needing 24 hours in the server first.
+
 A bigger economy with a bank, weekly rewards, crime, optional gambling and
 usable shop items, plus moderation and privacy fixes. Released alongside
 dashboard 1.3.0 (see `DASHBOARD_CHANGELOG.md`).
@@ -588,6 +666,13 @@ Gambling stays off until a manager turns it on.
   compiles with the newer automod settings.
 
 ## [3.7.3] - 2026-11-04
+
+### In short
+
+- /temprole gives a member a role for a set time.
+- /softban removes a member's recent messages without keeping them banned.
+- /starboard top shows the most-starred posts.
+- Fixes for the link filter, voice logs and bulk-delete logs.
 
 Temporary roles, softbans and a starboard leaderboard, with dashboard
 additions in 1.2.5 (see `DASHBOARD_CHANGELOG.md`).
@@ -653,6 +738,14 @@ environment variables or permissions. Requires Node 22 or newer.
   It now loads itself first, and a failed lookup is retried.
 
 ## [3.7.2] - 2026-11-04
+
+### In short
+
+- /case search finds cases by member, moderator, action or reason.
+- /config overview shows every module at a glance.
+- New automod rules, including an invite filter and an allowed-links list.
+- Message edit logs show what changed.
+- Giveaways can give bonus entries to a role, and /giveaway cancel stops one without winners.
 
 Stronger automod, full server activity logs, new lookup commands, giveaway
 bonus entries and cancelling, plus reliability fixes and quality-of-life
@@ -772,6 +865,13 @@ each server's existing category toggles.
   reachable.
 
 ## [3.7.1] - 2026-11-02
+
+### In short
+
+- A simple economy you can turn on per server (off by default).
+- Mention @Aegis on its own to see where to start.
+- Automod rules can skip certain roles or channels, one rule at a time.
+- Slow commands no longer fail with "This interaction failed".
 
 The economy release. Servers can turn on a simple, per-server economy with
 daily rewards, work, payments, a shop that can sell roles and a leaderboard,
@@ -1006,6 +1106,14 @@ re-inviting from `/invite` grants the rest without kicking the bot.
 
 ## [3.7.0] - 2026-11-02
 
+### In short
+
+- ModMail: members DM Aegis to reach your staff.
+- Incident Mode: one command locks things down during a raid.
+- Trust Score v2 explains why a member got their score.
+- An optional weekly staff digest.
+- A public status page and undo buttons for quick changes like /lock and /slowmode.
+
 The safety and staff-tools release. It adds ModMail (members DM Aegis to reach
 staff), Incident Mode (raid protection that puts the server back exactly as it
 was), Trust Score v2 (an explainable 0–100 score per member), an opt-in weekly
@@ -1195,6 +1303,14 @@ existing options keep their names.
   after 120 days, and digest run records after 400 days.
 
 ## [3.6.2] - 2026-10-31
+
+### In short
+
+- Goodbye messages when a member leaves (off until you turn them on).
+- Each type of log can go to its own channel.
+- Temporary bans: /ban duration:7d.
+- Timeouts of any length up to 28 days.
+- Security fixes across the bot, website and dashboard.
 
 Bug fixes, security hardening across the bot, website and dashboard, upgrades
 to `/ban`, `/timeout`, `/giveaway`, `/suggest`, `/autoresponder`, `/lock` and
@@ -1402,6 +1518,14 @@ keep their names and still work. Includes dashboard 1.2.3 (see
 
 ## [3.6.1] - 2026-10-30
 
+### In short
+
+- The commands page shows who can run each command and what it needs.
+- The docs were reorganised into Getting started, Guides, Reference and Help.
+- A security page on the website.
+- The 404 page suggests the page you probably meant.
+- More autocomplete, for case IDs and autoresponders.
+
 Website, legal pages and repository docs, a rebuilt command reference and docs
 page, safer and easier moderation commands, and two fixes for hidden channels.
 Discord permissions, intents and environment variables are unchanged. Slash
@@ -1528,6 +1652,13 @@ re-registered automatically when the bot starts. Includes dashboard 1.2.2 (see
 
 ## [3.6.0] - 2026-10-30
 
+### In short
+
+- Aegis tells you when it can't see a channel you set up.
+- The web dashboard at /dashboard launched (see the dashboard changelog).
+- The website changelog now comes straight from this file.
+- Bigger buttons and links that are easier to tap.
+
 Pull requests #8 onward. Includes dashboard 1.2.0 and 1.2.1, the removal of
 the plugin framework (see "Removed") and handling for Discord's channel
 obfuscation, which Discord turns on for every bot on 2026-11-16. Slash command
@@ -1644,6 +1775,14 @@ definitions are unchanged.
   Server Settings, Integrations, Aegis in Discord.
 
 ## [3.5.0] - 2026-10-28
+
+### In short
+
+- Role panels can use buttons or a dropdown.
+- Tickets: a Claim button, auto-close after 48 quiet hours, and a saved transcript.
+- Verification can kick members who never verify.
+- Reminders can repeat daily or weekly.
+- Moderation reasons autocomplete, and /lock category locks a whole category.
 
 Pull requests #2 to #7. This release changes how several existing commands
 behave; read "Changed" before deploying. Slash command definitions changed, so
@@ -1774,6 +1913,13 @@ commands are re-registered on the next start.
 
 ## [3.4.0] - 2026-10-27
 
+### In short
+
+- /watchlist lets staff quietly keep an eye on a member.
+- /trustscore gives each member a 0 to 100 score.
+- Banned members get an appeal code they can use with /appeal.
+- /modreport shows a 24-hour or 7-day summary.
+
 ### Added
 - `/watchlist`: watch a member without telling them. The moderator who adds the
   watch gets a DM when the member posts, edits or deletes a message, joins,
@@ -1805,6 +1951,13 @@ commands are re-registered on the next start.
 
 ## [3.3.3] - 2026-10-23
 
+### In short
+
+- /warn, /timeout and /ban have ready-made reasons.
+- /case user lists a member's recent cases.
+- /purge records a case with a reason.
+- Caps and character spam are regular automod rules now.
+
 ### Added
 - `/warn`, `/timeout` and `/ban` have a `preset` option with common reasons.
   `/warn` has a Timeout (10m) button; `/timeout` has a Case History button; the
@@ -1822,6 +1975,12 @@ commands are re-registered on the next start.
 - `CHANNEL_CONTENT.md`, `KNUB_CHANGELOG.md` and `DISCOVERY.md`.
 
 ## [3.3.2] - 2026-10-20
+
+### In short
+
+- Starboard: popular messages get reposted to a highlight channel.
+- Autoresponders have more variables, like the user's tag.
+- Extending a timeout adds time instead of starting over.
 
 Includes the changes earlier drafts listed as 3.3.1.
 
@@ -1847,6 +2006,12 @@ Includes the changes earlier drafts listed as 3.3.1.
 
 ## [3.3.0] - 2026-10-17
 
+### In short
+
+- The website got a new look.
+- Leaving members no longer cause errors.
+- Welcome messages arrive even when the channel was not loaded yet.
+
 ### Changed
 - Website restyled with frosted-glass panels.
 
@@ -1856,6 +2021,13 @@ Includes the changes earlier drafts listed as 3.3.1.
 - Welcome messages are delivered when the welcome channel is not in the cache.
 
 ## [3.2.0] - 2026-10-15
+
+### In short
+
+- /about has a menu with more details.
+- Fixed messages sometimes posting twice.
+- /remindme no longer fires early for long reminders.
+- Several giveaway, suggestion and /warn fixes.
 
 ### Added
 - `/about` has a menu with overview, runtime, network and database views.
@@ -1871,6 +2043,14 @@ Includes the changes earlier drafts listed as 3.3.1.
 - Giveaways ended or rerolled in an uncached channel failed silently.
 
 ## [3.1.0] - 2026-10-13
+
+### In short
+
+- Giveaways with role requirements and more than one winner.
+- /remindme and /infractions are new.
+- Polls with vote buttons and live results.
+- /announce shows a preview before posting.
+- A troubleshooting page and site search (Ctrl K).
 
 ### Added
 - `/giveaway start|end|reroll|list`, with role requirements and multiple
@@ -1894,6 +2074,13 @@ Includes the changes earlier drafts listed as 3.3.1.
 
 ## [3.0.0] - 2026-10-09
 
+### In short
+
+- New commands: /embed, /lock, /note and /sync.
+- Buttons on /userinfo, /serverinfo and /warn for more details.
+- /verify user verifies a member by hand.
+- /suggest reject is now /suggest deny.
+
 Includes the changes earlier drafts listed as 2.1.1.
 
 ### Added
@@ -1908,6 +2095,13 @@ Includes the changes earlier drafts listed as 2.1.1.
 
 ## [2.1.0] - 2026-10-07
 
+### In short
+
+- Tickets and verification panels (button or captcha).
+- Ready-made setups with /preset.
+- View, edit, delete and export cases with /case.
+- Activity summaries for 1, 7 or 30 days.
+
 ### Added
 - Tickets (`/ticket`), verification panels with button or captcha mode
   (`/verify`), auto-responders (`/autoresponder`) and button role panels
@@ -1918,6 +2112,14 @@ Includes the changes earlier drafts listed as 2.1.1.
 - Top.gg vote webhook.
 
 ## [2.0.0] - 2026-10-06
+
+### In short
+
+- Warnings can lead to an automatic timeout, kick or ban.
+- Recurring messages with /automation repeat.
+- A role given to new members when they join.
+- Suggestions with vote buttons.
+- Polls use Discord's own poll feature.
 
 ### Added
 - `/escalation`: warning thresholds that trigger a timeout, kick or ban.
@@ -1934,11 +2136,24 @@ Includes the changes earlier drafts listed as 2.1.1.
 
 ## [1.2.0] - 2026-10-01
 
+### In short
+
+- New /userinfo, /serverinfo and /nickname.
+- The bot and website share one version number.
+- Small fixes.
+
 ### Added
 - `/userinfo`, `/serverinfo` and `/nickname`.
 - `src/version.ts` as the single version string for the bot and site.
 
 ## [1.0.1] - 2026-09-30
+
+### In short
+
+- Every moderation action is saved as a case, viewable with /modhistory.
+- Moderation commands respect the role order.
+- The website's command list is built from the bot itself.
+- Safer developer commands.
 
 ### Added
 - A shared command executor that handles permission checks and errors.
@@ -1958,6 +2173,13 @@ Includes the changes earlier drafts listed as 2.1.1.
   owner ID.
 
 ## [1.0.0] - 2026-09-29
+
+### In short
+
+- The first version of Aegis.
+- Warnings, timeouts, kicks and bans.
+- Automod for bad words, links and mass mentions.
+- Reminders, scheduled messages, polls, suggestions and welcome messages.
 
 First version.
 
