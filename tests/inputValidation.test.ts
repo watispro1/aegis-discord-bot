@@ -95,15 +95,21 @@ function walk(dir: string): string[] {
   });
 }
 
-test("every free-text slash command option has a maximum length or fixed choices", () => {
+test("every free-text slash command option and modal text box has a maximum length or fixed choices", () => {
   const missing: string[] = [];
-  for (const file of walk("src/commands")) {
-    const src = readFileSync(file, "utf8");
+  for (const file of [...walk("src/commands"), ...walk("src/bot"), ...walk("src/services")]) {
+    const src = readFileSync(file, "utf8").replace(/^\s*\/\/.*$/gm, "");
     for (let at = src.indexOf("addStringOption("); at !== -1; at = src.indexOf("addStringOption(", at + 1)) {
       let depth = 0, i = at + "addStringOption".length;
       do { depth += src[i] === "(" ? 1 : src[i] === ")" ? -1 : 0; i++; } while (depth > 0 && i < src.length);
       const block = src.slice(at, i);
       if (!block.includes("setMaxLength") && !block.includes("addChoices")) missing.push(`${file}: ${block.slice(0, 60)}`);
+    }
+    // A modal text box: the builder chain up to the next statement end.
+    for (let at = src.indexOf("new TextInputBuilder("); at !== -1; at = src.indexOf("new TextInputBuilder(", at + 1)) {
+      const end = src.indexOf(";", at);
+      const chain = src.slice(at, end === -1 ? undefined : end);
+      if (!/setMaxLength|maxLength|max_length/.test(chain)) missing.push(`${file}: ${chain.slice(0, 60)}`);
     }
   }
   assert.deepEqual(missing, []);
