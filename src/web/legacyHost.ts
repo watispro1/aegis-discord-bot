@@ -1,12 +1,12 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { siteBaseUrl } from "../config/links";
 
-/** The address the site lived at before it moved to aegis-bot-live.fly.dev. */
-export const DEFAULT_LEGACY_HOSTS = ["aegisdeno.fly.dev"];
+/** No old hostnames by default: the site lives at aegisdeno.fly.dev again, so nothing needs redirecting. */
+export const DEFAULT_LEGACY_HOSTS: string[] = [];
 
-/** Hostnames from LEGACY_HOSTS (comma separated), lower-cased, without ports. Unset means the default list; an empty value turns the redirect off. */
+/** Hostnames from LEGACY_HOSTS (comma separated), lower-cased, without ports. Unset or empty turns the redirect off. */
 export function legacyHosts(raw: string | undefined = process.env.LEGACY_HOSTS): string[] {
-  if (raw === undefined) return DEFAULT_LEGACY_HOSTS;
+  if (raw === undefined) return [...DEFAULT_LEGACY_HOSTS];
   return raw
     .split(",")
     .map(h => h.trim().toLowerCase().replace(/:\d+$/, ""))
@@ -26,8 +26,14 @@ export function legacyHostRedirect(hosts: string[] = legacyHosts(), base: () => 
     const host = String(req.headers.host ?? "").toLowerCase().replace(/:\d+$/, "");
     if (!set.has(host)) return next();
     const target = base();
-    // Never bounce a request back to the host it came from.
-    if (new URL(target).hostname.toLowerCase() === host) return next();
+    // Never bounce a request back to the host it came from, and never redirect to a target we cannot parse.
+    let targetHost: string;
+    try {
+      targetHost = new URL(target).hostname.toLowerCase();
+    } catch {
+      return next();
+    }
+    if (targetHost === host) return next();
     // originalUrl is path + query; force a single leading slash so "//evil.example" cannot become a protocol-relative redirect.
     const pathAndQuery = "/" + req.originalUrl.replace(/^\/+/, "");
     res.redirect(301, target + pathAndQuery);

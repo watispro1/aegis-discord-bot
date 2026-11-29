@@ -1,8 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
-import { createRequire } from "node:module";
-import path from "node:path";
 import express from "express";
 import { legacyHostRedirect, legacyHosts } from "../src/web/legacyHost";
 import { readDashboardConfig } from "../src/web/dashboard/config";
@@ -28,44 +26,51 @@ function get(port: number, urlPath: string, host: string): Promise<{ status: num
   });
 }
 
-test("legacy hosts: default list, custom list and an empty value", () => {
-  assert.deepEqual(legacyHosts(undefined), ["aegisdeno.fly.dev"]);
-  assert.deepEqual(legacyHosts(" Old.Example:443 , aegisdeno.fly.dev "), ["old.example", "aegisdeno.fly.dev"]);
+test("legacy hosts: off by default, custom list and an empty value", () => {
+  assert.deepEqual(legacyHosts(undefined), []);
+  assert.deepEqual(legacyHosts(" Old.Example:443 , aegis-bot-live.fly.dev "), ["old.example", "aegis-bot-live.fly.dev"]);
   assert.deepEqual(legacyHosts(""), []);
 });
 
 test("legacy host middleware sends old hosts to SITE_URL and leaves the current host alone", async () => {
   const app = express();
-  app.use(legacyHostRedirect(["aegisdeno.fly.dev"], () => "https://aegis-bot-live.fly.dev"));
+  app.use(legacyHostRedirect(["old.example"], () => "https://aegisdeno.fly.dev"));
   app.get(/.*/, (_req, res) => { res.send("ok"); });
   const srv = await listen(app);
   try {
-    const moved = await get(srv.port, "/changelog?x=1", "aegisdeno.fly.dev");
+    const moved = await get(srv.port, "/changelog?x=1", "old.example");
     assert.equal(moved.status, 301);
-    assert.equal(moved.location, "https://aegis-bot-live.fly.dev/changelog?x=1");
-    const tricky = await get(srv.port, "//evil.example/", "aegisdeno.fly.dev");
-    assert.equal(tricky.location, "https://aegis-bot-live.fly.dev/evil.example/");
-    assert.equal((await get(srv.port, "/health", "aegisdeno.fly.dev")).status, 200, "health checks are not redirected");
-    assert.equal((await get(srv.port, "/changelog", "aegis-bot-live.fly.dev")).status, 200);
+    assert.equal(moved.location, "https://aegisdeno.fly.dev/changelog?x=1");
+    const tricky = await get(srv.port, "//evil.example/", "old.example");
+    assert.equal(tricky.location, "https://aegisdeno.fly.dev/evil.example/");
+    assert.equal((await get(srv.port, "/health", "old.example")).status, 200, "health checks are not redirected");
+    assert.equal((await get(srv.port, "/changelog", "aegisdeno.fly.dev")).status, 200);
   } finally {
     srv.close();
   }
 });
 
-test("standalone redirect app: every path 301s with query kept, /healthz is 200", async () => {
-  const require = createRequire(__filename);
-  const { createHandler, targetOrigin } = require(path.join(__dirname, "..", "deploy", "redirect-aegisdeno", "server.js")) as {
-    createHandler: (target?: string) => http.RequestListener;
-    targetOrigin: (raw?: string) => string;
-  };
-  assert.equal(targetOrigin("javascript:alert(1)"), "https://aegis-bot-live.fly.dev");
-  const srv = await listen(createHandler("https://aegis-bot-live.fly.dev"));
+test("legacy host middleware never redirects a host to itself", async () => {
+  const app = express();
+  app.use(legacyHostRedirect(["aegisdeno.fly.dev"], () => "https://aegisdeno.fly.dev"));
+  app.get(/.*/, (_req, res) => { res.send("ok"); });
+  const srv = await listen(app);
   try {
-    const r = await get(srv.port, "/dashboard/callback?code=a&state=b", "aegisdeno.fly.dev");
-    assert.equal(r.status, 301);
-    assert.equal(r.location, "https://aegis-bot-live.fly.dev/dashboard/callback?code=a&state=b");
-    assert.equal((await get(srv.port, "/", "aegisdeno.fly.dev")).location, "https://aegis-bot-live.fly.dev/");
-    assert.equal((await get(srv.port, "/healthz", "aegisdeno.fly.dev")).status, 200);
+    assert.equal((await get(srv.port, "/", "aegisdeno.fly.dev")).status, 200);
+    assert.equal((await get(srv.port, "/changelog", "AegisDeno.fly.dev:443")).status, 200);
+  } finally {
+    srv.close();
+  }
+});
+
+test("legacy host middleware is a no-op with the default list", async () => {
+  const app = express();
+  app.use(legacyHostRedirect(legacyHosts(undefined), () => "https://aegisdeno.fly.dev"));
+  app.get(/.*/, (_req, res) => { res.send("ok"); });
+  const srv = await listen(app);
+  try {
+    assert.equal((await get(srv.port, "/", "aegisdeno.fly.dev")).status, 200);
+    assert.equal((await get(srv.port, "/", "aegis-bot-live.fly.dev")).status, 200);
   } finally {
     srv.close();
   }
@@ -73,7 +78,7 @@ test("standalone redirect app: every path 301s with query kept, /healthz is 200"
 
 test("dashboard redirect URI follows SITE_URL when DASHBOARD_REDIRECT_URI is unset", () => {
   const base = { DISCORD_APPLICATION_ID: "1", DISCORD_CLIENT_SECRET: "s", DASHBOARD_SESSION_SECRET: SECRET } as NodeJS.ProcessEnv;
-  assert.equal(readDashboardConfig(base)?.redirectUri, "https://aegis-bot-live.fly.dev/dashboard/callback");
+  assert.equal(readDashboardConfig(base)?.redirectUri, "https://aegisdeno.fly.dev/dashboard/callback");
   assert.equal(readDashboardConfig({ ...base, SITE_URL: "https://staging.example/" })?.redirectUri, "https://staging.example/dashboard/callback");
   assert.equal(readDashboardConfig({ ...base, SITE_URL: "https://staging.example", DASHBOARD_REDIRECT_URI: "http://localhost:3000/dashboard/callback" })?.redirectUri, "http://localhost:3000/dashboard/callback");
 });

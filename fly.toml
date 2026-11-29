@@ -1,4 +1,4 @@
-app = "aegis-bot-live"
+app = "aegisdeno"
 primary_region = "dfw"
 
 [build]
