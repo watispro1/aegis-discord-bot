@@ -193,3 +193,22 @@ test("memory store names line up with the registry type", () => {
   const names: MemoryStoreName[] = MEMORY_GUILD_STORES.map(s => s.name);
   assert.ok(names.includes("activity") && names.includes("mirror"));
 });
+
+test("purge helpers drop only the target server's queued work", async () => {
+  const { ActivityBuffer } = await import("../src/services/memberActivity");
+  const buffer = new ActivityBuffer();
+  buffer.record(A, "u1", 1);
+  buffer.record(B, "u1", 1);
+  assert.equal(buffer.dropGuild(A), 1);
+  assert.deepEqual(buffer.drain().map(e => e.guildId), [B]);
+
+  const mirror = await import("../src/services/aegisMirror");
+  mirror.resetMirrorQueue();
+  const failing = () => Promise.reject(new Error("down"));
+  await mirror.mirrorToAegis({ key: `cfg:${B}`, label: "b", run: failing });
+  await mirror.mirrorToAegis({ key: `cfg:${A}`, label: "a", run: failing });
+  await mirror.mirrorToAegis({ key: `warn:${A}:u`, label: "a2", run: failing });
+  assert.equal(mirror.dropMirrorJobsForGuild(A), 2);
+  assert.equal(mirror.mirrorQueueStats().pending, 1);
+  mirror.resetMirrorQueue();
+});

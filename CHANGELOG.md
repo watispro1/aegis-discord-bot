@@ -62,6 +62,8 @@ Released alongside dashboard 2.1.0; the details are in
   `package.json`, `src/version.ts`, the README and the two changelogs
   disagree. CI runs the version check, lint, typecheck, unit tests with
   coverage, build and web smoke test.
+- `/config delete-data`: the server owner deletes everything Aegis stores
+  about the server, after a confirmation.
 
 ### Changed
 - Premium is sold only through Discord. Web checkout is hard-disabled in code
@@ -113,6 +115,15 @@ Released alongside dashboard 2.1.0; the details are in
   polish pass.
 - Mongoose updates use `returnDocument` instead of the deprecated `new`
   option.
+- When Aegis is removed from a server, all of that server's records are
+  deleted 14 days later unless it is added back; Premium records are kept
+  until deletion is requested. Removals while the bot was offline are caught
+  at startup.
+- One registry lists every store with per-server data; a test fails when a
+  model with a `guildId` is missing from it.
+- Privacy and Terms (updated 2026-11-28) describe deletion on removal and
+  `/config delete-data`, and mention the AegisDB copy of settings, cases and
+  warnings.
 
 ### Fixed
 - AegisDB mirror: a write never overtakes an earlier write for the same key
@@ -154,6 +165,9 @@ Released alongside dashboard 2.1.0; the details are in
   scripts, frames or the payment feature; only the billing portal stays
   reachable.
 - `/health` exposes only mirror queue counts, never job names or error text.
+- A retention sweep every six hours enforces the privacy page's periods even
+  where a TTL index is missing, deletes expired watchlist entries, and
+  expires the AegisDB copies of cases and warnings after one year.
 
 ## [3.14.1] - 2026-11-18
 
