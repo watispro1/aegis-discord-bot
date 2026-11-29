@@ -8,6 +8,7 @@
  * capped by design: at most 2,304 documents per process.
  */
 import mongoose from "mongoose";
+import "../database/querySafety";
 import { logger } from "../utils/logger";
 
 export interface HeartbeatSample {

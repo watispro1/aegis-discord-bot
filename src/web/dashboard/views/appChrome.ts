@@ -35,6 +35,10 @@ export function userMenu(viewer: Viewer): string {
           <input type="hidden" name="_csrf" value="${esc(viewer.csrf)}">
           <button class="btn ghost sm" type="submit">Log out</button>
         </form>
+        <form method="post" action="/dashboard/logout-all">
+          <input type="hidden" name="_csrf" value="${esc(viewer.csrf)}">
+          <button class="btn ghost sm" type="submit">Sign out everywhere</button>
+        </form>
       </div>
     </details>`;
 }

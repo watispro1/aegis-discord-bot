@@ -8,7 +8,7 @@
  * channels and roles the viewer could not pick are dropped with a warning
  * instead of being saved. Pure, so the whole rule set is unit-tested.
  */
-import { hasOperatorKeys } from "../../utils/mongoSafe";
+import { plainInputProblem } from "../../utils/mongoSafe";
 import { normalizeGuildConfig, type GuildConfig, type GuildConfigUpdate } from "../../services/guildConfigNormalize";
 import { normalizeEconomyConfig, type EconomyConfig } from "../../services/economyLogic";
 import type { AutomodConfig, AutomodRuleKey } from "../../services/automod";
@@ -18,6 +18,8 @@ export const SETTINGS_FORMAT = "aegis-settings";
 export const SETTINGS_FORMAT_VERSION = 1;
 /** Largest import accepted (a full blocked-word list is about 60 KB of JSON). */
 export const SETTINGS_IMPORT_MAX_CHARS = 200_000;
+/** Shape limits for an import: deeper, longer or wider than any real export. */
+export const SETTINGS_IMPORT_LIMITS = { maxDepth: 8, maxString: 6_000, maxArray: 1_000, maxKeys: 200 };
 
 export interface SettingsExport {
   format: typeof SETTINGS_FORMAT;
@@ -52,7 +54,12 @@ export function parseSettingsImport(text: string, ctx: ValidationContext): Impor
   if (text.length > SETTINGS_IMPORT_MAX_CHARS) return { ok: false, error: `That file is too large (over ${SETTINGS_IMPORT_MAX_CHARS.toLocaleString("en-US")} characters).` };
   let raw: unknown;
   try { raw = JSON.parse(text); } catch { return { ok: false, error: "That is not valid JSON. Use the file the Export button downloads." }; }
-  if (hasOperatorKeys(raw, 8)) return { ok: false, error: "That file contains keys Aegis does not accept (names starting with $ or containing dots)." };
+  const problem = plainInputProblem(raw, SETTINGS_IMPORT_LIMITS);
+  if (problem) {
+    return { ok: false, error: problem.endsWith("key Aegis does not accept")
+      ? "That file contains keys Aegis does not accept (names starting with $ or containing dots)."
+      : `That file is not a valid Aegis export (${problem.slice(0, 120)}).` };
+  }
   const doc = rec(raw);
   if (doc.format !== SETTINGS_FORMAT) return { ok: false, error: "That is not an Aegis settings export." };
   if (doc.version !== SETTINGS_FORMAT_VERSION) return { ok: false, error: `Unsupported export version (expected ${SETTINGS_FORMAT_VERSION}).` };

@@ -60,9 +60,9 @@ export const command: Command = {
         .addStringOption(o => o.setName("name").setDescription("Short name, e.g. rules").setRequired(true).setMaxLength(32))
         .addStringOption(o => o.setName("content").setDescription("The reply").setRequired(true).setMaxLength(MODMAIL_SNIPPET_MAX)))
       .addSubcommand(s => s.setName("remove").setDescription("Delete a saved reply")
-        .addStringOption(o => o.setName("name").setDescription("Snippet").setRequired(true).setAutocomplete(true)))
+        .addStringOption(o => o.setName("name").setMaxLength(100).setDescription("Snippet").setRequired(true).setAutocomplete(true)))
       .addSubcommand(s => s.setName("use").setDescription("Send a saved reply in this thread")
-        .addStringOption(o => o.setName("name").setDescription("Snippet").setRequired(true).setAutocomplete(true))
+        .addStringOption(o => o.setName("name").setMaxLength(100).setDescription("Snippet").setRequired(true).setAutocomplete(true))
         .addBooleanOption(o => o.setName("anonymous").setDescription("Hide your name from the member")))
       .addSubcommand(s => s.setName("list").setDescription("List saved replies"))),
 

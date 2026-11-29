@@ -117,7 +117,7 @@ export async function updateTaskNextRun(guildId: string, id: string, nextExecute
   try {
     const doc = await TaskModel.findOneAndUpdate(
       { _id: id, guildId },
-      { $set: { executeAt: nextExecuteAt } },
+      { $set: { executeAt: nextExecuteAt, claimedBy: null, claimedUntil: null } },
       { returnDocument: "after" }
     ).lean();
     if (!doc) return null;
@@ -125,6 +125,33 @@ export async function updateTaskNextRun(guildId: string, id: string, nextExecute
   } catch {
     return null;
   }
+}
+
+/** How long a runner owns a run it claimed; a crashed runner's claim lapses after this. */
+export const TASK_CLAIM_MS = 10 * 60_000;
+
+/**
+ * Claim one run of a task for this runner. It matches only the run the caller
+ * was armed for (same executeAt) and only when no other runner holds a live
+ * claim, so two processes, or two timers, never deliver the same run twice.
+ * False when the run was taken, moved, cancelled or deleted; throws on a
+ * database error so the caller can retry.
+ */
+export async function claimTask(guildId: string, id: string, executeAt: Date, runnerId: string, nowMs = Date.now()): Promise<boolean> {
+  const doc = await TaskModel.findOneAndUpdate(
+    { _id: id, guildId, executeAt, $or: [{ claimedUntil: null }, { claimedUntil: { $lte: new Date(nowMs) } }, { claimedBy: runnerId }] },
+    { $set: { claimedBy: runnerId, claimedUntil: new Date(nowMs + TASK_CLAIM_MS) } },
+    { returnDocument: "after" },
+  ).lean();
+  return doc !== null;
+}
+
+/** The task as stored now, with when another runner's claim on it ends (null when unclaimed). */
+export async function getTaskClaim(guildId: string, id: string): Promise<{ task: ScheduledTask; claimedUntil: Date | null } | null> {
+  const doc = await TaskModel.findOne({ _id: id, guildId }).lean();
+  if (!doc) return null;
+  const until = (doc as { claimedUntil?: unknown }).claimedUntil;
+  return { task: toTask(doc), claimedUntil: until ? new Date(until as Date) : null };
 }
 
 export async function getTasksForGuild(
@@ -166,7 +193,8 @@ export async function updateTaskForCreator(
   try {
     const set: Record<string, unknown> = {};
     if (patch.payload !== undefined) set.payload = patch.payload;
-    if (patch.executeAt !== undefined) set.executeAt = patch.executeAt;
+    // A new time is a new run: no runner's claim carries over to it.
+    if (patch.executeAt !== undefined) Object.assign(set, { executeAt: patch.executeAt, claimedBy: null, claimedUntil: null });
     if (patch.intervalMs !== undefined) set.intervalMs = patch.intervalMs;
     const doc = await TaskModel.findOneAndUpdate({ _id: id, creatorId, type }, { $set: set }, { returnDocument: "after" }).lean();
     return doc ? toTask(doc) : null;

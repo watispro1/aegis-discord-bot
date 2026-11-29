@@ -272,11 +272,13 @@ export async function endGiveaway(
   guildId: string,
   messageId: string,
 ): Promise<{ ok: boolean; winners?: string[]; error?: string }> {
+  const result = await endTransition(giveawayTransitionStore, { guildId, messageId }, drawWinners);
+  // Only a successful end stops the auto-end timer: a refused request (another
+  // server's message ID, an already-ended giveaway, a database error) leaves it armed.
+  if (!result.ok) return { ok: false, error: result.error };
   const timer = giveawayTimers.get(messageId);
   if (timer) clearTimeout(timer);
   giveawayTimers.delete(messageId);
-  const result = await endTransition(giveawayTransitionStore, { guildId, messageId }, drawWinners);
-  if (!result.ok) return { ok: false, error: result.error };
   await announceEnd(client, result.giveaway, result.winners);
   return { ok: true, winners: result.winners };
 }

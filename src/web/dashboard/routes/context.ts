@@ -14,7 +14,7 @@ import { guildInviteUrl, isSnowflake, partitionGuilds } from "../permissions";
 import type { ModuleData } from "../moduleData";
 import { memoryModuleData } from "../moduleDataMemory";
 import { memoryDashboardExtras, type DashboardExtras } from "../extras";
-import { SESSION_COOKIE, SESSION_TTL_MS, cookieNames, csrfToken, fetchSiteAllowed, originAllowed, parseCookies, serializeCookie, verifyCsrf, verifySessionCookie } from "../security";
+import { SESSION_COOKIE, SESSION_IDLE_MS, SESSION_TOUCH_MS, SESSION_TTL_MS, cookieNames, csrfToken, fetchSiteAllowed, originAllowed, parseCookies, serializeCookie, verifyCsrf, verifySessionCookie } from "../security";
 import { hasOperatorKeys } from "../../../utils/mongoSafe";
 import { guildIconUrl, userAvatarUrl } from "../cdn";
 import type { SessionData, SessionStore } from "../sessions";
@@ -210,6 +210,13 @@ export function createRouteKit(deps: DashboardDeps, cfg: DashboardConfig) {
       return null;
     });
     if (!session) return null;
+    const at = now();
+    const lastSeen = (session.lastSeenAt ?? session.createdAt).getTime();
+    if (at - lastSeen >= SESSION_IDLE_MS) {
+      await deps.sessions.destroy(sessionId).catch(() => undefined);
+      return null;
+    }
+    if (at - lastSeen >= SESSION_TOUCH_MS) await deps.sessions.touch(sessionId, new Date(at)).catch(() => undefined);
     return {
       sessionId,
       session,

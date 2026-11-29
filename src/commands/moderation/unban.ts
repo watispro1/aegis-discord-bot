@@ -25,7 +25,7 @@ export const command: Command = {
     .setName("unban")
     .setDescription("Lift a ban: pick the banned user, review why they were banned, then confirm.")
     .addStringOption(opt =>
-      opt.setName("user_id").setDescription("The banned user: start typing a name or paste their ID").setRequired(true).setAutocomplete(true)
+      opt.setName("user_id").setMaxLength(100).setDescription("The banned user: start typing a name or paste their ID").setRequired(true).setAutocomplete(true)
     )
     .addStringOption(opt =>
       opt.setName("reason").setDescription("Reason for the unban (suggestions as you type)").setMaxLength(512).setRequired(false).setAutocomplete(true)

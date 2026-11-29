@@ -3,6 +3,7 @@
  * rate limiter, gzip compression and the precompressed static assets. Split
  * out of server.ts.
  */
+import type { RateLimitStore } from "./dashboard/rateLimitStore";
 import { createHash } from "node:crypto";
 import { gzip, gzipSync } from "node:zlib";
 import type { NextFunction, Request, Response } from "express";
@@ -70,6 +71,20 @@ export function apiRateLimit(req: Request, res: Response, next: NextFunction): v
     return;
   }
   next();
+}
+
+/**
+ * The /api limit on a shared store (RATE_LIMIT_STORE=mongo), so several
+ * instances enforce one count. Same limit and window as apiRateLimit.
+ */
+export function sharedApiRateLimit(store: RateLimitStore) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    store.hit("api", clientIp(req), API_REQUESTS_PER_WINDOW, RATE_WINDOW_MS, Date.now()).then((r) => {
+      if (r.allowed) return next();
+      res.setHeader("Retry-After", String(r.retryAfterSeconds));
+      res.status(429).json({ error: "rate_limited" });
+    }, () => next());
+  };
 }
 
 /**

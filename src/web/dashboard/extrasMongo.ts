@@ -1,3 +1,4 @@
+import { banOnce } from "../../services/banOnce";
 import { liveDigestDashboard } from "./digestData";
 import { mongoModmailDashboard } from "./modmailData";
 import { economyWith } from "../../services/economyService";
@@ -106,10 +107,13 @@ export function mongoDashboardExtras(client: Client): DashboardExtras {
             await member.kick(reason);
             caseId = await addModerationCase({ guildId, userId, moderatorId: actor.userId, action: "kick", reason: input.reason, details: "Dashboard" });
             break;
-          case "ban":
-            await g.members.ban(userId, { reason, deleteMessageSeconds: 0 });
+          case "ban": {
+            // Already banned (or banned by someone else a moment ago): no second ban case.
+            const banned = await banOnce(g, userId, () => g.members.ban(userId, { reason, deleteMessageSeconds: 0 }));
+            if (!banned.ok) return { ok: false, error: "They are already banned." };
             caseId = await addModerationCase({ guildId, userId, moderatorId: actor.userId, action: "ban", reason: input.reason, details: "Dashboard" });
             break;
+          }
         }
       } catch (err) {
         logger.warn(`Dashboard ${input.action} failed in ${guildId}: ${(err as Error)?.message ?? err}`);
