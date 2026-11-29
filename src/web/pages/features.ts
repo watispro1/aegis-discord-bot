@@ -62,7 +62,7 @@ export function renderFeatures(cfg: SiteConfig): string {
   ${breadcrumb("Features")}
   <div class="page-head f-head">
     <h1>Features</h1>
-    <p class="lead">Moderation that explains itself: careful actions, filters, raid response and a trust score you can read, with a dashboard for all of it. Every command below links to its full reference.</p>
+    <p class="lead">Everything Aegis can do for your server, grouped by job. Each command links to its full details.</p>
     <div class="btn-row">
       <a class="btn" href="/invite">Add to Discord</a>
       <a class="btn ghost" href="/dashboard">Open the dashboard</a>

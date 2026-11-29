@@ -88,7 +88,7 @@ export function renderWhy(cfg: SiteConfig): string {
   ${breadcrumb("Why Aegis")}
   <div class="page-head f-head">
     <h1>Why Aegis</h1>
-    <p class="lead">Moderation that keeps up with your community and shows its work. Each reason below says where to check it for yourself.</p>
+    <p class="lead">Six reasons people pick Aegis. Each one says how you can check it yourself.</p>
   </div>
   ${jump}
   <h2 class="visually-hidden" id="reasons-title">Reasons</h2>

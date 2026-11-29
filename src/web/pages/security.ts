@@ -29,9 +29,8 @@ export function renderSecurity(cfg: SiteConfig): string {
 <div class="wrap">
   ${breadcrumb("Security")}
   <div class="page-head sec-head">
-    <span class="eyebrow">Trust and safety</span>
-    <h1>Security</h1>
-    <p class="lead">How Aegis handles data, what the website does to protect you, how secrets are kept, and how to report a vulnerability. The full policy is <a href="${REPO_URL}/blob/main/SECURITY.md" rel="noopener noreferrer">SECURITY.md</a> in the repository.</p>
+        <h1>Security</h1>
+    <p class="lead">How Aegis keeps your data safe, and how to tell us privately if you find a security problem. The full policy is <a href="${REPO_URL}/blob/main/SECURITY.md" rel="noopener noreferrer">SECURITY.md</a> in the repository.</p>
     <div class="btn-row"><a class="btn" href="#report">Report a vulnerability</a><a class="btn ghost" href="#data">How data is handled</a></div>
   </div>
   <section class="at-a-glance sec-glance" aria-labelledby="glance-title">

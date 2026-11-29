@@ -92,7 +92,7 @@ export function renderRoadmap(cfg: SiteConfig, premiumOnSale = false): string {
   <div class="page-head f-head">
     <span class="eyebrow">Roadmap</span>
     <h1>What's next</h1>
-    <p class="lead">Work that is planned for Aegis. These are plans, not promises: there are no dates, things may change or be dropped, and anything that ships shows up in the <a href="/changelog">changelog</a> first.</p>
+    <p class="lead">What we plan to build next. These are plans, not promises, so there are no dates. When something ships, it shows up in <a href="/changelog">What's new</a>.</p>
   </div>
   <nav class="f-nav" aria-label="Roadmap areas"><ul>${roadmap.map(g => `<li><a href="#${g.id}">${esc(g.title)}</a></li>`).join("")}</ul></nav>
   ${groups}

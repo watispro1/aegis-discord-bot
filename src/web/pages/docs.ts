@@ -308,8 +308,8 @@ npm run dev             # or: npm run build && npm start`)}
   ${breadcrumb("Docs")}
   <header class="cl-head ph-head">
     <div class="cl-head-text">
-      <h1>Documentation</h1>
-      <p class="lead">How to set Aegis up, then a guide for each feature. Commands are written the way you type them in Discord; every option is on the <a href="/commands">commands page</a>, and fixes for common problems are on the <a href="/troubleshooting">troubleshooting page</a>.</p>
+      <h1>Guides</h1>
+      <p class="lead">Start with setup, then pick a guide for the feature you want. Commands are shown exactly as you type them in Discord. Stuck? Try <a href="/troubleshooting">Fix a problem</a> or the <a href="/commands">full command list</a>.</p>
     </div>
   </header>
   ${statStrip([

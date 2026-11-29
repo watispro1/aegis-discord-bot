@@ -144,9 +144,8 @@ export function renderStatus(cfg: SiteConfig, s: StatusPayload): string {
 <div class="wrap status-page" data-status-page data-refresh-seconds="${STATUS_REFRESH_SECONDS}">
   ${breadcrumb("Status")}
   <div class="page-head">
-    <span class="eyebrow">System status</span>
-    <h1>Aegis status</h1>
-    <p class="lead">Live from the running bot: the Discord connection, the database and this website. Current states are checked when the page loads; uptime and latency history come from checks recorded about once a minute, and periods with no recorded checks are marked Not recorded rather than counted as up.</p>
+        <h1>Is Aegis working?</h1>
+    <p class="lead">This page checks the bot, its database and this website right now. The history below comes from a check about once a minute. Gaps with no check say “Not recorded”.</p>
   </div>
 
   <section class="status-banner ${cls}" data-status-banner aria-labelledby="status-headline">

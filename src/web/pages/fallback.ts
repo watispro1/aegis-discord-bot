@@ -43,10 +43,10 @@ export function renderNotFound(
   <header class="nf-head">
     <p class="nf-code" aria-hidden="true">404</p>
     <div>
-      <p class="eyebrow">Error 404 · page not found</p>
-      <h1>There is no page at this address.</h1>
+      <p class="eyebrow">Error 404</p>
+      <h1>We can’t find that page.</h1>
       ${path ? `<p class="nf-path">Nothing lives at <code class="inline">${escapeHtml(path)}</code>.</p>` : ""}
-      <p class="lead">It may have moved, or the link has a typo. If a link on this site brought you here, please <a href="${REPO_URL}/issues" rel="noopener noreferrer">report it on GitHub</a>.</p>
+      <p class="lead">It may have moved, or the link has a typo. Try one of the pages below. If a link on this site sent you here, please <a href="${REPO_URL}/issues" rel="noopener noreferrer">report it on GitHub</a>.</p>
     </div>
   </header>
 
