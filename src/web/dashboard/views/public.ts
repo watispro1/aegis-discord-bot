@@ -45,10 +45,10 @@ export function renderLanding(cfg: SiteConfig, error: string | null): string {
     body: `<section class="dash-landing dash-landing-v2">
     <div class="dash-landing-text">
       <span class="eyebrow">Aegis dashboard</span>
-      <h1>Run your server's moderation from a browser</h1>
-      <p class="lead">Look through moderation cases and change server settings from a browser. You need Manage Server or Administrator in the server.</p>
+      <h1>Manage your server from the web</h1>
+      <p class="lead">See every warning and ban, and change Aegis settings without typing commands. Log in with Discord. You need the Manage Server permission in that server.</p>
       ${message}
-      <div class="btn-row"><a class="btn" href="/dashboard/login">Log in with Discord</a><a class="btn ghost" href="/docs">Read the docs</a></div>
+      <div class="btn-row"><a class="btn" href="/dashboard/login">Log in with Discord</a><a class="btn ghost" href="/docs">Read the guides</a></div>
       <p class="faint landing-fine">Details are in the <a href="/privacy#discord-login">privacy policy</a>. By logging in you accept the <a href="/terms">terms</a>.</p>
     </div>
     <ol class="landing-steps" aria-label="How it works">

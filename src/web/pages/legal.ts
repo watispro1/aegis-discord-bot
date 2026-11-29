@@ -79,7 +79,7 @@ export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null =
   return legalPage(cfg, {
     crumb: "Terms",
     title: "Terms of Service",
-    lead: "The rules for using the Aegis Discord bot, its web dashboard and this website, in plain language.",
+    lead: "The rules for using Aegis, its dashboard and this website, in plain words.",
     path: "/terms",
     metaTitle: "Terms of Service | Aegis",
     description: "The terms for using the Aegis Discord bot, its web dashboard and the aegis-bot-live.fly.dev website.",
@@ -210,7 +210,7 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
   return legalPage(cfg, {
     crumb: "Privacy",
     title: "Privacy Policy",
-    lead: "What the Aegis bot, its dashboard and this website collect, why, how long it is kept, and how to get it deleted.",
+    lead: "What Aegis saves about you and your server, why, how long we keep it, and how to get it deleted.",
     path: "/privacy",
     metaTitle: "Privacy Policy | Aegis",
     description: "What data the Aegis Discord bot and dashboard collect, how it is used, how long it is kept and how to request deletion.",

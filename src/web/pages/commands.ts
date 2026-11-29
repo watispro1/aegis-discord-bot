@@ -1,3 +1,4 @@
+import { siteBaseUrl } from "../../config/links";
 import { buildCatalog, groupByCategory, catalogStats, type CommandInfo, type OptionInfo, type SubcommandInfo } from "../catalog";
 import { examplesFor, examplesForPath } from "../commandExamples";
 import { type CommandAccess, commandAccess, commandSearchText, filterHref, hasAutocomplete, matchesFilter, parseCommandFilter } from "./commandFilter";
@@ -229,8 +230,8 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
   ${breadcrumb("Commands")}
   <header class="cl-head ph-head">
     <div class="cl-head-text">
-      <h1>Command reference</h1>
-      <p class="lead">Every slash command Aegis registers, generated from the bot's own definitions when it starts, so it always matches Discord. Open a command for who can run it, every option and examples you can copy.</p>
+      <h1>Commands</h1>
+      <p class="lead">Every slash command Aegis has. Type <code class="inline">/</code> in Discord to use one. Click a command to see who can use it, what each option does, and examples you can copy.</p>
     </div>
   </header>
   ${statStrip([
@@ -326,7 +327,7 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
       headline: "Aegis command reference",
       description:
         "Searchable reference for every Aegis slash command, including subcommands, options, required permissions and examples.",
-      url: `${process.env.SITE_URL || ""}/commands`,
+      url: `${siteBaseUrl()}/commands`,
       softwareVersion: cfg.version,
     }),
   });

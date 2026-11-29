@@ -5,6 +5,19 @@
  */
 export const DEFAULT_REDIRECT_URI = "https://aegis-bot-live.fly.dev/dashboard/callback";
 
+/** `${SITE_URL}/dashboard/callback` when SITE_URL is a valid http(s) origin, so moving domains only needs SITE_URL. */
+function redirectFromSiteUrl(siteUrl: string | undefined): string | null {
+  const raw = siteUrl?.trim();
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    return `${u.origin}/dashboard/callback`;
+  } catch {
+    return null;
+  }
+}
+
 export interface DashboardConfig {
   clientId: string;
   clientSecret: string;
@@ -23,7 +36,7 @@ export function readDashboardConfig(env: NodeJS.ProcessEnv = process.env): Dashb
   const clientId = env.DISCORD_APPLICATION_ID?.trim() ?? "";
   const clientSecret = env.DISCORD_CLIENT_SECRET?.trim() ?? "";
   const sessionSecret = env.DASHBOARD_SESSION_SECRET?.trim() ?? "";
-  const redirectUri = env.DASHBOARD_REDIRECT_URI?.trim() || DEFAULT_REDIRECT_URI;
+  const redirectUri = env.DASHBOARD_REDIRECT_URI?.trim() || redirectFromSiteUrl(env.SITE_URL) || DEFAULT_REDIRECT_URI;
 
   if (!clientId || !clientSecret || sessionSecret.length < MIN_SESSION_SECRET_LENGTH) return null;
 

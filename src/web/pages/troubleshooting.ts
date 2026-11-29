@@ -153,7 +153,7 @@ export function renderTroubleshooting(cfg: SiteConfig): string {
   ${breadcrumb("Troubleshooting")}
   <header class="cl-head ph-head">
     <div class="cl-head-text">
-      <h1>Troubleshooting</h1>
+      <h1>Fix a problem</h1>
       <p class="lead">Start with <code class="inline">/diagnostics</code> in your server. It checks permissions, configured channels and role order, and usually names the problem. The fixes below cover the rest.</p>
     </div>
   </header>

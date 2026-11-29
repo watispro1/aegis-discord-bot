@@ -5,7 +5,6 @@ export const cssResponsive = String.raw`/* ── Responsive ──────�
   .split { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .toc { display: none; }
   .toc-mobile { display: block; }
-  .two-col { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-brand { grid-column: 1 / -1; }
 }

@@ -1,3 +1,5 @@
+import { siteBaseUrl } from "../config/links";
+
 export interface NavLink {
   label: string;
   href: string;
@@ -39,15 +41,12 @@ export const REPO_URL = "https://github.com/watispro1/aegis-discord-bot";
 /** Public support server, used when SUPPORT_SERVER_URL is not set. */
 export const SUPPORT_SERVER_INVITE = "https://discord.gg/HwTbCYC4PM";
 
+/** Top navigation: four plain links. Everything else is in the footer. */
 export const NAV: NavLink[] = [
-  { label: "Dashboard", href: "/dashboard" },
   { label: "Features", href: "/features" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Why Aegis", href: "/why" },
   { label: "Commands", href: "/commands" },
-  { label: "Docs", href: "/docs" },
-  { label: "Changelog", href: "/changelog" },
-  { label: "Status", href: "/status" },
+  { label: "Guides", href: "/docs" },
+  { label: "What's new", href: "/changelog" },
 ];
 
 function esc(s: string): string {
@@ -118,7 +117,7 @@ export function themePicker(): string {
 export const menuIcon = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>`;
 
 export function layout(o: LayoutOptions): string {
-  const origin = (process.env.SITE_URL || "").replace(/\/$/, "");
+  const origin = siteBaseUrl();
   const canonical = esc(origin ? `${origin}${o.path}` : o.path);
   const ogImage = origin && o.ogImage ? `${origin}${o.ogImage}` : o.ogImage;
   const title = esc(o.title);
@@ -134,15 +133,16 @@ export function layout(o: LayoutOptions): string {
 
   const year = new Date().getFullYear();
 
-  const siteNav = `<nav class="nav" aria-label="Main navigation">
+  const siteNav = `<nav class="nav" aria-label="Main">
   <div class="wrap nav-inner">
-    <a class="brand" href="/">
+    <a class="brand" href="/" aria-label="Aegis home">
       <span class="brand-mark" aria-hidden="true">A</span>
       <span>Aegis</span>
     </a>
     <ul class="nav-links" id="nav-links">
         ${navItems}
-        <li class="nav-mobile-cta"><a class="btn block" href="${inviteUrl}">Add Aegis to Discord</a></li>
+        <li class="nav-mobile-cta"><a class="btn block" href="${inviteUrl}">Add to Discord</a></li>
+        <li class="nav-mobile-cta"><a class="btn ghost block" href="/dashboard">Open dashboard</a></li>
     </ul>
     <div class="nav-actions">
       ${themePicker()}
@@ -150,6 +150,7 @@ export function layout(o: LayoutOptions): string {
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <kbd>Ctrl K</kbd>
       </button>
+      <a class="btn ghost sm nav-dash" href="/dashboard">Open dashboard</a>
       <a class="btn sm" href="${inviteUrl}">Add to Discord</a>
       <button class="icon-btn nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
         ${menuIcon}
@@ -166,63 +167,49 @@ export function layout(o: LayoutOptions): string {
           <span class="brand-mark" aria-hidden="true">A</span>
           <span>Aegis</span>
         </a>
-        <p>A Discord moderation bot, run from slash commands, with a web dashboard for cases and settings.</p>
-        <p class="footer-meta"><a href="/changelog#v${esc(o.version)}">Version ${esc(o.version)}</a> · <a href="/dashboard/changelog">Dashboard changelog</a> · <a href="/changelog.xml">Subscribe to updates (Atom/RSS)</a></p>
+        <p>A free Discord bot that helps you keep your server safe and friendly.</p>
+        <p class="footer-meta"><a href="/changelog#v${esc(o.version)}">Version ${esc(o.version)}</a> · <a href="/changelog.xml">Get updates by RSS</a></p>
       </div>
       <div class="footer-col">
-        <h2 class="footer-title">Site</h2>
+        <h2 class="footer-title">Use Aegis</h2>
         <ul>
+          <li><a href="${inviteUrl}">Add to Discord</a></li>
+          <li><a href="/dashboard">Open dashboard</a></li>
           <li><a href="/features">Features</a></li>
-          <li><a href="/why">Why Aegis</a></li>
           <li><a href="/commands">Commands</a></li>
-          <li><a href="/docs">Documentation</a></li>
-          <li><a href="/changelog">Changelog</a></li>
-          <li><a href="/roadmap">What's next</a></li>
-          <li><a href="/status">Status</a></li>
-          <li><a href="/dashboard">Dashboard</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h2 class="footer-title">Docs</h2>
-        <ul>
-          <li><a href="/docs#quickstart">Quickstart</a></li>
-          <li><a href="/docs#configuration">Configuration</a></li>
-          <li><a href="/docs#automod">Automod</a></li>
-          <li><a href="/docs#logging">Logging</a></li>
-          <li><a href="/docs#permissions">Permissions</a></li>
-          <li><a href="/docs#modmail">ModMail</a></li>
-          <li><a href="/troubleshooting">Troubleshooting</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h2 class="footer-title">Legal and project</h2>
-        <ul>
           <li><a href="/pricing">Pricing</a></li>
-          <li><a href="/refunds">Refund Policy</a></li>
-          <li><a href="/terms">Terms of Service</a></li>
-          <li><a href="/privacy">Privacy Policy</a></li>
-          <li><a href="/security">Security</a></li>
-          <li><a href="${REPO_URL}" rel="noopener noreferrer">Source on GitHub</a> <span class="faint">(proprietary)</span></li>
-          <li><a href="${REPO_URL}/issues" rel="noopener noreferrer">Report a problem</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">Get help</h2>
+        <ul>
+          <li><a href="/docs">Guides</a></li>
+          <li><a href="/troubleshooting">Fix a problem</a></li>
+          <li><a href="/status">Is Aegis working?</a></li>
           <li><a href="${supportUrl}" rel="noopener noreferrer">Support server</a></li>
+          <li><a href="${REPO_URL}/issues" rel="noopener noreferrer">Report a bug</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">About</h2>
+        <ul>
+          <li><a href="/changelog">What's new</a></li>
+          <li><a href="/dashboard/changelog">Dashboard updates</a></li>
+          <li><a href="/roadmap">What's next</a></li>
+          <li><a href="/why">Why Aegis</a></li>
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="/security">Security</a></li>
+          <li><a href="/refunds">Refund Policy</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <div>&copy; ${year} Aegis. All rights reserved. Not affiliated with Discord Inc.</div>
+      <div>&copy; ${year} Aegis. Not made by or connected to Discord Inc.</div>
       <nav aria-label="Footer">
         <a class="back-to-top" href="#main">Back to top ↑</a>
-        <a href="/features">Features</a>
-        <a href="/pricing">Pricing</a>
-        <a href="/commands">Commands</a>
-        <a href="/docs">Docs</a>
-        <a href="/refunds">Refunds</a>
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms</a>
-        <a href="/security">Security</a>
-        <a href="/status">Status</a>
+        <a href="${REPO_URL}" rel="noopener noreferrer">Source on GitHub</a>
         <a href="/api/stats">API</a>
-        <a href="/changelog.xml">RSS feed</a>
       </nav>
     </div>
   </div>

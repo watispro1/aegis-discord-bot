@@ -22,19 +22,18 @@ html.js .nojs-only { display: none; }
 .doc-pager-link.prev { text-align: left; }
 
 /* Card links: icon, title, one line of text. Used on home, docs and 404. */
-.home-highlights, .home-features, .doc-start, .nf-places {
+ .home-features, .doc-start, .nf-places {
   list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem;
 }
-.home-highlights li, .home-features li, .doc-start li, .nf-places li { margin: 0; }
-.home-highlight a, .doc-start a, .nf-places a {
+ .home-features li, .doc-start li, .nf-places li { margin: 0; }
+ .doc-start a, .nf-places a {
   display: flex; flex-direction: column; gap: .4rem; height: 100%; padding: 1.1rem 1.2rem;
   border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface);
   color: var(--text); text-decoration: none; transition: border-color .12s ease;
 }
-.home-highlight a:hover, .doc-start a:hover, .nf-places a:hover,
-.home-highlight a:focus-visible, .doc-start a:focus-visible, .nf-places a:focus-visible { border-color: var(--accent); }
-.home-highlight a span, .doc-start a span, .nf-places a span { color: var(--text-2); font-size: .92rem; }
-.home-highlight a:hover strong, .doc-start a:hover strong, .nf-places a:hover strong { color: var(--accent); }
+ .doc-start a:hover, .nf-places a:hover, .doc-start a:focus-visible, .nf-places a:focus-visible { border-color: var(--accent); }
+ .doc-start a span, .nf-places a span { color: var(--text-2); font-size: .92rem; }
+ .doc-start a:hover strong, .nf-places a:hover strong { color: var(--accent); }
 
 /* Copy button beside a command block */
 .code-block { position: relative; margin: 0 0 1.25rem; }
@@ -45,7 +44,6 @@ html.js .nojs-only { display: none; }
 .home-hero { padding-bottom: 2rem; }
 .home-hero-text { min-width: 0; }
 .home-setup { align-items: start; }
-.home-notes li { line-height: 1.55; }
 .home-hero h1 { max-width: 16ch; }
 .live-pill {
   display: inline-flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; margin-bottom: 1.25rem;
@@ -58,10 +56,6 @@ html.js .nojs-only { display: none; }
 .home-assurances li { display: inline-flex; align-items: center; gap: .4rem; margin: 0; }
 .home-assurances .f-icon { stroke: var(--ok); }
 .home-hero + .stat-strip, .home-hero ~ .stat-strip { margin-bottom: 3rem; }
-
-.home-highlights { grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
-.home-highlight a { border-top: 3px solid var(--accent); padding-top: 1rem; }
-.home-highlight strong { font-size: 1.1rem; }
 
 .home-features { grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); }
 .home-feature {
@@ -229,7 +223,7 @@ html.js .nojs-only { display: none; }
   .toc-filter input { min-height: 44px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-highlight a, .doc-start a, .nf-places a, .cmd-card > summary { transition: none; }
+   .doc-start a, .nf-places a, .cmd-card > summary { transition: none; }
 }
 @media print {
   .code-copy, .usage-copy, .toc-filter, .doc-start, .help-toolbar, .doc-feedback { display: none !important; }

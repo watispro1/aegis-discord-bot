@@ -1,6 +1,6 @@
 /**
- * Changelog page (/changelog and /dashboard/changelog): search, change-type
- * filter, expand/collapse, shareable ?q= and ?type= and opening the release a
+ * Changelog page (/changelog and /dashboard/changelog): search,
+ * expand/collapse, a shareable ?q= and opening the release a
  * link points at. A fragment of the site.js IIFE (uses `debounce` from
  * commands.ts). The page is complete without it: releases are native
  * <details>, and the toolbar is hidden until the `js` class is set.
@@ -12,7 +12,7 @@ export const jsChangelog = String.raw`  /* ── Changelog ──────�
     var clReleases = Array.prototype.slice.call(clRoot.querySelectorAll('.release')).map(function (el) {
       var body = el.querySelector('.release-body');
       var head = el.querySelector('.release-head');
-      var notes = Array.prototype.slice.call(el.querySelectorAll('.release-summary')).map(function (p) { return p.textContent; }).join(' ');
+      var notes = Array.prototype.slice.call(el.querySelectorAll('.release-summary, .release-short li')).map(function (p) { return p.textContent; }).join(' ');
       return {
         el: el,
         body: body,
@@ -34,7 +34,6 @@ export const jsChangelog = String.raw`  /* ── Changelog ──────�
     var clEmpty = document.getElementById('cl-empty');
     var clToc = Array.prototype.slice.call(document.querySelectorAll('li[data-release]'));
     var clGroups = Array.prototype.slice.call(document.querySelectorAll('[data-toc-group]'));
-    var clKinds = Array.prototype.slice.call(clRoot.querySelectorAll('[data-cl-kind]'));
     var clExpand = clRoot.querySelector('[data-cl-expand]');
     var clKind = 'all';
     var clQuery = '';
@@ -46,7 +45,7 @@ export const jsChangelog = String.raw`  /* ── Changelog ──────�
       try {
         var url = new URL(window.location.href);
         if (clQuery) url.searchParams.set('q', clQuery); else url.searchParams.delete('q');
-        if (clKind !== 'all') url.searchParams.set('type', clKind); else url.searchParams.delete('type');
+        url.searchParams.delete('type');
         history.replaceState(history.state, '', url.pathname + url.search + url.hash);
       } catch (e) {}
     };
@@ -89,7 +88,6 @@ export const jsChangelog = String.raw`  /* ── Changelog ──────�
       if (clEmpty) clEmpty.hidden = shownReleases !== 0;
       if (clExpand) clExpand.setAttribute('aria-pressed', 'false');
       if (clExpand) clExpand.textContent = 'Expand all';
-      clKinds.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cl-kind') === clKind)); });
       if (fromUser) syncUrl();
     };
 
@@ -119,13 +117,6 @@ export const jsChangelog = String.raw`  /* ── Changelog ──────�
         applyChangelog(true);
       }
     });
-    clKinds.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var k = b.getAttribute('data-cl-kind') || 'all';
-        clKind = clKind === k ? 'all' : k;
-        applyChangelog(true);
-      });
-    });
     if (clExpand) {
       clExpand.addEventListener('click', function () {
         var expand = clExpand.getAttribute('aria-pressed') !== 'true';
@@ -149,9 +140,7 @@ export const jsChangelog = String.raw`  /* ── Changelog ──────�
     try {
       var clParams = new URLSearchParams(window.location.search);
       var startQ = (clParams.get('q') || '').slice(0, 100);
-      var startKind = clParams.get('type') || 'all';
       if (startQ) { clSearch.value = startQ; clQuery = startQ.trim().toLowerCase(); }
-      if (clKinds.some(function (b) { return b.getAttribute('data-cl-kind') === startKind; })) clKind = startKind;
     } catch (e) {}
     if (clQuery || clKind !== 'all') applyChangelog(false);
     openTarget();

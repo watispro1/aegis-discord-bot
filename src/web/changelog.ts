@@ -28,6 +28,8 @@ export interface ChangelogRelease {
   id: string;
   /** Rendered HTML paragraphs that sit between the heading and the first section. */
   notes: string[];
+  /** The plain-English "### In short" bullets: what users notice. Kept out of `sections`. */
+  summary: string[];
   sections: ChangelogSection[];
   /** Compare link from the reference list at the bottom of the file, if any. */
   compareUrl: string | null;
@@ -91,6 +93,9 @@ function slug(version: string): string {
   return version.toLowerCase() === "unreleased" ? "unreleased" : `v${version.replace(/[^\w.-]/g, "")}`;
 }
 
+/** Heading of the short, plain-English list at the top of each release. */
+export const SUMMARY_HEADING = /^in short$/i;
+
 export function parseChangelog(md: string): Changelog {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
 
@@ -145,6 +150,7 @@ export function parseChangelog(md: string): Changelog {
         date: rel[2] ?? null,
         id: slug(version),
         notes: [],
+        summary: [],
         sections: [],
         compareUrl: refs.get(version.toLowerCase()) ?? null,
       };
@@ -157,8 +163,14 @@ export function parseChangelog(md: string): Changelog {
     if (sec && release) {
       flushItem();
       flushPara();
-      section = { title: sec[1].trim(), items: [] };
-      release.sections.push(section);
+      const title = sec[1].trim();
+      if (SUMMARY_HEADING.test(title)) {
+        // Items land straight in release.summary; the heading is not a change type.
+        section = { title, items: release.summary };
+      } else {
+        section = { title, items: [] };
+        release.sections.push(section);
+      }
       continue;
     }
 
@@ -323,6 +335,7 @@ export function changelogJson(base: string): { version: 1; bot: unknown[]; dashb
       date: r.date,
       url: `${base}${path}#${r.id}`,
       compareUrl: r.compareUrl,
+      summary: r.summary.map(plainText),
       notes: r.notes.map(plainText),
       sections: r.sections.map((s) => ({
         title: s.title,
@@ -345,6 +358,7 @@ export function atomFeed(base: string): string {
     .map((r) => {
       const link = `${base}/changelog#${r.id}`;
       const html = [
+        ...(r.summary.length ? [`<ul>${r.summary.map((i) => `<li>${i}</li>`).join("")}</ul>`] : []),
         ...r.notes.map((n) => `<p>${n}</p>`),
         ...r.sections.map((s) => `<h3>${esc(s.title)}</h3><ul>${s.items.map((i) => `<li>${i}</li>`).join("")}</ul>`),
       ].join("");

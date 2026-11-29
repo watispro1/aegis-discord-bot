@@ -1,7 +1,8 @@
 # Dashboard changelog
 
-Changes to the Aegis web dashboard at `/dashboard`, newest first. The format
-follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to the
+Changes to the Aegis web dashboard at `/dashboard`, newest first. Each release
+starts with "In short", a few plain-English lines; the lists below it hold the
+technical detail. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to the
 bot itself are in `CHANGELOG.md`.
 
 The dashboard has its own version numbers, separate from the bot's. The first
@@ -9,6 +10,14 @@ release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
 ## [2.1.0] - 2026-11-20
+
+### In short
+
+- The Premium page sends you to Discord to subscribe.
+- Pages load faster thanks to short-term caching.
+- Cases, appeals and panels match the rest of the dashboard.
+- Clearer colours and focus outlines in every theme.
+- Better empty screens when there is nothing to show yet.
 
 Dashboard 2.1.0. The Premium page sends people to Discord: Premium is sold
 only as a Discord in-app subscription, web checkout is turned off, and
@@ -45,6 +54,8 @@ No new OAuth scopes.
   and Aurora polish pass.
 - Empty states: the overview's Open tickets card, the server list and the
   sign-in page use the same empty state as the other cards.
+- The dashboard login page uses plain wording, and the login callback follows `SITE_URL` (https://aegis-bot-live.fly.dev) when `DASHBOARD_REDIRECT_URI` is not set.
+- The dashboard changelog uses the same plain release cards as the bot changelog.
 
 ### Fixed
 - Overview: the Open tickets card no longer says "No open tickets" next to a
@@ -69,6 +80,14 @@ No new OAuth scopes.
   account menu ends every session for your account.
 
 ## [2.0.0] - 2026-11-18
+
+### In short
+
+- A full redesign: every server page has its own sidebar and top bar.
+- A server health card at the top of the overview.
+- Quick actions: find a case or review appeals in one click.
+- Glass theme is out of beta, and the new Aurora theme is in beta.
+- Better keyboard and screen reader support.
 
 Dashboard 2.0.0. A redesigned dashboard, Glass out of beta, and a new Aurora
 theme in beta. Every route, form field and setting works as before: this is a
@@ -122,6 +141,12 @@ alongside bot version 3.14.1. No new environment variables or OAuth scopes.
 
 ## [1.9.0] - 2026-11-14
 
+### In short
+
+- The Glass theme covers the whole dashboard.
+- Glass on the website looks deeper and sharper.
+- Other themes are unchanged.
+
 Dashboard 1.9.0. Glass v3: a deeper glass treatment on the public site and a
 full Glass theme for the dashboard. The Light theme is unchanged. Released
 alongside bot version 3.14.0. No new environment variables or OAuth scopes.
@@ -140,6 +165,13 @@ alongside bot version 3.14.0. No new environment variables or OAuth scopes.
   reduced-transparency settings turn the effects off.
 
 ## [1.8.0] - 2026-11-14
+
+### In short
+
+- A Get started checklist on each server's overview.
+- A Recent activity card on the overview.
+- Need help? boxes with a link to the support server.
+- A tidier home page on phones.
 
 Dashboard 1.8.0. A first-run checklist and recent activity on the overview, and
 a third round on the public site: recreated bot replies, a clearer home page,
@@ -178,6 +210,13 @@ alongside bot version 3.13.0. No new environment variables or OAuth scopes.
   unused home CSS.
 
 ## [1.7.0] - 2026-11-14
+
+### In short
+
+- Pick a theme: System, Light, Dark, Steel & Ink or Glass.
+- A new shield logo.
+- New Why Aegis and What's next pages.
+- A FAQ on the home page and in the docs.
 
 Dashboard 1.7.0. A theme picker with two new opt-in themes, a new shield logo
 and social preview, and a content pass on the public site: Why Aegis, an
@@ -221,6 +260,13 @@ OAuth scopes.
 
 ## [1.6.0] - 2026-11-12
 
+### In short
+
+- Trust, Members, Activity and Automod pages got the new layout.
+- Search, filters and sorting on the Trust member list.
+- "How it works" help boxes on many pages.
+- The dashboard asks before saving module switches.
+
 Dashboard 1.6.0. The module page layout from 1.5.0 now reaches the Trust,
 Members, Activity, Analytics, Automod and embed builder pages and the community
 pages: giveaways, suggestions, Ghost Watch, polls, starboard top posts and the
@@ -249,6 +295,13 @@ variables or OAuth scopes.
 - Saving module switches on the Modules page asks first.
 
 ## [1.5.0] - 2026-11-12
+
+### In short
+
+- The overview shows every module with an On or Off label.
+- Every module page has the same clear header.
+- Forms check your input before you save.
+- A live preview next to ticket and verification panel forms.
 
 Dashboard 1.5.0. Modules look and work better: the overview shows every module
 with its status and what needs attention, module pages share one header with an
@@ -281,6 +334,13 @@ a layout and usability pass. No new environment variables or OAuth scopes.
 
 ## [1.4.0] - 2026-11-12
 
+### In short
+
+- A cleaner, flatter design.
+- Type to filter the sidebar, or collapse it to icons.
+- Keyboard shortcuts to jump between pages.
+- The save bar shows how many fields you changed.
+
 Dashboard 1.4.0. A redesign in the flat style of the public changelog and status
 pages: a single stats strip, a page header with the server name, a sidebar you
 can filter and collapse, keyboard shortcuts to jump between pages, a server
@@ -312,6 +372,13 @@ while a page loads. No new environment variables or OAuth scopes.
 - Clearer focus rings on the sidebar, cards and buttons.
 
 ## [1.3.0] - 2026-11-05
+
+### In short
+
+- A folding sidebar and a server switcher in the top bar.
+- System, Light and Dark themes.
+- All the new economy settings.
+- Faster pages thanks to caching.
 
 Dashboard 1.3.0. Grouped folding sidebar, header server switcher, System/Light/Dark
 theme selector, bot latency card, caching and database indexes, every new economy
@@ -360,6 +427,14 @@ variables or OAuth scopes.
 
 ## [1.2.5] - 2026-11-04
 
+### In short
+
+- A new Polls page with live vote counts.
+- Cancel a giveaway from the dashboard.
+- Starboard top posts.
+- Every automod rule can be set on the Automod page.
+- Search and sort suggestions.
+
 Dashboard 1.2.5. A Polls page, giveaway cancelling, starboard top posts,
 suggestion search and the full automod rule set. Released alongside bot
 version 3.7.3. No new environment variables or OAuth scopes.
@@ -399,6 +474,13 @@ version 3.7.3. No new environment variables or OAuth scopes.
   as having automod off. They now count all eight rules.
 
 ## [1.2.4] - 2026-11-02
+
+### In short
+
+- A new Economy page.
+- Member pages show their balance and daily streak.
+- Filter cases by date and download them as a spreadsheet (CSV).
+- Trust Score lists every member.
 
 Dashboard 1.2.4. A new Economy page, a balance card on member pages and small
 fixes. Released alongside bot version 3.7.1. No new environment variables or
@@ -470,6 +552,14 @@ OAuth scopes.
   @everyone, is refused even if it is sent by hand.
 
 ## [1.2.3] - 2026-11-02
+
+### In short
+
+- A redesigned dashboard with a sidebar.
+- An overview with the numbers that matter.
+- New pages for modules, members and analytics.
+- Test a message against your automod rules.
+- Back up your settings and switch whole modules on or off.
 
 Dashboard 1.2.3. A redesigned, module-based dashboard with a sidebar, new
 pages for features that used to be slash-command only (including ModMail,
@@ -606,6 +696,12 @@ new environment variables or OAuth scopes.
 
 ## [1.2.2] - 2026-10-30
 
+### In short
+
+- Clearer wording on the login page about how permissions are checked.
+- Fixed "Add Aegis" getting stuck on "Opening Discord app".
+- Fixed a channel picker bug.
+
 Dashboard 1.2.2. Wording and one hidden-channel fix; no new environment
 variables, Discord intents or OAuth scopes.
 
@@ -630,6 +726,12 @@ variables, Discord intents or OAuth scopes.
   `CHANNEL_OBFUSCATED` flag) are treated that way now.
 
 ## [1.2.1] - 2026-10-30
+
+### In short
+
+- Handles channels Discord hides from Aegis.
+- Fixed the starboard emoji field.
+- Fixed saving a full blocked-words list.
 
 Dashboard 1.2.1. Fixes from the review of 1.2.0, and handling for Discord's
 channel obfuscation. No new environment variables or Discord intents are
@@ -657,6 +759,13 @@ needed.
   script. Every other dashboard form keeps the 32 KB limit.
 
 ## [1.2.0] - 2026-10-29
+
+### In short
+
+- The first dashboard: log in with Discord.
+- See cases and warnings, and open each case.
+- Change your server's settings from the web.
+- Works on phones.
 
 Dashboard 1.2.0, the first release. It is off on any copy of Aegis until
 `DISCORD_CLIENT_SECRET` and `DASHBOARD_SESSION_SECRET` (at least 32 characters)

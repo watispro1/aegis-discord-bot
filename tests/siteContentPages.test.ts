@@ -8,7 +8,6 @@ import assert from "node:assert/strict";
 import { loadCommands } from "../src/commands/loader";
 import { clearCatalogCache } from "../src/web/catalog";
 import { faqs, features } from "../src/web/content";
-import { HEADLINE } from "../src/web/pages/featuresData";
 import { renderDocs, renderChangelog, renderRoadmap, renderHome, renderPrivacy, renderSecurity, renderWhy, type SiteConfig } from "../src/web/pages";
 import { CONTENT_SECURITY_POLICY, securityHeaders } from "../src/web/securityHeaders";
 import { SECRET_ENV_KEYS } from "../src/utils/logger";
@@ -41,27 +40,23 @@ function cspClean(html: string, label: string): void {
   for (const m of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(m[1]), `${label}: #${m[1]} has a target`);
 }
 
-test("home: every feature card and highlight carries a one-line outcome", () => {
+test("home: every feature card carries a one-line outcome", () => {
   const html = renderHome(cfg, stats, true);
   cspClean(html, "home");
   for (const f of features) {
     assert.ok(f.outcome && f.outcome.length < 90, f.id);
     assert.ok(html.includes(`<strong>${f.outcome}</strong>`), f.id);
   }
-  for (const h of HEADLINE) assert.ok(html.includes(`<b>${h.outcome}</b>`), h.title);
-  assert.ok(html.includes("Restore a lockdown with one command."));
-  assert.ok(html.includes("Know exactly why a member was flagged."));
 });
 
-test("home: one primary CTA, two distinct secondary ones, hero kept", () => {
+test("home: one primary CTA and one dashboard button, plain hero", () => {
   const html = renderHome(cfg, stats, true);
   const row = html.match(/<div class="btn-row">([\s\S]*?)<\/div>/)![1];
   assert.equal((row.match(/class="btn"/g) ?? []).length, 1, "one primary button");
   assert.match(row, /<a class="btn" href="https:\/\/discord\.com[^"]*">Add to Discord<\/a>/);
-  assert.match(row, /<a class="btn ghost" href="\/dashboard">Open the dashboard<\/a>/);
-  assert.match(row, /<a class="btn ghost" href="\/commands">Browse \d+ commands<\/a>/);
-  assert.ok(html.includes("Moderation for Discord that shows its work."));
-  assert.ok(html.includes("Moderation that keeps up with your community"));
+  assert.match(row, /<a class="btn ghost" href="\/dashboard">Open dashboard<\/a>/);
+  assert.ok(html.includes("Keep your Discord server safe and friendly."));
+  assert.ok(html.includes('href="/commands"'), "commands link under the buttons");
   assert.ok(!/testimonial/i.test(html), "no testimonials");
 });
 
@@ -81,10 +76,9 @@ test("why: every reason renders, CSP-clean, and its numbers come from the code",
   assert.ok(!/\b(MEE6|Dyno|Carl-bot|Wick)\b/i.test(html), "no competitors named");
 });
 
-test("why: linked from nav, footer, home and features", () => {
+test("why: linked from the footer, home and features", () => {
   const shell = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "", version: "1" });
-  assert.match(shell, /<a class="nav-link" href="\/why">Why Aegis<\/a>/);
-  assert.ok((shell.match(/href="\/why"/g) ?? []).length >= 2, "nav and footer");
+  assert.ok(shell.includes('<a href="/why">Why Aegis</a>'), "footer");
   assert.ok(renderHome(cfg, stats, true).includes('href="/why"'));
 });
 
@@ -133,12 +127,12 @@ test("footer and docs: support server, public GitHub repo and a visible changelo
   const shell = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "", version: "1" });
   assert.match(shell, /<a href="https:\/\/discord\.gg\/HwTbCYC4PM" rel="noopener noreferrer">Support server<\/a>/, "default support server");
   assert.ok(shell.includes('href="https://github.com/watispro1/aegis-discord-bot"'));
-  assert.ok(shell.includes('<a href="/changelog.xml">Subscribe to updates (Atom/RSS)</a>'));
+  assert.ok(shell.includes('<a href="/changelog.xml">Get updates by RSS</a>'));
   const custom = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "https://discord.gg/other", version: "1" });
   assert.ok(custom.includes('href="https://discord.gg/other"') && !custom.includes("HwTbCYC4PM"), "SUPPORT_SERVER_URL wins");
   const docs = renderDocs(cfg);
   for (const href of ["https://discord.gg/HwTbCYC4PM", "https://github.com/watispro1/aegis-discord-bot", "/changelog.xml"]) assert.ok(docs.includes(`href="${href}"`), href);
-  assert.ok(renderChangelog(cfg).includes("Subscribe with the Atom/RSS feed"));
+  assert.ok(renderChangelog(cfg).includes("Get updates in a feed reader (RSS)"));
 });
 
 test("features: dashboard examples are labelled as made up and the Trust Score example adds up", () => {

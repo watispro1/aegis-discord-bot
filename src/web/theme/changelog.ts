@@ -51,23 +51,9 @@ html:not(.js) [data-js-only] { display: none; }
 .cl-stat strong a:hover { color: var(--accent); text-decoration: underline; }
 .cl-stat span { font-size: .82rem; color: var(--muted); }
 
-.cl-intro { max-width: 76ch; margin: 0 0 1.5rem; font-size: .9rem; color: var(--faint); }
-.cl-intro p { margin: 0 0 .5rem; }
-
 .cl-toolbar { position: sticky; top: var(--nav-h); z-index: 5; margin: 0 0 1.5rem; padding: .75rem 0; background: var(--bg); border-bottom: 1px solid var(--border); }
 .release-search { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .6rem; }
 .release-search .search { flex: 1 1 320px; }
-.cl-filter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
-.cl-kinds { display: flex; flex-wrap: wrap; gap: .35rem; }
-.cl-kind {
-  display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .15rem .65rem;
-  font: 400 .82rem var(--sans); color: var(--text-2); background: var(--surface);
-  border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
-}
-.cl-kind:hover { border-color: var(--border-strong); color: var(--text); }
-.cl-kind[aria-pressed="true"] { border-color: currentColor; color: var(--text); background: var(--bg-sunk); font-weight: 600; }
-.cl-kind[data-cl-kind="all"][aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
-.cl-kind .n { font: 400 .75rem var(--mono); color: var(--faint); }
 
 /* Change-type colours: chips, tally dots and filter buttons share them. */
 .kc-added { --k: var(--k-added); }
@@ -78,8 +64,6 @@ html:not(.js) [data-js-only] { display: none; }
 .kc-deprecated { --k: var(--k-deprecated); }
 .kc-known { --k: var(--k-known); }
 .kc-other { --k: var(--k-other); }
-.tally-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--k, var(--muted)); flex-shrink: 0; }
-.cl-kind[aria-pressed="true"]:not([data-cl-kind="all"]) { color: var(--k); }
 .kchip {
   display: inline-block; font: 600 .72rem/1.6 var(--mono); text-transform: uppercase; letter-spacing: .05em;
   color: var(--k, var(--muted)); border: 1px solid currentColor; border-radius: 3px; padding: 0 .4rem;
@@ -91,19 +75,10 @@ html:not(.js) [data-js-only] { display: none; }
 .cl-timeline::before { content: ""; position: absolute; left: 5px; top: .9rem; bottom: 6rem; width: 1px; background: var(--border-strong); }
 .release { position: relative; padding: 0 0 2.25rem 2rem; scroll-margin-top: calc(var(--nav-h) + 9rem); }
 .release[hidden], li[data-release][hidden] { display: none; }
-.release-node {
-  position: absolute; left: 0; top: .55rem; width: 11px; height: 11px; border-radius: 50%;
-  background: var(--bg); border: 2px solid var(--border-strong);
-}
 .cl-page { padding-bottom: 1rem; }
-.release-node.node-patch { border-color: var(--border-strong); }
-.release-node.node-minor { border-color: var(--accent); }
-.release-node.node-major, .release-node.node-initial { width: 15px; height: 15px; left: -2px; top: .45rem; border-color: var(--accent); background: var(--accent-soft); }
-.release.is-latest .release-node { background: var(--accent); border-color: var(--accent); }
 .release.is-latest { padding-bottom: 2.5rem; }
 
 .release-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; margin-bottom: .5rem; }
-.release-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; }
 .release-title { font: 600 1.35rem/1.3 var(--mono); margin: 0; }
 .release-title a { color: var(--text); text-decoration: none; }
 .release-title a:hover { color: var(--accent); text-decoration: underline; }
@@ -113,22 +88,8 @@ html:not(.js) [data-js-only] { display: none; }
   border-radius: var(--r); background: var(--accent); color: var(--accent-ink);
   font: 500 .68rem/1.6 var(--mono); text-transform: uppercase; letter-spacing: .05em;
 }
-.vbadge { display: inline-block; font: 500 .68rem/1.6 var(--mono); text-transform: uppercase; letter-spacing: .05em; padding: 0 .4rem; border-radius: 3px; border: 1px solid var(--border-strong); color: var(--muted); }
-.vbadge.vb-major, .vbadge.vb-initial { color: var(--accent); border-color: currentColor; }
-.vbadge.vb-minor { color: var(--text-2); }
-.vbadge.vb-patch { color: var(--faint); border-style: dashed; }
-.release-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .9rem; font: 400 .82rem/1.5 var(--mono); color: var(--faint); }
 .release-pending { color: var(--warn); }
-.release-diff { color: var(--text-2); }
-.release-copy {
-  display: inline-flex; align-items: center; min-height: 32px; padding: 0;
-  background: none; border: 0; color: var(--text-2);
-  font: inherit; cursor: pointer; text-decoration: underline;
-}
-.release-copy:hover, .release-diff:hover { color: var(--accent); }
 .release-summary { color: var(--text-2); margin: 0 0 .6rem; max-width: 72ch; }
-.release-tally { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding: 0; margin: 0 0 .6rem; font: 400 .8rem/1.5 var(--mono); color: var(--muted); }
-.tally-item { display: inline-flex; align-items: center; gap: .4rem; margin: 0; }
 
 .release-body { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
 .release.is-latest .release-body { border-color: var(--accent); }
@@ -183,8 +144,6 @@ html:not(.js) [data-js-only] { display: none; }
   .cl-stat dd { justify-content: flex-end; text-align: right; }
   .cl-stat strong { font-size: 1.1rem; }
   .cl-toolbar { position: static; }
-  .cl-kinds { flex-wrap: nowrap; overflow-x: auto; margin-right: -1.25rem; padding-right: 1.25rem; padding-bottom: .2rem; }
-  .cl-kind { flex-shrink: 0; }
   .release { padding-left: 1.5rem; scroll-margin-top: calc(var(--nav-h) + 1rem); }
   .release-title, .release.is-latest .release-title { font-size: 1.2rem; }
   .release-head { flex-direction: column; align-items: flex-start; }
@@ -192,7 +151,7 @@ html:not(.js) [data-js-only] { display: none; }
   .release-toggle { padding: .4rem .8rem; }
 }
 @media print {
-  .cl-toolbar, .cl-product, .release-copy, .release-toggle { display: none !important; }
+  .cl-toolbar, .cl-product, .release-toggle { display: none !important; }
   .release-body { border: 0; }
 }
 `;

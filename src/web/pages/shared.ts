@@ -1,3 +1,4 @@
+import { siteBaseUrl } from "../../config/links";
 import { layout } from "../layout";
 
 export interface SiteConfig {
@@ -88,7 +89,7 @@ export function page(cfg: SiteConfig, opts: {
  */
 export function breadcrumbLd(opts: { title: string; path: string; noindex?: boolean; headExtra?: string }): string {
   if (opts.path === "/" || opts.noindex || opts.headExtra?.includes("BreadcrumbList")) return "";
-  const base = process.env.SITE_URL || "";
+  const base = siteBaseUrl();
   const name = opts.title.replace(/\s*\|\s*Aegis\s*$/, "").trim() || opts.path;
   return jsonLd({
     "@context": "https://schema.org",

@@ -50,26 +50,8 @@ export const cssShowcase = String.raw`
 .dcx-link { color: #00a8fc; }
 
 /* ── Home: differentiators, audience split, what's new ────────────────── */
-.diff-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-.diff-card { display: grid; gap: .35rem; align-content: start; padding: 1rem; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); transition: border-color .15s ease, transform .15s ease; }
-.diff-card:hover { border-color: var(--accent); }
-.diff-grid > li, .whats-new li, .audience-card li { margin: 0; }
-.diff-card .f-icon { width: 24px; height: 24px; }
-.diff-card h3 { margin: 0; font-size: 1.02rem; }
-.diff-card p { margin: 0; font-size: .92rem; color: var(--text-2); }
-.diff-card .text-link { font-size: .88rem; }
+
 .audience { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.audience-card { padding: 1.1rem 1.2rem; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); transition: border-color .15s ease; }
-.audience-card:hover { border-color: var(--accent); }
-.audience-card h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
-.audience-card ul { margin: 0 0 .6rem; padding-left: 1.1rem; display: grid; gap: .3rem; font-size: .93rem; }
-.audience-card p { margin: 0; font-size: .9rem; }
-.whats-new { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: .7rem 1rem; margin: 0 0 2.5rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--r); background: var(--surface); font-size: .92rem; }
-.whats-new-label { font: 600 .74rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.whats-new-label a { text-transform: none; }
-.whats-new ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
-.whats-new li { color: var(--text-2); }
-.home-feature-links { margin: .5rem 0 0; font-size: .85rem; color: var(--faint); }
 .help-block { margin: 1.5rem 0; padding: 1rem 1.15rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--r); background: var(--surface); }
 .help-block h2, .help-block h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
 .help-block .help-block-title { margin-bottom: .3rem; color: var(--text); }
@@ -80,7 +62,6 @@ export const cssShowcase = String.raw`
 
 @media (max-width: 900px) {
   .showcase-grid, .audience { grid-template-columns: minmax(0, 1fr); }
-  .diff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* ── Mobile hero: less density, one dominant call to action ─────────── */
 @media (max-width: 480px) {
@@ -96,7 +77,6 @@ export const cssShowcase = String.raw`
   .home-hero .live-pill { order: 10; align-self: flex-start; margin: 1rem 0 0; font-size: .72rem; }
   .home-hero .hero-aside { display: none; }
   .home-hero ~ .stat-strip { margin-bottom: 1.25rem; }
-  .diff-grid { grid-template-columns: minmax(0, 1fr); }
   .dcx { padding: .6rem .6rem .7rem; font-size: .84rem; }
   .dcx-reply { margin-left: 2.6rem; }
   .dcx-msg { grid-template-columns: 32px minmax(0, 1fr); gap: .5rem; }

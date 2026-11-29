@@ -71,14 +71,13 @@ test("docs: copyable headings, section pager and inline command links", () => {
   assert.ok(clientScript.includes("renderPager"), "pager follows the section in view");
 });
 
-test("changelog: release filter, latest badge and per-release copy link", () => {
+test("changelog: release search, latest badge and version list", () => {
   const html = renderChangelog(cfg);
   assert.ok(html.includes('id="cl-search"'), "search box");
   assert.ok(html.includes('id="cl-count"'), "live count");
   assert.ok(html.includes('id="cl-empty"'), "empty state");
   assert.match(html, /class="release(?: is-latest)?" id="v[^"]+" aria-labelledby="v[^"]+-title"/);
   assert.ok(html.includes('class="release-latest"'), "newest release badge");
-  assert.match(html, /class="release-copy" type="button" data-copy-link="#v[^"]+"/);
   assert.match(html, /<li data-release="v[^"]+">/);
   assert.ok(styles.includes(".release[hidden]"), "hidden releases stay hidden");
   assert.ok(clientScript.includes("applyChangelog"), "filter client");

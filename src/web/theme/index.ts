@@ -40,6 +40,7 @@ import { cssDashboardShell } from "./dashboardShell";
 import { cssDashboardSurfaces } from "./dashboardSurfaces";
 import { cssDashboardOverview } from "./dashboardOverview";
 import { cssAurora, cssAuroraTokens } from "./aurora";
+import { cssSimple } from "./simple";
 
 /* Concatenated in this order; later rules override earlier ones. */
 export const styles =
@@ -71,4 +72,5 @@ export const styles =
   cssGlass +
   cssGlassDashboard +
   cssAurora +
-  cssResponsive;
+  cssResponsive +
+  cssSimple;

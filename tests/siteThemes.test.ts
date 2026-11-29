@@ -258,7 +258,7 @@ test("brand: shield mark, favicon and a 1200x630 PNG social preview", () => {
   assert.equal(ogImagePng.subarray(1, 4).toString("latin1"), "PNG");
   assert.equal(ogImagePng.readUInt32BE(16), 1200);
   assert.equal(ogImagePng.readUInt32BE(20), 630);
-  assert.ok(html.includes('content="/assets/og.png"'));
+  assert.ok(html.includes('content="https://aegis-bot-live.fly.dev/assets/og.png"'), "og:image is absolute (SITE_URL or the production default)");
 });
 
 test("tokens: hard-coded white is gone from status fills; every fill uses --on-fill or --accent-ink", () => {

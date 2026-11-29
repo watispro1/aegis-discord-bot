@@ -8,8 +8,6 @@ export const cssPages = String.raw`/* ── Home ──────────
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
 .dot.warn { background: var(--warn); }
 .dot.danger { background: var(--danger); }
-
-.two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; }
 .notes { list-style: none; padding: 0; margin: 0; }
 .notes li { padding: .7rem 0; border-bottom: 1px solid var(--border); margin: 0; font-size: .95rem; color: var(--text-2); }
 .notes li strong { color: var(--text); font-weight: 600; }
@@ -253,7 +251,7 @@ footer.site { border-top: 1px solid var(--border); margin-top: 3rem; padding: 2.
 /* Touch screens: give list links a 44px target. */
 @media (pointer: coarse) {
   .toc a, .toc-mobile a { display: flex; align-items: center; min-height: 44px; padding-top: .25rem; padding-bottom: .25rem; }
-  .footer-col a, .footer-bottom a, .footer-meta a, .breadcrumbs a, .suggest a, .text-link, .case-link, .release-title a, .release-diff {
+  .footer-col a, .footer-bottom a, .footer-meta a, .breadcrumbs a, .suggest a, .text-link, .case-link, .release-title a{
     display: inline-flex; align-items: center; min-height: 44px;
   }
   .footer-col a { padding: 0; }

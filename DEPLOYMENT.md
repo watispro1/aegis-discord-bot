@@ -333,7 +333,7 @@ tick them in the URL Generator; the login link sets them.
 fly secrets set \
   DISCORD_CLIENT_SECRET="paste-the-client-secret" \
   DASHBOARD_SESSION_SECRET="$(openssl rand -hex 32)" \
-  -a aegisdeno
+  -a aegis-bot-live
 ```
 
 Setting secrets restarts the machines. `DISCORD_APPLICATION_ID` is already set and
@@ -349,7 +349,7 @@ URL as a redirect in the portal. The two must match character for character.
    instead of "not configured".
 2. Log in. You should see the servers where you have Manage Server and Aegis is a
    member, and an **Add Aegis** link for servers you manage without it.
-3. `fly logs -a aegisdeno` shows `Dashboard: user <id> signed in`. Secrets and
+3. `fly logs -a aegis-bot-live` shows `Dashboard: user <id> signed in`. Secrets and
    tokens are never logged.
 
 ### Notes
@@ -406,7 +406,7 @@ Re-enabling web purchase would be a code change and an owner decision, not a dep
 3. Create a **Guild Subscription** SKU (e.g. "Aegis Premium Server Subscription") at **USD 5.00/month**, matching the `$5 / month` shown on the site (`PREMIUM_PRICE_LABEL` in `src/config/premium.ts`). Discord shows each buyer the price in their local currency and adds tax where it applies, so the amount they see in Discord may differ slightly; the site says so.
 4. Copy the SKU ID (a snowflake number) and set it as an environment variable or Fly secret:
    ```bash
-   fly secrets set DISCORD_PREMIUM_SKU_ID="your-sku-id" -a aegisdeno
+   fly secrets set DISCORD_PREMIUM_SKU_ID="your-sku-id" -a aegis-bot-live
    ```
 5. `DISCORD_APPLICATION_ID` must be set too (it already is for the bot). With both set:
    - `/premium`, `/pricing` and the dashboard Premium page show **Subscribe in Discord**, linking to `https://discord.com/application-directory/<DISCORD_APPLICATION_ID>/store/<DISCORD_PREMIUM_SKU_ID>`, with how-to copy (open Aegis's profile in Discord → Subscribe, or use `/premium` in a server).
@@ -444,7 +444,7 @@ Every push to `main` runs the CI checks (version lockstep check, lint, typecheck
 
 One-time setup:
 
-1. Create a deploy token scoped to this app: `fly tokens create deploy -a aegisdeno`
+1. Create a deploy token scoped to this app: `fly tokens create deploy -a aegis-bot-live`
 2. In GitHub, go to Settings → Secrets and variables → Actions → New repository secret.
    Name it `FLY_API_TOKEN` and paste the token.
 

@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { Client } from "discord.js";
 import { logger } from "../utils/logger";
+import { siteBaseUrl } from "../config/links";
+import { legacyHostRedirect } from "./legacyHost";
 import { styles } from "./theme";
 import { clientScript } from "./client";
 import { statusScript } from "./client/status";
@@ -174,11 +176,12 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}) {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
   const cfg = siteConfig();
-  const origin = (process.env.SITE_URL || "").replace(/\/$/, "");
+  const origin = siteBaseUrl();
 
   app.disable("x-powered-by");
   // Query strings are parsed flat (no nested objects), so a value is a string or a list of strings.
   app.set("query parser", "simple");
+  app.use(legacyHostRedirect());
   app.use((req: Request, res: Response, next: NextFunction) => {
     applySecurityHeaders(req, res);
     next();
