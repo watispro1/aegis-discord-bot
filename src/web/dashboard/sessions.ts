@@ -19,6 +19,8 @@ export interface SessionData {
   guildsFetchedAt: Date;
   createdAt: Date;
   expiresAt: Date;
+  /** Last request seen on this session (written at most every SESSION_TOUCH_MS); falls back to createdAt. */
+  lastSeenAt?: Date;
 }
 
 export interface SessionStore {
@@ -26,7 +28,11 @@ export interface SessionStore {
   /** Returns null for unknown or expired sessions. */
   get(sessionId: string, nowMs?: number): Promise<SessionData | null>;
   updateGuilds(sessionId: string, guilds: OAuthGuild[], fetchedAt: Date): Promise<void>;
+  /** Record activity, for the idle timeout. */
+  touch(sessionId: string, at: Date): Promise<void>;
   destroy(sessionId: string): Promise<void>;
+  /** End every session the user has (sign out everywhere); returns how many were removed. */
+  destroyAllForUser(userId: string): Promise<number>;
 }
 
 function cleanGuilds(value: unknown): OAuthGuild[] {
@@ -68,6 +74,7 @@ export function mongoSessionStore(): SessionStore {
         guildsFetchedAt: new Date(doc.guildsFetchedAt ?? doc.createdAt),
         createdAt: new Date(doc.createdAt),
         expiresAt,
+        lastSeenAt: new Date(doc.lastSeenAt ?? doc.createdAt),
       };
     },
 
@@ -78,8 +85,17 @@ export function mongoSessionStore(): SessionStore {
       );
     },
 
+    async touch(sessionId, at) {
+      await DashboardSessionModel.updateOne({ sidHash: hashSessionId(sessionId) }, { $set: { lastSeenAt: at } });
+    },
+
     async destroy(sessionId) {
       await DashboardSessionModel.deleteOne({ sidHash: hashSessionId(sessionId) });
+    },
+
+    async destroyAllForUser(userId) {
+      const r = await DashboardSessionModel.deleteMany({ userId: String(userId) });
+      return r.deletedCount ?? 0;
     },
   };
 }
@@ -100,8 +116,18 @@ export function memorySessionStore(): SessionStore & { size(): number } {
       const found = map.get(key);
       if (found) map.set(key, { ...found, guilds: cleanGuilds(guilds), guildsFetchedAt: fetchedAt });
     },
+    async touch(sessionId, at) {
+      const key = hashSessionId(sessionId);
+      const found = map.get(key);
+      if (found) map.set(key, { ...found, lastSeenAt: at });
+    },
     async destroy(sessionId) {
       map.delete(hashSessionId(sessionId));
+    },
+    async destroyAllForUser(userId) {
+      let n = 0;
+      for (const [key, value] of map) if (value.userId === userId) { map.delete(key); n++; }
+      return n;
     },
     size: () => map.size,
   };

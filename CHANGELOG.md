@@ -74,6 +74,10 @@ Released alongside dashboard 2.1.0; the details are in
   `package.json`, `src/version.ts`, the README and the two changelogs
   disagree. CI runs the version check, lint, typecheck, unit tests with
   coverage, build and web smoke test.
+- Dependabot checks npm packages and GitHub Actions weekly, and CI fails on a
+  high or critical advisory in a production dependency (`npm audit`).
+- `/config delete-data`: the server owner deletes everything Aegis stores
+  about the server, after a confirmation.
 - Each release now starts with a short "In short" list in plain words; the website shows it first and folds the technical notes away.
 - A tiny redirect app for the old aegisdeno.fly.dev address (`deploy/redirect-aegisdeno/`), and `LEGACY_HOSTS` so the main app can send old hostnames to `SITE_URL`.
 
@@ -127,6 +131,18 @@ Released alongside dashboard 2.1.0; the details are in
   polish pass.
 - Mongoose updates use `returnDocument` instead of the deprecated `new`
   option.
+- Scheduled tasks are claimed with a short lease before they fire, so two bot
+  processes overlapping during a deploy cannot send a reminder or lift a ban
+  twice. With `RATE_LIMIT_STORE=mongo` the public `/api` limit is shared too.
+- When Aegis is removed from a server, all of that server's records are
+  deleted 14 days later unless it is added back; Premium records are kept
+  until deletion is requested. Removals while the bot was offline are caught
+  at startup.
+- One registry lists every store with per-server data; a test fails when a
+  model with a `guildId` is missing from it.
+- Privacy and Terms (updated 2026-11-28) describe deletion on removal and
+  `/config delete-data`, and mention the AegisDB copy of settings, cases and
+  warnings.
 - The website moved to https://aegis-bot-live.fly.dev. Links, the dashboard login callback and the sitemap follow `SITE_URL`. See `docs/DOMAIN_MOVE.md` for the Developer Portal steps.
 - Simpler website: four links in the header, Add to Discord and Open dashboard buttons, a shorter home page and plain-language page intros.
 - The changelog page shows one card per release with the plain list first.
@@ -151,6 +167,22 @@ Released alongside dashboard 2.1.0; the details are in
 - Website: the Aurora theme keeps the status and action colours on tags;
   tables no longer overflow on 360 to 414 px screens; `/commands` subcommand
   links land below the sticky toolbar.
+- Giveaways: ending a giveaway with a message ID from another server (or
+  one that was already ended) no longer cancels that giveaway's auto-end
+  timer.
+- Scheduler: each run of a reminder, scheduled post or timed action is
+  claimed before it is delivered, so two bot processes (a rolling deploy or a
+  second machine) no longer send it twice; a claim left by a process that
+  died lapses after 10 minutes.
+- Incident Mode: if the bot restarted right after pausing invites at the
+  start of an incident, invites now resume when the incident ends instead of
+  staying paused.
+- Incident Mode: after a restart cut a start short, the end report no
+  longer says channels the start never reached were changed by hand.
+- Bans: two moderators confirming /ban for the same user at the same moment
+  (or /ban and the dashboard) now ban once, with one case and one appeal
+  code, and banning an already-banned user from the dashboard no longer adds
+  a second ban case.
 
 ### Removed
 - Paddle billing: its configuration, API client, IP allowlist, signature
@@ -161,6 +193,7 @@ Released alongside dashboard 2.1.0; the details are in
   the cargo steps in CI.
 - 19 CSS classes nothing rendered, with a test that fails when the stylesheet
   defines a class no source file uses.
+- The deprecated `/trustscore` alias. Use `/trust user`.
 
 ### Security
 - Dashboard: state-changing requests are rejected when `Sec-Fetch-Site` says
@@ -171,6 +204,16 @@ Released alongside dashboard 2.1.0; the details are in
   scripts, frames or the payment feature; only the billing portal stays
   reachable.
 - `/health` exposes only mirror queue counts, never job names or error text.
+- Input validation: every database query passes a check that refuses
+  `$where`, `$function`, `$accumulator` and prototype keys; settings imports
+  are limited in depth, string length and list size; every free-text command
+  option and modal field has a maximum length. The audit is in `SECURITY.md`.
+- Dashboard: a session unused for 48 hours now signs out, and the account
+  menu has Sign out everywhere, which ends every dashboard session for your
+  Discord account.
+- A retention sweep every six hours enforces the privacy page's periods even
+  where a TTL index is missing, deletes expired watchlist entries, and
+  expires the AegisDB copies of cases and warnings after one year.
 
 ## [3.14.1] - 2026-11-18
 

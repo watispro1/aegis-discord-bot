@@ -87,8 +87,7 @@ join-gate flags. The embed shows a ten-square bar coloured by band (Trusted
 and timestamps are inputs, never message content. `/trust config` picks a
 preset (strict, balanced, lenient) and a low-trust threshold, and can
 optionally give low-trust members a role on join, limit link filtering to them,
-or have Incident Mode gate them. `/trustscore` is a deprecated alias of
-`/trust user`.
+or have Incident Mode gate them.
 
 **Ban appeals.** `/ban` DMs the member a code like `AGS-K7X2`. They file an
 appeal with `/appeal submit` from any server Aegis shares with them; staff

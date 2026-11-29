@@ -132,19 +132,19 @@ export const command: Command = {
       sub
         .setName("remove")
         .setDescription("Delete an automatic reply (asks to confirm).")
-        .addStringOption(opt => opt.setName("id").setDescription("Autoresponder; start typing its trigger to pick it").setRequired(true).setAutocomplete(true))
+        .addStringOption(opt => opt.setName("id").setMaxLength(100).setDescription("Autoresponder; start typing its trigger to pick it").setRequired(true).setAutocomplete(true))
     )
     .addSubcommand(sub =>
       sub
         .setName("delete")
         .setDescription("Delete an automatic reply (same as /autoresponder remove).")
-        .addStringOption(opt => opt.setName("id").setDescription("Autoresponder; start typing its trigger to pick it").setRequired(true).setAutocomplete(true))
+        .addStringOption(opt => opt.setName("id").setMaxLength(100).setDescription("Autoresponder; start typing its trigger to pick it").setRequired(true).setAutocomplete(true))
     )
     .addSubcommand(sub =>
       sub
         .setName("toggle")
         .setDescription("Turn one auto-responder on or off without deleting it.")
-        .addStringOption(opt => opt.setName("id").setDescription("Autoresponder; start typing its trigger to pick it").setRequired(true).setAutocomplete(true))
+        .addStringOption(opt => opt.setName("id").setMaxLength(100).setDescription("Autoresponder; start typing its trigger to pick it").setRequired(true).setAutocomplete(true))
         .addBooleanOption(opt => opt.setName("enabled").setDescription("On or off (default: flip the current state)").setRequired(false))
     )
     .addSubcommand(sub =>

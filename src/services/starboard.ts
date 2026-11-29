@@ -44,6 +44,11 @@ export interface StarboardConfig {
 /** Read on every reaction in every channel, so cached; updateStarboardConfig refreshes it. */
 const configCache = new TtlCache<StarboardConfig>(60_000);
 
+/** Drops the cached starboard settings for one server, after its data is deleted. */
+export function forgetStarboardConfig(guildId: string): void {
+  configCache.delete(guildId);
+}
+
 /** Fetch the starboard config for a guild, or the defaults if none is saved yet. */
 export async function getStarboardConfig(guildId: string): Promise<StarboardConfig> {
   return structuredClone(await configCache.getOrLoad(guildId, () => loadStarboardConfig(guildId)));

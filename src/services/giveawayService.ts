@@ -106,6 +106,14 @@ export function scheduleGiveawayEnd(client: Client, guildId: string, messageId: 
  * database and initGiveawayScheduler re-arms them, or ends overdue ones, on the
  * next start, so a giveaway never ends against a database that is closing.
  */
+/** Stops the end timer for one giveaway, if this process has one armed. */
+export function cancelGiveawayTimer(messageId: string): boolean {
+  const handle = giveawayTimers.get(messageId);
+  if (handle === undefined) return false;
+  clearTimeout(handle);
+  return giveawayTimers.delete(messageId);
+}
+
 export function shutdownGiveawayTimers(): number {
   const count = giveawayTimers.size;
   for (const handle of giveawayTimers.values()) clearTimeout(handle);
@@ -264,11 +272,13 @@ export async function endGiveaway(
   guildId: string,
   messageId: string,
 ): Promise<{ ok: boolean; winners?: string[]; error?: string }> {
+  const result = await endTransition(giveawayTransitionStore, { guildId, messageId }, drawWinners);
+  // Only a successful end stops the auto-end timer: a refused request (another
+  // server's message ID, an already-ended giveaway, a database error) leaves it armed.
+  if (!result.ok) return { ok: false, error: result.error };
   const timer = giveawayTimers.get(messageId);
   if (timer) clearTimeout(timer);
   giveawayTimers.delete(messageId);
-  const result = await endTransition(giveawayTransitionStore, { guildId, messageId }, drawWinners);
-  if (!result.ok) return { ok: false, error: result.error };
   await announceEnd(client, result.giveaway, result.winners);
   return { ok: true, winners: result.winners };
 }

@@ -73,6 +73,11 @@ No new OAuth scopes.
 ### Security
 - State-changing requests are rejected when `Sec-Fetch-Site` says they are
   cross-site, before the CSRF token check.
+- Query strings and forms with dotted or prototype keys (`a.b`,
+  `__proto__`, `constructor`) are refused like `$` keys, and a settings import
+  is refused when it nests too deep or holds an oversized string or list.
+- A session unused for 48 hours signs out; Sign out everywhere in the
+  account menu ends every session for your account.
 
 ## [2.0.0] - 2026-11-18
 

@@ -14,6 +14,7 @@ import { flushMemberActivity } from "./services/memberActivity";
 import { statusMonitor } from "./services/statusMonitor";
 import { createShutdown } from "./utils/shutdown";
 import { shutdownGiveawayTimers } from "./services/giveawayService";
+import { startRetentionSweep, stopRetentionSweep } from "./services/guildData/retention";
 import { createFatalHandler, effectiveExitCode } from "./utils/fatal";
 
 // Set by main() once the environment has been validated.
@@ -117,6 +118,7 @@ async function main(): Promise<void> {
     initTopGG(c);
     const { startLowTrustSync } = await import("./services/lowTrustSync");
     startLowTrustSync(c);
+    startRetentionSweep(c);
   });
 
   // Order matters: stop timers first so nothing new starts, disconnect from
@@ -127,6 +129,7 @@ async function main(): Promise<void> {
     exit: (code) => process.exit(effectiveExitCode(code, process.exitCode)),
     steps: [
       { name: "scheduler", run: () => shutdownScheduler() },
+      { name: "retention sweep", run: () => stopRetentionSweep() },
       { name: "giveaway timers", run: () => shutdownGiveawayTimers() },
       { name: "discord client", run: () => client.destroy() },
       { name: "activity flush", run: () => flushMemberActivity() },

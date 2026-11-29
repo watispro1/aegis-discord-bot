@@ -37,7 +37,7 @@ export const command: Command = {
           opt.setName("reminder").setDescription("What should I remind you about?").setRequired(true).setMaxLength(512)
         )
         .addStringOption(opt =>
-          opt.setName("duration").setDescription("When to remind you (e.g. 30m, 2h, 1d 12h, 2 weeks)").setRequired(true).setAutocomplete(true)
+          opt.setName("duration").setMaxLength(100).setDescription("When to remind you (e.g. 30m, 2h, 1d 12h, 2 weeks)").setRequired(true).setAutocomplete(true)
         )
         .addBooleanOption(opt =>
           opt.setName("channel_reminder").setDescription("Also ping you in this channel (default: DM only)").setRequired(false)
@@ -59,13 +59,13 @@ export const command: Command = {
         .setName("edit")
         .setDescription("Change a pending reminder's text, time or repeat.")
         .addStringOption(opt =>
-          opt.setName("id").setDescription("Reminder ID (from /remindme list)").setRequired(true).setAutocomplete(true)
+          opt.setName("id").setMaxLength(100).setDescription("Reminder ID (from /remindme list)").setRequired(true).setAutocomplete(true)
         )
         .addStringOption(opt =>
           opt.setName("reminder").setDescription("New text").setRequired(false).setMaxLength(512)
         )
         .addStringOption(opt =>
-          opt.setName("duration").setDescription("New time, counted from now (e.g. 30m, 2h, 1d)").setRequired(false).setAutocomplete(true)
+          opt.setName("duration").setMaxLength(100).setDescription("New time, counted from now (e.g. 30m, 2h, 1d)").setRequired(false).setAutocomplete(true)
         )
         .addStringOption(opt =>
           opt
@@ -87,7 +87,7 @@ export const command: Command = {
         .setName("cancel")
         .setDescription("Cancel one of your pending reminders.")
         .addStringOption(opt =>
-          opt.setName("id").setDescription("Reminder ID (from /remindme list)").setRequired(true).setAutocomplete(true)
+          opt.setName("id").setMaxLength(100).setDescription("Reminder ID (from /remindme list)").setRequired(true).setAutocomplete(true)
         )
     ),
 

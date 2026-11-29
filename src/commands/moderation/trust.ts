@@ -1,7 +1,6 @@
 /**
  * /trust user — explainable Trust Score v2 for one member (Moderate Members, ephemeral).
  * /trust config — settings and opt-in integrations (Manage Server).
- * /trustscore is a deprecated alias of /trust user (same reply plus a note).
  */
 import {
   SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits, EmbedBuilder, MessageFlags, type Role, type User,
@@ -51,9 +50,9 @@ export function lowTrustRoleProblem(role: Pick<Role, "id" | "managed" | "positio
   return null;
 }
 
-/** The /trust user reply, shared with the deprecated /trustscore alias. */
+/** The /trust user reply. */
 export async function replyWithTrust(
-  interaction: ChatInputCommandInteraction, user: User, current: TrustConfig, o: { ephemeral: boolean; note?: string },
+  interaction: ChatInputCommandInteraction, user: User, current: TrustConfig, o: { ephemeral: boolean },
 ): Promise<void> {
   await interaction.deferReply(o.ephemeral ? { flags: MessageFlags.Ephemeral } : {});
   const guild = interaction.guild!;
@@ -67,7 +66,7 @@ export async function replyWithTrust(
     return;
   }
   const result = await getMemberTrust(subjectFromMember(member), { fresh: true, preset: current.preset });
-  await interaction.editReply({ content: o.note, embeds: [trustEmbed(user.tag, user.displayAvatarURL(), result, current)] });
+  await interaction.editReply({ embeds: [trustEmbed(user.tag, user.displayAvatarURL(), result, current)] });
 }
 
 export const command: Command = {

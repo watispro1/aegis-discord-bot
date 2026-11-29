@@ -3,6 +3,7 @@
  * no names, emails, addresses or card details (Stripe is the secure payment processor).
  */
 import mongoose from "mongoose";
+import "./querySafety";
 import { PREMIUM_STATUSES } from "../services/premiumState";
 
 const PremiumEntitlementSchema = new mongoose.Schema({

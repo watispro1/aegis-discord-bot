@@ -98,6 +98,7 @@ export async function verifyBatch(interaction: ChatInputCommandInteraction, guil
     .setLabel("Discord User IDs (comma or space separated)")
     .setStyle(TextInputStyle.Paragraph)
     .setRequired(true)
+    .setMaxLength(2000)
     .setPlaceholder("e.g. 123456789012345678, 987654321098765432");
 
   modal.addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(idsInput));

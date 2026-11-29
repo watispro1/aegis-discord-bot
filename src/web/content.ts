@@ -97,7 +97,6 @@ export const features: Feature[] = [
     ],
     commands: [
       ["/trust user user:@member", "Score with every factor explained, visible only to you"],
-      ["/trustscore user:@member", "Deprecated alias of /trust user (same reply plus a note)"],
     ],
     docs: "trustscore",
   },

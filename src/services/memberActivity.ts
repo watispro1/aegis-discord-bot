@@ -64,6 +64,13 @@ export class ActivityBuffer {
     return out;
   }
 
+  /** Forget everything buffered for one server. Returns how many members were dropped. */
+  dropGuild(guildId: string): number {
+    let dropped = 0;
+    for (const [key, e] of this.pending) if (e.guildId === guildId) { this.pending.delete(key); dropped++; }
+    return dropped;
+  }
+
   /** Put entries back (after a failed flush), merging with anything recorded since. */
   restore(entries: readonly PendingActivity[]): void {
     for (const e of entries) {
@@ -131,6 +138,13 @@ async function loadStoredDay(guildId: string, userId: string, key: string): Prom
     .finally(() => loadingDay.delete(key));
   loadingDay.set(key, p);
   return p;
+}
+
+/** Drops unsaved counters for a server whose data is being deleted, so a later flush can't recreate them. */
+export function dropGuildActivity(guildId: string): number {
+  const prefix = `${guildId}:`;
+  for (const key of lastDay.keys()) if (key.startsWith(prefix)) lastDay.delete(key);
+  return buffer.dropGuild(guildId);
 }
 
 export async function flushMemberActivity(): Promise<void> {

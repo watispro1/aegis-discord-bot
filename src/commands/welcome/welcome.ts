@@ -96,6 +96,7 @@ async function editMessage(interaction: ChatInputCommandInteraction): Promise<vo
     .setLabel("Variables you can use (this box is ignored)")
     .setStyle(TextInputStyle.Short)
     .setRequired(false)
+    .setMaxLength(100)
     .setValue("{user} {username} {server} {count} {memberOrdinal}");
   modal.addComponents(
     new ActionRowBuilder<TextInputBuilder>().addComponents(msgInput),

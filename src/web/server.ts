@@ -43,7 +43,7 @@ import { discordBotView, cachedBotView } from "./dashboard/botView";
 import { mongoDashboardData } from "./dashboard/data";
 import { mongoModuleData } from "./dashboard/moduleData";
 import { mongoSessionStore } from "./dashboard/sessions";
-import { rateLimitStoreFromEnv } from "./dashboard/rateLimitStore";
+import { rateLimitStoreFromEnv, rateLimitStoreKind } from "./dashboard/rateLimitStore";
 import { mongoAuditStore } from "./dashboard/audit";
 import { mongoDashboardExtras } from "./dashboard/extrasMongo";
 import { dashboardScript } from "./dashboard/client";
@@ -54,7 +54,7 @@ import { registerStripeWebhook } from "./stripeWebhook";
 import { readStripeConfig } from "../config/stripe";
 import { discordPremiumOffer } from "../config/discordSku";
 import { registerSiteRoutes } from "./siteRoutes";
-import { apiRateLimit, assetCacheControl, compression, GZIP_MIN_BYTES, gzipAsync, HtmlCache, htmlCacheKey, prepareAsset, sendAsset, siteErrorHandler, type StaticAsset } from "./serverMiddleware";
+import { apiRateLimit, sharedApiRateLimit, assetCacheControl, compression, GZIP_MIN_BYTES, gzipAsync, HtmlCache, htmlCacheKey, prepareAsset, sendAsset, siteErrorHandler, type StaticAsset } from "./serverMiddleware";
 
 export { siteErrorHandler };
 
@@ -196,7 +196,9 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}) {
     next();
   });
   app.use(compression);
-  app.use("/api", apiRateLimit);
+  // In-memory by default; RATE_LIMIT_STORE=mongo shares the API and dashboard counts across instances.
+  const rateLimits = rateLimitStoreFromEnv();
+  app.use("/api", rateLimitStoreKind() === "mongo" ? sharedApiRateLimit(rateLimits) : apiRateLimit);
 
   const online = (): boolean => Boolean(client?.isReady?.());
 
@@ -302,8 +304,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}) {
     data: mongoDashboardData(client),
     modules: mongoModuleData(client),
     sessions: mongoSessionStore(),
-    // In-memory by default; RATE_LIMIT_STORE=mongo shares counts across instances.
-    rateLimits: rateLimitStoreFromEnv(),
+    rateLimits,
     audit: mongoAuditStore(),
     extras: mongoDashboardExtras(client),
   }));

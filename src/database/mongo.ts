@@ -24,7 +24,6 @@ export async function closeDatabase(): Promise<void> {
   logger.info("Closed MongoDB connection.");
 }
 
-// Schemas & Models
 const GuildConfigSchema = new mongoose.Schema({
   guildId: { type: String, required: true, unique: true },
   prefix: { type: String, default: "!", maxlength: 16 },
@@ -133,6 +132,7 @@ const TaskSchema = new mongoose.Schema({
   executeAt: { type: Date, required: true },
   intervalMs: { type: Number, default: null },
   createdAt: { type: Date, default: Date.now },
+  claimedBy: { type: String, default: null }, claimedUntil: { type: Date, default: null }, // run claim, see claimTask
 });
 TaskSchema.index({ guildId: 1, executeAt: 1 });
 TaskSchema.index({ creatorId: 1, type: 1, executeAt: 1 });
@@ -393,6 +393,6 @@ const LegacyPluginSettingsSchema = new mongoose.Schema({
 }, { collection: "pluginconfigs", autoIndex: false, autoCreate: false });
 export const LegacyPluginSettingsModel = mongoose.model("LegacyPluginSettings", LegacyPluginSettingsSchema);
 
-// extraModels.ts (starboard, watchlist, appeals, automod, activity) and dashboardModels.ts, re-exported for existing imports.
+// extraModels.ts and dashboardModels.ts, re-exported; as imports they load first, registering querySafety.ts before the models above.
 export * from "./extraModels";
 export * from "./dashboardModels";

@@ -143,6 +143,39 @@ The `fly.toml` is configured with:
 - `min_machines_running = 1`: always at least one machine running
 - `internal_port = 3000`: matches the default `PORT` value in the app
 - `force_https = true`: Fly terminates TLS; the app sees plain HTTP internally
+- `[mounts]`: the `aegis_data` volume at `/data` holds AegisDB. A Fly volume attaches to
+  one machine, so the app runs exactly one machine.
+
+### Run one instance
+
+Aegis is built to run as **one process**. Do not `fly scale count 2`, and do not run a
+second copy against the same bot token or database while one is live.
+
+What breaks with two:
+
+- **Discord events**: the bot logs in without sharding, so every process receives every
+  message, join and button press. Automod, logging, welcome messages, Ghost Watch alerts,
+  ModMail and component replies would all run twice.
+- **AegisDB**: the engine takes a directory lock on `/data/aegis-db`; a second process
+  finds it locked and runs without the mirror (MongoDB is unaffected).
+- **In-memory state** is per process: automod spam counters and penalty cooldowns, command
+  cooldowns, the watchlist and trust caches, Incident Mode join counting, giveaway end
+  timers, and the dashboard and `/api` rate limits unless `RATE_LIMIT_STORE=mongo`.
+
+What is already safe if two processes overlap briefly (for example during a deploy):
+
+- **Scheduled tasks** (reminders, timed unbans and role removals, channel unlocks, ticket
+  auto-close, verification kicks, scheduled messages, the weekly digest): before a timer
+  fires, the process claims that run with an atomic update on the task document
+  (`claimedBy`, `claimedUntil`; `claimTask` in `src/services/scheduler.ts`). The other process
+  sees the run taken, or already moved on, and does not fire it. A claim lasts 10 minutes, so a
+  process that crashes mid-run is taken over once it expires.
+- **Giveaways, economy claims, poll votes and suggestion votes** use compare-and-set
+  updates, so a duplicate end or claim is a no-op.
+- **Rate limits** are shared when `RATE_LIMIT_STORE=mongo` is set (dashboard and `/api`).
+
+Scaling past one process needs Discord sharding (one shard per process) and a shared store
+for the in-memory state above; that is not supported today.
 
 ### Health check endpoint
 
@@ -266,7 +299,7 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `DISCORD_CLIENT_SECRET`   | Dashboard | OAuth2 client secret; the dashboard is off without it          |
 | `DASHBOARD_SESSION_SECRET`| Dashboard | Signs session cookies and CSRF tokens; 32+ characters          |
 | `DASHBOARD_REDIRECT_URI`  | Optional | OAuth2 redirect (default: `https://aegis-bot-live.fly.dev/dashboard/callback`) |
-| `RATE_LIMIT_STORE`        | Optional | Dashboard rate-limit counters: `memory` (default) or `mongo` (shared across instances) |
+| `RATE_LIMIT_STORE`        | Optional | Dashboard and `/api` rate-limit counters: `memory` (default) or `mongo` (shared across instances) |
 | `TOPGG_TOKEN`             | Optional | Posts the server count to Top.gg every 30 minutes               |
 | `TOPGG_WEBHOOK_AUTH`      | Optional | Shared secret for the Top.gg vote webhook                       |
 | `AEGIS_BACKEND_SECRET`    | Production | Secret for AegisDB's HTTP API; AegisDB (secondary store) does not start without it outside development |
@@ -335,9 +368,10 @@ URL as a redirect in the portal. The two must match character for character.
   posts and 240 page views per minute. By default the counters live in memory
   in each process: no database round trip per request, and they reset on
   restart. That is correct for the usual single Fly machine.
-- Running more than one machine? Set `RATE_LIMIT_STORE=mongo`
+- Running more than one machine (not supported for the bot; see "Run one
+  instance")? Set `RATE_LIMIT_STORE=mongo`
   (`fly secrets set RATE_LIMIT_STORE=mongo -a aegis-bot-live`) so every machine
-  shares one count. Counters then live in the `dashboardratelimits` collection
+  shares one count, for the dashboard and the public `/api` limit. Counters then live in the `dashboardratelimits` collection
   (one document per client and minute, keyed by a hash of the IP, removed by a
   TTL index) and survive restarts; if MongoDB is unreachable they fall back to
   in-memory counts. Without it, each machine enforces the limits on its own, so

@@ -26,6 +26,11 @@ interface ActiveResponder {
 /** Enabled responders per guild, read on every message. Add/remove invalidate. */
 const responderCache = new TtlCache<ActiveResponder[]>(30_000);
 
+/** Drops the cached responders for one server, after its data is deleted. */
+export function forgetAutoResponders(guildId: string): void {
+  responderCache.delete(guildId);
+}
+
 async function loadActiveResponders(guildId: string): Promise<ActiveResponder[]> {
   const docs = await AutoResponderModel.find({ guildId, enabled: true })
     .select("-_id trigger response matchType")
