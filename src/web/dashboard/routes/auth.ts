@@ -4,10 +4,10 @@ import { logger } from "../../../utils/logger";
 import { authorizeUrl, exchangeCode, fetchUser, fetchUserGuilds, revokeToken } from "../discordOAuth";
 import { SESSION_TTL_MS, STATE_TTL_MS, createOAuthState, parseCookies, randomToken, signSessionId, verifyOAuthState, verifySessionCookie } from "../security";
 import { renderLanding } from "../views";
-import { type RouteKit } from "./context";
+import { type Authed, type RouteKit } from "./context";
 
 export function registerAuthRoutes(router: Router, k: RouteKit): void {
-  const { deps, cfg, now, fetchImpl, secret, authLimit, postLimit, form, send, cookie, names, clearLegacySession, loadSession, requireCsrf } = k;
+  const { deps, cfg, now, fetchImpl, secret, authLimit, postLimit, form, send, cookie, names, clearLegacySession, loadSession, requireSession, requireCsrf } = k;
   const STATE_COOKIE = names.state;
   const SESSION_COOKIE = names.session;
 
@@ -70,6 +70,21 @@ export function registerAuthRoutes(router: Router, k: RouteKit): void {
       res.append("Set-Cookie", [clearState, cookie(SESSION_COOKIE, signSessionId(secret, sessionId), SESSION_TTL_MS)]);
       if (cfg.secureCookies) res.append("Set-Cookie", clearLegacySession());
       res.redirect(302, "/dashboard");
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Sign out everywhere: ends every session this Discord account has, on every device.
+  router.post("/logout-all", postLimit, form, requireSession, requireCsrf, async (_req, res, next) => {
+    try {
+      const authed = res.locals.dash as Authed;
+      const ended = await deps.sessions.destroyAllForUser(authed.session.userId);
+      void revokeToken(cfg, authed.session.accessToken, fetchImpl);
+      logger.info(`Dashboard: user ${authed.session.userId} signed out everywhere (${ended} session(s))`);
+      res.append("Set-Cookie", cookie(SESSION_COOKIE, "", 0));
+      if (cfg.secureCookies) res.append("Set-Cookie", clearLegacySession());
+      res.redirect(303, "/dashboard");
     } catch (err) {
       next(err);
     }

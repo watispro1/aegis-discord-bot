@@ -154,6 +154,9 @@ Released alongside dashboard 2.1.0; the details are in
   scripts, frames or the payment feature; only the billing portal stays
   reachable.
 - `/health` exposes only mirror queue counts, never job names or error text.
+- Dashboard: a session unused for 48 hours now signs out, and the account
+  menu has Sign out everywhere, which ends every dashboard session for your
+  Discord account.
 
 ## [3.14.1] - 2026-11-18
 

@@ -62,6 +62,8 @@ No new OAuth scopes.
 ### Security
 - State-changing requests are rejected when `Sec-Fetch-Site` says they are
   cross-site, before the CSRF token check.
+- A session unused for 48 hours signs out; Sign out everywhere in the
+  account menu ends every session for your account.
 
 ## [2.0.0] - 2026-11-18
 
