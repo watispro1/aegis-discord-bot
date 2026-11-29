@@ -62,7 +62,7 @@ test("last-server cookie is HttpOnly, SameSite=Lax and only set on GET", () => {
 
 test("site footer: back to top and features/commands/docs/status links", () => {
   const html = layout({ title: "t", description: "d", path: "/", current: "/", body: "", inviteUrl: "#", supportUrl: "", version: "1", assetVersion: "1" } as never);
-  for (const href of ['href="#main"', 'href="/features"', 'href="/commands"', 'href="/docs"', 'href="/status"', 'href="/docs#modmail"']) assert.ok(html.includes(href), href);
+  for (const href of ['href="#main"', 'href="/features"', 'href="/commands"', 'href="/docs"', 'href="/status"']) assert.ok(html.includes(href), href);
 });
 
 test("/note delete asks for confirmation", () => {

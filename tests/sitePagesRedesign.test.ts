@@ -46,16 +46,14 @@ test("home: CSP-clean, real numbers from the catalog, live stats and the latest 
   const html = renderHome(cfg, stats, true);
   assertCspClean(html, "home");
   const cs = catalogStats();
-  assert.ok(html.includes(`Browse ${cs.commands} commands`), "command count from the catalog");
-  assert.ok(html.includes(`<a href="/commands">${cs.commands}</a>`), "stat strip command count");
-  assert.ok(html.includes(`in ${cs.categories} categories`));
+  assert.ok(html.includes(`See all ${cs.commands} commands`), "command count from the catalog");
   assert.ok(html.includes(`<span data-live="guilds">1,234</span>`), "server count is live and formatted");
   assert.ok(html.includes(`data-uptime-from="90000000"`), "uptime ticker has a start point");
   assert.ok(html.includes(`data-status-dot`) && html.includes(`data-status-state>Operational`));
   const latest = getReleases()[0];
   assert.ok(latest, "CHANGELOG.md has a release");
   assert.ok(html.includes(`href="/changelog#${latest.id}"`), "links the newest release");
-  assert.ok(html.includes(`v${latest.version}`));
+  assert.ok(html.includes(`New in ${latest.version}`));
   assert.ok(html.includes(`class="dot danger"`) === false, "healthy dot when operational");
   assert.ok(renderHome(cfg, { ...stats, ping: 0 }, false).includes(`class="dot danger"`), "offline dot");
 });
@@ -190,7 +188,6 @@ test("404: escapes the requested path, offers search that works without JS and r
 test("styles and script: no-JS fallbacks, reduced motion and a script that parses", () => {
   assert.ok(styles.includes("html.js .nojs-only { display: none; }"));
   assert.ok(styles.includes('html:not(.js) [data-js-only] { display: none; }'));
-  assert.ok(/@media \(prefers-reduced-motion: reduce\) \{[^}]*\.home-highlight a/.test(styles));
   assert.ok(styles.includes('.tab[aria-current="true"]'), "link chips show their state");
   assert.doesNotThrow(() => new Function(clientScript));
   assert.ok(clientScript.includes("setCurrent"), "chips toggle aria-current");

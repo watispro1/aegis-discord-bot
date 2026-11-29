@@ -65,31 +65,24 @@ test("showcase appears on home, /features and /why", () => {
     assert.match(html, /80\/100 · Trusted/);
   }
   const home = renderHome(cfg, stats, true);
-  assert.ok(home.indexOf('class="showcase"') < home.indexOf("highlights-title"), "showcase sits above Built for the bad days");
+  assert.ok(home.indexOf("setup-title") < home.indexOf('class="showcase"'), "showcase follows the setup steps");
 });
 
-test("home: differentiators and audience split come before the feature list; cards link to docs; what's new and roadmap", async () => {
+test("home: feature cards link to /features and the docs; the newest release and the roadmap are reachable", async () => {
   const { getReleases } = await import("../src/web/changelog");
-  const { newestWithAdditions, itemHeadline } = await import("../src/web/pages/homeSections");
   const { features } = await import("../src/web/content");
   const { renderDocs } = await import("../src/web/pages");
   const home = renderHome(cfg, stats, true);
-  const at = (needle: string) => { const i = home.indexOf(needle); assert.ok(i >= 0, needle); return i; };
-  assert.ok(at("diff-title") < at("what-title"));
-  assert.ok(at("audience-title") < at("what-title"));
-  for (const t of ["Exact restore", "A Trust Score you can read", "No Administrator", "Free, nothing locked"]) assert.ok(home.includes(t), t);
-  assert.ok(home.includes('href="/roadmap"'));
   const docIds = new Set([...renderDocs(cfg).matchAll(/id="([^"]+)"/g)].map(m => m[1]));
   for (const f of features) {
     const id = f.docs ?? f.id;
     assert.ok(home.includes(`href="/docs#${id}"`), `home links /docs#${id}`);
     assert.ok(docIds.has(id), `/docs#${id} exists`);
   }
-  const r = newestWithAdditions(getReleases());
-  assert.ok(r);
+  const r = getReleases().find(x => x.date)!;
   assert.ok(home.includes(`href="/changelog#${r.id}"`));
-  assert.equal(itemHeadline("Timed slowmode: <code>/slowmode set</code> takes for."), "Timed slowmode");
-  assert.equal(itemHeadline("A &amp; B. More"), "A & B");
+  assert.ok(home.includes('href="/roadmap"'), "footer links the roadmap");
+  assert.ok(home.includes("Free, nothing locked") && home.includes("No Administrator"));
 });
 
 test("mobile hero: dominant full-width Add to Discord, compact secondary buttons, skip link and focus ring", async () => {

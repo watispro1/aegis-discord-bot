@@ -60,41 +60,43 @@ test("changelogJson: both changelogs, released versions, plain text and kinds", 
   }
 });
 
-test("/changelog: product switch, stats, type filter, grouped version list and timeline", () => {
+test("/changelog: product switch, plain In short list per release, details folded, version list", () => {
   const html = renderChangelog(cfg);
   const log = getChangelog();
   assert.match(html, /<a class="cl-product-tab" href="\/changelog" aria-current="page">Bot/);
   assert.match(html, /<a class="cl-product-tab" href="\/dashboard\/changelog">Dashboard/);
-  assert.ok(html.includes('class="cl-stats"'), "stats strip");
+  assert.ok(html.includes("What&#39;s new in Aegis") || html.includes("What's new in Aegis"), "plain heading");
   assert.ok(html.includes('href="/changelog.json"'), "JSON feed link");
-  for (const k of ["all", "added", "changed", "fixed", "security"]) assert.ok(html.includes(`data-cl-kind="${k}"`), `filter ${k}`);
   assert.ok(html.includes('class="cl-toolbar" data-js-only'), "toolbar hidden without JavaScript");
   assert.ok(html.includes('<p class="side-title toc-group-title">3.x</p>'), "versions grouped by major");
-  // First releases open, older collapsed; every release keeps its anchor.
+  // Every release shows its plain list; technical details start closed and keep their anchors.
+  assert.equal((html.match(/<ul class="release-short">/g) ?? []).length, log.releases.length, "one In short list per release");
+  for (const r of log.releases) {
+    assert.ok(r.summary.length >= 3 && r.summary.length <= 8, `${r.version} has 3 to 8 short bullets`);
+    assert.ok(html.includes(`id="${r.id}"`), r.id);
+  }
   const opens = [...html.matchAll(/<details class="release-body"( open)? data-default-open="([01])">/g)];
   assert.equal(opens.length, log.releases.length);
   opens.forEach((m, i) => assert.equal(Boolean(m[1]), i < OPEN_RELEASES, `release ${i} open state`));
-  for (const r of log.releases) assert.ok(html.includes(`id="${r.id}"`), r.id);
   assert.ok(html.includes(`class="release is-latest" id="v${VERSION}"`), "newest release is marked latest");
-  assert.ok(html.includes('<span class="vbadge vb-major">Major</span>'), "major bump badge (3.0.0)");
-  assert.ok(html.includes('<span class="vbadge vb-initial">First release</span>'), "first release badge");
+  assert.ok(html.includes("Technical details"), "details toggle says what it holds");
   assert.match(html, /<section class="change-group" data-kind="security">/);
   assert.match(html, /<span class="kchip kc-added">Added<\/span>/);
   assert.doesNotMatch(html, /\sstyle=|\son[a-z]+=/i, "no inline styles or handlers");
   assert.doesNotMatch(html, /Unreleased|undefined|NaN/);
 });
 
-test("/dashboard/changelog uses the same timeline with Dashboard selected", () => {
+test("/dashboard/changelog uses the same cards with Dashboard selected", () => {
   const html = renderDashboardChangelog(cfg);
   assert.match(html, /<a class="cl-product-tab" href="\/dashboard\/changelog" aria-current="page">Dashboard/);
-  assert.ok(html.includes('data-cl-kind="known"'), "known limitations filter");
   assert.equal((html.match(/<article class="release/g) ?? []).length, getDashboardChangelog().releases.length);
+  assert.equal((html.match(/<ul class="release-short">/g) ?? []).length, getDashboardChangelog().releases.length);
   assert.ok(html.includes('href="/dashboard"'), "link to the dashboard");
   assert.doesNotMatch(html, /\sstyle=|\son[a-z]+=/i);
 });
 
 test("releaseBlock escapes the version and never emits raw markup from it", () => {
-  const html = releaseBlock({ version: '9"><x>', date: "2026-01-01", id: 'v9"><x>', notes: [], sections: [], compareUrl: "javascript:alert(1)" }, { previous: "8.0.0" });
+  const html = releaseBlock({ version: '9"><x>', date: "2026-01-01", id: 'v9"><x>', notes: [], summary: ["<b>ok</b>"], sections: [], compareUrl: "javascript:alert(1)" }, { previous: "8.0.0" });
   assert.doesNotMatch(html, /<x>/);
   assert.doesNotMatch(html, /javascript:/);
 });
@@ -102,7 +104,7 @@ test("releaseBlock escapes the version and never emits raw markup from it", () =
 test("changelog client: parses, CSP-safe, and its styles exist", () => {
   assert.doesNotThrow(() => new Function(clientScript));
   assert.doesNotMatch(jsChangelog, /innerHTML|\.style\b|eval\(/);
-  for (const hook of ["data-cl-kind", "data-cl-expand", "data-toc-group", "replaceState", "hashchange"]) assert.ok(jsChangelog.includes(hook), hook);
+  for (const hook of ["data-cl-expand", "release-short", "data-toc-group", "replaceState", "hashchange"]) assert.ok(jsChangelog.includes(hook), hook);
   for (const rule of ['html:not(.js) [data-js-only]', ".release-body", ".kc-security", ".changes li[hidden]", ".toc-group[hidden]"]) assert.ok(styles.includes(rule), rule);
 });
 
