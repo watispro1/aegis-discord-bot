@@ -276,6 +276,11 @@ async function loadAutomodConfig(guildId: string): Promise<AutomodConfig> {
   return normalizeAutomodConfig(guildId, config);
 }
 
+/** Drops the cached automod settings for one server, after its data is deleted. */
+export function forgetAutomodConfig(guildId: string): void {
+  automodCache.delete(guildId);
+}
+
 export async function getAutomodConfig(guildId: string): Promise<AutomodConfig> {
   return structuredClone(await automodCache.getOrLoad(guildId, () => loadAutomodConfig(guildId)));
 }

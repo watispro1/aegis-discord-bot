@@ -194,6 +194,20 @@ export function startLowTrustSync(client: Client): void {
   sweepTimer.unref?.();
 }
 
+/** Cancels queued member rechecks and the debounced sweep for one server. Returns how many were cancelled. */
+export function cancelGuildRechecks(guildId: string): number {
+  let cancelled = 0;
+  for (const [key, t] of pending) {
+    if (!key.startsWith(`${guildId}:`)) continue;
+    clearTimeout(t);
+    pending.delete(key);
+    cancelled++;
+  }
+  const sweep = guildSweeps.get(guildId);
+  if (sweep) { clearTimeout(sweep); guildSweeps.delete(guildId); cancelled++; }
+  return cancelled;
+}
+
 export function stopLowTrustSync(): void {
   setTrustChangeSink(null);
   activeClient = null;

@@ -270,6 +270,20 @@ export function describeMirrorHealth(stats: MirrorQueueStats = mirrorQueueStats(
   return `${head} · last failure ${ago}s ago: ${stats.lastFailure.label}: ${stats.lastFailure.error}`.slice(0, 1000);
 }
 
+/**
+ * Drops queued jobs for one server, so a purge isn't undone by a late mirror
+ * write. A job already running finishes, but is not retried. Keys look like `cfg:<guild>`, `case:<guild>`, `warn:<guild>:<user>`.
+ */
+export function dropMirrorJobsForGuild(guildId: string): number {
+  let dropped = 0;
+  for (let i = queue.length - 1; i >= 0; i--) {
+    if (queue[i].key.split(":")[1] !== guildId) continue;
+    queue.splice(i, 1);
+    dropped++;
+  }
+  return dropped;
+}
+
 /** Test helper: forget every queued job and reset the counters. */
 export function resetMirrorQueue(): void {
   queue.length = 0;

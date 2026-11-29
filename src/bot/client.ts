@@ -1,4 +1,5 @@
 import { applyLowTrustRole, purgeGuildTrustData } from "../services/trustService";
+import { leavePurgeAt, mongoPendingPurges } from "../services/guildData/departures";
 import { Client, GatewayIntentBits, Partials, Collection, Events, GuildMember, Message, TextChannel, ActivityType, PresenceUpdateStatus } from "discord.js";
 import "../types/augmentation"; // Ensure augmentation is loaded
 import { logger } from "../utils/logger";
@@ -372,18 +373,23 @@ export function setupEvents(client: Client): void {
   // Guild Join / Discovery
   client.on(Events.GuildCreate, (guild) => {
     logger.info(`joined guild "${guild.name}" (${guild.id}), ${guild.memberCount} members`);
+    mongoPendingPurges.cancelLeave(guild.id)
+      .then(cancelled => { if (cancelled) logger.info(`Re-added to ${guild.id}; its pending data deletion was cancelled.`); })
+      .catch(err => logger.warn(`Could not cancel data deletion for ${guild.id}:`, err));
     // One short, non-pinging "Run /help to get started" (once per server per 30 days; JOIN_WELCOME=off disables).
     sendJoinWelcome(guild)
       .then(r => { if (r !== "sent") logger.debug(`Join welcome skipped in ${guild.id}: ${r}`); })
       .catch(err => logger.warn(`Join welcome failed in ${guild.id}:`, err));
   });
 
-  // Leaving a server drops the per-member activity counters kept for Trust Score.
-  // Cases and warnings keep their own one-year TTL so a re-add keeps the record.
+  // Leaving a server drops the per-member activity counters at once and queues
+  // everything else for deletion after the grace period (a re-add cancels it).
   client.on(Events.GuildDelete, (guild) => {
     if (!guild.available) return; // an outage, not a removal
     purgeGuildTrustData(guild.id)
       .then(n => logger.info(`Left guild ${guild.id}; removed ${n} activity record(s).`))
       .catch(err => logger.warn(`Trust data cleanup failed for ${guild.id}:`, err));
+    mongoPendingPurges.scheduleLeave(guild.id, leavePurgeAt(Date.now()))
+      .catch(err => logger.warn(`Could not queue data deletion for ${guild.id}:`, err));
   });
 }
