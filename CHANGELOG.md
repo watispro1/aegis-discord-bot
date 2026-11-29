@@ -137,6 +137,10 @@ Released alongside dashboard 2.1.0; the details are in
 - Giveaways: ending a giveaway with a message ID from another server (or
   one that was already ended) no longer cancels that giveaway's auto-end
   timer.
+- Scheduler: each run of a reminder, scheduled post or timed action is
+  claimed before it is delivered, so two bot processes (a rolling deploy or a
+  second machine) no longer send it twice; a claim left by a process that
+  died lapses after 10 minutes.
 
 ### Removed
 - Paddle billing: its configuration, API client, IP allowlist, signature

@@ -133,6 +133,9 @@ const TaskSchema = new mongoose.Schema({
   executeAt: { type: Date, required: true },
   intervalMs: { type: Number, default: null },
   createdAt: { type: Date, default: Date.now },
+  // The runner delivering the current run, and until when its claim holds (see claimTask).
+  claimedBy: { type: String, default: null },
+  claimedUntil: { type: Date, default: null },
 });
 TaskSchema.index({ guildId: 1, executeAt: 1 });
 TaskSchema.index({ creatorId: 1, type: 1, executeAt: 1 });
