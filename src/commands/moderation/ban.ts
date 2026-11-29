@@ -1,3 +1,4 @@
+import { banOnce } from "../../services/banOnce";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
 import {
@@ -193,13 +194,6 @@ export const command: Command = {
       try {
         const guild = interaction.guild!;
 
-        // Another moderator may have banned them while this prompt was open:
-        // banning again would add a second case and a second appeal code.
-        if (await guild.bans.fetch(target.id).catch(() => null)) {
-          await i.editReply({ content: `ℹ️ ${target.tag} was banned by someone else while you were confirming. Nothing more was done.`, embeds: [], components: [] }).catch(() => null);
-          return;
-        }
-
         // Roles can change during the 30-second confirmation: check again.
         const current = await guild.members.fetch(target.id).catch(() => null);
         if (current) {
@@ -213,21 +207,31 @@ export const command: Command = {
           }
         }
 
-        // DM the user before banning (so message can still be delivered)
-        let noticeDelivered = false;
-        if (!silent && member) {
-          const temp = durationSeconds ? { label: durationLabel, endsAtMs: Date.now() + durationSeconds * 1000 } : null;
-          noticeDelivered = await sendBanNotice(target, banNoticeEmbed(guild.name, reason, temp));
-        }
-
         // A temporary ban carries a marker at the start of its reason (kept by
         // the 512-character trim), so the timed unban only lifts this ban.
         const banRef = durationSeconds ? randomBytes(4).toString("hex") : null;
-        await guild.members.ban(target.id, {
-          // Discord rejects audit-log reasons over 512 characters.
-          reason: auditReason(`${banRef ? `${tempBanMarker(banRef)} ${durationLabel}: ` : ""}${reason} | Banned by ${interaction.user.tag}`),
-          deleteMessageSeconds: deleteDays * 86400,
+        // Another moderator may have banned them while this prompt was open, or
+        // be confirming right now: banning again would add a second case and a
+        // second appeal code, so banOnce checks and bans under one lock.
+        const banned = await banOnce(guild, target.id, async () => {
+          // DM the user before banning (so the message can still be delivered).
+          let delivered = false;
+          if (!silent && member) {
+            const temp = durationSeconds ? { label: durationLabel, endsAtMs: Date.now() + durationSeconds * 1000 } : null;
+            delivered = await sendBanNotice(target, banNoticeEmbed(guild.name, reason, temp));
+          }
+          await guild.members.ban(target.id, {
+            // Discord rejects audit-log reasons over 512 characters.
+            reason: auditReason(`${banRef ? `${tempBanMarker(banRef)} ${durationLabel}: ` : ""}${reason} | Banned by ${interaction.user.tag}`),
+            deleteMessageSeconds: deleteDays * 86400,
+          });
+          return delivered;
         });
+        if (!banned.ok) {
+          await i.editReply({ content: `ℹ️ ${target.tag} was banned by someone else while you were confirming. Nothing more was done.`, embeds: [], components: [] }).catch(() => null);
+          return;
+        }
+        const noticeDelivered = banned.value;
         // This ban replaces any earlier temporary one.
         await clearTimedUnbans(guildId, target.id).catch(err => logger.warn(`Could not clear old timed unban for ${target.id}`, err));
 

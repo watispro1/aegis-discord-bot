@@ -146,6 +146,10 @@ Released alongside dashboard 2.1.0; the details are in
   staying paused.
 - Incident Mode: after a restart cut a start short, the end report no
   longer says channels the start never reached were changed by hand.
+- Bans: two moderators confirming /ban for the same user at the same moment
+  (or /ban and the dashboard) now ban once, with one case and one appeal
+  code, and banning an already-banned user from the dashboard no longer adds
+  a second ban case.
 
 ### Removed
 - Paddle billing: its configuration, API client, IP allowlist, signature
