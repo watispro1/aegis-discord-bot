@@ -5,7 +5,7 @@
  * carries no marketing nav or site footer and every rule here is scoped to
  * .app-body. Colours are theme tokens only; shape and depth come from the
  * --d-* tokens below, which themes may override (Steel & Ink squares them,
- * Glass and Aurora round them off).
+ * Glass rounds them off).
  */
 export const cssDashboardShell = String.raw`/* ── Dashboard 2.0: shell ──────────────────────────────────────────── */
 .app-body {

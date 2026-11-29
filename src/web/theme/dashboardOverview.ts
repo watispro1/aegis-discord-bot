@@ -1,7 +1,7 @@
 /**
  * Dashboard 2.0 overview: the server health card, the two-column body,
  * quick actions and the module board spacing. Tokens only, scoped to
- * .app-body; Glass and Aurora add their own touches in their files.
+ * .app-body; Glass adds its own touches in their files.
  */
 export const cssDashboardOverview = String.raw`/* ── Dashboard 2.0: overview ───────────────────────────────────────── */
 .ov-health {

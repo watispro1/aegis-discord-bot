@@ -113,7 +113,7 @@ test("support server is visible on docs (sidebar and block), troubleshooting and
   assert.match(renderDocs(custom), /class="doc-help"/);
   assert.match(renderTroubleshooting(custom), /class="doc-help"/);
   assert.ok(renderDocs(cfg).includes(`href="${SUPPORT_SERVER_INVITE}"`), "falls back to the default invite");
-  assert.equal(SUPPORT_SERVER_INVITE, "https://discord.gg/HwTbCYC4PM");
+  assert.equal(SUPPORT_SERVER_INVITE, "https://discord.gg/kyRXD5S89N");
 });
 
 test("self-hosting note repeats the Terms: public for review, own copies need written permission", async () => {

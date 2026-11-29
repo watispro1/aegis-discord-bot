@@ -18,9 +18,9 @@ review cases and change settings in a web dashboard.
 | Status | https://aegis-d7af.fadehost.app/status |
 | Why Aegis | https://aegis-d7af.fadehost.app/why |
 | Roadmap | https://aegis-d7af.fadehost.app/roadmap |
-| Support server | https://discord.gg/HwTbCYC4PM |
+| Support server | https://discord.gg/kyRXD5S89N |
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
-| Current version | bot 3.15.1, dashboard 2.1.1 |
+| Current version | bot 3.15.2, dashboard 2.1.2 |
 
 > **Self-hosting and the source.** The source code is public so it can be read
 > and reviewed. It is not open source: copying, modifying, redistributing or
@@ -185,7 +185,7 @@ anything Aegis is missing. The full table is on the
 The source is public so it can be read and reviewed, but it is **not open
 source** (see [Licence](#licence)). Running your own copy, public or private,
 needs written permission from the maintainer; ask in the
-[support server](https://discord.gg/HwTbCYC4PM) or open an issue. With
+[support server](https://discord.gg/kyRXD5S89N) or open an issue. With
 permission, you need:
 
 - Node.js 22 or newer (`engines` in `package.json`; CI and the Docker image use 22).
@@ -218,7 +218,7 @@ Fill in `.env`. Every variable the code reads:
 | `SITE_URL` | in production | Public origin of the website, no trailing slash. Used for canonical URLs, Open Graph tags, `sitemap.xml` and `security.txt`. |
 | `PORT` | no | Website port. Defaults to 3000; FadeHost uses 8080. |
 | `BOT_INVITE_URL` | no | Base invite URL (must be an https discord.com link, otherwise it is ignored); the client ID, computed permissions, scopes and `integration_type=0` are added to it. |
-| `SUPPORT_SERVER_URL` | no | Support server link shown on the website, legal pages and the bot's Support buttons. Defaults to https://discord.gg/HwTbCYC4PM. |
+| `SUPPORT_SERVER_URL` | no | Support server link shown on the website, legal pages and the bot's Support buttons. Defaults to https://discord.gg/kyRXD5S89N. |
 | `JOIN_WELCOME` | no | Set to `off` to stop the one-time "Thanks for adding Aegis! Run /help" message Aegis posts when it joins a server. On by default. |
 | `CONTACT_EMAIL` | no | Email shown on the terms and privacy pages. Without it they point to the support server and GitHub issues. |
 | `DISCORD_CLIENT_SECRET` | for the dashboard | OAuth2 client secret from the Developer Portal. |
@@ -323,8 +323,8 @@ by Express, with no framework and no build step for the front end.
 - [`DEPLOYMENT.md`](./DEPLOYMENT.md), [`OPERATIONAL.md`](./OPERATIONAL.md) and
   [`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md): deploying, running and fixing
   the bot.
-- [`server.md`](./server.md): the setup playbook for the official support
-  server.
+- [`server.md`](./server.md): a guide to the official support server: its
+  channels, rules, roles, how to get help and report bugs.
 - [`LICENSE`](./LICENSE): the proprietary licence.
 - [Terms of Service](https://aegis-d7af.fadehost.app/terms) and
   [Privacy Policy](https://aegis-d7af.fadehost.app/privacy).
@@ -337,7 +337,7 @@ is not offered under any licence. The source is public so it can be read and
 reviewed, but copying, modifying, redistributing or running your own copy,
 public or private, needs written permission from the maintainer, as section
 "Source code and licence" of the [Terms](https://aegis-d7af.fadehost.app/terms#source)
-says. Ask in the [support server](https://discord.gg/HwTbCYC4PM) or open an
+says. Ask in the [support server](https://discord.gg/kyRXD5S89N) or open an
 issue.
 
 Versions before 3.13.0 were published under the MIT licence; from 3.13.0 the

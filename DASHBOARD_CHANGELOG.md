@@ -9,6 +9,26 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [2.1.2] - 2026-11-29
+
+### In short
+
+- The Aurora theme is removed from the dashboard. If you used it, you now see your system's light or dark theme.
+- Glass is marked Beta again in the theme picker and the account menu.
+- Steel & Ink has slightly brighter secondary text and clearer dividers.
+
+Dashboard 2.1.2. Released alongside bot version 3.15.2. No new OAuth scopes
+and no settings changes.
+
+### Changed
+- The theme choices in the account menu and the header picker are System,
+  Light, Dark, Steel & Ink and Glass (Beta).
+- Steel & Ink uses a lighter `--faint` and `--border`, and the theme menu
+  has a deeper shadow on dark themes.
+
+### Removed
+- The Aurora theme. A saved `aurora` choice falls back to the system theme.
+
 ## [2.1.1] - 2026-11-29
 
 ### In short

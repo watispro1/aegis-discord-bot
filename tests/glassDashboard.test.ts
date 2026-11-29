@@ -86,8 +86,8 @@ test("glass: no gradient text, no images, no imports", () => {
   }
 });
 
-test("glass: GA, three material levels and reduced-transparency resets on every frosted dashboard part", () => {
-  /* .theme-beta is the badge Aurora wears in the picker, styled for Glass too. */
+test("glass: three material levels and reduced-transparency resets on every frosted dashboard part", () => {
+  /* The Beta label lives in the picker markup (BETA_THEMES), not in the Glass styles. */
   for (const css of [cssGlass, cssGlassDashboard]) assert.doesNotMatch(uncomment(css).replace(/\.theme-beta/g, ""), /beta/i);
   for (const token of ["--glass-surface", "--glass-raised", "--glass-strong", "--glass-blur"]) assert.ok(styles.includes(`${token}:`), `${token} defined`);
   assert.match(cssGlass, /\[data-theme="glass"\] \* \{ -webkit-backdrop-filter: none !important; backdrop-filter: none !important; \}/);

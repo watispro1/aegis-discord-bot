@@ -3,14 +3,11 @@
  *
  * - Steel & Ink: near-black ink, warm paper text, steel accent and stone
  *   secondary text, serif headings. Editorial, no saturated colour.
- * - Glass: dark frosted glass over slowly drifting colour glows, with three
+ * - Glass (beta): dark frosted glass over slowly drifting colour glows, with three
  *   material levels (resting, raised, overlay). The tokens below are solid;
  *   translucency and blur live in glass.ts / glassDashboard.ts and are only
  *   switched on where backdrop-filter is supported and the visitor has not
  *   asked for reduced transparency, so the fallback is the solid palette.
- * - Aurora (beta): a bright, airy light theme: white cards on a still dawn
- *   wash of lilac, mint and peach, an indigo-violet accent and rounder
- *   corners. Tokens and surfaces are in aurora.ts.
  *
  * Light (:root) and Dark live in base.ts. tests/siteThemes.test.ts checks the
  * text and status tokens of every theme against WCAG AA.
@@ -25,8 +22,8 @@ export const cssThemeTokens = String.raw`
   --text: #f2f0ea;
   --text-2: #d8d6cf;
   --muted: #a9aba7;
-  --faint: #8e908c;
-  --border: #25282c;
+  --faint: #979995;
+  --border: #2a2d31;
   --border-strong: #3a3e43;
   --accent: #c5cdc8;
   --accent-hover: #e3e8e4;
@@ -119,6 +116,8 @@ html:not(.js) .theme-picker { display: none; }
   background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-lg);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
 }
+/* A light shadow disappears on dark pages; the dark palettes get a deeper one. */
+:is([data-theme="dark"], [data-theme="steel"]) .theme-menu { box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
 .theme-menu-title { margin: .2rem .55rem .3rem; font: 500 .72rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .theme-opt {
   display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 44px;
@@ -143,7 +142,6 @@ html:not(.js) .theme-picker { display: none; }
 .theme-swatch[data-swatch="dark"] { background: linear-gradient(135deg, #161716 58%, #5ec2a6 58%); }
 .theme-swatch[data-swatch="steel"] { background: linear-gradient(135deg, #0c0d0f 58%, #c5cdc8 58%); }
 .theme-swatch[data-swatch="glass"] { background: radial-gradient(circle at 30% 30%, #6d8fe0, transparent 60%), radial-gradient(circle at 75% 70%, #a46cc0, transparent 55%), #0b0d12; }
-.theme-swatch[data-swatch="aurora"] { background: radial-gradient(circle at 25% 30%, #c9b8ff, transparent 62%), radial-gradient(circle at 75% 35%, #a9e6cf, transparent 58%), radial-gradient(circle at 50% 85%, #ffc9a8, transparent 60%), #f7f5fb; box-shadow: inset 0 0 0 1px rgba(90, 72, 208, .45); }
 /* Beta badge: themes still being tuned (BETA_THEMES in layout.ts). */
 .theme-beta {
   margin-left: .1rem; padding: 0 .3rem; border: 1px solid var(--border-strong); border-radius: 3px;
@@ -194,39 +192,6 @@ html:not(.js) .theme-picker { display: none; }
 [data-theme="steel"] .dc-avatar.bot { background: #c5cdc8; color: #0c0d0f; }
 [data-theme="steel"] .dcx .dcx-av { background: #0c0d0f; color: #c5cdc8; box-shadow: inset 0 0 0 1px #3a3e43; }
 [data-theme="steel"] .home-assurances .f-icon { stroke: #c5cdc8; }
-
-/* ── Aurora ─────────────────────────────────────────────────────────────── */
-[data-theme="aurora"] {
-  --k-changed: #34d399;
-  --k-fixed: #a78bfa;
-}
-[data-theme="aurora"] ::selection { background: #34d399; color: #041d13; }
-[data-theme="aurora"] .dc-avatar.bot { background: #34d399; color: #041d13; }
-[data-theme="aurora"] .dcx .dcx-av { background: #080d14; color: #34d399; box-shadow: inset 0 0 0 1px #334155; }
-[data-theme="aurora"] .home-assurances .f-icon { stroke: #34d399; }
-[data-theme="aurora"] .nav-link[aria-current="page"] { box-shadow: inset 0 -1px 0 var(--accent); }
-[data-theme="aurora"] body {
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(ellipse 65% 45% at 50% -12%, rgba(52, 211, 153, .14), transparent 70%),
-    radial-gradient(ellipse 50% 35% at 90% 20%, rgba(94, 234, 212, .1), transparent 60%),
-    radial-gradient(ellipse 55% 35% at 10% 70%, rgba(167, 139, 250, .08), transparent 65%);
-  background-attachment: fixed;
-}
-[data-theme="aurora"] .panel-card,
-[data-theme="aurora"] .pricing-card {
-  box-shadow: 0 4px 20px -2px rgba(8, 13, 20, .6), 0 0 0 1px rgba(52, 211, 153, .08);
-}
-[data-theme="aurora"] .pricing-card.recommended {
-  box-shadow: 0 8px 32px -4px rgba(52, 211, 153, .22), 0 0 0 1px var(--accent);
-}
-[data-theme="aurora"] .nav { border-bottom-color: rgba(52, 211, 153, .15); }
-[data-theme="aurora"] .live-pill { border-color: rgba(52, 211, 153, .2); }
-[data-theme="aurora"] a:focus-visible { outline-color: var(--accent); outline-offset: 3px; }
-[data-theme="aurora"] .home-step-n { box-shadow: 0 0 10px rgba(52, 211, 153, .18); }
-[data-theme="aurora"] .callout { box-shadow: inset 0 0 0 0 transparent, 0 0 8px rgba(52, 211, 153, .1); }
-/* Neutral tags take the mint tint; status and action tags keep their meaning colours. */
-[data-theme="aurora"] .tag:not(.ok):not(.warn):not(.danger):not(.ban):not(.kick):not(.timeout):not(.softban):not(.warning):not(.note) { background: rgba(52, 211, 153, .12); border-color: rgba(52, 211, 153, .25); color: var(--accent); }
 
 /* ── Steel surface polish ───────────────────────────────────────────────── */
 [data-theme="steel"] .live-pill { border-color: var(--border-strong); background: var(--bg-sunk); }
