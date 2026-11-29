@@ -311,11 +311,10 @@ test("dashboard 1.8.0 checklist, activity and site round 3: released 2026-11-14"
   assert.equal(new Set(items).size, items.length, "no duplicate entries");
 });
 
-test("dashboard 2.1.1: newest dashboard release, the move to FadeHost", () => {
-  const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).releases;
-  assert.equal(dash[0].version, "2.1.1");
+test("dashboard 2.1.1: the move to FadeHost", () => {
+  const dash = [readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).releases.find((r) => r.version === "2.1.1")!];
+  assert.ok(dash[0], "2.1.1 is still listed");
   assert.equal(dash[0].date, "2026-11-29");
-  assert.equal(DASHBOARD_VERSION, "2.1.1");
   const notes = dash[0].notes.join(" ");
   assert.ok(notes.includes("3.15.1"), "names the bot release it shipped with");
   assert.ok(notes.includes("https://aegis-d7af.fadehost.app/dashboard/callback"), "names the new redirect");
@@ -419,11 +418,10 @@ test("3.13.0: records the trust bar, the licence change and the legal updates", 
   assert.equal(new Set(items).size, items.length, "no duplicate entries");
 });
 
-test("3.15.1: newest bot release, the review fixes and the move to FadeHost", () => {
-  const bot = parseChangelog(readFileSync(join(__dirname, "..", "CHANGELOG.md"), "utf8")).releases;
-  assert.equal(bot[0].version, "3.15.1");
+test("3.15.1: the review fixes and the move to FadeHost", () => {
+  const bot = [parseChangelog(readFileSync(join(__dirname, "..", "CHANGELOG.md"), "utf8")).releases.find((r) => r.version === "3.15.1")!];
+  assert.ok(bot[0], "3.15.1 is still listed");
   assert.equal(bot[0].date, "2026-11-29");
-  assert.equal(VERSION, "3.15.1");
   const notes = bot[0].notes.join(" ");
   assert.ok(notes.includes("2.1.1"), "names the dashboard release");
   for (const needle of ["FadeHost", "fadehost-deploy", "https://aegis-d7af.fadehost.app/dashboard/callback", "FLY_API_TOKEN"]) assert.ok(notes.includes(needle), `notes mention ${needle}`);

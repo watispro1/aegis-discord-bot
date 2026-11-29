@@ -11,6 +11,45 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [3.15.2] - 2026-11-29
+
+### In short
+
+- The Aurora theme is gone. If you had picked it, the site and dashboard go back to your system's light or dark theme.
+- Glass is marked Beta again while it gets more work.
+- Steel & Ink has slightly brighter secondary text and clearer dividers, and the theme menu stands out better on dark pages.
+- Support server links work again: the old invite had expired, and every link now uses the permanent one.
+- `server.md` is rewritten as a guide to the real support server: each channel, the rules, the roles and where to get help.
+
+A small release for the website, its themes and the support server guide.
+Released alongside dashboard 2.1.2; the details are in `DASHBOARD_CHANGELOG.md`.
+No slash command definitions changed, so no re-deploy of commands is needed,
+and no new bot permissions. If `SUPPORT_SERVER_URL` is set to
+`https://discord.gg/HwTbCYC4PM`, change it to `https://discord.gg/DkZUgm3q4F`
+or unset it.
+
+### Changed
+- `server.md` now describes the AegisDeno Support Server as it is: every
+  category and channel with its real topic, who can see and post where, the
+  eight rules from the rules channel, the roles in order, how to get help and
+  report bugs, and the links. Staff sections list the setup commands and the
+  gaps found on the server on 2026-11-29. `tests/serverDocs.test.ts` checks the
+  commands, topics and links against the live definitions.
+- The default support server invite (`SUPPORT_SERVER_URL` unset) is
+  `https://discord.gg/DkZUgm3q4F`, the server's permanent invite, in the site,
+  README, docs, issue templates and LICENSE contact line.
+- The Glass theme is labelled Beta again in the picker and the dashboard
+  account menu (`BETA_THEMES` in `src/web/layout.ts`).
+- Steel & Ink: `--faint` is `#979995` and `--border` is `#2a2d31`, for more
+  contrast on hover and selected fills. The theme menu has a deeper shadow in
+  Dark and Steel & Ink.
+
+### Removed
+- The Aurora theme: its tokens and styles (`src/web/theme/aurora.ts` and the
+  leftover rules in `themes.ts`), its picker option, swatch and icon. A saved
+  `aegis-theme` value of `aurora` falls back to the system theme and is
+  cleared from localStorage by `theme-init.js`.
+
 ## [3.15.1] - 2026-11-29
 
 ### In short

@@ -20,7 +20,7 @@ review cases and change settings in a web dashboard.
 | Roadmap | https://aegis-d7af.fadehost.app/roadmap |
 | Support server | https://discord.gg/DkZUgm3q4F |
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
-| Current version | bot 3.15.1, dashboard 2.1.1 |
+| Current version | bot 3.15.2, dashboard 2.1.2 |
 
 > **Self-hosting and the source.** The source code is public so it can be read
 > and reviewed. It is not open source: copying, modifying, redistributing or
@@ -323,8 +323,8 @@ by Express, with no framework and no build step for the front end.
 - [`DEPLOYMENT.md`](./DEPLOYMENT.md), [`OPERATIONAL.md`](./OPERATIONAL.md) and
   [`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md): deploying, running and fixing
   the bot.
-- [`server.md`](./server.md): the setup playbook for the official support
-  server.
+- [`server.md`](./server.md): a guide to the official support server: its
+  channels, rules, roles, how to get help and report bugs.
 - [`LICENSE`](./LICENSE): the proprietary licence.
 - [Terms of Service](https://aegis-d7af.fadehost.app/terms) and
   [Privacy Policy](https://aegis-d7af.fadehost.app/privacy).
