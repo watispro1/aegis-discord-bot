@@ -22,6 +22,7 @@ const DashboardSessionSchema = new mongoose.Schema({
   guildsFetchedAt:{ type: Date, default: Date.now },
   createdAt:      { type: Date, default: Date.now },
   expiresAt:      { type: Date, required: true },
+  lastSeenAt:     { type: Date, default: null },
 }, { minimize: false });
 DashboardSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 DashboardSessionSchema.index({ userId: 1 });

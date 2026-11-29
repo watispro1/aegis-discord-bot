@@ -166,10 +166,10 @@ What is already safe if two processes overlap briefly (for example during a depl
 
 - **Scheduled tasks** (reminders, timed unbans and role removals, channel unlocks, ticket
   auto-close, verification kicks, scheduled messages, the weekly digest): before a timer
-  fires, the process claims that run with an atomic lease on the task document
-  (`leaseUntil`, `leaseOwner`; `src/services/taskLease.ts`). The other process sees the run
-  taken, or already moved on, and does not fire it. A lease lasts 10 minutes, so a process
-  that crashes mid-run is taken over once it expires.
+  fires, the process claims that run with an atomic update on the task document
+  (`claimedBy`, `claimedUntil`; `claimTask` in `src/services/scheduler.ts`). The other process
+  sees the run taken, or already moved on, and does not fire it. A claim lasts 10 minutes, so a
+  process that crashes mid-run is taken over once it expires.
 - **Giveaways, economy claims, poll votes and suggestion votes** use compare-and-set
   updates, so a duplicate end or claim is a no-op.
 - **Rate limits** are shared when `RATE_LIMIT_STORE=mongo` is set (dashboard and `/api`).

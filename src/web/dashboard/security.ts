@@ -30,6 +30,10 @@ export function cookieNames(secure: boolean): CookieNames {
 }
 /** Absolute session lifetime. The Mongo TTL index uses the same value. */
 export const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** A session unused for this long is signed out, even before SESSION_TTL_MS. */
+export const SESSION_IDLE_MS = 48 * 60 * 60 * 1000;
+/** Activity is written to the session store at most this often. */
+export const SESSION_TOUCH_MS = 5 * 60 * 1000;
 /** How long a login attempt may take between /login and /callback. */
 export const STATE_TTL_MS = 10 * 60 * 1000;
 

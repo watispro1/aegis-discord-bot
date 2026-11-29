@@ -139,6 +139,22 @@ Released alongside dashboard 2.1.0; the details are in
 - Website: the Aurora theme keeps the status and action colours on tags;
   tables no longer overflow on 360 to 414 px screens; `/commands` subcommand
   links land below the sticky toolbar.
+- Giveaways: ending a giveaway with a message ID from another server (or
+  one that was already ended) no longer cancels that giveaway's auto-end
+  timer.
+- Scheduler: each run of a reminder, scheduled post or timed action is
+  claimed before it is delivered, so two bot processes (a rolling deploy or a
+  second machine) no longer send it twice; a claim left by a process that
+  died lapses after 10 minutes.
+- Incident Mode: if the bot restarted right after pausing invites at the
+  start of an incident, invites now resume when the incident ends instead of
+  staying paused.
+- Incident Mode: after a restart cut a start short, the end report no
+  longer says channels the start never reached were changed by hand.
+- Bans: two moderators confirming /ban for the same user at the same moment
+  (or /ban and the dashboard) now ban once, with one case and one appeal
+  code, and banning an already-banned user from the dashboard no longer adds
+  a second ban case.
 
 ### Removed
 - Paddle billing: its configuration, API client, IP allowlist, signature
@@ -164,6 +180,9 @@ Released alongside dashboard 2.1.0; the details are in
   `$where`, `$function`, `$accumulator` and prototype keys; settings imports
   are limited in depth, string length and list size; every free-text command
   option and modal field has a maximum length. The audit is in `SECURITY.md`.
+- Dashboard: a session unused for 48 hours now signs out, and the account
+  menu has Sign out everywhere, which ends every dashboard session for your
+  Discord account.
 
 ## [3.14.1] - 2026-11-18
 

@@ -1,7 +1,8 @@
 import { decodeScheduledPayload } from "./scheduledPayload";
 import { buildEmbedFromSpec } from "./embedSpec";
 import { Client, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
-import { loadPendingTasks, deleteTask, updateTaskNextRun, ScheduledTask, planRestore, deleteStaleTasks, formatCounts, MAX_RESTORED_TASKS, type CountByType } from "./scheduler";
+import { randomUUID } from "node:crypto";
+import { loadPendingTasks, deleteTask, updateTaskNextRun, ScheduledTask, planRestore, deleteStaleTasks, formatCounts, claimTask, getTaskClaim, MAX_RESTORED_TASKS, type CountByType } from "./scheduler";
 import {
   afterTaskFailure,
   decodeTimedUnban,
@@ -10,6 +11,7 @@ import {
   decodeChannelUnlock,
   decodePersonalReminder,
   nextTimerDelay,
+  MAX_TIMEOUT_MS,
   reminderSnoozeCustomId,
   SNOOZE_OPTIONS_MINUTES,
 } from "./timedActions";
@@ -21,7 +23,6 @@ import { formatDurationLong } from "../utils/duration";
 import { addModerationCase } from "./moderationCases";
 import { deliverPersonalReminder, performChannelUnlock, performTimedUnban } from "./scheduledActions";
 import { runDigestTask } from "./digestService";
-import { claimTaskRun } from "./taskLease";
 
 const activeTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -32,18 +33,39 @@ const RETRY_DELAY_MS = 60_000;
 /** Track how many times each task has failed so we can cap retries. */
 const retryCount = new Map<string, number>();
 
+/** Identifies this process when it claims a task run, so another process never delivers the same run. */
+const RUNNER_ID = randomUUID();
+
+/**
+ * Claim the run before delivering it. When another runner holds it, follow the
+ * stored task instead: gone means done, a new time means re-arm for that run,
+ * and a live claim is checked again when it lapses (in case that runner died).
+ */
+async function claimRun(client: Client, task: ScheduledTask): Promise<boolean> {
+  const taskId = task.id!;
+  try {
+    if (await claimTask(task.guildId, taskId, new Date(task.executeAt), RUNNER_ID)) return true;
+    const current = await getTaskClaim(task.guildId, taskId);
+    activeTimers.delete(taskId);
+    if (!current) return false;
+    if (new Date(current.task.executeAt).getTime() !== new Date(task.executeAt).getTime()) {
+      scheduleTask(client, current.task);
+    } else {
+      const wait = Math.max(1_000, (current.claimedUntil?.getTime() ?? Date.now()) - Date.now());
+      activeTimers.set(taskId, setTimeout(() => void executeTask(client, current.task), Math.min(wait, MAX_TIMEOUT_MS)));
+    }
+    logger.debug(`Task ${taskId}: run already claimed by another runner.`);
+  } catch (err) {
+    logger.warn(`Task ${taskId}: could not claim the run, retrying in ${RETRY_DELAY_MS / 1000}s — ${err}`);
+    activeTimers.set(taskId, setTimeout(() => void executeTask(client, task), RETRY_DELAY_MS));
+  }
+  return false;
+}
+
 async function executeTask(client: Client, task: ScheduledTask): Promise<void> {
   const taskId = task.id!;
+  if (!(await claimRun(client, task))) return;
   let shouldRetry = false;
-  // Another bot process may hold the same task: only the one that claims this run fires it.
-  const claim = await claimTaskRun(task);
-  if (claim.kind !== "claimed") {
-    activeTimers.delete(taskId);
-    if (claim.kind === "taken") {
-      activeTimers.set(taskId, setTimeout(() => void executeTask(client, task), Math.max(1_000, claim.until.getTime() - Date.now() + 1_000)));
-    }
-    return;
-  }
 
   try {
     if (task.type === "staff_digest") {

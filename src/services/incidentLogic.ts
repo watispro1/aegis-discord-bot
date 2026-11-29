@@ -210,11 +210,12 @@ export function planRestore(change: ChannelChange, now: ChannelSnapshot | null):
   if (now.hidden) { step.notes.push("Aegis can no longer see the channel"); return step; }
   if (change.slowmode) {
     if (now.rateLimitPerUser === change.slowmode.to) step.slowmode = change.slowmode.from;
-    else step.notes.push(`slowmode was changed to ${now.rateLimitPerUser}s during the incident, so it was kept`);
+    // Already back where it was (or never reached, if a restart cut the start short): nothing to do.
+    else if (now.rateLimitPerUser !== change.slowmode.from) step.notes.push(`slowmode was changed to ${now.rateLimitPerUser}s during the incident, so it was kept`);
   }
   if (change.lock) {
     if (now.everyoneSend !== "deny") {
-      step.notes.push("someone unlocked it during the incident, so it was left as is");
+      if (now.everyoneSend !== change.lock.previous) step.notes.push("someone unlocked it during the incident, so it was left as is");
     } else if (!change.lock.hadOverwrite && now.everyoneOverwriteOnlySendDeny) {
       step.overwrite = { kind: "delete" };
     } else {
