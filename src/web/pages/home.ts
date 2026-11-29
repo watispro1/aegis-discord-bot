@@ -68,7 +68,7 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
         <span class="dot${healthy ? "" : " danger"}" data-status-dot aria-hidden="true"></span>
         <span data-status-state>${escapeHtml(st.label)}</span>
         <span class="live-pill-sep" aria-hidden="true">·</span>
-        <span>in <span data-live="guilds">${fmtNum(stats.guilds)}</span> servers</span>
+        <span>in <span data-live="guilds">${fmtNum(stats.guilds)}</span> ${stats.guilds === 1 ? "server" : "servers"}</span>
         <span class="live-pill-sep" aria-hidden="true">·</span>
         <span>up <span data-uptime-from="${Math.max(0, Math.floor(stats.uptime))}">${escapeHtml(fmtUptime(stats.uptime))}</span></span>
       </a>
