@@ -78,7 +78,6 @@ export const moonIcon = `<svg class="icon-moon" width="17" height="17" viewBox="
 export const systemIcon = `<svg class="icon-system" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`;
 export const steelIcon = `<svg class="icon-steel" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>`;
 export const glassIcon = `<svg class="icon-glass" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="2"/><rect x="8" y="8" width="13" height="13" rx="2"/></svg>`;
-export const auroraIcon = `<svg class="icon-aurora" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18c3-6 6-9 9-9s6 3 9 9"/><path d="M6 18c2-3.5 4-5 6-5s4 1.5 6 5"/><path d="M12 3v2M4.6 6.6l1.4 1.4M19.4 6.6 18 8"/></svg>`;
 
 /** Picker options: [setting, label]. "system" follows the OS light/dark preference. */
 export const THEME_OPTIONS: ReadonlyArray<readonly [string, string]> = [
@@ -87,11 +86,10 @@ export const THEME_OPTIONS: ReadonlyArray<readonly [string, string]> = [
   ["dark", "Dark"],
   ["steel", "Steel &amp; Ink"],
   ["glass", "Glass"],
-  ["aurora", "Aurora"],
 ];
 
 /** Themes still in beta: the picker marks them with a small Beta badge. */
-export const BETA_THEMES: ReadonlySet<string> = new Set(["aurora"]);
+export const BETA_THEMES: ReadonlySet<string> = new Set(["glass"]);
 
 /** The Beta badge shown after a theme's name (picker and account menu). */
 export const betaBadge = (id: string): string => (BETA_THEMES.has(id) ? ' <span class="theme-beta">Beta</span>' : "");
@@ -106,7 +104,7 @@ export function themePicker(): string {
   ).join("\n          ");
   return `<details class="theme-picker">
         <summary class="icon-btn theme-toggle" aria-label="Choose theme" title="Theme">
-          ${sunIcon}${moonIcon}${systemIcon}${steelIcon}${glassIcon}${auroraIcon}
+          ${sunIcon}${moonIcon}${systemIcon}${steelIcon}${glassIcon}
         </summary>
         <div class="theme-menu" role="group" aria-label="Theme">
           <p class="theme-menu-title" aria-hidden="true">Theme</p>

@@ -6,7 +6,7 @@
 export { ogImagePng } from "./ogImagePng";
 
 /** Theme ids the picker offers ("system" follows prefers-color-scheme). */
-export const THEME_IDS = ["light", "dark", "steel", "glass", "aurora"] as const;
+export const THEME_IDS = ["light", "dark", "steel", "glass"] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
 /** Browser chrome colour (meta theme-color) for each theme. */
@@ -15,7 +15,6 @@ export const THEME_COLORS: Record<ThemeId, string> = {
   dark: "#161716",
   steel: "#0c0d0f",
   glass: "#0b0d12",
-  aurora: "#f7f5fb",
 };
 
 /* Geometric shield on a 32-unit grid: a faceted outline with the left half solid. */
@@ -83,4 +82,4 @@ export const manifest = JSON.stringify(
  * stays within the CSP): applies the saved theme, or the system light/dark
  * preference, so the page never flashes the wrong palette.
  */
-export const themeInitScript = `(function(){var r=document.documentElement;r.classList.add("js");var t=null;try{t=localStorage.getItem("aegis-theme");}catch(e){}var c=${JSON.stringify(THEME_COLORS)};var a=t;if(!t||!c.hasOwnProperty(t)){t="system";a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}r.setAttribute("data-theme",a);r.setAttribute("data-theme-setting",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c[a]);})();`;
+export const themeInitScript = `(function(){var r=document.documentElement;r.classList.add("js");var t=null;try{t=localStorage.getItem("aegis-theme");}catch(e){}var c=${JSON.stringify(THEME_COLORS)};var a=t;if(!t||!c.hasOwnProperty(t)){if(t&&t!=="system"){try{localStorage.removeItem("aegis-theme");}catch(e){}}t="system";a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}r.setAttribute("data-theme",a);r.setAttribute("data-theme-setting",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c[a]);})();`;

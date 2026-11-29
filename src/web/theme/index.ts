@@ -6,9 +6,8 @@
  * you would type into Discord (IBM Plex is used if it is installed locally; no
  * web fonts are downloaded). Thin borders instead of shadows, 4px corners, no gradients,
  * no blur, no scroll animations. Light is the default; Dark, Steel & Ink,
- * Glass (glass.ts and glassDashboard.ts: the one theme with blur and a
- * drifting background) and Aurora (beta, aurora.ts: a light theme on a still
- * dawn wash) are opt-in via the theme picker in the header (themes.ts) and
+ * Glass (beta; glass.ts and glassDashboard.ts: the one theme with blur and a
+ * drifting background) are opt-in via the theme picker in the header (themes.ts) and
  * the choice is remembered in localStorage. The signed-in dashboard's app
  * shell, surfaces and overview are dashboardShell.ts, dashboardSurfaces.ts
  * and dashboardOverview.ts.
@@ -39,14 +38,12 @@ import { cssPremium } from "./premium";
 import { cssDashboardShell } from "./dashboardShell";
 import { cssDashboardSurfaces } from "./dashboardSurfaces";
 import { cssDashboardOverview } from "./dashboardOverview";
-import { cssAurora, cssAuroraTokens } from "./aurora";
 import { cssSimple } from "./simple";
 
 /* Concatenated in this order; later rules override earlier ones. */
 export const styles =
   cssBase +
   cssThemeTokens +
-  cssAuroraTokens +
   cssChrome +
   cssPages +
   cssChangelog +
@@ -71,6 +68,5 @@ export const styles =
   cssThemeSurfaces +
   cssGlass +
   cssGlassDashboard +
-  cssAurora +
   cssResponsive +
   cssSimple;
