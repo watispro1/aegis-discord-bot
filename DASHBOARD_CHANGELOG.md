@@ -54,7 +54,7 @@ No new OAuth scopes.
   and Aurora polish pass.
 - Empty states: the overview's Open tickets card, the server list and the
   sign-in page use the same empty state as the other cards.
-- The dashboard login page uses plain wording, and the login callback follows `SITE_URL` (https://aegis-bot-live.fly.dev) when `DASHBOARD_REDIRECT_URI` is not set.
+- The dashboard login page uses plain wording, and the login callback follows `SITE_URL` (https://aegisdeno.fly.dev) when `DASHBOARD_REDIRECT_URI` is not set.
 - The dashboard changelog uses the same plain release cards as the bot changelog.
 
 ### Fixed

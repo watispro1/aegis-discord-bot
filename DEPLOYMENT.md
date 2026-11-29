@@ -298,7 +298,7 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `DISCORD_PREMIUM_SKU_ID`  | Optional | Discord Monetization Subscription SKU ID; required to sell and grant Premium |
 | `DISCORD_CLIENT_SECRET`   | Dashboard | OAuth2 client secret; the dashboard is off without it          |
 | `DASHBOARD_SESSION_SECRET`| Dashboard | Signs session cookies and CSRF tokens; 32+ characters          |
-| `DASHBOARD_REDIRECT_URI`  | Optional | OAuth2 redirect (default: `https://aegis-bot-live.fly.dev/dashboard/callback`) |
+| `DASHBOARD_REDIRECT_URI`  | Optional | OAuth2 redirect (default: `https://aegisdeno.fly.dev/dashboard/callback`) |
 | `RATE_LIMIT_STORE`        | Optional | Dashboard and `/api` rate-limit counters: `memory` (default) or `mongo` (shared across instances) |
 | `TOPGG_TOKEN`             | Optional | Posts the server count to Top.gg every 30 minutes               |
 | `TOPGG_WEBHOOK_AUTH`      | Optional | Shared secret for the Top.gg vote webhook                       |
@@ -319,7 +319,7 @@ then every `/dashboard` page says "not configured" and nothing else changes.
 1. Open https://discord.com/developers/applications and pick the Aegis application.
 2. Go to **OAuth2**.
 3. Under **Redirects**, click **Add Redirect** and enter exactly:
-   `https://aegis-bot-live.fly.dev/dashboard/callback`
+   `https://aegisdeno.fly.dev/dashboard/callback`
    Then click **Save Changes**.
 4. On the same page, under **Client Secret**, click **Reset Secret** (or copy it if
    you have it) and keep it for the next step. Resetting invalidates the old one.
@@ -333,7 +333,7 @@ tick them in the URL Generator; the login link sets them.
 fly secrets set \
   DISCORD_CLIENT_SECRET="paste-the-client-secret" \
   DASHBOARD_SESSION_SECRET="$(openssl rand -hex 32)" \
-  -a aegis-bot-live
+  -a aegisdeno
 ```
 
 Setting secrets restarts the machines. `DISCORD_APPLICATION_ID` is already set and
@@ -345,11 +345,11 @@ URL as a redirect in the portal. The two must match character for character.
 
 ### 3. Check it
 
-1. Open https://aegis-bot-live.fly.dev/dashboard. It should show **Log in with Discord**
+1. Open https://aegisdeno.fly.dev/dashboard. It should show **Log in with Discord**
    instead of "not configured".
 2. Log in. You should see the servers where you have Manage Server and Aegis is a
    member, and an **Add Aegis** link for servers you manage without it.
-3. `fly logs -a aegis-bot-live` shows `Dashboard: user <id> signed in`. Secrets and
+3. `fly logs -a aegisdeno` shows `Dashboard: user <id> signed in`. Secrets and
    tokens are never logged.
 
 ### Notes
@@ -370,7 +370,7 @@ URL as a redirect in the portal. The two must match character for character.
   restart. That is correct for the usual single Fly machine.
 - Running more than one machine (not supported for the bot; see "Run one
   instance")? Set `RATE_LIMIT_STORE=mongo`
-  (`fly secrets set RATE_LIMIT_STORE=mongo -a aegis-bot-live`) so every machine
+  (`fly secrets set RATE_LIMIT_STORE=mongo -a aegisdeno`) so every machine
   shares one count, for the dashboard and the public `/api` limit. Counters then live in the `dashboardratelimits` collection
   (one document per client and minute, keyed by a hash of the IP, removed by a
   TTL index) and survive restarts; if MongoDB is unreachable they fall back to
@@ -406,7 +406,7 @@ Re-enabling web purchase would be a code change and an owner decision, not a dep
 3. Create a **Guild Subscription** SKU (e.g. "Aegis Premium Server Subscription") at **USD 5.00/month**, matching the `$5 / month` shown on the site (`PREMIUM_PRICE_LABEL` in `src/config/premium.ts`). Discord shows each buyer the price in their local currency and adds tax where it applies, so the amount they see in Discord may differ slightly; the site says so.
 4. Copy the SKU ID (a snowflake number) and set it as an environment variable or Fly secret:
    ```bash
-   fly secrets set DISCORD_PREMIUM_SKU_ID="your-sku-id" -a aegis-bot-live
+   fly secrets set DISCORD_PREMIUM_SKU_ID="your-sku-id" -a aegisdeno
    ```
 5. `DISCORD_APPLICATION_ID` must be set too (it already is for the bot). With both set:
    - `/premium`, `/pricing` and the dashboard Premium page show **Subscribe in Discord**, linking to `https://discord.com/application-directory/<DISCORD_APPLICATION_ID>/store/<DISCORD_PREMIUM_SKU_ID>`, with how-to copy (open Aegis's profile in Discord → Subscribe, or use `/premium` in a server).
@@ -422,7 +422,7 @@ If you still have Stripe subscribers, keep these set:
 
 1. **Developers > API keys**: the Secret key (`sk_test_...`/`sk_live_...`) and Publishable key (`pk_test_...`/`pk_live_...`).
 2. **Product catalog**: the existing "Aegis Premium" price ID (`price_...`).
-3. **Developers > Webhooks**: the endpoint `https://aegis-bot-live.fly.dev/api/stripe/webhook` with events
+3. **Developers > Webhooks**: the endpoint `https://aegisdeno.fly.dev/api/stripe/webhook` with events
    `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`,
    `customer.subscription.paused`, `customer.subscription.resumed`, `checkout.session.completed`,
    `invoice.payment_succeeded`, `invoice.payment_failed`, and its signing secret (`whsec_...`).
@@ -444,7 +444,7 @@ Every push to `main` runs the CI checks (version lockstep check, lint, typecheck
 
 One-time setup:
 
-1. Create a deploy token scoped to this app: `fly tokens create deploy -a aegis-bot-live`
+1. Create a deploy token scoped to this app: `fly tokens create deploy -a aegisdeno`
 2. In GitHub, go to Settings → Secrets and variables → Actions → New repository secret.
    Name it `FLY_API_TOKEN` and paste the token.
 
