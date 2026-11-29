@@ -24,7 +24,6 @@ export async function closeDatabase(): Promise<void> {
   logger.info("Closed MongoDB connection.");
 }
 
-// Schemas & Models
 const GuildConfigSchema = new mongoose.Schema({
   guildId: { type: String, required: true, unique: true },
   prefix: { type: String, default: "!", maxlength: 16 },
@@ -133,9 +132,7 @@ const TaskSchema = new mongoose.Schema({
   executeAt: { type: Date, required: true },
   intervalMs: { type: Number, default: null },
   createdAt: { type: Date, default: Date.now },
-  // The runner delivering the current run, and until when its claim holds (see claimTask).
-  claimedBy: { type: String, default: null },
-  claimedUntil: { type: Date, default: null },
+  claimedBy: { type: String, default: null }, claimedUntil: { type: Date, default: null }, // run claim, see claimTask
 });
 TaskSchema.index({ guildId: 1, executeAt: 1 });
 TaskSchema.index({ creatorId: 1, type: 1, executeAt: 1 });
