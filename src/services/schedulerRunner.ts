@@ -66,6 +66,7 @@ async function executeTask(client: Client, task: ScheduledTask): Promise<void> {
   const taskId = task.id!;
   if (!(await claimRun(client, task))) return;
   let shouldRetry = false;
+  let taskDeleted = false;
 
   try {
     if (task.type === "staff_digest") {
@@ -137,6 +138,7 @@ async function executeTask(client: Client, task: ScheduledTask): Promise<void> {
       await deleteTask(task.guildId, taskId).catch(err =>
         logger.error(`Task ${taskId}: failed to delete undeliverable task`, err)
       );
+      taskDeleted = true;
       return;
     }
 
@@ -151,6 +153,7 @@ async function executeTask(client: Client, task: ScheduledTask): Promise<void> {
       await deleteTask(task.guildId, taskId).catch(err =>
         logger.error(`Task ${taskId}: failed to delete invalid-channel task`, err)
       );
+      taskDeleted = true;
       return;
     }
 
@@ -161,6 +164,7 @@ async function executeTask(client: Client, task: ScheduledTask): Promise<void> {
       await deleteTask(task.guildId, taskId).catch(err =>
         logger.error(`Task ${taskId}: failed to delete cross-guild task`, err)
       );
+      taskDeleted = true;
       return;
     }
 
@@ -222,7 +226,7 @@ async function executeTask(client: Client, task: ScheduledTask): Promise<void> {
           `Task ${taskId} will retry in ${RETRY_DELAY_MS / 1000}s (attempt ${attempts}/${MAX_RETRY_ATTEMPTS}).`
         );
       }
-    } else {
+    } else if (!taskDeleted) {
       if (task.intervalMs) {
         const nextTime = new Date(Date.now() + task.intervalMs);
         const updated = await updateTaskNextRun(task.guildId, taskId, nextTime);

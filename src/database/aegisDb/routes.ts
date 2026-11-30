@@ -17,6 +17,15 @@ import { HttpError, isSnowflake, readJsonObject } from "./validation";
 /** Re-exported for callers that used the router's helper. */
 export const resolveCase = ops.resolveCase;
 
+function decodeParam(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch (err) {
+    if (err instanceof URIError) throw new HttpError(400, "invalid url encoding");
+    throw err;
+  }
+}
+
 export function handleAegisDbRequest(
   req: IncomingMessage,
   res: ServerResponse,
@@ -61,7 +70,7 @@ export function handleAegisDbRequest(
       if (pathname === "/api/db/retention" && req.method === "POST") return send(ops.retention(db));
 
       const guildMatch = pathname.match(/^\/api\/guilds\/([^/]+)\//);
-      if (guildMatch && !isSnowflake(decodeURIComponent(guildMatch[1]))) {
+      if (guildMatch && !isSnowflake(decodeParam(guildMatch[1]))) {
         sendJson(400, { error: "guild id must be a Discord snowflake" });
         return;
       }
@@ -69,7 +78,7 @@ export function handleAegisDbRequest(
       // Guild config: /api/guilds/:guildId/config
       const guildCfgMatch = pathname.match(/^\/api\/guilds\/([^/]+)\/config$/);
       if (guildCfgMatch) {
-        const guildId = decodeURIComponent(guildCfgMatch[1]);
+        const guildId = decodeParam(guildCfgMatch[1]);
         if (req.method === "GET") return send(ops.getGuildConfig(db, guildId));
         if (req.method === "PUT") return send(ops.putGuildConfig(db, guildId, await readJsonObject(req)));
         if (req.method === "DELETE") return send(ops.deleteGuildConfig(db, guildId));
@@ -77,12 +86,12 @@ export function handleAegisDbRequest(
 
       // Everything for one server: DELETE /api/guilds/:guildId/data
       const guildDataMatch = pathname.match(/^\/api\/guilds\/([^/]+)\/data$/);
-      if (guildDataMatch && req.method === "DELETE") return send(ops.purgeGuild(db, decodeURIComponent(guildDataMatch[1])));
+      if (guildDataMatch && req.method === "DELETE") return send(ops.purgeGuild(db, decodeParam(guildDataMatch[1])));
 
       // Cases list / create: /api/guilds/:guildId/cases
       const casesListMatch = pathname.match(/^\/api\/guilds\/([^/]+)\/cases$/);
       if (casesListMatch && req.method === "GET") {
-        return send(ops.listCases(db, decodeURIComponent(casesListMatch[1]), {
+        return send(ops.listCases(db, decodeParam(casesListMatch[1]), {
           user_id: query.get("user_id"),
           action: query.get("action"),
           skip: query.get("skip"),
@@ -92,14 +101,14 @@ export function handleAegisDbRequest(
       if (casesListMatch && req.method === "POST") {
         // Read the body first; the create itself is synchronous.
         const body = await readJsonObject(req);
-        return send(ops.createCase(db, decodeURIComponent(casesListMatch[1]), body));
+        return send(ops.createCase(db, decodeParam(casesListMatch[1]), body));
       }
 
       // Single case: GET / PATCH /api/guilds/:guildId/cases/:caseId (number or case_ref)
       const singleCaseMatch = pathname.match(/^\/api\/guilds\/([^/]+)\/cases\/([^/]+)$/);
       if (singleCaseMatch && (req.method === "GET" || req.method === "PATCH")) {
-        const guildId = decodeURIComponent(singleCaseMatch[1]);
-        const caseId = decodeURIComponent(singleCaseMatch[2]);
+        const guildId = decodeParam(singleCaseMatch[1]);
+        const caseId = decodeParam(singleCaseMatch[2]);
         if (req.method === "GET") return send(ops.getCase(db, guildId, caseId));
         const body = await readJsonObject(req);
         return send(ops.patchCase(db, guildId, caseId, body));
@@ -109,7 +118,7 @@ export function handleAegisDbRequest(
       const warningsPostMatch = pathname.match(/^\/api\/guilds\/([^/]+)\/warnings$/);
       if (warningsPostMatch && req.method === "POST") {
         const body = await readJsonObject(req);
-        return send(ops.createWarning(db, decodeURIComponent(warningsPostMatch[1]), body));
+        return send(ops.createWarning(db, decodeParam(warningsPostMatch[1]), body));
       }
 
       if (await handleEconomyRoute(req, pathname, query, db, sendJson)) return;

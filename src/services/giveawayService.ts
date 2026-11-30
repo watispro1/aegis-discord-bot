@@ -94,6 +94,8 @@ export function scheduleGiveawayEnd(client: Client, guildId: string, messageId: 
       await endGiveaway(client, guildId, messageId);
     } catch (error) {
       logger.error(`Auto-end giveaway ${messageId} failed`, error);
+      // Retry in 60s so a transient DB error doesn't leave the giveaway open until restart.
+      scheduleGiveawayEnd(client, guildId, messageId, new Date(Date.now() + 60_000));
     }
   }, Math.min(delay, MAX_TIMEOUT_MS));
   giveawayTimers.set(messageId, handle);
@@ -121,13 +123,13 @@ export function shutdownGiveawayTimers(): number {
 
 /** Restore active giveaway timers after a bot restart. */
 export async function initGiveawayScheduler(client: Client): Promise<void> {
-  const active = await GiveawayModel.find({ ended: false }).lean();
+  const active = await GiveawayModel.find({ ended: false }).limit(5000).lean();
   for (const giveaway of active) {
     scheduleGiveawayEnd(client, giveaway.guildId, giveaway.messageId, new Date(giveaway.endsAt));
   }
   // A restart between claiming an end and storing its winners leaves the
   // giveaway "ending"; finish those so they can be rerolled.
-  const halfEnded = await GiveawayModel.find({ ended: true, winnersDrawn: false }).lean();
+  const halfEnded = await GiveawayModel.find({ ended: true, winnersDrawn: false }).limit(500).lean();
   for (const giveaway of halfEnded) {
     try {
       const result = await finalizeEnd(giveawayTransitionStore, giveaway as unknown as TransitionGiveaway, drawWinners);

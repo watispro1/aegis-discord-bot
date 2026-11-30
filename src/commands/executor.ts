@@ -188,7 +188,10 @@ async function run(
   const startedAt = Date.now();
   // If the command has not answered in ~2.5s, defer for it so Discord does not
   // show "The application did not respond" while the work continues.
-  const stopSlowGuard = startSlowCommandGuard(interaction as unknown as SlowGuardInteraction);
+  // Commands that open a modal must not be auto-deferred (Discord rejects showModal after deferReply).
+  const stopSlowGuard = (spec as { noAutoDefer?: boolean }).noAutoDefer
+    ? () => {}
+    : startSlowCommandGuard(interaction as unknown as SlowGuardInteraction);
   try {
     await body();
     logger.debug(`${label} succeeded in ${Date.now() - startedAt}ms for ${interaction.user.tag}`);

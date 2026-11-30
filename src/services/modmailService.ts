@@ -179,7 +179,7 @@ export async function handleModmailDM(client: Client, message: Message): Promise
   const attachments = attachmentsOf(message);
   if (!content.trim() && !attachments.length) return;
 
-  const open = (await ModmailThreadModel.find({ userId: user.id, status: "open" }).select("-lines").lean()) as TicketDoc[];
+  const open = (await ModmailThreadModel.find({ userId: user.id, status: "open" }, null, { limit: 50 }).select("-lines").lean()) as TicketDoc[];
   const openHere = open.filter(t => client.guilds.cache.has(t.guildId));
   // "help", "/help", "hi"… get the help card instead of opening a ticket (a greeting mid-conversation is relayed).
   if (shouldDmHelp({ content, hasAttachments: attachments.length > 0, hasOpenTicket: openHere.length > 0 })) {

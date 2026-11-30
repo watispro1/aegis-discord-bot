@@ -296,7 +296,7 @@ export const command: Command = {
     }));
 
     collector.on("end", async (_, reason) => {
-      if (reason === "time") {
+      if (reason === "time" || reason === "idle") {
         await interaction.editReply({ content: "⏰ Preview expired.", embeds: [], components: [] }).catch(() => null);
       }
     });

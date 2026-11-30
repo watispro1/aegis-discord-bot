@@ -63,6 +63,7 @@ const WatchlistEntrySchema = new mongoose.Schema({
 });
 WatchlistEntrySchema.index({ guildId: 1, targetId: 1, moderatorId: 1 }, { unique: true });
 WatchlistEntrySchema.index({ guildId: 1, targetId: 1 });
+WatchlistEntrySchema.index({ expiresAt: 1 });  // S1: speeds up expiry scan and deleteMany
 export const WatchlistEntryModel = mongoose.model("WatchlistEntry", WatchlistEntrySchema);
 
 // Ban Appeal Workflow

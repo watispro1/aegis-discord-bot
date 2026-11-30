@@ -52,7 +52,7 @@ export async function addWarning(
 
 /** Active (not revoked) warnings for a member, newest first. */
 export async function getWarningsForUser(guildId: string, userId: string): Promise<Warning[]> {
-  const warnings = await WarningModel.find({ guildId, userId, ...NOT_REVOKED }).sort({ createdAt: -1 }).lean();
+  const warnings = await WarningModel.find({ guildId, userId, ...NOT_REVOKED }).sort({ createdAt: -1 }).limit(500).lean();
   return warnings as unknown as Warning[];
 }
 
@@ -68,7 +68,7 @@ export async function clearWarningsForUser(guildId: string, userId: string): Pro
  * exactly what goes.
  */
 export async function getWarningRecordsForUser(guildId: string, userId: string): Promise<Warning[]> {
-  const warnings = await WarningModel.find({ guildId, userId }).sort({ createdAt: -1 }).lean();
+  const warnings = await WarningModel.find({ guildId, userId }).sort({ createdAt: -1 }).limit(1000).lean();
   return warnings as unknown as Warning[];
 }
 

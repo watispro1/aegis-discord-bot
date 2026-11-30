@@ -229,7 +229,7 @@ export const command: Command = {
         .map(t => ({ id: t.id!, text: reminderText(t.payload) }))
         .filter(r => !focused || r.id.includes(focused) || r.text.toLowerCase().includes(focused))
         .slice(0, 25)
-        .map(r => ({ name: preview(`${r.text} (${r.id.slice(-6)})`, 100), value: r.id }));
+        .map(r => ({ name: preview(`${r.text} (${r.id.slice(-6)})`, 99), value: r.id }));
       await interaction.respond(choices);
       return;
     }

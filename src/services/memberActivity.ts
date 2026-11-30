@@ -176,6 +176,13 @@ function ensureFlushTimer(): void {
   flushTimer.unref?.();
 }
 
+export function stopMemberActivity(): void {
+  if (flushTimer) {
+    clearInterval(flushTimer);
+    flushTimer = null;
+  }
+}
+
 /**
  * Count one message for a member. Resolves to true when it is their first
  * message of the (UTC) day in this guild. Reads Mongo at most once per member

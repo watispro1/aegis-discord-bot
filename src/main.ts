@@ -10,11 +10,14 @@ import { startAegisBackend, stopAegisBackend } from "./database/aegisDb";
 import { drainMirrorQueue } from "./services/aegisMirror";
 import { logger, setupLogger } from "./utils/logger";
 import { startWebServer } from "./web/server";
-import { flushMemberActivity } from "./services/memberActivity";
+import { flushMemberActivity, stopMemberActivity } from "./services/memberActivity";
 import { statusMonitor } from "./services/statusMonitor";
 import { createShutdown } from "./utils/shutdown";
 import { shutdownGiveawayTimers } from "./services/giveawayService";
 import { startRetentionSweep, stopRetentionSweep } from "./services/guildData/retention";
+import { stopLowTrustSync } from "./services/lowTrustSync";
+import { stopWatchlistSync } from "./services/watchlistCache";
+import { stopIncidentService } from "./services/incidentDiscord";
 import { createFatalHandler, effectiveExitCode } from "./utils/fatal";
 
 // Set by main() once the environment has been validated.
@@ -131,6 +134,10 @@ async function main(): Promise<void> {
       { name: "scheduler", run: () => shutdownScheduler() },
       { name: "retention sweep", run: () => stopRetentionSweep() },
       { name: "giveaway timers", run: () => shutdownGiveawayTimers() },
+      { name: "low-trust sync", run: () => stopLowTrustSync() },
+      { name: "watchlist sync", run: () => stopWatchlistSync() },
+      { name: "incident timers", run: () => stopIncidentService() },
+      { name: "activity timer", run: () => stopMemberActivity() },
       { name: "discord client", run: () => client.destroy() },
       { name: "activity flush", run: () => flushMemberActivity() },
       { name: "database", run: () => closeDatabase() },

@@ -28,6 +28,7 @@ export interface SlowGuardInteraction {
   replied: boolean;
   deferred: boolean;
   deferReply?(options?: Record<string, unknown>): Promise<unknown>;
+  showModal?(modal: unknown): Promise<unknown>;
   reply(options: ReplyOptions): Promise<unknown>;
   editReply(options: Record<string, unknown>): Promise<unknown>;
   deleteReply?(): Promise<unknown>;
@@ -52,9 +53,18 @@ export function startSlowCommandGuard(interaction: SlowGuardInteraction, delayMs
 
   const originalReply = interaction.reply.bind(interaction);
   const originalDefer = interaction.deferReply.bind(interaction);
+  const originalShowModal = typeof interaction.showModal === "function" ? interaction.showModal.bind(interaction) : null;
   let commandAcknowledged = false;
   let autoDeferred = false;
   let deferPromise: Promise<void> | null = null;
+
+  if (originalShowModal) {
+    interaction.showModal = async (modal) => {
+      commandAcknowledged = true;
+      clearTimeout(timer);
+      return originalShowModal(modal);
+    };
+  }
 
   interaction.deferReply = async (options) => {
     commandAcknowledged = true;

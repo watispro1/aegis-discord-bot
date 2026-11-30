@@ -115,6 +115,7 @@ export const command: Command = {
     ),
 
   guildOnly: true,
+  noAutoDefer: true,
   botPermissions: [PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks],
 
   /** `id`: open suggestions for approve/deny/consider, any recent one for info. */

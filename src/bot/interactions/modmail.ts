@@ -7,7 +7,6 @@
  */
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle,
-  type GuildMember,
 } from "discord.js";
 import type { ComponentInteraction, ComponentRoute } from "./router";
 import { getGuildConfig } from "../../services/configuration";
@@ -20,8 +19,11 @@ import { closeTicket, deliverToGuild, staffReply, takePending } from "../../serv
 async function staffGate(i: ComponentInteraction): Promise<boolean> {
   if (!i.inGuild() || !i.guild) return false;
   const cfg = normalizeModmailConfig((await getGuildConfig(i.guild.id)).modmail);
-  const member = i.member as GuildMember | null;
-  const ok = isModmailStaff(cfg, { roleIds: member ? [...member.roles.cache.keys()] : [], manageGuild: i.memberPermissions?.has(PermissionFlagsBits.ManageGuild) === true });
+  const rawRoles = i.member?.roles;
+  const roleIds: string[] = Array.isArray(rawRoles)
+    ? rawRoles
+    : [...((rawRoles as { cache?: Map<string, unknown> } | undefined)?.cache?.keys() ?? [])];
+  const ok = isModmailStaff(cfg, { roleIds, manageGuild: i.memberPermissions?.has(PermissionFlagsBits.ManageGuild) === true });
   if (!ok) await i.reply({ content: "❌ Only ModMail staff (the staff role or Manage Server) can do this.", flags: MessageFlags.Ephemeral });
   return ok;
 }

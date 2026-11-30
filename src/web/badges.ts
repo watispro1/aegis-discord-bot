@@ -69,14 +69,18 @@ export const BADGES = [
   { path: "/badge/servers.svg", alt: "Aegis servers", what: "How many servers Aegis is in right now." },
 ] as const;
 
-/** Memoises `load` for `ttlMs`; a failed load is not cached. */
+/** Memoises `load` for `ttlMs`; a failed load is not cached. Concurrent calls after TTL expiry share one in-flight request. */
 export function cached<T>(load: () => Promise<T>, ttlMs: number, now: () => number = Date.now): () => Promise<T> {
   let value: { at: number; v: T } | null = null;
+  let inFlight: Promise<T> | null = null;
   return async () => {
     if (value && now() - value.at < ttlMs) return value.v;
-    const v = await load();
-    value = { at: now(), v };
-    return v;
+    if (inFlight) return inFlight;
+    inFlight = load().then(v => {
+      value = { at: now(), v };
+      return v;
+    }).finally(() => { inFlight = null; });
+    return inFlight;
   };
 }
 

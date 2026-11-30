@@ -210,7 +210,7 @@ export function describePanelChange(res: PanelChangeResult): string {
 
 export async function getRolePanels(guildId: string): Promise<RolePanel[]> {
   try {
-    const docs = await RolePanelModel.find({ guildId }).sort({ createdAt: -1 });
+    const docs = await RolePanelModel.find({ guildId }).sort({ createdAt: -1 }).limit(200);
     return docs.map(d => d.toObject() as RolePanel);
   } catch {
     return [];

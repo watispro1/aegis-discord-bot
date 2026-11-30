@@ -90,7 +90,7 @@ async function loadActiveWatchRows(): Promise<WatchRow[]> {
   const now = new Date();
   const rows = await WatchlistEntryModel.find({
     $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
-  }).select("guildId targetId moderatorId events expiresAt alertChannelId").lean();
+  }).select("guildId targetId moderatorId events expiresAt alertChannelId").limit(10_000).lean();
   return rows as unknown as WatchRow[];
 }
 
@@ -147,6 +147,13 @@ export function startWatchlistSync(): void {
     void syncActiveWatches();
   }, 60_000);
   syncTimer.unref?.();
+}
+
+export function stopWatchlistSync(): void {
+  if (syncTimer) {
+    clearInterval(syncTimer);
+    syncTimer = null;
+  }
 }
 
 /** Unexpired watches on one member; prunes expired ones from the cache. */

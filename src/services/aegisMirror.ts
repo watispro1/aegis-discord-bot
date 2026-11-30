@@ -130,6 +130,12 @@ function schedule(): void {
   timer.unref?.();
 }
 
+function guildOfKey(key: string): string {
+  return key.split(":")[1] ?? "";
+}
+
+const purgeEpoch = new Map<string, number>();
+
 /**
  * Runs a mirror write now, or queues it behind earlier writes for the same
  * key. Resolves when the first attempt finished (or was queued); never rejects.
@@ -140,20 +146,26 @@ export async function mirrorToAegis(job: MirrorJob): Promise<void> {
     enqueue({ ...job, attempts: 0, nextAt: now, queuedAt: now });
     return;
   }
+  const guild = guildOfKey(job.key);
+  const epoch = purgeEpoch.get(guild) ?? 0;
   running.add(job.key);
   try {
     await job.run();
     noteSuccess();
   } catch (err) {
     noteFailure(job, err);
-    log("warn", `AegisDB mirror failed (${job.label}): ${errorText(err)}; will retry.`);
-    // Jobs for this key that arrived meanwhile are already queued; the retry
-    // goes ahead of them so the key keeps its order, unless a newer snapshot
-    // is already waiting and makes this one redundant.
-    if (job.supersedes && queue.some((q) => q.key === job.key && q.supersedes)) {
-      counters.superseded++;
+    if ((purgeEpoch.get(guild) ?? 0) !== epoch) {
+      // Guild was purged while this mirror job was in flight; do not re-queue.
     } else {
-      insertRetry({ ...job, attempts: 1, nextAt: Date.now() + backoff(1), queuedAt: now });
+      log("warn", `AegisDB mirror failed (${job.label}): ${errorText(err)}; will retry.`);
+      // Jobs for this key that arrived meanwhile are already queued; the retry
+      // goes ahead of them so the key keeps its order, unless a newer snapshot
+      // is already waiting and makes this one redundant.
+      if (job.supersedes && queue.some((q) => q.key === job.key && q.supersedes)) {
+        counters.superseded++;
+      } else {
+        insertRetry({ ...job, attempts: 1, nextAt: Date.now() + backoff(1), queuedAt: now });
+      }
     }
   } finally {
     running.delete(job.key);
@@ -275,6 +287,7 @@ export function describeMirrorHealth(stats: MirrorQueueStats = mirrorQueueStats(
  * write. A job already running finishes, but is not retried. Keys look like `cfg:<guild>`, `case:<guild>`, `warn:<guild>:<user>`.
  */
 export function dropMirrorJobsForGuild(guildId: string): number {
+  purgeEpoch.set(guildId, (purgeEpoch.get(guildId) ?? 0) + 1);
   let dropped = 0;
   for (let i = queue.length - 1; i >= 0; i--) {
     if (queue[i].key.split(":")[1] !== guildId) continue;
@@ -288,6 +301,7 @@ export function dropMirrorJobsForGuild(guildId: string): number {
 export function resetMirrorQueue(): void {
   queue.length = 0;
   running.clear();
+  purgeEpoch.clear();
   counters.succeeded = counters.failedAttempts = counters.dropped = counters.superseded = 0;
   lastFailure = null;
   lastSuccessAt = null;

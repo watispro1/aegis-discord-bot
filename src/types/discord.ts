@@ -41,6 +41,8 @@ export interface Command {
   guildOnly?: boolean;
   /** Per-user cooldown in milliseconds; defaults to 1500. 0 turns it off. */
   cooldownMs?: number;
+  /** Disable the 2.5s auto-deferral guard (required for commands that open a modal). */
+  noAutoDefer?: boolean;
   /** Execute the command interaction. */
   execute(interaction: ChatInputCommandInteraction): Promise<void | InteractionResponse<boolean>>;
   /** Optional slash-command autocomplete handler. */

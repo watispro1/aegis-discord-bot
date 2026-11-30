@@ -210,5 +210,14 @@ export class RateLimiter {
     for (const [key, value] of this.hits) {
       if (nowMs - value.start >= this.windowMs) this.hits.delete(key);
     }
+    if (this.hits.size > this.maxKeys) {
+      const overage = this.hits.size - this.maxKeys;
+      let dropped = 0;
+      for (const key of this.hits.keys()) {
+        if (dropped >= overage) break;
+        this.hits.delete(key);
+        dropped++;
+      }
+    }
   }
 }

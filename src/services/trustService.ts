@@ -142,9 +142,9 @@ export async function scoreMembers(guild: Guild, list: readonly GuildMember[], c
   const now = Date.now();
   const since = new Date(now - 30 * DAY);
   const [warnings, cases, activity, hits, verify] = await Promise.all([
-    WarningModel.find({ guildId: guild.id, userId: { $in: ids } }).select("userId createdAt revoked").lean(),
-    ModerationCaseModel.find({ guildId: guild.id, userId: { $in: ids } }).select("userId action reason createdAt revoked").lean(),
-    UserActivityModel.find({ guildId: guild.id, userId: { $in: ids } }).select("userId messageCount lastMessageAt recentDays").lean(),
+    WarningModel.find({ guildId: guild.id, userId: { $in: ids } }).select("userId createdAt revoked").limit(10_000).lean(),
+    ModerationCaseModel.find({ guildId: guild.id, userId: { $in: ids } }).select("userId action reason createdAt revoked").limit(10_000).lean(),
+    UserActivityModel.find({ guildId: guild.id, userId: { $in: ids } }).select("userId messageCount lastMessageAt recentDays").limit(ids.length).lean(),
     AutomodHitModel.aggregate<{ _id: string; n: number }>([
       { $match: { guildId: guild.id, userId: { $in: ids }, triggeredAt: { $gte: since } } },
       { $group: { _id: "$userId", n: { $sum: 1 } } },

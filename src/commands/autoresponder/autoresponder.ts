@@ -92,6 +92,7 @@ export const command: Command = {
     .setName("autoresponder")
     .setDescription("Automatic replies: Aegis answers messages that match a trigger.")
     .setDMPermission(false)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(sub =>
       sub
         .setName("add")
@@ -280,6 +281,10 @@ export const command: Command = {
     }
 
     if (subcommand === "list") {
+      if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+        await interaction.reply({ content: "❌ You need `Manage Server` permission to list autoresponders.", flags: MessageFlags.Ephemeral });
+        return;
+      }
       const list = await getAutoResponders(interaction.guild.id);
       if (list.length === 0) {
         await interaction.reply({ content: "ℹ️ No custom autoresponders configured for this server.", flags: MessageFlags.Ephemeral });

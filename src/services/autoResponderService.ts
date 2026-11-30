@@ -34,6 +34,7 @@ export function forgetAutoResponders(guildId: string): void {
 async function loadActiveResponders(guildId: string): Promise<ActiveResponder[]> {
   const docs = await AutoResponderModel.find({ guildId, enabled: true })
     .select("-_id trigger response matchType")
+    .limit(500)
     .lean();
   return docs.map((d) => ({
     trigger: String(d.trigger).toLowerCase(),
@@ -99,7 +100,7 @@ export async function autoResponderExists(guildId: string, trigger: string, matc
 
 export async function getAutoResponders(guildId: string): Promise<AutoResponder[]> {
   try {
-    const docs = await AutoResponderModel.find({ guildId }).sort({ createdAt: -1 });
+    const docs = await AutoResponderModel.find({ guildId }).sort({ createdAt: -1 }).limit(500);
     return docs.map(d => d.toObject() as AutoResponder);
   } catch {
     return [];

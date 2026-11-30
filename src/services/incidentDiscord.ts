@@ -141,6 +141,11 @@ export function incidentService(client: Client): IncidentService {
   return service;
 }
 
+/** Stop any active Incident Mode expiry timers on shutdown. */
+export function stopIncidentService(): void {
+  service?.stop();
+}
+
 /** For tests: forget the singleton. */
 export function resetIncidentServiceForTests(): void {
   service = null;

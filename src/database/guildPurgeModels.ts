@@ -7,6 +7,7 @@
  * retries it. The record itself is deleted last, once every store is clean.
  */
 import mongoose from "mongoose";
+import "./querySafety";
 
 const GuildPurgeSchema = new mongoose.Schema({
   guildId: { type: String, required: true, unique: true, maxlength: 20 },

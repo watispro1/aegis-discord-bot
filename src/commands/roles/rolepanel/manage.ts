@@ -45,6 +45,9 @@ export async function panelAutocomplete(interaction: AutocompleteInteraction): P
 }
 
 export async function listPanels(interaction: ChatInputCommandInteraction, guild: Guild): Promise<void> {
+  if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles)) {
+    return replyError(interaction, "❌ You need `Manage Roles` permission to view role panels.");
+  }
   const panels = await getRolePanels(guild.id);
   await replyPagedList(interaction, {
     title: `🎭 Active Role Panels (${panels.length})`,

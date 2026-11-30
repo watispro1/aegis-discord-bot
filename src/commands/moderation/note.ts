@@ -58,6 +58,7 @@ export const command: Command = {
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
   guildOnly: true,
+  noAutoDefer: true,
   userPermissions: [PermissionFlagsBits.ModerateMembers],
 
   /** Suggests this server's newest notes for /note delete, matched by ID or text. */

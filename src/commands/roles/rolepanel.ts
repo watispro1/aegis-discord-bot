@@ -28,6 +28,7 @@ export const command: Command = {
     .setName("rolepanel")
     .setDescription("Role panels: members pick their own roles with buttons or a dropdown.")
     .setDMPermission(false)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
     .addSubcommand(sub =>
       sub
         .setName("create")
@@ -67,6 +68,7 @@ export const command: Command = {
 
   category: "roles",
   guildOnly: true,
+  noAutoDefer: true,
   // Used by subcommands, buttons or background work; requested on the invite, checked where used.
   featurePermissions: [PermissionFlagsBits.ManageRoles],
 
@@ -162,11 +164,11 @@ export const command: Command = {
 
       const label1Input = new TextInputBuilder()
         .setCustomId("label1")
-        .setLabel(`Label for ${role1.name}`)
+        .setLabel(`Label for ${role1.name}`.slice(0, 45))
         .setStyle(TextInputStyle.Short)
         .setMaxLength(80)
         .setRequired(false)
-        .setPlaceholder(role1.name);
+        .setPlaceholder(role1.name.slice(0, 100));
 
       modal.addComponents(
         new ActionRowBuilder<TextInputBuilder>().addComponents(titleInput),
@@ -178,22 +180,22 @@ export const command: Command = {
       if (role2) {
         const label2Input = new TextInputBuilder()
           .setCustomId("label2")
-          .setLabel(`Label for ${role2.name}`)
+          .setLabel(`Label for ${role2.name}`.slice(0, 45))
           .setStyle(TextInputStyle.Short)
           .setMaxLength(80)
           .setRequired(false)
-          .setPlaceholder(role2.name);
+          .setPlaceholder(role2.name.slice(0, 100));
         modal.addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(label2Input));
       }
 
       if (role3) {
         const label3Input = new TextInputBuilder()
           .setCustomId("label3")
-          .setLabel(`Label for ${role3.name}`)
+          .setLabel(`Label for ${role3.name}`.slice(0, 45))
           .setStyle(TextInputStyle.Short)
           .setMaxLength(80)
           .setRequired(false)
-          .setPlaceholder(role3.name);
+          .setPlaceholder(role3.name.slice(0, 100));
         modal.addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(label3Input));
       }
 

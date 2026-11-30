@@ -4,7 +4,7 @@
  */
 import {
   ChannelType, EmbedBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder,
-  type AutocompleteInteraction, type ChatInputCommandInteraction, type GuildMember,
+  type AutocompleteInteraction, type ChatInputCommandInteraction,
 } from "discord.js";
 import type { Command } from "../../types/discord";
 import { getGuildConfig, updateGuildConfig } from "../../services/configuration";
@@ -75,13 +75,23 @@ export const command: Command = {
 
   async autocomplete(interaction: AutocompleteInteraction) {
     if (!interaction.guildId) return interaction.respond([]);
+    // Only staff can use the commands that drive this autocomplete; block here too.
+    const cfg = normalizeModmailConfig((await getGuildConfig(interaction.guildId)).modmail);
+    const manageGuild = interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) === true;
+    const roleIds = Array.isArray(interaction.member?.roles)
+      ? interaction.member.roles as string[]
+      : [...((interaction.member?.roles as { cache: Map<string, unknown> } | undefined)?.cache?.keys() ?? [])];
+    if (!isModmailStaff(cfg, { roleIds, manageGuild })) return interaction.respond([]);
     const rows = await ModmailSnippetModel.find({ guildId: interaction.guildId }).select("name content").limit(maxLimitValue("modmailSnippets")).lean();
     await interaction.respond(rankChoices(rows.map(r => ({ name: `${r.name} — ${String(r.content).slice(0, 60)}`, value: String(r.name) })), String(interaction.options.getFocused())));
   },
 
   async execute(interaction: ChatInputCommandInteraction) {
     const guild = interaction.guild!;
-    const member = interaction.member as GuildMember;
+    const member = interaction.member;
+    const roleIds: string[] = Array.isArray(member?.roles)
+      ? member.roles as string[]
+      : [...((member?.roles as { cache: Map<string, unknown> } | undefined)?.cache?.keys() ?? [])];
     const group = interaction.options.getSubcommandGroup(false);
     const sub = interaction.options.getSubcommand();
     const cfg = normalizeModmailConfig((await getGuildConfig(guild.id)).modmail);
@@ -114,7 +124,7 @@ export const command: Command = {
       return void (await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral }));
     }
 
-    if (!isModmailStaff(cfg, { roleIds: [...member.roles.cache.keys()], manageGuild })) {
+    if (!isModmailStaff(cfg, { roleIds, manageGuild })) {
       return err(interaction, `❌ You need ${cfg.staffRoleId ? `the <@&${cfg.staffRoleId}> role` : "the ModMail staff role"} or **Manage Server** to use ModMail. An admin can set the role with \`/modmail setup\`.`);
     }
 

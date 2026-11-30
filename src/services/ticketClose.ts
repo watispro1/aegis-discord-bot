@@ -32,7 +32,7 @@ export async function scheduleAutoCloseCheck(client: Client, guildId: string, ch
 export async function ensureAutoCloseChecks(guild: Guild): Promise<number> {
   const settings = await getTicketSettings(guild.id);
   if (settings.autoCloseHours <= 0) return 0;
-  const open = await TicketModel.find({ guildId: guild.id, status: "open" }).lean();
+  const open = await TicketModel.find({ guildId: guild.id, status: "open" }).limit(1000).lean();
   let queued = 0;
   for (const t of open) {
     const pending = await getTasksForChannel(guild.id, t.channelId, "ticket_autoclose").catch(() => []);

@@ -81,7 +81,7 @@ export const command: Command = {
           .addFields(
             { name: "Status", value: escalation.enabled ? "✅ Enabled" : "❌ Disabled", inline: true },
             { name: "Warning expiry", value: escalation.warnExpiryDays ? `${escalation.warnExpiryDays} day(s)` : "Never", inline: true },
-            { name: "Thresholds", value: lines.join("\n"), inline: false },
+            { name: "Thresholds", value: lines.join("\n").slice(0, 1024), inline: false },
           );
         await interaction.editReply({ embeds: [embed] });
         return;
@@ -149,7 +149,7 @@ export const command: Command = {
           .map(t => `• ${t.atWarnings} warnings → ${ACTION_LABELS[t.action] ?? t.action}`)
           .join("\n");
         const answer = await requestConfirmation(interaction, {
-          content: `Remove all **${escalation.thresholds.length}** escalation threshold(s)?\n${summary}\n\nWarnings will no longer trigger automatic actions until you add new ones.`,
+          content: `Remove all **${escalation.thresholds.length}** escalation threshold(s)?\n${summary}\n\nWarnings will no longer trigger automatic actions until you add new ones.`.slice(0, 2000),
           confirmLabel: "Clear thresholds",
         });
         if (answer !== "confirmed") return;

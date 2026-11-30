@@ -64,9 +64,20 @@ export function apiRateLimit(req: Request, res: Response, next: NextFunction): v
     for (const [address, value] of requestCounts) {
       if (now - value.windowStartedAt >= RATE_WINDOW_MS) requestCounts.delete(address);
     }
+    // If still over the cap after removing expired entries, evict oldest entries.
+    if (requestCounts.size > 10_000) {
+      const overage = requestCounts.size - 10_000;
+      let dropped = 0;
+      for (const address of requestCounts.keys()) {
+        if (dropped >= overage) break;
+        requestCounts.delete(address);
+        dropped++;
+      }
+    }
   }
   if (entry.count > API_REQUESTS_PER_WINDOW) {
-    res.setHeader("Retry-After", "60");
+    const retryAfter = Math.max(1, Math.ceil((entry.windowStartedAt + RATE_WINDOW_MS - now) / 1000));
+    res.setHeader("Retry-After", String(retryAfter));
     res.status(429).json({ error: "rate_limited" });
     return;
   }
@@ -85,18 +96,6 @@ export function sharedApiRateLimit(store: RateLimitStore) {
       res.status(429).json({ error: "rate_limited" });
     }, () => next());
   };
-}
-
-/**
- * Tell crawlers not to index API, health, and /dashboard paths.
- * Robots.txt is advisory; X-Robots-Tag is enforced per-response.
- */
-export function robotsNoIndex(req: Request, res: Response, next: NextFunction): void {
-  const p = req.path;
-  if (p.startsWith("/api/") || p === "/health" || p.startsWith("/dashboard")) {
-    res.setHeader("X-Robots-Tag", "noindex, nofollow");
-  }
-  next();
 }
 
 /** Async gzip on libuv's threadpool, so a large page never blocks the event loop. */

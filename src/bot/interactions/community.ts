@@ -38,7 +38,7 @@ async function handleSuggestionButton(interaction: ButtonInteraction): Promise<v
       return;
     }
     await interaction.reply({
-      content: `**Suggestion details**\nStatus: **${suggestion.status}**\n👍 ${suggestion.upvotes.length} · 👎 ${suggestion.downvotes.length}${suggestion.reviewReason ? `\nStaff note: ${suggestion.reviewReason}` : ""}\n\n${suggestion.content}`,
+      content: `**Suggestion details**\nStatus: **${suggestion.status}**\n👍 ${suggestion.upvotes.length} · 👎 ${suggestion.downvotes.length}${suggestion.reviewReason ? `\nStaff note: ${suggestion.reviewReason}` : ""}\n\n${suggestion.content}`.slice(0, 2000),
       flags: MessageFlags.Ephemeral,
     }).catch(() => null);
     return;
