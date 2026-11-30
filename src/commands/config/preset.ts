@@ -11,6 +11,7 @@ import { getGuildConfig, updateGuildConfig } from "../../services/configuration"
 import { requestConfirmation } from "../../utils/confirmation";
 import { logger } from "../../utils/logger";
 import { dashboardRow, replyError } from "./kit/setupKit";
+import { awaitNativeOffer, nativeOfferRow } from "../automod/automod/discord";
 
 const PRESET_CHOICES = [
   { name: "Casual Server", value: "casual" },
@@ -110,11 +111,13 @@ export const command: Command = {
 
       try {
         const applied = await applyKeepingCustom(interaction.guild.id, raw);
-        await interaction.editReply({
-          content: "",
+        const link = dashboardRow(interaction.guild.id, "settings/automod", "Review automod on dashboard");
+        const sent = await interaction.editReply({
+          content: "Optional: Aegis can also create Discord's own AutoMod rules from these settings. They run inside Discord, even while Aegis is offline.",
           embeds: [presetEmbed(applied, `✅ Applied Preset: ${applied.name}`).setColor(0x2ECC71)],
-          components: [dashboardRow(interaction.guild.id, "settings/automod", "Review automod on dashboard")],
+          components: [link, nativeOfferRow()],
         });
+        await awaitNativeOffer(interaction, sent, "preset", [link]);
       } catch (err) {
         logger.error(`Failed to apply preset ${raw} in guild ${interaction.guild.id}`, err);
         await interaction.editReply({ content: "❌ Couldn't apply the preset. Some settings may have changed; check `/automod status`.", embeds: [], components: [] });

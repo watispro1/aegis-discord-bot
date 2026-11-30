@@ -73,6 +73,13 @@ export const automodData = new SlashCommandBuilder()
     }
     return group;
   })
+  .addSubcommandGroup(group => group.setName("discord").setDescription("Discord's own AutoMod rules, made and kept in sync by Aegis")
+    .addSubcommand(sub => sub.setName("setup").setDescription("Create the recommended Discord AutoMod rules from your automod settings")
+      .addBooleanOption(opt => opt.setName("member_names").setDescription("Also block blocked words and staff impersonation in member names (default off)"))
+      .addStringOption(opt => opt.setName("message").setDescription("Shown to a member when Discord blocks their message").setMaxLength(150)))
+    .addSubcommand(sub => sub.setName("status").setDescription("List the Discord AutoMod rules Aegis made here and what each does"))
+    .addSubcommand(sub => sub.setName("sync").setDescription("Update Aegis's Discord AutoMod rules after changing automod settings"))
+    .addSubcommand(sub => sub.setName("remove").setDescription("Delete the Discord AutoMod rules Aegis made (asks to confirm; others stay)")))
   .addSubcommand(sub => sub.setName("timeout").setDescription("Set how long the \"Delete and timeout\" action times members out")
     .addIntegerOption(opt => opt.setName("minutes").setDescription(`Minutes (1-${MAX_AUTOMOD_TIMEOUT_MINUTES}, default 5)`).setRequired(true).setMinValue(1).setMaxValue(MAX_AUTOMOD_TIMEOUT_MINUTES)))
   .addSubcommand(sub => sub.setName("status").setDescription("See every rule and switch rules on or off with buttons"))

@@ -31,7 +31,7 @@ export const IMPLICIT_BOT_PERMISSIONS = [
  * invite. Aegis works without them and says so where they matter.
  */
 export const OPTIONAL_BOT_PERMISSIONS: { flag: bigint; name: string; why: string }[] = [
-  { flag: PermissionFlagsBits.ManageGuild, name: "Manage Server", why: "Incident Mode's optional \"pause invites\". Without it the incident still runs and the report says invites were left alone." },
+  { flag: PermissionFlagsBits.ManageGuild, name: "Manage Server", why: "Incident Mode's optional \"pause invites\", and Discord AutoMod rules (/automod discord), which Discord's Auto Moderation API only lets apps with Manage Server create. Without it the incident still runs with invites left alone, and /automod discord explains how to grant it." },
 ];
 
 /** Why Aegis asks for each invite permission, keyed by discord.js flag name. */
