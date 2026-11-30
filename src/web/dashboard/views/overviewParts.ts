@@ -118,7 +118,7 @@ export function quickSettings(guildId: string, data: OverviewData, model: Overvi
       <a class="btn ghost sm" href="${base}/incident">Incident Mode</a>
     </div>`;
   return `<section class="panel-card quick-card" aria-labelledby="quick-actions-h">
-    <div class="quick-head"><h2 id="quick-actions-h">Common settings</h2><a class="text-link" href="${base}/settings">All settings &rarr;</a></div>
+    <div class="quick-head"><h2 id="quick-actions-h">Common settings</h2><a class="text-link" href="${base}/settings">All settings&nbsp;&rarr;</a></div>
     ${body}
   </section>`;
 }

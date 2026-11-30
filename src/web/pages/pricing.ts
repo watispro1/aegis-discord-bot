@@ -4,7 +4,7 @@
  * only as a Discord in-app subscription ("Subscribe in Discord"); there is no
  * web checkout.
  */
-import { PREMIUM_LIMITS, PREMIUM_PRICE_LABEL } from "../../config/premium";
+import { PREMIUM_LIMITS, PREMIUM_PRICE_LABEL, num } from "../../config/premium";
 import { SUPPORT_SERVER_INVITE } from "../layout";
 import { type SiteConfig, breadcrumb, escapeHtml as esc, faqBlock, page, safeUrl } from "./shared";
 import {
@@ -23,7 +23,7 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
   const inviteUrl = safeUrl(cfg.inviteUrl);
 
   const limitRows = Object.values(PREMIUM_LIMITS)
-    .map(l => `<tr><td>${esc(l.label)}</td><td>${l.free}</td><td><strong>${l.premium}</strong></td></tr>`)
+    .map(l => `<tr><td>${esc(l.label)}</td><td>${num(l.free)}</td><td><strong>${num(l.premium)}</strong></td></tr>`)
     .join("\n          ");
 
   const premiumCta = discordCtaHtml(offer);

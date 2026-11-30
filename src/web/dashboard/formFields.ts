@@ -16,6 +16,8 @@ export interface ValidationContext {
    * viewer's own highest role (aboveViewer; never set for the server owner).
    */
   roles: ReadonlyMap<string, { assignable: boolean; aboveViewer?: boolean; dangerous?: boolean }>;
+  /** Whether the server has Premium, for the list caps it raises. Missing means free. */
+  premium?: boolean;
 }
 
 

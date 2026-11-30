@@ -7,6 +7,7 @@
 import { randomInt as cryptoRandomInt } from "node:crypto";
 import { logger } from "../utils/logger";
 import { premiumLimit } from "./premium";
+import { premiumUpsell } from "./premiumLimits";
 import {
   MAX_BALANCE, dailyClaim, workClaim, applyEconomySettings, validateShopItem,
   type EconomyConfig, type EconomySettingsInput, type ShopItem, type ShopItemInput,
@@ -235,7 +236,7 @@ export class EconomyService {
     if (!v.ok) return v;
     const max = await premiumLimit(guildId, "shopItems");
     const r = await this.store.addItem(guildId, v.value, max);
-    if (r === "full") return { ok: false as const, errors: { name: `The shop is full (${max} items). Remove one first.` } };
+    if (r === "full") return { ok: false as const, errors: { name: `The shop is full (${max} items). Remove one first.${premiumUpsell("shopItems", max)}` } };
     if (r === "duplicate") return { ok: false as const, errors: { name: "An item with that name already exists." } };
     return { ok: true as const, value: r };
   }

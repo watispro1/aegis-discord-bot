@@ -116,6 +116,6 @@ export function recentActivityCard(guildId: string, entries: readonly AuditEntry
   return `<section class="panel-card" aria-labelledby="recent-activity-h" data-recent-activity>
     <h2 id="recent-activity-h">Recent activity</h2>
     ${body}
-    <p><a class="text-link" href="/dashboard/${g}/activity">All activity &rarr;</a></p>
+    <p><a class="text-link" href="/dashboard/${g}/activity">All activity&nbsp;&rarr;</a></p>
   </section>`;
 }

@@ -4,8 +4,8 @@
  * Owner-only like the rest of /developer (checked in developer.ts).
  */
 import { MessageFlags, SlashCommandSubcommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { countAegisRules, summarizeCounts, type GuildRuleCount } from "../../services/discordAutomod/status";
-import { replyPagedList } from "../../utils/listPager";
+import { countAegisRules, summarizeCounts, type GuildRuleCount } from "../../../services/discordAutomod/status";
+import { replyPagedList } from "../../../utils/listPager";
 
 export const automodStatsSubcommand = (sub: SlashCommandSubcommandBuilder) =>
   sub.setName("automod-stats").setDescription("Discord AutoMod rules Aegis made, per server, toward the AutoMod badge");

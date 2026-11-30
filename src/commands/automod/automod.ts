@@ -5,6 +5,7 @@ import { Command } from "../../types/discord";
 import { getAutomodConfig, updateAutomodConfig, type AutomodConfig } from "../../services/automod";
 import { editExemption, parseScope } from "../../services/automodExempt";
 import { automodEdit, RULE_LABELS } from "../../services/automodSettings";
+import { premiumLimit } from "../../services/premium";
 import { requestConfirmation } from "../../utils/confirmation";
 import { replyPagedList } from "../../utils/listPager";
 import { automodData } from "./automod/builder";
@@ -155,6 +156,9 @@ export const command: Command = {
         }
       }
 
+      const limits = sub === "add" || sub === "allow"
+        ? { words: await premiumLimit(guildId, "automodWords"), allowlist: await premiumLimit(guildId, "automodAllowlist") }
+        : undefined;
       const edit = automodEdit(config, group, sub, {
         enabled: o.getBoolean("enabled"),
         action: o.getString("action"),
@@ -168,7 +172,7 @@ export const command: Command = {
         percent: o.getInteger("percent"),
         zalgo: o.getBoolean("zalgo"),
         minutes: o.getInteger("minutes"),
-      });
+      }, limits);
       if (!edit.ok) {
         await interaction.editReply({ content: edit.message, allowedMentions: { parse: [] } });
         return;

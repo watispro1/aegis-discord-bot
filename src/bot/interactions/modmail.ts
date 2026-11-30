@@ -15,6 +15,7 @@ import {
   isModmailStaff, normalizeModmailConfig,
 } from "../../services/modmailLogic";
 import { closeTicket, deliverToGuild, staffReply, takePending } from "../../services/modmailService";
+import { premiumLimitQuick } from "../../services/premium";
 
 async function staffGate(i: ComponentInteraction): Promise<boolean> {
   if (!i.inGuild() || !i.guild) return false;
@@ -72,7 +73,7 @@ export const modmailRoutes: ComponentRoute[] = [
       if (!i.isButton() || !(await staffGate(i))) return;
       if (i.customId === MODMAIL_CLOSE_BUTTON) {
         await i.reply({
-          content: "Close this conversation? The member is told and the transcript is kept for 90 days.",
+          content: `Close this conversation? The member is told and the transcript is kept for ${await premiumLimitQuick(i.guildId, "modmailTranscriptDays")} days.`,
           components: [new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(MODMAIL_CLOSE_CONFIRM).setLabel("Close").setStyle(ButtonStyle.Danger))],
           flags: MessageFlags.Ephemeral,
         });

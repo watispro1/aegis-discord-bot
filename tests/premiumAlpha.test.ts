@@ -18,7 +18,7 @@ import { renderPremiumPage } from "../src/web/dashboard/views/premium";
 import { premiumSetupHint } from "../src/web/dashboard/views/gettingStarted";
 import { command as premiumCommand, howToGetLine, premiumStatusLine } from "../src/commands/general/premium";
 import { command as developerCommand } from "../src/commands/developer/developer";
-import { premiumGrantReply } from "../src/commands/developer/premiumGrant";
+import { premiumGrantReply } from "../src/commands/developer/parts/premiumGrant";
 import type { SiteConfig } from "../src/web/pages";
 import type { GuildContext } from "../src/web/dashboard/views/layout";
 

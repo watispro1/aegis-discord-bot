@@ -23,6 +23,11 @@ export const PREMIUM_LIMITS = {
   modmailSnippets: { free: 50, premium: 100, label: "ModMail snippets" },
   scheduledMessages: { free: 25, premium: 50, label: "Scheduled automation messages" },
   rolePanelChoices: { free: 25, premium: 50, label: "Role panel choices" },
+  automodWords: { free: 500, premium: 1000, label: "Automod blocked words" },
+  automodAllowlist: { free: 50, premium: 100, label: "Automod allowed domains or invites, per list" },
+  caseHistory: { free: 100, premium: 250, label: "Cases per member in /case user" },
+  caseExport: { free: 5_000, premium: 10_000, label: "Cases per CSV export" },
+  modmailTranscriptDays: { free: 90, premium: 180, label: "Days a closed ModMail transcript is kept" },
 } as const;
 
 export type PremiumLimitKey = keyof typeof PREMIUM_LIMITS;
@@ -39,13 +44,17 @@ export function maxLimitValue(key: PremiumLimitKey): number {
   return Math.max(l.free, l.premium);
 }
 
+/** 10000 as "10,000", for every place a limit is shown. */
+export function num(n: number): string {
+  return n.toLocaleString("en-US");
+}
+
 /** One line per benefit, for the dashboard, the public page and /premium. */
 export function premiumBenefitLines(): string[] {
-  const caps = Object.values(PREMIUM_LIMITS).map(l => `${l.label}: ${l.premium} instead of ${l.free}`);
+  const caps = Object.values(PREMIUM_LIMITS).map(l => `${l.label}: ${num(l.premium)} instead of ${num(l.free)}`);
   return [
     ...caps,
     "A Premium badge for your server in /help and on the dashboard",
-    "Priority webhook & notification delivery",
     "Manage or cancel any time from the Subscriptions section of your Discord settings",
     "Supports Aegis's hosting, high-availability infrastructure, and development",
   ];

@@ -133,7 +133,7 @@ function moduleCardHtml(c: ModuleCard): string {
       ${c.description ? `<p class="mod-desc">${esc(c.description)}</p>` : ""}
       <p class="mod-state ${c.readiness}"><span class="mod-state-dot" aria-hidden="true"></span><span class="mod-state-label">${esc(READINESS_LABEL[c.readiness])}</span>${c.note ? `<span class="mod-state-note">${esc(c.note)}</span>` : ""}</p>
       ${c.detail ? `<p class="module-detail">${esc(c.detail)}</p>` : ""}
-      <a class="mod-configure" href="${esc(c.href)}">Configure<span class="visually-hidden"> ${esc(c.label)}</span> <span aria-hidden="true">&rarr;</span></a>
+      <a class="mod-configure" href="${esc(c.href)}">Configure<span class="visually-hidden"> ${esc(c.label)}</span>&nbsp;<span aria-hidden="true">&rarr;</span></a>
     </li>`;
 }
 

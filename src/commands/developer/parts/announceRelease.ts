@@ -4,9 +4,9 @@
  * like the rest of /developer (checked in developer.ts).
  */
 import { MessageFlags, SlashCommandSubcommandBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { announceConfig } from "../../services/releaseAnnounce/config";
-import { announceDeps, resolveChannel } from "../../services/releaseAnnounce/discord";
-import { announceManually, type AnnounceResult } from "../../services/releaseAnnounce/service";
+import { announceConfig } from "../../../services/releaseAnnounce/config";
+import { announceDeps, resolveChannel } from "../../../services/releaseAnnounce/discord";
+import { announceManually, type AnnounceResult } from "../../../services/releaseAnnounce/service";
 
 export const announceReleaseSubcommand = (sub: SlashCommandSubcommandBuilder) =>
   sub.setName("announce-release").setDescription("Post a release's notes to the release-notes channel again")

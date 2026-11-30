@@ -4,7 +4,8 @@ import { describeChanges } from "../audit";
 import { parseRevoke, parseCaseFilter, parseCaseReason, type FormBody } from "../validation";
 import { renderCase, renderCases, renderOverview } from "../views";
 import { CASES_PER_PAGE, type RouteKit, type GuildLocals } from "./context";
-import { CASE_EXPORT_MAX, casesToCsv } from "../casesCsv";
+import { casesToCsv } from "../casesCsv";
+import { limitValue } from "../../../config/premium";
 import { casesQuery } from "../views/cases";
 
 /** Dashboard changes read for the overview: five are shown, the rest only feed "invite staff". */
@@ -74,7 +75,7 @@ export function registerCaseRoutes(router: Router, k: RouteKit): void {
     try {
       const { ctx } = res.locals.dash as GuildLocals;
       const filter = { ...parseCaseFilter(req.query as Record<string, unknown>), page: 1 };
-      const result = await deps.data.listCases(ctx.guild.id, filter, CASE_EXPORT_MAX);
+      const result = await deps.data.listCases(ctx.guild.id, filter, limitValue("caseExport", ctx.premium === true));
       const day = new Date().toISOString().slice(0, 10);
       const shown = casesQuery({ ...filter, per: undefined }, 1).slice(1).replace(/&/g, ", ");
       await logAudit(ctx, "cases.export", null, `${result.items.length} of ${result.total} record(s)${shown ? `, filter ${shown}` : ""}`);

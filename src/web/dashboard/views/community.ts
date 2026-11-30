@@ -250,6 +250,6 @@ export function renderGeneralSettings(cfg: SiteConfig, ctx: GuildContext, o: { s
     ${o.hiddenCount ? `<p class="muted">${o.hiddenCount} channel${o.hiddenCount === 1 ? " is" : "s are"} hidden from Aegis (no View Channel). They are left out of every picker.</p>` : ""}
     <p class="muted">Run <code class="inline">/diagnostics</code> in Discord for per-channel checks.</p>
   </section>
-  <p><a class="text-link" href="/dashboard/${g}/activity">Dashboard activity log &rarr;</a> · <a class="text-link" href="/dashboard/changelog">What's new in the dashboard &rarr;</a></p>`,
+  <p><a class="text-link" href="/dashboard/${g}/activity">Dashboard activity log&nbsp;&rarr;</a> · <a class="text-link" href="/dashboard/changelog">What's new in the dashboard&nbsp;&rarr;</a></p>`,
   });
 }

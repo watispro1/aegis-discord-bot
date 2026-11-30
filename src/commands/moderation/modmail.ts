@@ -19,7 +19,8 @@ import { rankChoices } from "../../utils/autocomplete";
 import { isObfuscatedChannel } from "../../utils/channels";
 import { sendGuildLog } from "../../services/logging";
 import { footer } from "../../utils/embedStyle";
-import { premiumLimit } from "../../services/premium";
+import { premiumLimit, premiumLimitQuick } from "../../services/premium";
+import { premiumUpsell } from "../../services/premiumLimits";
 import { maxLimitValue } from "../../config/premium";
 
 const err = (i: ChatInputCommandInteraction, content: string) =>
@@ -139,7 +140,7 @@ export const command: Command = {
       if (problem) return err(interaction, `❌ ${problem}`);
       if (sub === "add") {
         const maxSnippets = await premiumLimit(guild.id, "modmailSnippets");
-        if (await ModmailSnippetModel.countDocuments({ guildId: guild.id }) >= maxSnippets) return err(interaction, `❌ This server has the most snippets allowed (${maxSnippets}). Remove one first.`);
+        if (await ModmailSnippetModel.countDocuments({ guildId: guild.id }) >= maxSnippets) return err(interaction, `❌ This server has the most snippets allowed (${maxSnippets}). Remove one first.${premiumUpsell("modmailSnippets", maxSnippets)}`);
         try {
           await ModmailSnippetModel.create({ guildId: guild.id, name, content: interaction.options.getString("content", true), createdBy: interaction.user.id });
         } catch (e) {
@@ -177,7 +178,7 @@ export const command: Command = {
       const open = await ModmailThreadModel.exists({ threadId: interaction.channelId, guildId: guild.id, status: "open" });
       if (!open) return err(interaction, "❌ Run `/modmail close` inside an open ModMail thread.");
       const reason = interaction.options.getString("reason");
-      const ok = await requestConfirmation(interaction, { content: `Close this ModMail conversation${reason ? ` (reason: ${reason})` : ""}? The member is told, and the transcript is saved for 90 days.`, confirmLabel: "Close" });
+      const ok = await requestConfirmation(interaction, { content: `Close this ModMail conversation${reason ? ` (reason: ${reason})` : ""}? The member is told, and the transcript is saved for ${await premiumLimitQuick(guild.id, "modmailTranscriptDays")} days.`, confirmLabel: "Close" });
       if (ok !== "confirmed") return;
       const r = await closeTicket(interaction.client, { guild, threadId: interaction.channelId, staff: interaction.user, reason });
       return void (await interaction.editReply({ content: r.ok ? "🔒 Closed. The transcript is in the dashboard's ModMail page." : `❌ ${r.error}`, components: [] }).catch(() => null));

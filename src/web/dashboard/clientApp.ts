@@ -78,7 +78,24 @@ export const dashboardAppScript = String.raw`
     x.addEventListener('click', function () { if (t.parentNode) t.parentNode.removeChild(t); });
     t.appendChild(x);
     region.appendChild(t);
-    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, bad ? 12000 : 6000);
+    function drop() { if (t.parentNode) t.parentNode.removeChild(t); }
+    setTimeout(drop, bad ? 12000 : 6000);
+    if (bad) return;
+    /* A success toast floats over the form; it goes as soon as the page is used,
+       so it never sits on a label someone is about to read or click. */
+    function onUse(e) {
+      if (e.target && t.contains(e.target)) return;
+      drop();
+      doc.removeEventListener('pointerdown', onUse, true);
+      doc.removeEventListener('focusin', onUse, true);
+      doc.removeEventListener('keydown', onUse, true);
+    }
+    setTimeout(function () {
+      if (!t.parentNode) return;
+      doc.addEventListener('pointerdown', onUse, true);
+      doc.addEventListener('focusin', onUse, true);
+      doc.addEventListener('keydown', onUse, true);
+    }, 400);
   }
   if (region) all('[data-toast-source]').forEach(function (n) { toast(n.textContent.trim(), n.hasAttribute('data-toast-bad')); if (!n.hasAttribute('data-toast-bad')) n.setAttribute('data-toasted', ''); });
 

@@ -4,9 +4,10 @@
  * carriage return) is prefixed with an apostrophe so it opens as plain text.
  */
 import type { CaseRecord } from "./dataTypes";
+import { PREMIUM_LIMITS } from "../../config/premium";
 
-/** Most rows one export holds; same cap as /case export. */
-export const CASE_EXPORT_MAX = 5_000;
+/** Most rows one export holds on a free server, same as /case export; Premium raises it (PREMIUM_LIMITS.caseExport). */
+export const CASE_EXPORT_MAX: number = PREMIUM_LIMITS.caseExport.free;
 
 export const CASE_CSV_COLUMNS = ["id", "kind", "action", "user_id", "moderator_id", "reason", "details", "proof_url", "revoked", "revoked_by", "revoked_at_utc", "created_at_utc"] as const;
 

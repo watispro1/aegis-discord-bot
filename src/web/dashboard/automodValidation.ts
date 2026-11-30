@@ -4,6 +4,8 @@
  */
 import { Errors, checkbox, field, finish, integer, pickedIds, type FormBody, type Parsed, type ValidationContext } from "./formFields";
 import { MAX_ALLOWLIST, MAX_AUTOMOD_TIMEOUT_MINUTES, cleanDomain, cleanInviteCode } from "../../services/automod";
+import { PREMIUM_LIMITS, limitValue, maxLimitValue, num, type PremiumLimitKey } from "../../config/premium";
+import { premiumUpsell } from "../../services/premiumLimits";
 
 export const AUTOMOD_ACTIONS = ["delete", "warn", "timeout"] as const;
 export type AutomodAction = (typeof AUTOMOD_ACTIONS)[number];
@@ -24,19 +26,34 @@ export interface AutomodSettings {
 
 export const AUTOMOD_WORD_MIN = 2;
 export const AUTOMOD_WORD_MAX = 100;
-export const AUTOMOD_WORDS_MAX_COUNT = 500;
+/** Blocked words on a free server; Premium raises it (PREMIUM_LIMITS.automodWords). */
+export const AUTOMOD_WORDS_MAX_COUNT: number = PREMIUM_LIMITS.automodWords.free;
 /**
- * Longest blocked-word text the dashboard accepts: the advertised maximum list
- * (500 entries of 100 characters) plus a CRLF line break after each one.
+ * Longest blocked-word text the dashboard accepts: the largest list any server
+ * may keep (the Premium cap, of 100-character entries) plus a CRLF line break
+ * after each one. The per-server count is checked after parsing.
  */
-export const AUTOMOD_WORDS_TEXT_MAX = AUTOMOD_WORDS_MAX_COUNT * (AUTOMOD_WORD_MAX + 2);
+export const AUTOMOD_WORDS_TEXT_MAX = maxLimitValue("automodWords") * (AUTOMOD_WORD_MAX + 2);
+
+/**
+ * The cap a submitted list is held to: the server's limit, or the saved
+ * list's length when that is longer (a server whose Premium ended keeps what
+ * it saved and can still edit other settings, but can't grow the list).
+ */
+export function listCap(key: PremiumLimitKey, premium: boolean, savedLength = 0): number {
+  return Math.max(limitValue(key, premium), savedLength);
+}
+
+function tooMany(key: PremiumLimitKey, cap: number, premium: boolean, noun: string, count: number): string {
+  return `Keep the list to ${num(cap)} ${noun} or fewer (it has ${num(count)}).${premium ? "" : premiumUpsell(key, cap)}`;
+}
 
 /**
  * The blocked word list as typed: one word or phrase per line.
  * Same rules as `/automod words add`: trimmed, lower-cased, 2 to 100
  * characters. Duplicates are dropped silently.
  */
-export function parseWordList(raw: string): { list: string[]; error: string | null } {
+export function parseWordList(raw: string, cap: number = AUTOMOD_WORDS_MAX_COUNT, premium = false): { list: string[]; error: string | null } {
   const entries = raw.replace(/\r\n/g, "\n").split("\n").map(w => w.trim().toLowerCase()).filter(Boolean);
   const list: string[] = [];
   for (const word of entries) {
@@ -45,7 +62,7 @@ export function parseWordList(raw: string): { list: string[]; error: string | nu
     }
     if (!list.includes(word)) list.push(word);
   }
-  if (list.length > AUTOMOD_WORDS_MAX_COUNT) return { list, error: `Keep the list to ${AUTOMOD_WORDS_MAX_COUNT} words or fewer (it has ${list.length}).` };
+  if (list.length > cap) return { list, error: tooMany("automodWords", cap, premium, "words", list.length) };
   return { list, error: null };
 }
 
@@ -65,8 +82,8 @@ export const AUTOMOD_BOUNDS = {
 export const ALLOWED_DOMAIN_LINE_MAX = 253;
 export const ALLOWED_INVITE_LINE_MAX = 100;
 export const ALLOWED_LIST_MAX_COUNT = MAX_ALLOWLIST;
-export const ALLOWED_DOMAINS_TEXT_MAX = ALLOWED_LIST_MAX_COUNT * (ALLOWED_DOMAIN_LINE_MAX + 2);
-export const ALLOWED_INVITES_TEXT_MAX = ALLOWED_LIST_MAX_COUNT * (ALLOWED_INVITE_LINE_MAX + 2);
+export const ALLOWED_DOMAINS_TEXT_MAX = maxLimitValue("automodAllowlist") * (ALLOWED_DOMAIN_LINE_MAX + 2);
+export const ALLOWED_INVITES_TEXT_MAX = maxLimitValue("automodAllowlist") * (ALLOWED_INVITE_LINE_MAX + 2);
 
 interface AllowListSpec {
   clean: (raw: unknown) => string | null;
@@ -88,8 +105,8 @@ const INVITE_LIST: AllowListSpec = { clean: cleanInviteCode, lineMax: ALLOWED_IN
  * Duplicates are dropped the way the slash commands compare them: domains
  * ignoring case, invite codes exactly.
  */
-function parseAllowList(raw: string, spec: AllowListSpec): { list: string[]; error: string | null } {
-  if (raw.length > spec.textMax) return { list: [], error: `The allowed ${spec.noun} list is too long. Keep it to ${ALLOWED_LIST_MAX_COUNT} entries.` };
+function parseAllowList(raw: string, spec: AllowListSpec, cap: number, premium: boolean): { list: string[]; error: string | null } {
+  if (raw.length > spec.textMax) return { list: [], error: `The allowed ${spec.noun} list is too long. Keep it to ${num(cap)} entries.` };
   const entries = raw.replace(/\r\n/g, "\n").split("\n").map(line => line.trim()).filter(Boolean);
   const list: string[] = [];
   for (const line of entries) {
@@ -98,18 +115,27 @@ function parseAllowList(raw: string, spec: AllowListSpec): { list: string[]; err
     const same = (v: string) => (spec.caseSensitive ? v === cleaned : v.toLowerCase() === cleaned.toLowerCase());
     if (!list.some(same)) list.push(cleaned);
   }
-  if (list.length > ALLOWED_LIST_MAX_COUNT) return { list, error: `Keep the list to ${ALLOWED_LIST_MAX_COUNT} ${spec.noun}s or fewer (it has ${list.length}).` };
+  if (list.length > cap) return { list, error: tooMany("automodAllowlist", cap, premium, `${spec.noun}s`, list.length) };
   return { list, error: null };
 }
 
-export const parseDomainList = (raw: string) => parseAllowList(raw, DOMAIN_LIST);
-export const parseInviteList = (raw: string) => parseAllowList(raw, INVITE_LIST);
+export const parseDomainList = (raw: string, cap = ALLOWED_LIST_MAX_COUNT, premium = false) => parseAllowList(raw, DOMAIN_LIST, cap, premium);
+export const parseInviteList = (raw: string, cap = ALLOWED_LIST_MAX_COUNT, premium = false) => parseAllowList(raw, INVITE_LIST, cap, premium);
 
 function allowList(body: FormBody, key: string, parse: (raw: string) => { list: string[]; error: string | null }, errors: Errors): string[] {
   const raw = body?.[key];
   const r = parse(typeof raw === "string" ? raw : "");
   if (r.error) errors.add(key, r.error);
   return r.list;
+}
+
+/** The saved config parseAutomod compares against: exemptions, and the lists whose caps a lapsed Premium keeps. */
+export interface SavedAutomodLists {
+  exemptRoleIds: readonly string[];
+  exemptChannelIds: readonly string[];
+  words?: { list: readonly string[] };
+  links?: { allowedDomains: readonly string[] };
+  invites?: { allowedCodes: readonly string[] };
 }
 
 function automodAction(body: FormBody, key: string, errors: Errors): AutomodAction {
@@ -122,13 +148,17 @@ function automodAction(body: FormBody, key: string, errors: Errors): AutomodActi
 export function parseAutomod(
   body: FormBody,
   ctx: ValidationContext,
-  previous: { exemptRoleIds: readonly string[]; exemptChannelIds: readonly string[] } = { exemptRoleIds: [], exemptChannelIds: [] },
+  previous: SavedAutomodLists = { exemptRoleIds: [], exemptChannelIds: [] },
 ): Parsed<AutomodSettings> {
   const errors = new Errors();
+  const premium = ctx.premium === true;
+  const wordCap = listCap("automodWords", premium, previous.words?.list.length);
+  const domainCap = listCap("automodAllowlist", premium, previous.links?.allowedDomains.length);
+  const inviteCap = listCap("automodAllowlist", premium, previous.invites?.allowedCodes.length);
   const rawWords = typeof body?.words_list === "string" ? body.words_list : "";
   const words = rawWords.length > AUTOMOD_WORDS_TEXT_MAX
-    ? { list: [] as string[], error: `The blocked word list is too long. Keep it to ${AUTOMOD_WORDS_MAX_COUNT} words of up to ${AUTOMOD_WORD_MAX} characters.` }
-    : parseWordList(rawWords);
+    ? { list: [] as string[], error: `The blocked word list is too long. Keep it to ${num(wordCap)} words of up to ${AUTOMOD_WORD_MAX} characters.` }
+    : parseWordList(rawWords, wordCap, premium);
   if (words.error) errors.add("words_list", words.error);
   const b = AUTOMOD_BOUNDS;
   const value: AutomodSettings = {
@@ -136,12 +166,12 @@ export function parseAutomod(
     links: {
       enabled: checkbox(body, "links_enabled"),
       action: automodAction(body, "links_action", errors),
-      allowedDomains: allowList(body, "links_allowedDomains", parseDomainList, errors),
+      allowedDomains: allowList(body, "links_allowedDomains", raw => parseDomainList(raw, domainCap, premium), errors),
     },
     invites: {
       enabled: checkbox(body, "invites_enabled"),
       action: automodAction(body, "invites_action", errors),
-      allowedCodes: allowList(body, "invites_allowedCodes", parseInviteList, errors),
+      allowedCodes: allowList(body, "invites_allowedCodes", raw => parseInviteList(raw, inviteCap, premium), errors),
     },
     mentions: {
       enabled: checkbox(body, "mentions_enabled"),

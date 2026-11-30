@@ -107,7 +107,7 @@ export function renderDocs(cfg: SiteConfig): string {
 
       ${docHeading("modmail", "ModMail")}
       <p>Members DM Aegis to reach your staff. If they share one server with ModMail on, a private thread (or a forum post) opens in your staff channel; if they share several, Aegis asks which server. Each member has at most one open conversation per server, and DMs are rate-limited.</p>
-      <p>Staff answer with <code>/modmail reply</code>, the <b>Reply</b> / <b>Reply anonymously</b> buttons, a saved snippet (<code>/modmail snippet use</code>), or by starting a thread message with the relay prefix (default <code>=</code>). Ordinary thread chat is never sent to the member. <code>/modmail close</code> tells the member, locks the thread, posts a summary to the mod log and keeps the transcript for 90 days on the dashboard. ModMail never pings anyone except the optional staff-role ping when a conversation opens.</p>
+      <p>Staff answer with <code>/modmail reply</code>, the <b>Reply</b> / <b>Reply anonymously</b> buttons, a saved snippet (<code>/modmail snippet use</code>), or by starting a thread message with the relay prefix (default <code>=</code>). Ordinary thread chat is never sent to the member. <code>/modmail close</code> tells the member, locks the thread, posts a summary to the mod log and keeps the transcript on the dashboard for 90 days (180 days on Premium servers). ModMail never pings anyone except the optional staff-role ping when a conversation opens.</p>
       ${cmdBlock(`/modmail setup channel:#modmail role:@Staff
 /modmail reply message:Thanks, looking into it anonymous:true
 /modmail close reason:Resolved

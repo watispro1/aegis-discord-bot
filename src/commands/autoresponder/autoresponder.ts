@@ -12,7 +12,7 @@ import { replyPagedList } from "../../utils/listPager";
 import { dashboardRow } from "../config/kit/setupKit";
 import { premiumLimit } from "../../services/premium";
 import { PREMIUM_LIMITS } from "../../config/premium";
-import { premiumOffered } from "../../config/stripe";
+import { premiumUpsell } from "../../services/premiumLimits";
 
 export const MAX_TRIGGER_LENGTH = 100;
 /** Discord's message limit; a longer response could never be sent. */
@@ -33,7 +33,7 @@ export function validateTrigger(
 ): string | null {
   const t = trigger.trim().toLowerCase();
   if (!t) return "❌ The trigger can't be empty.";
-  if (existing.length >= max) return `❌ This server already has ${max} autoresponders, the most Aegis keeps${max < PREMIUM_LIMITS.autoresponders.premium && premiumOffered() ? ` (Aegis Premium raises it to ${PREMIUM_LIMITS.autoresponders.premium}; see /premium)` : ""}. Remove one first.`;
+  if (existing.length >= max) return `❌ This server already has ${max} autoresponders, the most Aegis keeps. Remove one first.${premiumUpsell("autoresponders", max)}`;
   if (t.length > MAX_TRIGGER_LENGTH) return `❌ Keep the trigger under ${MAX_TRIGGER_LENGTH} characters.`;
   if (existing.some(ar => ar.trigger.toLowerCase() === t && ar.matchType === matchType)) {
     return `❌ There is already a \`${MATCH_LABELS[matchType] ?? matchType}\` autoresponder for \`${t}\`. Remove it first or pick another trigger.`;

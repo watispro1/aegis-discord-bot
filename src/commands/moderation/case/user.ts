@@ -13,7 +13,6 @@ import {
 } from "discord.js";
 import { ModerationCaseModel } from "../../../database/mongo";
 import {
-  MAX_CASES_BROWSABLE,
   caseCountLabel,
   caseUserQuery,
   describeCaseFilter,
@@ -24,6 +23,8 @@ import {
 } from "../../../services/casePaging";
 import { guardCollect } from "../../../utils/collectorGuard";
 import { truncate as clip } from "../../../utils/safeText";
+import { premiumLimit } from "../../../services/premium";
+import { premiumUpsell } from "../../../services/premiumLimits";
 
 export const CASE_ACTION_ICONS: Record<string, string> = {
   ban: "🔨",
@@ -50,11 +51,12 @@ export async function runCaseUser(interaction: ChatInputCommandInteraction): Pro
   const query = caseUserQuery(guild.id, user.id, filter);
   // Acknowledge before the database read so a slow query never shows "This interaction failed".
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  const max = await premiumLimit(guild.id, "caseHistory");
   const [records, total] = await Promise.all([
     ModerationCaseModel.find(query)
       .select("_id action reason moderatorId revoked proofUrl createdAt")
       .sort({ createdAt: -1 })
-      .limit(MAX_CASES_BROWSABLE)
+      .limit(max)
       .lean(),
     ModerationCaseModel.countDocuments(query),
   ]);
@@ -87,7 +89,8 @@ export async function runCaseUser(interaction: ChatInputCommandInteraction): Pro
       const flags = `${r.revoked ? " · *revoked*" : ""}${r.proofUrl ? " · 📎" : ""}`;
       return `**${info.start + i + 1}.** ${icon} \`${r.action.toUpperCase()}\` — ${clip((r.reason || "No reason").replace(/\s+/g, " "), 300)} (${dateStr})\n└ *ID:* \`${String(r._id)}\` · *Mod:* <@${r.moderatorId}>${flags}`;
     });
-    const footer = [`Page ${info.page + 1}/${info.totalPages}`, filterText, "/case view case_id:<id> for details"].filter(Boolean).join(" · ");
+    const more = total > records.length ? `Newest ${records.length} loaded; /case export has the rest.${premiumUpsell("caseHistory", max)}` : "";
+    const footer = [`Page ${info.page + 1}/${info.totalPages}`, filterText, "/case view case_id:<id> for details", more].filter(Boolean).join(" · ");
     const embed = new EmbedBuilder()
       .setTitle(`📜 Case History for ${user.tag} (${caseCountLabel(records.length, total)})`)
       .setThumbnail(user.displayAvatarURL())

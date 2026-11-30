@@ -36,7 +36,7 @@ export const MODMAIL_SNIPPET_MAX = 1800;
 /** Transcript lines kept per ticket. */
 export const MODMAIL_MAX_TRANSCRIPT = 500;
 /** Transcripts are deleted this long after the ticket closes. */
-export const MODMAIL_TRANSCRIPT_TTL_DAYS = 90;
+export const MODMAIL_TRANSCRIPT_TTL_DAYS: number = PREMIUM_LIMITS.modmailTranscriptDays.free;
 /** Largest attachment relayed as a link (Discord's default upload cap). */
 export const MODMAIL_ATTACHMENT_MAX_BYTES = 25 * 1024 * 1024;
 export const MODMAIL_REPLY_MAX = 1800;
@@ -173,8 +173,8 @@ export function transcriptText(lines: readonly TranscriptLine[], header: string)
   return [header, "", ...body].join("\n");
 }
 
-export function transcriptExpiry(closedAt: Date): Date {
-  return new Date(closedAt.getTime() + MODMAIL_TRANSCRIPT_TTL_DAYS * 86_400_000);
+export function transcriptExpiry(closedAt: Date, days: number = MODMAIL_TRANSCRIPT_TTL_DAYS): Date {
+  return new Date(closedAt.getTime() + days * 86_400_000);
 }
 
 /* Choosing a server */

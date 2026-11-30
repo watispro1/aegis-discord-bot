@@ -3,8 +3,9 @@
  * reply and limit can be tested without Discord. Each edit returns only the
  * part of the config that changes; updateAutomodConfig merges it.
  */
+import { PREMIUM_LIMITS, num } from "../config/premium";
+import { premiumUpsell } from "./premiumLimits";
 import {
-  MAX_ALLOWLIST,
   cleanDomain,
   cleanInviteCode,
   type AutomodConfig,
@@ -39,6 +40,14 @@ export interface AutomodEditInput {
   minutes?: number | null;
 }
 
+/** The list caps that apply to one server; Premium raises both (see PREMIUM_LIMITS). */
+export interface AutomodLimits {
+  words: number;
+  allowlist: number;
+}
+
+export const FREE_AUTOMOD_LIMITS: AutomodLimits = { words: PREMIUM_LIMITS.automodWords.free, allowlist: PREMIUM_LIMITS.automodAllowlist.free };
+
 export type AutomodEdit = { ok: true; patch: AutomodPatch; message: string } | { ok: false; message: string };
 
 const fail = (message: string): AutomodEdit => ({ ok: false, message: `❌ ${message}` });
@@ -48,17 +57,17 @@ function isRuleKey(value: string | null): value is AutomodRuleKey {
   return value !== null && value in RULE_LABELS;
 }
 
-function listEdit(current: readonly string[], value: string, add: boolean, noun: string, label: string, caseSensitive = false): { next: string[] } | { error: string } {
+function listEdit(current: readonly string[], value: string, add: boolean, noun: string, label: string, max: number, caseSensitive = false): { next: string[] } | { error: string } {
   const same = (v: string) => (caseSensitive ? v === value : v.toLowerCase() === value.toLowerCase());
   const exists = current.some(same);
   if (add && exists) return { error: `\`${value}\` is already on the ${label} allowed list.` };
   if (!add && !exists) return { error: `\`${value}\` isn't on the ${label} allowed list.` };
-  if (add && current.length >= MAX_ALLOWLIST) return { error: `The ${label} allows at most ${MAX_ALLOWLIST} ${noun}s. Remove one first.` };
+  if (add && current.length >= max) return { error: `The ${label} allows at most ${num(max)} ${noun}s. Remove one first.${premiumUpsell("automodAllowlist", max)}` };
   return { next: add ? [...current, value] : current.filter(v => !same(v)) };
 }
 
 /** Work out the change for `/automod <group> <sub>` (or a top-level sub when group is null). */
-export function automodEdit(config: AutomodConfig, group: string | null, sub: string, input: AutomodEditInput): AutomodEdit {
+export function automodEdit(config: AutomodConfig, group: string | null, sub: string, input: AutomodEditInput, limits: AutomodLimits = FREE_AUTOMOD_LIMITS): AutomodEdit {
   if (group === null && sub === "timeout") {
     const minutes = input.minutes ?? 0;
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 10_080) return fail("Pick between 1 and 10080 minutes (7 days).");
@@ -84,6 +93,9 @@ export function automodEdit(config: AutomodConfig, group: string | null, sub: st
     if (sub === "add") {
       if (word.length < 2 || word.length > 100) return fail("Blocked words must be between 2 and 100 characters.");
       if (config.words.list.includes(word)) return fail("That word is already blocked.");
+      if (config.words.list.length >= limits.words) {
+        return fail(`The blocked word list holds at most ${num(limits.words)} words. Remove one first.${premiumUpsell("automodWords", limits.words)}`);
+      }
       return done({ words: { list: [...config.words.list, word] } }, `Added \`${word}\` to blocked words (total: ${config.words.list.length + 1}).`);
     }
     if (!config.words.list.includes(word)) return fail(`\`${word}\` was not in the blocked words list.`);
@@ -93,7 +105,7 @@ export function automodEdit(config: AutomodConfig, group: string | null, sub: st
   if (group === "links" && (sub === "allow" || sub === "unallow")) {
     const domain = cleanDomain(input.domain);
     if (!domain) return fail("That doesn't look like a domain. Try something like `youtube.com`.");
-    const r = listEdit(config.links.allowedDomains, domain, sub === "allow", "domain", "link filter");
+    const r = listEdit(config.links.allowedDomains, domain, sub === "allow", "domain", "link filter", limits.allowlist);
     if ("error" in r) return fail(r.error);
     return done({ links: { allowedDomains: r.next } }, sub === "allow"
       ? `Links to **${domain}** and its subdomains now pass the link filter.`
@@ -103,7 +115,7 @@ export function automodEdit(config: AutomodConfig, group: string | null, sub: st
   if (group === "invites" && (sub === "allow" || sub === "unallow")) {
     const code = cleanInviteCode(input.code);
     if (!code) return fail("That doesn't look like an invite. Paste the code or a discord.gg link.");
-    const r = listEdit(config.invites.allowedCodes, code, sub === "allow", "invite", "invite filter", true);
+    const r = listEdit(config.invites.allowedCodes, code, sub === "allow", "invite", "invite filter", limits.allowlist, true);
     if ("error" in r) return fail(r.error);
     return done({ invites: { allowedCodes: r.next } }, sub === "allow"
       ? `Invite \`${code}\` now passes the invite filter.`
