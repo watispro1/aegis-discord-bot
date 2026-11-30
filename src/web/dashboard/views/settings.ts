@@ -5,7 +5,7 @@ import { type FormBody, ESCALATION_ROWS, LOG_CATEGORY_LABELS, MAX_TIMEOUT_MINUTE
 import { MAX_WARN_EXPIRY_DAYS } from "../../../services/configuration";
 import { MAX_TICKET_AUTOCLOSE_HOURS } from "../../../services/ticketTranscript";
 import { MAX_KICK_UNVERIFIED_MINUTES } from "../../../services/verificationLogic";
-import { type GuildContext, type GuildSection, csrfField, emptyState, head, moduleStatus, notice, shell } from "./layout";
+import { type GuildContext, type GuildSection, PAGE_LEADS, csrfField, emptyState, head, moduleStatus, notice, shell } from "./layout";
 import { embedBuilder } from "./embedBuilder";
 import { automodTestPanel, type AutomodTestState } from "./automodTest";
 import { automodForm } from "./automodForm";
@@ -48,8 +48,7 @@ function sectionForm(
         <p class="field-help">Each event type can go to its own channel. Leave a channel on "Main log channel" to use the one above.</p>
         <div class="log-grid">
         ${LOG_CATEGORY_LABELS.map(([key, label]) => `<div class="log-row">
-          ${f.checkbox(`cat_${key}`, label)}
-          ${LOG_CATEGORY_DESCRIPTIONS[key] ? `<p class="field-help faint">${esc(LOG_CATEGORY_DESCRIPTIONS[key])}</p>` : ""}
+          ${f.checkbox(`cat_${key}`, label, LOG_CATEGORY_DESCRIPTIONS[key] ? esc(LOG_CATEGORY_DESCRIPTIONS[key]) : undefined)}
           ${f.select(`chan_${key}`, `Channel for ${label.toLowerCase()}`, channelOptions(channels, "Main log channel"))}
         </div>`).join("")}
         </div>
@@ -175,7 +174,7 @@ export const SECTION_NAV: Record<SettingsSection, GuildSection> = {
 
 /** The page title each section shows (module names, as in the sidebar). */
 const PAGE_TITLES: Record<SettingsSection, string> = {
-  logging: "Logging", escalation: "Moderation", automod: "Automod", welcome: "Welcome & Goodbye", goodbye: "Welcome & Goodbye",
+  logging: "Logging", escalation: "Escalation", automod: "Automod", welcome: "Welcome & Goodbye", goodbye: "Welcome & Goodbye",
   tickets: "Tickets", verification: "Verification", starboard: "Starboard",
 };
 
@@ -306,7 +305,7 @@ export function renderSettings(
     viewer: ctx.viewer,
     guild: ctx,
     active: SECTION_NAV[section],
-    body: `${head(PAGE_TITLES[section], "", [["Servers", "/dashboard"], [g.name, `/dashboard/${g.id}`], [PAGE_TITLES[section], null]])}
+    body: `${head(PAGE_TITLES[section], esc(PAGE_LEADS[SECTION_NAV[section]] ?? ""), [["Servers", "/dashboard"], [g.name, `/dashboard/${g.id}`], [PAGE_TITLES[section], null]])}
   ${moduleHeader(section, snapshot, base, ctx)}
   ${notice(noticeCode)}
   ${summary}

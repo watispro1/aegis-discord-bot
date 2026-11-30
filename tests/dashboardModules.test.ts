@@ -137,7 +137,7 @@ const post = (path: string, form: Record<string, string | string[]>, opts: { aut
 };
 
 const PAGES: Array<[string, string]> = [
-  ["", "Overview"], ["/settings", "Settings"], ["/autoresponders", "Autoresponders"], ["/automations", "Scheduled messages"],
+  ["", "Overview"], ["/settings", "All settings"], ["/autoresponders", "Autoresponders"], ["/automations", "Scheduled messages"],
   ["/announce", "Announcements"], ["/giveaways", "Giveaways"], ["/suggestions", "Suggestions"], ["/watchlist", "Ghost Watch"],
   ["/settings/welcome", "Welcome &amp; Goodbye"], ["/settings/goodbye", "Welcome &amp; Goodbye"], ["/settings/logging", "Logging"],
 ];
@@ -173,7 +173,8 @@ test("pages render in the sidebar shell with the right entry marked, escaped, wi
 test("overview shows stat cards, the chart, the module grid and the setup checklist", async () => {
   const html = await (await get(`/dashboard/${GUILD}`)).text();
   assert.match(html, /<svg viewBox="0 0 600 140" role="img"/);
-  assert.match(html, /Active giveaways/);
+  assert.match(html, /Pending appeals/);
+  assert.match(html, /in 30 days/, "the 30-day counts sit under the 7-day cards");
   assert.match(html, /Automod hits, 7 days/);
   assert.match(html, /class="module-grid"/);
   assert.match(html, /missing Manage Roles/);

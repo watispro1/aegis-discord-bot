@@ -10,7 +10,8 @@
  * drifting background) are opt-in via the theme picker in the header (themes.ts) and
  * the choice is remembered in localStorage. The signed-in dashboard's app
  * shell, surfaces and overview are dashboardShell.ts, dashboardSurfaces.ts
- * and dashboardOverview.ts.
+ * and dashboardOverview.ts; the 2.3 overview tiles, loading skeleton and
+ * phone tables are dashboardRevamp.ts.
  */
 import { cssBase } from "./base";
 import { cssChrome } from "./chrome";
@@ -39,6 +40,7 @@ import { cssDashboardShell } from "./dashboardShell";
 import { cssDashboardSurfaces } from "./dashboardSurfaces";
 import { cssDashboardOverview } from "./dashboardOverview";
 import { cssSimple } from "./simple";
+import { cssDashboardRevamp } from "./dashboardRevamp";
 
 /* Concatenated in this order; later rules override earlier ones. */
 export const styles =
@@ -65,6 +67,7 @@ export const styles =
   cssDashboardShell +
   cssDashboardSurfaces +
   cssDashboardOverview +
+  cssDashboardRevamp +
   cssThemeSurfaces +
   cssGlass +
   cssGlassDashboard +
