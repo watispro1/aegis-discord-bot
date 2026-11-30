@@ -211,14 +211,15 @@ means here, so `@everyone` plays that part.
 #### `AegisDeno` (bot role)
 
 Set the role to exactly the permissions of the invite at
-https://aegis-d7af.fadehost.app/invite, permissions integer `1460691659798`.
-Decoded, that is these 15 and nothing else:
+https://aegis-d7af.fadehost.app/invite, permissions integer `1460691659830`.
+Decoded, that is these 16 and nothing else:
 
 | Permission (Discord name) | Flag |
 |---|---|
 | Kick Members | `KickMembers` |
 | Ban Members | `BanMembers` |
 | Manage Channels | `ManageChannels` |
+| Manage Server | `ManageGuild` |
 | View Channels | `ViewChannel` |
 | Send Messages and Create Posts | `SendMessages` |
 | Manage Messages | `ManageMessages` |
@@ -232,11 +233,10 @@ Decoded, that is these 15 and nothing else:
 | Send Messages in Threads and Posts | `SendMessagesInThreads` |
 | Timeout Members | `ModerateMembers` |
 
-The role on the server today has `1462910446646`: those 15 plus Manage
-Server, Mute Members, Change Nickname and Use Application Commands. Switch
-those four off to match the invite. One thing then stops working:
-`/incident start pause_invites:true` needs Manage Server, so pausing invites
-during a raid is left to a human.
+The role on the server today has `1462910446646`: those 16 plus Mute
+Members, Change Nickname and Use Application Commands. Switch those three off
+to match the invite. Keep Manage Server on: Discord AutoMod rules
+(`/automod discord`) and `/incident start pause_invites:true` need it.
 
 Aegis does not need Administrator, and a bot role with Administrator would let
 anyone who takes over the bot token do anything on the server.
@@ -1067,7 +1067,7 @@ Read from the Discord API on 2026-11-29.
 | `Lead Developer` | `#9B59B6`, hoisted, mentionable, no permissions | Give the list in 4.2 |
 | `Head Moderator` | `#E67E22`, hoisted, mentionable, no permissions | Give the list in 4.2 |
 | `Moderator` | `#3498DB`, hoisted, mentionable, no permissions | Give the list in 4.2 |
-| `AegisDeno` (bot) | position 1, permissions `1462910446646` | Reduce to `1460691659798` (4.2) |
+| `AegisDeno` (bot) | position 1, permissions `1462910446646` | Reduce to `1460691659830` (4.2) |
 | `@everyone` | 30 permissions on, including Mention @everyone | Reduce to the three in 4.2 |
 | Invite `kyRXD5S89N` | on `#general`, never expires | Keep |
 | Server settings | verification None, media filter off, mentions-only notifications, no 2FA requirement, Community off, 3 members | Change as in section 3 |

@@ -32,8 +32,8 @@ A step-by-step guide for deploying Aegis to production on FadeHost with MongoDB 
     nothing to enable for them.
 - [ ] Under **OAuth2 → URL Generator**, select scopes: `bot`, `applications.commands`
 - [ ] Nothing to pick by hand: the site's `/invite` adds the computed permissions
-  (`1460691659798`: View Channel, Send Messages, Embed Links, Read Message
-  History, Attach Files, Manage Messages, Manage Channels, Manage Roles,
+  (`1460691659830`: View Channel, Send Messages, Embed Links, Read Message
+  History, Attach Files, Manage Server, Manage Messages, Manage Channels, Manage Roles,
   Manage Nicknames, Manage Threads, Create Private Threads, Send Messages in
   Threads, Moderate Members, Kick Members, Ban Members). A custom
   `BOT_INVITE_URL` gets the same permissions added to it.

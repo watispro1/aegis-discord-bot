@@ -134,7 +134,8 @@ export function botPermissionTable(): string {
       </tbody>
     </table>
   </div>
-  <p>Not requested, optional: ${OPTIONAL_BOT_PERMISSIONS.map(o => `<strong>${escapeHtml(o.name)}</strong> (${escapeHtml(o.why)})`).join("; ")}</p>`;
+  ${OPTIONAL_BOT_PERMISSIONS.length ? `<p>Not requested, optional: ${OPTIONAL_BOT_PERMISSIONS.map(o => `<strong>${escapeHtml(o.name)}</strong> (${escapeHtml(o.why)})`).join("; ")}</p>` : ""}
+  <p>Administrator and View Audit Log are never requested.</p>`;
 }
 
 /** An h2 with a copyable # link, so every section can be shared. */

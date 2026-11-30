@@ -28,7 +28,7 @@ const AUDIT: Record<string, Audit> = {
   appeal: { bot: [], feature: ["BanMembers"] },
   ban: { bot: ["BanMembers"], feature: [] },
   escalation: { bot: [], feature: ["ModerateMembers", "KickMembers", "BanMembers"] },
-  incident: { bot: [], feature: ["ManageChannels", "ManageRoles", "ModerateMembers", "KickMembers"] },
+  incident: { bot: [], feature: ["ManageChannels", "ManageRoles", "ModerateMembers", "KickMembers", "ManageGuild"] },
   kick: { bot: ["KickMembers"], feature: [] },
   massban: { bot: ["BanMembers"], feature: [] },
   lock: { bot: ["ManageRoles"], feature: [] },
@@ -43,7 +43,7 @@ const AUDIT: Record<string, Audit> = {
   trust: { bot: [], feature: ["ManageRoles"] },
   unban: { bot: ["BanMembers"], feature: [] },
   warn: { bot: [], feature: ["ModerateMembers", "KickMembers", "BanMembers"] },
-  automod: { bot: [], feature: ["ManageMessages", "ModerateMembers"] },
+  automod: { bot: [], feature: ["ManageMessages", "ModerateMembers", "ManageGuild"] },
   welcome: { bot: [], feature: ["ManageRoles"] },
   announce: { bot: ["SendMessages", "EmbedLinks"], feature: [] },
   embed: { bot: ["SendMessages", "EmbedLinks"], feature: [] },
@@ -64,7 +64,9 @@ const names = (list: readonly PermissionResolvable[] | undefined) =>
 
 /** The invite before the audit, for the record (and so the change is deliberate). */
 const OLD_INVITE = 1099645938774n;
-const NEW_INVITE = 1460691659798n;
+/** Before 3.17.0, without Manage Server. */
+const PRE_AUTOMOD_INVITE = 1460691659798n;
+const NEW_INVITE = 1460691659830n;
 
 test("every command's bot permissions match the reviewed audit", () => {
   for (const cmd of commands.values()) {
@@ -97,6 +99,8 @@ test("invite bitfield is the union of declarations plus the channel basics, with
   assert.equal(bits, union);
   assert.equal(bits, NEW_INVITE, `invite integer changed: ${bits} (update docs, README and CHANGELOG)`);
   assert.notEqual(bits, OLD_INVITE);
+  assert.equal(bits, PRE_AUTOMOD_INVITE | PermissionFlagsBits.ManageGuild, "3.17.0 adds exactly Manage Server");
+  assert.ok(bits & PermissionFlagsBits.ManageGuild, "Manage Server is requested (Discord AutoMod rules)");
   assert.equal(bits & PermissionFlagsBits.Administrator, 0n);
   assert.equal(bits & PermissionFlagsBits.AddReactions, 0n, "nothing reacts in a server");
   assert.equal(bits & PermissionFlagsBits.ViewAuditLog, 0n, "nothing reads the audit log");

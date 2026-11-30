@@ -93,7 +93,7 @@ export const command: Command = {
   userPermissions: [PermissionFlagsBits.ManageGuild],
   guildOnly: true,
   // Used by subcommands, buttons or background work; requested on the invite, checked where used.
-  featurePermissions: [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageRoles, PermissionFlagsBits.ModerateMembers, PermissionFlagsBits.KickMembers],
+  featurePermissions: [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageRoles, PermissionFlagsBits.ModerateMembers, PermissionFlagsBits.KickMembers, PermissionFlagsBits.ManageGuild],
   cooldownMs: 3000,
 
   async execute(interaction: ChatInputCommandInteraction) {

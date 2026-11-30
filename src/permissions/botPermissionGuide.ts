@@ -28,11 +28,10 @@ export const IMPLICIT_BOT_PERMISSIONS = [
 
 /**
  * Used by an optional part of a feature and deliberately not requested on the
- * invite. Aegis works without them and says so where they matter.
+ * invite. Aegis works without them and says so where they matter. Empty since
+ * 3.17.0, when Manage Server joined the invite for Discord AutoMod rules.
  */
-export const OPTIONAL_BOT_PERMISSIONS: { flag: bigint; name: string; why: string }[] = [
-  { flag: PermissionFlagsBits.ManageGuild, name: "Manage Server", why: "Incident Mode's optional \"pause invites\", and Discord AutoMod rules (/automod discord), which Discord's Auto Moderation API only lets apps with Manage Server create. Without it the incident still runs with invites left alone, and /automod discord explains how to grant it." },
-];
+export const OPTIONAL_BOT_PERMISSIONS: { flag: bigint; name: string; why: string }[] = [];
 
 /** Why Aegis asks for each invite permission, keyed by discord.js flag name. */
 export const BOT_PERMISSION_WHY: Record<string, string> = {
@@ -51,4 +50,5 @@ export const BOT_PERMISSION_WHY: Record<string, string> = {
   CreatePrivateThreads: "ModMail threads in a text channel.",
   SendMessagesInThreads: "Replying in ModMail threads and forum posts.",
   ManageThreads: "Locking and archiving ModMail threads when they close.",
+  ManageGuild: "Creating and syncing Discord AutoMod rules (/automod discord; Discord's Auto Moderation API only lets apps with Manage Server do this) and Incident Mode's \"pause invites\".",
 };
