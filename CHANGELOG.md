@@ -171,8 +171,10 @@ The Premium perks need no new collections or settings: every one is a limit in
 - `/case export` replies point to the dashboard Cases page, which can filter by
   date and type, when the server has more cases than one export holds or the
   file would pass Discord's 10 MiB attachment limit.
-- `/premium` no longer lists "Priority webhook & notification delivery": Aegis
-  runs as one instance, so there is no priority lane to sell.
+- `/premium` and the pricing page no longer promise priority processing:
+  Aegis runs as one instance, so there is no priority lane to sell. Scheduled
+  messages and role panel choices are no longer listed as Premium perks; neither
+  had a working Premium limit, and a role panel menu holds at most 25 choices.
 - The privacy page gives the 180-day ModMail transcript period for Premium
   servers; its "Last updated" date is 2026-11-30. The docs and features page
   say the same.

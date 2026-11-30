@@ -21,8 +21,6 @@ export const PREMIUM_LIMITS = {
   autoresponders: { free: 50, premium: 100, label: "Autoresponders" },
   shopItems: { free: 50, premium: 100, label: "Economy shop items" },
   modmailSnippets: { free: 50, premium: 100, label: "ModMail snippets" },
-  scheduledMessages: { free: 25, premium: 50, label: "Scheduled automation messages" },
-  rolePanelChoices: { free: 25, premium: 50, label: "Role panel choices" },
   automodWords: { free: 500, premium: 1000, label: "Automod blocked words" },
   automodAllowlist: { free: 50, premium: 100, label: "Automod allowed domains or invites, per list" },
   caseHistory: { free: 100, premium: 250, label: "Cases per member in /case user" },
@@ -56,7 +54,7 @@ export function premiumBenefitLines(): string[] {
     ...caps,
     "A Premium badge for your server in /help and on the dashboard",
     "Manage or cancel any time from the Subscriptions section of your Discord settings",
-    "Supports Aegis's hosting, high-availability infrastructure, and development",
+    "Supports Aegis's hosting and development",
   ];
 }
 

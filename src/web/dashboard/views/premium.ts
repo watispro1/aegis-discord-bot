@@ -74,8 +74,6 @@ export const PREMIUM_LIMIT_WHERE: Record<PremiumLimitKey, { page?: string; text:
   autoresponders: { page: "autoresponders", text: "Autoresponders" },
   shopItems: { page: "economy", text: "Economy" },
   modmailSnippets: { page: "modmail", text: "ModMail" },
-  scheduledMessages: { page: "automations", text: "Scheduled messages" },
-  rolePanelChoices: { page: "panels", text: "Panels" },
   automodWords: { page: "settings/automod#am-words", text: "Automod" },
   automodAllowlist: { page: "settings/automod#am-links", text: "Automod" },
   caseHistory: { text: "/case user" },
