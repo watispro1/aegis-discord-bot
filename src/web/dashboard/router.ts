@@ -28,6 +28,7 @@ import { registerMemberRoutes } from "./routes/members";
 import { registerInsightRoutes } from "./routes/insights";
 import { registerEconomyRoutes } from "./routes/economy";
 import { registerPremiumRoutes } from "./routes/premium";
+import { registerDiscordAutomodRoutes } from "./routes/discordAutomod";
 
 export {
   CASES_PER_PAGE,
@@ -82,6 +83,7 @@ export function createDashboardRouter(deps: DashboardDeps): Router {
   registerMemberRoutes(router, kit);
   registerInsightRoutes(router, kit);
   registerEconomyRoutes(router, kit);
+  registerDiscordAutomodRoutes(router, kit);
   registerSettingsRoutes(router, kit);
   registerAutomationRoutes(router, kit);
   registerCommunityRoutes(router, kit);

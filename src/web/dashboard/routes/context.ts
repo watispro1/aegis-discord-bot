@@ -24,6 +24,7 @@ import { renderError, type GuildContext, type Viewer } from "../views";
 import { isPremium } from "../../../services/premium";
 import { entitlementActive } from "../../../services/premiumState";
 import type { PremiumDeps } from "./premium";
+import type { DiscordAutomodDashboard } from "../discordAutomod";
 
 export const CASES_PER_PAGE = 25;
 /** Cookie holding the last server opened (an ID only; access is re-checked on every request). */
@@ -65,6 +66,8 @@ export interface DashboardDeps {
   extras?: DashboardExtras;
   /** Aegis Premium: entitlement store, Stripe settings and API fetch. Defaults to Mongo and the environment. */
   premium?: PremiumDeps;
+  /** The Discord AutoMod card on the Automod page. Without it the card is hidden. */
+  discordAutomod?: DiscordAutomodDashboard;
 }
 
 export interface Authed {

@@ -24,6 +24,9 @@ export function auditGroup(action: string): string {
 const AUDIT_LABELS: Record<string, string> = {
   "case.reason": "Edited a case reason",
   "settings.automod.exemptions": "Changed one automod rule's exemptions",
+  "settings.automod.discord.setup": "Set up Discord AutoMod rules",
+  "settings.automod.discord.sync": "Synced Discord AutoMod rules",
+  "settings.automod.discord.remove": "Removed Aegis's Discord AutoMod rules",
   "cases.export": "Exported cases as CSV",
   "onboarding.dismiss": "Hid the Get started checklist",
   "case.revoke": "Revoked a case",

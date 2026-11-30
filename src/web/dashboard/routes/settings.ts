@@ -53,11 +53,12 @@ export function registerSettingsRoutes(router: Router, k: RouteKit): void {
       const top = section === "starboard" && deps.data.topStarboard
         ? await deps.data.topStarboard(ctx.guild.id).catch(() => null)
         : null;
+      const native = section === "automod" && deps.discordAutomod ? await deps.discordAutomod.card(ctx.guild.id).catch(() => null) : null;
       send(res, renderSettings(
         deps.site, ctx, section, snapshot,
         { values: settingsValues(section, snapshot), errors: {} },
         deps.bot.textChannels(ctx.guild.id), rolesFor(ctx), noticeParam(req), deps.bot.hiddenChannelIds(ctx.guild.id),
-        null, null, top ? { entries: top, starboardChannelId: snapshot.starboard.channelId, emoji: snapshot.starboard.emoji } : null,
+        null, null, top ? { entries: top, starboardChannelId: snapshot.starboard.channelId, emoji: snapshot.starboard.emoji } : null, native,
       ));
     } catch (err) {
       next(err);
