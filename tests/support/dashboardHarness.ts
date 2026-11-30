@@ -19,6 +19,15 @@ import { memoryAuditStore } from "../../src/web/dashboard/audit";
 import type { BotView } from "../../src/web/dashboard/botView";
 import type { CaseRecord, DashboardData, SettingsSnapshot } from "../../src/web/dashboard/data";
 import type { SiteConfig } from "../../src/web/pages";
+import type { DiscordAutomodDashboard } from "../../src/web/dashboard/discordAutomod";
+
+/** A fake Discord AutoMod card service: set up once, then every run reports one unchanged rule per kind. */
+export function fakeDiscordAutomod(): DiscordAutomodDashboard {
+  return {
+    card: async () => ({ botCanManage: true, active: true, ruleCount: 4, kinds: ["Suspected spam"], lastSyncAt: null, lastError: null }),
+    run: async () => ({ ok: true, result: { created: 0, updated: 0, deleted: 0, unchanged: 4, ruleIds: {}, notes: [], failure: null } }),
+  };
+}
 
 export const SECRET = "h".repeat(64);
 /** Manages GUILD_A only. */
@@ -169,6 +178,7 @@ export async function startHarness(): Promise<Harness> {
     extras: recording(memoryDashboardExtras({ members: [TARGET_PROFILE] }), calls, "extras"),
     audit: memoryAuditStore(),
     premium: { store: recording({ forGuild: async () => [], upsert: async () => undefined } as never, calls, "premium"), stripe: () => null, discord: () => null },
+    discordAutomod: recording(fakeDiscordAutomod(), calls, "native"),
     fetchImpl: fakeDiscord(who) as typeof fetch,
     limits: { auth: 10_000, post: 10_000, page: 10_000, adjust: 10_000, export: 10_000 },
   });
