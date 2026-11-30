@@ -3,6 +3,7 @@
  * Case History. Split from timeout.ts to keep it under the 400-line limit;
  * the handler is now guarded so a failed press answers instead of throwing.
  */
+import { COLORS } from "../../../utils/embedStyle";
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -93,12 +94,12 @@ export function attachTimeoutActions(ctx: TimeoutActionsContext): void {
       const revoked = caseId ? await revokeModerationCase(guildId, caseId, bi.user.id) : false;
       await sendGuildLog(interaction.client, guildId, {
         title: "↩️ Timeout Undone",
-        color: 0x57F287,
+        color: COLORS.ok,
         description: `**User:** ${target.user.tag} (<@${target.user.id}>)\n**Undone by:** ${bi.user.tag}${caseId ? `\n**Case:** \`${caseId}\`${revoked ? " (marked revoked)" : ""}` : ""}`,
       }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
       actionCollector.stop("undone");
       await bi.editReply({
-        embeds: [resultEmbed.setColor(0x57F287).setTitle("↩️ Timeout Undone")],
+        embeds: [resultEmbed.setColor(COLORS.ok).setTitle("↩️ Timeout Undone")],
         components: [new ActionRowBuilder<ButtonBuilder>().addComponents(buildUndoButton(`timeout_undo_${target.id}`, "done"))],
       });
     } else if (bi.customId === `timeout_extend_${target.id}`) {
@@ -128,7 +129,7 @@ export function attachTimeoutActions(ctx: TimeoutActionsContext): void {
       });
       await sendGuildLog(interaction.client, guildId, {
         title: "⏱️ Timeout Extended (+1h)",
-        color: 0xFEE75C,
+        color: COLORS.warn,
         description: `**User:** ${target.user.tag} (<@${target.user.id}>)\n**Extended by:** ${bi.user.tag}\n**New Expiry:** <t:${Math.floor(newUntil.getTime() / 1000)}:R>`,
       }, "modActions", [modLogRow(guildId, target.id, extendCaseId)]);
       await bi.followUp({

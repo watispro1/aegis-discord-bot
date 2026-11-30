@@ -1,3 +1,4 @@
+import { COLORS, caseFooter, confirmFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
 import {
@@ -61,7 +62,7 @@ export const command: Command = {
         await interaction.editReply({
           embeds: [
             new EmbedBuilder()
-              .setColor(0xFEE75C)
+              .setColor(COLORS.warn)
               .setTitle("⚠️ User Not Banned")
               .setDescription(`No active ban found for user ID \`${userId}\`.`)
               .addFields({ name: "💡 Tip", value: "The user may have already been unbanned or was never banned.", inline: false })
@@ -74,7 +75,7 @@ export const command: Command = {
       // Temporary bans carry a "[temp:ref]" marker for the timed unban; moderators don't need to see it.
       const banReason = truncate(stripTempBanMarker(ban.reason) || "No reason recorded.", 1024);
       const confirmEmbed = new EmbedBuilder()
-        .setColor(0x57F287)
+        .setColor(COLORS.ok)
         .setTitle("🔓 Unban Confirmation")
         .setThumbnail(ban.user.displayAvatarURL())
         .setDescription(
@@ -86,7 +87,7 @@ export const command: Command = {
           { name: "📝 Unban Reason", value: reason, inline: false },
           { name: "🛡️ Moderator",   value: interaction.user.tag, inline: true },
         )
-        .setFooter({ text: "This prompt expires in 30 seconds." })
+        .setFooter(confirmFooter())
         .setTimestamp();
 
       const confirmRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -130,7 +131,7 @@ export const command: Command = {
         }
 
         const resultEmbed = new EmbedBuilder()
-          .setColor(0x57F287)
+          .setColor(COLORS.ok)
           .setTitle("🔓 User Unbanned")
           .setThumbnail(ban.user.displayAvatarURL())
           .addFields(
@@ -141,7 +142,7 @@ export const command: Command = {
           )
           .setTimestamp();
 
-        if (result.caseId) resultEmbed.setFooter({ text: `Case ID: ${result.caseId}` });
+        resultEmbed.setFooter(caseFooter(result.caseId));
         await i.editReply({ content: null, embeds: [resultEmbed], components: result.caseId ? [caseActionsRow(guildId, userId, result.caseId)] : [] });
       }));
 

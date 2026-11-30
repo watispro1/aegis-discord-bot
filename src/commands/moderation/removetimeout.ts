@@ -1,3 +1,4 @@
+import { COLORS, caseFooter } from "../../utils/embedStyle";
 import { auditReason } from "../../utils/safeText";
 import { logger } from "../../utils/logger";
 import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits, GuildMember, MessageFlags, EmbedBuilder } from "discord.js";
@@ -89,7 +90,7 @@ export const command: Command = {
       if (notify) {
         delivered = (await target.user.send({
           embeds: [new EmbedBuilder()
-            .setColor(0x57F287)
+            .setColor(COLORS.ok)
             .setTitle(`🔓 Your timeout in **${interaction.guild!.name}** was lifted`)
             .setDescription("You can send messages and join voice again.")
             .addFields({ name: "📝 Reason", value: reason })
@@ -99,7 +100,7 @@ export const command: Command = {
       const dm = dmOutcome(!notify, delivered);
 
       const embed = new EmbedBuilder()
-        .setColor(0x57F287)
+        .setColor(COLORS.ok)
         .setTitle("🔓 Timeout Removed")
         .setThumbnail(target.user.displayAvatarURL())
         .addFields(
@@ -109,7 +110,7 @@ export const command: Command = {
           { name: "🛡️ Moderator", value: interaction.user.tag, inline: true },
           { name: "🔕 DM Sent", value: dmSentLabel(dm), inline: true },
         )
-        .setFooter(caseId ? { text: `Case ID: ${caseId}` } : null)
+        .setFooter(caseFooter(caseId))
         .setTimestamp();
       await interaction.editReply({
         embeds: [embed],
@@ -118,7 +119,7 @@ export const command: Command = {
       });
       await sendGuildLog(interaction.client, guildId, {
         title: "✅ Timeout Removed",
-        color: 0x57F287,
+        color: COLORS.ok,
         description: `**User:** ${target.user.tag} (<@${target.user.id}>)\n**Reason:** ${reason}\n**Moderator:** ${interaction.user.tag}\n**DM Sent:** ${dmSentText(dm)}`,
       }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
     } catch (err) {

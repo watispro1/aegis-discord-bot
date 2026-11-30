@@ -1,3 +1,4 @@
+import { COLORS, caseFooter, confirmFooter } from "../../utils/embedStyle";
 import { banOnce } from "../../services/banOnce";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
@@ -142,7 +143,7 @@ export const command: Command = {
     const joinedServer = member?.joinedTimestamp ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:R>` : "Not in server";
 
     const confirmEmbed = new EmbedBuilder()
-      .setColor(0xED4245)
+      .setColor(COLORS.danger)
       .setTitle("⚠️ Ban Confirmation Required")
       .setThumbnail(target.displayAvatarURL())
       .setDescription(durationSeconds
@@ -158,7 +159,7 @@ export const command: Command = {
         { name: "🔕 Silent",         value: silent ? "Yes — no DMs at all" : "No", inline: true },
         ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
       )
-      .setFooter({ text: "This confirmation expires in 30 seconds." })
+      .setFooter(confirmFooter())
       .setTimestamp();
 
     const confirmRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -270,7 +271,7 @@ export const command: Command = {
         const { appealCode, appealDelivered } = await issueAppealCode({ guild, target, moderatorId: interaction.user.id, reason, silent });
 
         const resultEmbed = new EmbedBuilder()
-          .setColor(0xED4245)
+          .setColor(COLORS.danger)
           .setTitle("🔨 Member Banned")
           .setThumbnail(target.displayAvatarURL())
           .addFields(
@@ -283,7 +284,7 @@ export const command: Command = {
             ...(appealCode ? [{ name: "📋 Appeal Code", value: appealFieldText(appealCode, silent, appealDelivered), inline: false }] : []),
             ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
           )
-          .setFooter(caseId ? { text: `Case ID: ${caseId}` } : null)
+          .setFooter(caseFooter(caseId))
           .setTimestamp();
 
         const postBanRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -295,7 +296,7 @@ export const command: Command = {
 
         await sendGuildLog(interaction.client, guildId, {
           title: "🔨 Member Banned",
-          color: 0xED4245,
+          color: COLORS.danger,
           description: `**User:** ${target.tag} (<@${target.id}>)\n**Reason:** ${reason}\n**Length:** ${durationLabel}\n**Moderator:** ${interaction.user.tag}\n**Msg Deletion:** ${deleteDays}d${proof ? `\n**Proof:** ${proof.url}` : ""}`,
         }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
 
@@ -333,12 +334,12 @@ export const command: Command = {
             }
             await sendGuildLog(interaction.client, guildId, {
               title: "↩️ Ban Undone",
-              color: 0x57F287,
+              color: COLORS.ok,
               description: `**User:** ${target.tag} (<@${target.id}>)\n**Undone by:** ${bi.user.tag}${caseId ? `\n**Case:** \`${caseId}\`${revoked ? " (marked revoked)" : ""}` : ""}`,
             }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
             postCollector.stop("undone");
             await bi.editReply({
-              embeds: [resultEmbed.setColor(0x57F287).setTitle("↩️ Ban Undone")],
+              embeds: [resultEmbed.setColor(COLORS.ok).setTitle("↩️ Ban Undone")],
               components: [new ActionRowBuilder<ButtonBuilder>().addComponents(buildUndoButton(`ban_undo_${target.id}`, "done"))],
             }).catch(() => null);
           }));

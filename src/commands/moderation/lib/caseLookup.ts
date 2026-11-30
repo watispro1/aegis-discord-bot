@@ -5,6 +5,7 @@
  */
 import { isValidObjectId } from "mongoose";
 import { ModerationCaseModel, WarningModel } from "../../../database/mongo";
+import { actionColor } from "../../../utils/embedStyle";
 
 export interface CaseRecordView {
   kind: "case" | "warning";
@@ -65,12 +66,5 @@ export async function recentWarningsForAutocomplete(guildId: string, limit: numb
 
 /** Embed colour per action, so a case reads at a glance. Pure. */
 export function caseColor(action: string, revoked = false): number {
-  if (revoked) return 0x95A5A6;
-  switch (action.toLowerCase()) {
-    case "ban": case "softban": return 0xED4245;
-    case "kick": return 0xE67E22;
-    case "timeout": case "warn": return 0xFEE75C;
-    case "unban": case "untimeout": case "unlock": case "clearwarnings": return 0x57F287;
-    default: return 0x3498DB;
-  }
+  return actionColor(action, revoked);
 }

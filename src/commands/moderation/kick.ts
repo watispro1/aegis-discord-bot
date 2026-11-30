@@ -1,3 +1,4 @@
+import { COLORS, caseFooter, confirmFooter, noticeFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
 import { auditReason } from "../../utils/safeText";
 import { logger } from "../../utils/logger";
@@ -95,7 +96,7 @@ export const command: Command = {
     }
 
     const confirmEmbed = new EmbedBuilder()
-      .setColor(0xE67E22)
+      .setColor(COLORS.caution)
       .setTitle("⚠️ Kick Confirmation")
       .setThumbnail(target.user.displayAvatarURL())
       .setDescription(
@@ -108,7 +109,7 @@ export const command: Command = {
         { name: "🛡️ Moderator", value: interaction.user.tag, inline: true },
         ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
       )
-      .setFooter({ text: "This prompt expires in 30 seconds." })
+      .setFooter(confirmFooter())
       .setTimestamp();
 
     const confirmRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -201,13 +202,13 @@ export const command: Command = {
           let delivered = false;
           if (!silent) {
             const dmEmbed = new EmbedBuilder()
-              .setColor(0xE67E22)
+              .setColor(COLORS.caution)
               .setTitle(`👢 You have been kicked from **${interaction.guild!.name}**`)
               .addFields(
                 { name: "📝 Reason", value: finalReason },
                 { name: "ℹ️ Note", value: "You may rejoin using an invite link." },
               )
-              .setFooter({ text: "If you believe this was a mistake, please contact server staff." })
+              .setFooter(noticeFooter())
               .setTimestamp();
             delivered = (await target.user.send({ embeds: [dmEmbed] }).catch(softFail(`Kick notice DM to ${target.id}`, "debug"))) !== null;
           }
@@ -228,7 +229,7 @@ export const command: Command = {
           });
 
           const resultEmbed = new EmbedBuilder()
-            .setColor(0xE67E22)
+            .setColor(COLORS.caution)
             .setTitle("👢 Member Kicked")
             .setThumbnail(target.user.displayAvatarURL())
             .addFields(
@@ -238,7 +239,7 @@ export const command: Command = {
               { name: "🔕 DM Sent",   value: dmSentLabel(dm), inline: true },
               ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
             )
-            .setFooter(caseId ? { text: `Case ID: ${caseId}` } : null)
+            .setFooter(caseFooter(caseId))
             .setTimestamp();
 
           await i.editReply({
@@ -249,7 +250,7 @@ export const command: Command = {
 
           await sendGuildLog(interaction.client, guildId, {
             title: "👢 Member Kicked",
-            color: 0xE67E22,
+            color: COLORS.caution,
             description: `**User:** ${target.user.tag} (<@${target.user.id}>)\n**Reason:** ${finalReason}\n**Moderator:** ${interaction.user.tag}\n**DM Sent:** ${dmSentText(dm)}${proof ? `\n**Proof:** ${proof.url}` : ""}`,
           }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
         } catch (err) {

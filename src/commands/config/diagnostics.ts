@@ -5,8 +5,8 @@ import { AUTOMOD_RULE_SHORT_LABELS, enabledAutomodRules, getAutomodConfig } from
 import { isObfuscatedChannel, hiddenChannelMessage } from "../../utils/channels";
 import { botPermissionBitfield } from "../../web/catalogPermissions";
 import { BOT_PERMISSION_WHY } from "../../permissions/botPermissionGuide";
-import { COLORS, permissionName } from "../../utils/embedStyle";
-import { inviteUrl } from "../../config/links";
+import { COLORS, footer, permissionName } from "../../utils/embedStyle";
+import { guildInviteLink } from "../../config/links";
 import { commands } from "../loader";
 import { getStarboardConfig } from "../../services/starboard";
 import { mediaSafetySummary } from "../../services/mediaSafety";
@@ -118,6 +118,8 @@ export const command: Command = {
       .setColor(embedColor)
       .setTitle("🛠️ Server Diagnostics & Setup")
       .setDescription("Here is the current status of the bot's configuration in this server.")
+      .setFooter(footer("Run /diagnostics again after a change"))
+      .setTimestamp()
       .addFields(
         { name: "Bot Permissions", value: permissionsCheck, inline: false },
         { name: "📡 Gateway Ping", value: `\`${ping}ms\``, inline: true },
@@ -139,7 +141,7 @@ export const command: Command = {
 
     const recommendations: string[] = [];
     if (missingPermissions) {
-      recommendations.push(`• Give Aegis's role ${missingFlags.map(f => `**${permissionName(f)}**`).join(", ")} (Server Settings → Roles → Aegis), or re-invite it from ${inviteUrl()}.`);
+      recommendations.push(`• Give Aegis's role ${missingFlags.map(f => `**${permissionName(f)}**`).join(", ")} (Server Settings → Roles → Aegis), or open the invite again for this server: ${guildInviteLink(guild.id)}`);
     }
     if (guildConfig.loggingEnabled && !guildConfig.loggingChannelId) {
       recommendations.push("• Logging is on but has no channel. Pick one with `/logging channel`.");
@@ -164,7 +166,7 @@ export const command: Command = {
 
     const links = new ActionRowBuilder<ButtonBuilder>().addComponents(
       dashboardButton(guild.id, ""),
-      ...(missingPermissions ? [new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Re-invite with permissions").setURL(inviteUrl())] : []),
+      ...(missingPermissions ? [new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Approve missing permissions").setURL(guildInviteLink(guild.id))] : []),
     );
     await interaction.editReply({ embeds: [embed], components: [links] });
   },

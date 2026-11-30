@@ -1,3 +1,4 @@
+import { COLORS, caseFooter, noticeFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
 import { auditReason, truncate } from "../../utils/safeText";
 import { addModerationCase } from "../../services/moderationCases";
@@ -26,9 +27,9 @@ import { replyPagedList } from "../../utils/listPager";
 import { wouldShortenTimeout } from "./lib/prompt";
 
 const SEVERITY_CONFIG: Record<string, { color: number; label: string; emoji: string }> = {
-  low:    { color: 0xFEE75C, label: "Low",    emoji: "🟡" },
+  low:    { color: COLORS.warn, label: "Low",    emoji: "🟡" },
   medium: { color: 0xFFA500, label: "Medium",  emoji: "🟠" },
-  high:   { color: 0xED4245, label: "High",    emoji: "🔴" },
+  high:   { color: COLORS.danger, label: "High",    emoji: "🔴" },
 };
 
 export const command: Command = {
@@ -132,7 +133,7 @@ export const command: Command = {
             { name: "⚖️ Severity", value: `${sev.emoji} ${sev.label}`, inline: true },
             { name: "📊 Total Warnings", value: `${totalWarnings}`, inline: true },
           )
-          .setFooter({ text: "Please review the server rules to avoid further action." })
+          .setFooter(noticeFooter("Please review the server rules to avoid further action"))
           .setTimestamp();
         try {
           await target.send({ embeds: [dmEmbed] });
@@ -155,7 +156,7 @@ export const command: Command = {
           { name: "📬 Member Notice",  value: dmNotice, inline: true },
           ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
         )
-        .setFooter({ text: `Warning ID: ${warnId}` })
+        .setFooter(caseFooter(warnId, "Warning"))
         .setTimestamp();
 
       const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -194,7 +195,7 @@ export const command: Command = {
             lines: userWarns.map((w, idx) => `**${idx + 1}.** \`${truncate(String(w.reason).replace(/`/g, "'"), 120)}\` — Mod: <@${w.moderatorId}> (<t:${Math.floor(new Date(w.createdAt).getTime() / 1000)}:R>)`),
             empty: `✅ <@${target.id}> has zero active warnings.`,
             perPage: 10,
-            color: 0xFEE75C,
+            color: COLORS.warn,
             note: "Newest first",
             ephemeral: true,
           });
@@ -212,11 +213,11 @@ export const command: Command = {
           if (revoked) {
             await i.reply({ content: `↩️ Warning \`${warnId}\` was revoked by <@${i.user.id}>. It no longer counts toward totals or escalation.` });
             buttons.components[1] = buildUndoButton(`warn_undo_${warnId}`, "done");
-            embed.setTitle(`↩️ Warning Revoked — ${sev.label} Severity`).setColor(0x95A5A6);
+            embed.setTitle(`↩️ Warning Revoked — ${sev.label} Severity`).setColor(COLORS.revoked);
             await interaction.editReply({ embeds: [embed], components: [buttons] }).catch(() => null);
             await sendGuildLog(interaction.client, guildId, {
               title: "↩️ Warning Revoked",
-              color: 0x95A5A6,
+              color: COLORS.revoked,
               description: `**User:** ${target.tag} (<@${target.id}>)\n**Warning ID:** \`${warnId}\`\n**Original reason:** ${reason}\n**Revoked by:** ${i.user.tag}`,
             }, "modActions", [modLogRow(guildId, target.id, warnId)]);
           } else {
