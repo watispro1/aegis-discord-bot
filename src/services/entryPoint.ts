@@ -223,7 +223,7 @@ export async function sendJoinWelcome(guild: Guild, store: WelcomeStore = mongoW
   const targetId = pickWelcomeChannel(system ? { id: system.id, canSend: canSendIn(system, me), position: -1 } : null, others);
   if (!targetId) return "no-channel";
 
-  let claimed = false;
+  let claimed: boolean;
   try {
     claimed = await store.claim(guild.id);
   } catch (err) {

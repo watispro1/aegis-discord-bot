@@ -21,15 +21,18 @@ separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 - When Aegis lacks a permission, it now says exactly what to grant: on its role, or in one channel's settings.
 - Ban, kick, timeout and warning replies share one colour per action and an Aegis footer with the case ID.
 - The welcome message on join lists three setup steps and warns about any missing permissions.
+- New releases are posted automatically in the support server's changelog channel.
 
 Released alongside dashboard 2.3.0; the details are in `DASHBOARD_CHANGELOG.md`.
 The invite permissions integer changes from `1460691659798` to
 `1460691659830`: it adds Manage Server (`1 << 5`) and nothing else. Discord
 does not change the permissions of servers that already have Aegis; their
 dashboard and `/diagnostics` now list Manage Server as missing, with a link
-that reopens the invite for that server. No slash command definitions change,
-so there is nothing to re-deploy. No new environment variables, secrets or
-collections.
+that reopens the invite for that server. `/developer` gains an
+`announce-release` subcommand, so re-deploy commands (`npm run deploy`). Two
+optional environment variables, `RELEASE_ANNOUNCE_CHANNEL_ID` and
+`RELEASE_ANNOUNCE_ROLE_ID`, and one collection, `releaseannouncements`
+(bot-wide, no member data). No new secrets.
 
 ### Added
 - `src/permissions/missingPermissions.ts`: `permissionGaps()` sorts what Aegis
@@ -47,6 +50,20 @@ collections.
 - Join welcome: `JOIN_SETUP_STEPS` (`/diagnostics`, `/logging channel`,
   `/preset apply` and `/automod discord setup`) as embed fields, a timestamp,
   and a "Missing permissions" field from `missingInvitePermissions()`.
+- Release announcements (`src/services/releaseAnnounce/`): on startup Aegis
+  posts one embed for the running version to the release-notes channel when
+  it is newer than the last version recorded for that channel. The embed has
+  the release date, the "In short" lines (trimmed to fit Discord's limits with
+  a link to the rest), the dashboard version when it changed, and a link to
+  `/changelog`. Mentions are off; `RELEASE_ANNOUNCE_ROLE_ID` adds one role
+  ping. Announcement channels are published to followers. The channel is
+  `RELEASE_ANNOUNCE_CHANNEL_ID`, or `#changelog` in the support server when
+  unset; `off` turns it off. A database lease keeps two processes from
+  posting, and with no record yet a post already titled for this version in
+  the last 20 Aegis messages counts as announced, so restarts never repost.
+  Missing permissions or no channel log one line and skip.
+- `/developer announce-release [version]` reposts a release's notes (the
+  running version by default). Bot owners only.
 
 ### Changed
 - Invite: `/automod` and `/incident` declare Manage Server as a feature
@@ -68,6 +85,14 @@ collections.
   permissions sent with the interaction are now checked for those.
 - `/case` showed softbans in the ban colour while `/softban` used the kick
   colour; both now use the kick colour.
+- Discord AutoMod sync dropped every exempt role past Discord's 20 per rule
+  without saying so, so members in roles the server exempted could still be
+  blocked. Configured exemptions now come before the staff roles Aegis adds,
+  and anything still over the cap (roles or channels) is listed in the sync
+  notes, once per problem with the rules it affects.
+- Lint tooling: ESLint 10 and `@eslint/js` 10, `typescript-eslint` 8.74
+  (Dependabot PR #86 without its TypeScript 7 bump, which typescript-eslint
+  can't load). Dependabot now skips TypeScript majors in `tools/lint`.
 
 ## [3.16.0] - 2026-11-30
 

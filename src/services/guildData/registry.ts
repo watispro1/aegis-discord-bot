@@ -108,6 +108,7 @@ export const NOT_GUILD_SCOPED: Readonly<Record<string, string>> = {
   StripeEvent: "Stripe event IDs only, kept 30 days",
   StatusSample: "bot health samples, no server or user data",
   StatusNotice: "public status page notices",
+  ReleaseAnnouncement: "last release posted per release-notes channel, bot-wide; no member data",
 };
 
 export { AEGIS_GUILD_COLLECTIONS, AEGIS_RETENTION } from "../../database/aegisDb/guildData";

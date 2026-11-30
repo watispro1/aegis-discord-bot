@@ -48,7 +48,7 @@ async function showStatus(interaction: ChatInputCommandInteraction): Promise<voi
   collector.on("collect", (i) => guardCollect("logging", i, async () => {
     await i.deferUpdate();
     const fresh = await getGuildConfig(guildId);
-    let saved = fresh;
+    let saved: typeof fresh;
 
     if (i.customId.startsWith("log_cat_")) {
       const key = i.customId.slice("log_cat_".length);

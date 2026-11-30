@@ -59,6 +59,8 @@ native `<progress>` element, and the skeleton is plain markup shown by
   sideways on desktop; each case now wraps onto labelled lines there.
 - Log category rows put the description beside the checkbox and the channel
   picker on the next line; the description now sits under its checkbox.
+- The Discord AutoMod sync result lists exempt roles and channels that didn't
+  fit Discord's per-rule cap, instead of leaving them out silently.
 
 ## [2.2.0] - 2026-11-30
 
