@@ -11,6 +11,7 @@ import { automodTestPanel, type AutomodTestState } from "./automodTest";
 import { automodForm } from "./automodForm";
 import { AUTOMOD_RULE_KEYS, normalizeAutomodConfig } from "../../../services/automod";
 import { ruleExemptionsPanel, type RuleExemptionState } from "./automodExemptions";
+import { discordAutomodCard, type DiscordAutomodCardState } from "./discordAutomodCard";
 import { starboardTopPanel, type StarboardTopView } from "./starboardTop";
 import { GOODBYE_MESSAGE_MAX } from "../../../services/configuration";
 import { moduleDocsHref, moduleMeta } from "../moduleDataCatalog";
@@ -281,6 +282,7 @@ export function renderSettings(
   automodTest: AutomodTestState | null = null,
   ruleExemptions: RuleExemptionState | null = null,
   starboardTop: StarboardTopView | null = null,
+  discordAutomod: DiscordAutomodCardState | null = null,
 ): string {
   const g = ctx.guild;
   const base = `/dashboard/${esc(g.id)}/settings`;
@@ -315,6 +317,7 @@ export function renderSettings(
     ${canSave ? `<button class="btn" type="submit" data-save-button>Save ${SECTION_TITLES[section].toLowerCase()} settings</button>` : ""}
   </form>
   ${section === "automod" ? ruleExemptionsPanel(ctx, normalizeAutomodConfig(snapshot.automod.guildId, snapshot.automod), roles, channels, hiddenChannelIds, ruleExemptions) : ""}
+  ${section === "automod" ? discordAutomodCard(ctx, discordAutomod) : ""}
   ${section === "automod" ? automodTestPanel(ctx, automodTest) : ""}
   ${section === "starboard" && starboardTop ? starboardTopPanel(ctx, starboardTop, channels) : ""}`,
   });

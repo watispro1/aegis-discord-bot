@@ -15,6 +15,7 @@ import { statusMonitor } from "./services/statusMonitor";
 import { createShutdown } from "./utils/shutdown";
 import { shutdownGiveawayTimers } from "./services/giveawayService";
 import { startRetentionSweep, stopRetentionSweep } from "./services/guildData/retention";
+import { startNativeAutoSync } from "./services/discordAutomod/autoSync";
 import { stopLowTrustSync } from "./services/lowTrustSync";
 import { stopWatchlistSync } from "./services/watchlistCache";
 import { stopIncidentService } from "./services/incidentDiscord";
@@ -122,6 +123,7 @@ async function main(): Promise<void> {
     const { startLowTrustSync } = await import("./services/lowTrustSync");
     startLowTrustSync(c);
     startRetentionSweep(c);
+    startNativeAutoSync(c);
   });
 
   // Order matters: stop timers first so nothing new starts, disconnect from

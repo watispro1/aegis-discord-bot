@@ -11,6 +11,7 @@ import { automodData } from "./automod/builder";
 import { buildStatusPayload, toggleKeyFromId } from "./automod/status";
 import { actionPermissionWarning, afterChangeLine, automodChoices, findStoredWord, wordListLines } from "./automod/views";
 import { dashboardRow } from "../config/kit/setupKit";
+import { handleDiscordAutomod } from "./automod/discord";
 
 const PAGE = "settings/automod" as const;
 
@@ -86,6 +87,16 @@ export const command: Command = {
     const group   = interaction.options.getSubcommandGroup(false);
     const sub     = interaction.options.getSubcommand(true);
     const guildId = interaction.guildId!;
+
+    if (group === "discord") {
+      try {
+        await handleDiscordAutomod(interaction, sub);
+      } catch (err) {
+        logger.error(`Failed to handle /automod discord ${sub} for guild ${guildId}`, err);
+        await interaction.editReply({ content: "❌ Couldn't change the Discord AutoMod rules. Check `/automod discord status` and try again.", components: [] }).catch(() => null);
+      }
+      return;
+    }
 
     // Private: replies can contain the blocked words themselves.
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });

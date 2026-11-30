@@ -40,6 +40,7 @@ import { VERSION } from "../version";
 import { createDashboardRouter } from "./dashboard/router";
 import { readDashboardConfig, missingDashboardSettings } from "./dashboard/config";
 import { discordBotView, cachedBotView } from "./dashboard/botView";
+import { liveDiscordAutomod } from "./dashboard/discordAutomod";
 import { mongoDashboardData } from "./dashboard/data";
 import { mongoModuleData } from "./dashboard/moduleData";
 import { mongoSessionStore } from "./dashboard/sessions";
@@ -311,6 +312,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}) {
     rateLimits,
     audit: mongoAuditStore(),
     extras: mongoDashboardExtras(client),
+    discordAutomod: liveDiscordAutomod(client),
   }));
 
   app.use((req: Request, res: Response) => {

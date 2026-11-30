@@ -17,6 +17,7 @@ import { EconomyAccountModel, EconomyConfigModel, EconomyTransactionModel, Inven
 import { DigestRunModel, ModmailSnippetModel, ModmailThreadModel } from "../../database/modmailModels";
 import { PremiumEntitlementModel } from "../../database/premiumModels";
 import { GuildPurgeModel } from "../../database/guildPurgeModels";
+import { DiscordAutomodStateModel } from "../../database/discordAutomodModels";
 import { IncidentModel } from "../incidentStore";
 import { MemberFlowModel } from "../memberFlow";
 import { TRANSACTION_TTL_DAYS } from "../economyLogic";
@@ -62,6 +63,7 @@ const YEAR = 365;
 export const MONGO_GUILD_STORES: readonly MongoGuildStore[] = [
   { model: "GuildConfig", label: "server settings" },
   { model: "AutomodConfig", label: "automod settings" },
+  { model: "DiscordAutomodState", label: "Discord AutoMod rule IDs" },
   { model: "Verification", label: "verification settings" },
   { model: "LegacyPluginSettings", label: "old feature settings" },
   { model: "StarboardConfig", label: "starboard settings" },
@@ -147,7 +149,7 @@ const MODELS: Readonly<Record<string, unknown>> = {
   StarboardEntry: StarboardEntryModel, ScheduledTask: TaskModel, EconomyAccount: EconomyAccountModel,
   EconomyTransaction: EconomyTransactionModel, EconomyShopItem: ShopItemModel, EconomyInventory: InventoryModel,
   MemberFlow: MemberFlowModel, DashboardAudit: DashboardAuditModel, DigestRun: DigestRunModel, JoinWelcome: JoinWelcomeModel,
-  PremiumEntitlement: PremiumEntitlementModel, GuildPurge: GuildPurgeModel,
+  PremiumEntitlement: PremiumEntitlementModel, GuildPurge: GuildPurgeModel, DiscordAutomodState: DiscordAutomodStateModel,
 };
 
 /** The real Mongoose model for a registry entry. */

@@ -28,10 +28,17 @@ export interface PremiumSetupStep {
 
 /** The three setup steps for a server. Pure. */
 export function premiumSetupSteps(v: PremiumSetupInput): PremiumSetupStep[] {
-  const has = Boolean(v.entitlement);
+  // Only an active entitlement counts. A canceled or expired one is kept on
+  // record, but the server has to renew or ask again.
+  const has = v.premium && Boolean(v.entitlement);
+  const lapsed = !v.premium && Boolean(v.entitlement);
   const support = `<a class="text-link" href="${safeUrl(v.supportUrl)}" rel="noopener noreferrer" target="_blank">support server</a>`;
   const getDetail = has
     ? isAlphaGrant(v.entitlement) ? "This server was given alpha access by the Aegis team." : "This server has a Premium subscription."
+    : lapsed
+    ? (v.discord
+      ? `Premium for this server has ended. Use the Subscribe button below, or run <code class="inline">/premium</code> in the server, to turn it back on.`
+      : `Premium for this server has ended. Ask in the ${support} with your server ID if you need access again.`)
     : v.discord
     ? `Anyone in the server can use the Subscribe button below, or run <code class="inline">/premium</code> in the server. Discord takes the payment.`
     : `Purchases open soon. During the alpha, ask in the ${support} with your server ID and a bot owner turns it on.`;

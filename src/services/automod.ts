@@ -285,6 +285,18 @@ export async function getAutomodConfig(guildId: string): Promise<AutomodConfig> 
   return structuredClone(await automodCache.getOrLoad(guildId, () => loadAutomodConfig(guildId)));
 }
 
+type SavedListener = (guildId: string) => void;
+const savedListeners: SavedListener[] = [];
+
+/** Called after every saved automod change (the Discord AutoMod auto-sync listens here). */
+export function onAutomodConfigSaved(listener: SavedListener): () => void {
+  savedListeners.push(listener);
+  return () => {
+    const i = savedListeners.indexOf(listener);
+    if (i >= 0) savedListeners.splice(i, 1);
+  };
+}
+
 export async function updateAutomodConfig(
   guildId: string,
   config: AutomodPatch
@@ -299,6 +311,9 @@ export async function updateAutomodConfig(
   );
   automodCache.delete(guildId);
   automodCache.set(guildId, structuredClone(normalized));
+  for (const listener of savedListeners) {
+    try { listener(guildId); } catch { /* a listener never blocks a save */ }
+  }
 
   return normalized;
 }

@@ -11,25 +11,61 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
-## [3.16.0] - 2026-11-29
+## [3.16.0] - 2026-11-30
 
 ### In short
 
-- Aegis Premium is switched on in Alpha. The dashboard's Premium page is always there now, labelled Alpha.
-- A "Set up Premium" checklist on that page shows what Premium adds, how to get it and whether it is on.
-- Purchases open soon. Until then, ask for alpha access in the support server; nothing is charged.
-- `/premium` is labelled Alpha and shows your server's status even before purchases open.
-- Bot owners can give or end alpha access with `/developer premium-grant` and `/developer premium-revoke`.
+- A moderation and quality-of-life update.
+- Aegis can create Discord's own AutoMod rules with `/automod discord setup`. They keep blocking spam, slurs and invite links while Aegis is offline.
+- Those rules follow your automod settings and update on their own a few seconds after you change them.
+- `/automod discord status`, `sync` and `remove` show, update and delete only the rules Aegis made. `/preset apply` offers them as an opt-in button.
+- Aegis Premium is in Alpha: the dashboard has a Premium page with a setup checklist, and `/premium` works before purchases open.
+- Ask for alpha access in the support server; nothing is charged. Bot owners grant it with `/developer premium-grant`.
+- Smaller fixes: slow database writes no longer time out `/developer premium-grant`, and a lapsed Premium no longer shows as set up.
 
-Premium moves from hidden to Alpha. Released alongside dashboard 2.2.0; the
-details are in `DASHBOARD_CHANGELOG.md`. The `/premium` description and the
-new `/developer` subcommands change slash command definitions, so re-deploy
-commands (`/sync` or `npm run deploy`) after updating. No new bot permissions,
-no new environment variables and no new secrets. Purchases still happen only
-in Discord, and only once `DISCORD_PREMIUM_SKU_ID` and
-`DISCORD_APPLICATION_ID` are set; web (Stripe) checkout stays off in code.
+Released alongside dashboard 2.2.0; the details are in `DASHBOARD_CHANGELOG.md`.
+Live was 3.15.1, and this is the next release after it: the Premium alpha and
+Discord AutoMod work ship together as 3.16.0. The `/premium` description, the
+new `/automod discord` group and the new `/developer` subcommands change slash
+command definitions, so re-deploy commands (`/sync` or `npm run deploy`) after
+updating. The invite permissions integer stays `1460691659798`: Manage Server
+is optional and only needed for Discord AutoMod rules (and Incident Mode's
+invite pause), and `/automod discord` explains how to grant it. No new
+environment variables and no new secrets. One new Mongo collection,
+`discordautomodstates`, holds rule IDs per server and is covered by the data
+purge. Premium purchases still happen only in Discord, and only once
+`DISCORD_PREMIUM_SKU_ID` and `DISCORD_APPLICATION_ID` are set; web (Stripe)
+checkout stays off in code.
 
 ### Added
+- `src/services/discordAutomod/`: `plan.ts` maps Aegis's automod settings to
+  Discord AutoMod rule bodies within Discord's limits (6 keyword rules, one each
+  of spam, keyword preset, mention spam and member profile; 1000 keywords of 60
+  characters; 100 allow-list entries; 20 exempt roles; 50 exempt channels;
+  28-day timeouts). `sync.ts` creates, edits and deletes only rules whose
+  creator is Aegis, matching them by stored ID and then by name so repeat runs
+  change nothing. `discordApi.ts` wraps the REST calls with audit-log reasons
+  and turns 403, 429 and 400 answers into plain messages. `service.ts` runs one
+  change per server at a time with a 15-second cooldown and posts a summary to
+  the mod-action log channel.
+- Recommended set from `/automod discord setup`: Discord's profanity, sexual
+  content and slur lists; spam detection; mention spam with raid protection; an
+  invite-link regex that allows the server's vanity and permanent invites and
+  Aegis's allowed codes; and the blocked words when there are any. Each rule
+  blocks the message (with an optional custom message) and alerts the log
+  channel; words, invites and mentions also time out when that Aegis rule's
+  action is timeout and Aegis has Moderate Members. An opt-in member-name rule
+  blocks blocked words and staff impersonation in names.
+- Staff exemptions: Aegis's global and per-rule exempt roles and channels, the
+  ModMail staff role, and roles with moderation permissions. Roles with
+  Administrator or Manage Server are left out because Discord already exempts them.
+- `/developer automod-stats` (owner-only): enabled AutoMod rules Aegis created
+  in each server and the total toward the 100 Discord's AutoMod badge needs.
+- `DiscordAutomodState` model, listed in the guild data registry and the
+  privacy table.
+- Tests: `discordAutomodPlan`, `discordAutomodSync` and
+  `discordAutomodCommands` cover the mapping, limits, idempotency, permission
+  and rate-limit errors, owner-only stats and the dashboard routes.
 - `src/config/premiumAlpha.ts`: `PREMIUM_STAGE` (a code constant, `"alpha"`),
   `premiumDashboardEnabled()`, and the alpha-grant entitlement helpers. A
   grant is one `PremiumEntitlement` row per server with subscription ID
@@ -44,8 +80,20 @@ in Discord, and only once `DISCORD_PREMIUM_SKU_ID` and
 - `tests/premiumAlpha.test.ts` covers the stage switch, grant and revoke, the
   setup checklist, the alpha copy on the dashboard and in `/premium`, and the
   `/developer` subcommands.
+- `src/services/discordAutomod/autoSync.ts`: after any saved automod change
+  (slash command, dashboard, preset or settings import), servers that set up
+  Discord AutoMod get one sync 10 seconds after the edits stop. A run that hits
+  the 15-second cooldown is retried up to three times. Servers that never set
+  it up are not touched.
+- Tests: `discordAutomodFixes` covers the automatic sync, leaving a server,
+  failed list and delete calls, set up keeping earlier choices and the
+  one-minute timeout floor; `premiumAlpha` covers a lapsed entitlement.
 
 ### Changed
+- `/preset apply` shows an "Also add Discord AutoMod rules" button after the
+  preset is saved. Nothing is created unless it is pressed.
+- The optional Manage Server note in the permissions guide and docs now
+  mentions Discord AutoMod rules.
 - `/premium` works without the Discord SKU: it shows the server's status, what
   Premium adds, "Purchases open soon" with a "Request alpha access" link to the
   support server, and a link to the dashboard setup page. Its title and
@@ -53,6 +101,27 @@ in Discord, and only once `DISCORD_PREMIUM_SKU_ID` and
   button.
 - The dashboard Premium route no longer answers 404 when neither the Discord
   SKU nor Stripe is configured, while `PREMIUM_STAGE` is `"alpha"`.
+- `/automod discord sync` and the dashboard card say the rules now update on
+  their own; Sync still runs it at once.
+
+### Fixed
+- When Aegis leaves a server, native AutoMod is turned off for it and the
+  stored rule IDs are dropped at once, so no sync runs against a server Aegis
+  is not in. Discord keeps the rules a bot made after the bot is removed, and a
+  bot that has left can't delete them; the privacy page says staff can delete
+  them in Server Settings → AutoMod. The rest of the record goes with the
+  server's data after the 14-day grace period.
+- A sync or remove that failed part way no longer forgets the IDs of rules
+  still in Discord: a failed rule list keeps every stored ID, and a stopped or
+  failed delete keeps the ones not deleted. Renamed rules stay findable.
+- Setting up again from the dashboard or the `/preset` button keeps the rule
+  kinds the server chose before (such as the member-name rule) instead of
+  resetting them to the recommended set.
+- A native timeout action is never shorter than 60 seconds.
+- The `/preset apply` opt-in button no longer reports the preset as failed when
+  Discord drops the button press.
+- `/developer premium-grant` and `premium-revoke` defer their reply, so a slow
+  database write no longer ends in "The application did not respond".
 
 ## [3.15.2] - 2026-11-29
 

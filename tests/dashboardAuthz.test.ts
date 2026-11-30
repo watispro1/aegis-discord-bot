@@ -30,6 +30,7 @@ const FOREIGN: Record<string, string> = {
 function fill(path: string, guildId: string): string {
   return path.replace(/:(\w+)/g, (_, name: string) => {
     if (name === "guildId") return guildId;
+    if (name === "op") return "sync";
     if (name === "action") return path.includes("giveaways") ? "end" : "toggle";
     if (name === "id" && path.includes("/incident/")) return "65a1b2c3d4e5f60718293a4d";
     if (name === "id" && path.includes("/automations/")) return "65a1b2c3d4e5f60718293b02";
@@ -136,7 +137,7 @@ test("non-managers and other servers' managers are refused on every server route
       } else {
         assert.ok(refused(path, res.status), `${who.label}: ${method.toUpperCase()} ${path} answered ${res.status}`);
       }
-      const touched = h.calls.slice(before).filter(c => c.path.startsWith("data.") || c.path.startsWith("modules.") || c.path.startsWith("extras."));
+      const touched = h.calls.slice(before).filter(c => c.path.startsWith("data.") || c.path.startsWith("modules.") || c.path.startsWith("extras.") || c.path.startsWith("native."));
       assert.deepEqual(touched.map(c => c.path), [], `${who.label}: ${method.toUpperCase()} ${path} reached the data layer`);
     }
   }
@@ -145,7 +146,7 @@ test("non-managers and other servers' managers are refused on every server route
 test("IDOR: a manager of server A using server B's IDs only ever reads and writes server A", async () => {
   const s = await h.session(USER);
   const guildRoutes = listRoutes(h.router).filter(r => r.path.startsWith("/:guildId") && r.path !== "/:guildId/premium/checkout");
-  const scoped = /^(data|modules|extras|premium)\./;
+  const scoped = /^(data|modules|extras|premium|native)\./;
   const start = h.calls.length;
   let checked = 0;
   for (const { method, path } of guildRoutes) {
@@ -168,6 +169,6 @@ test("IDOR: a manager of server A using server B's IDs only ever reads and write
     "data.editCaseReason", "data.revokeCase", "data.reviewAppeal", "data.saveSettings",
     "modules.endGiveaway", "modules.reviewSuggestion", "modules.removeWatch", "modules.setAutoResponderEnabled", "modules.cancelAutomation",
     "extras.economy.updateConfig", "extras.economy.addItem", "extras.economy.removeItem", "extras.economy.adjust",
-    "extras.memberAction", "extras.modmail.saveConfig", "extras.incidents.start", "extras.incidents.end",
+    "extras.memberAction", "extras.modmail.saveConfig", "extras.incidents.start", "extras.incidents.end", "native.run",
   ]) assert.ok(reached.has(write), `the walk reached ${write}`);
 });
