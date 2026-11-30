@@ -6,6 +6,7 @@ import { memoryPremiumStore } from "../src/services/premiumStore";
 import { isPremium, setPremiumStore } from "../src/services/premium";
 import { command as premiumCommand } from "../src/commands/general/premium";
 import { ButtonStyle } from "discord.js";
+import { supportServerUrl } from "../src/config/links";
 
 const GUILD = "800000000000000001";
 const USER = "900000000000000002";
@@ -173,21 +174,32 @@ test("without DISCORD_PREMIUM_SKU_ID no entitlement grants Premium, not even one
   }
 });
 
-test("/premium without the Discord SKU says Premium is coming soon on Discord, with no checkout", async () => {
+test("/premium without the Discord SKU: Alpha status, purchases open soon, support link, no checkout", async () => {
   delete process.env.DISCORD_PREMIUM_SKU_ID;
-  let replied: any = null;
+  setPremiumStore(memoryPremiumStore());
+  let edited: any = null;
   const mockInteraction: any = {
     guildId: GUILD,
-    reply: async (payload: any) => { replied = payload; },
-    deferReply: async () => { throw new Error("should not defer"); },
+    guild: { name: "Test Server" },
+    deferReply: async () => {},
+    editReply: async (payload: any) => { edited = payload; },
+    entitlements: new Map(),
   };
   try {
     await premiumCommand.execute(mockInteraction);
-    assert.match(replied.content, /coming soon on Discord/);
-    assert.doesNotMatch(replied.content, /dashboard|checkout|stripe/i);
-    assert.equal(replied.components, undefined);
+    const embed = edited.embeds[0].toJSON();
+    assert.match(embed.title, /\(Alpha\)$/);
+    assert.match(embed.description, /Purchases open soon/);
+    assert.doesNotMatch(embed.description, /checkout|stripe/i);
+    const buttons = edited.components[0].toJSON().components;
+    assert.ok(!buttons.some((b: any) => b.style === ButtonStyle.Premium), "no Subscribe button without the SKU");
+    const links = buttons.map((b: any) => b.url as string);
+    assert.ok(links.includes(supportServerUrl()), "Request alpha access links the support server");
+    assert.ok(links.some((u: string) => u.endsWith(`/dashboard/${GUILD}/premium`)), "dashboard setup link");
+    assert.ok(links.every((u: string) => !/checkout/.test(u)));
   } finally {
     process.env.DISCORD_PREMIUM_SKU_ID = SKU;
+    setPremiumStore(null);
   }
 });
 

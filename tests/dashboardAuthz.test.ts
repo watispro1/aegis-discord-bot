@@ -128,7 +128,14 @@ test("non-managers and other servers' managers are refused on every server route
       const res = method === "get"
         ? await fetch(url, { redirect: "manual", headers: { Cookie: who.s.cookie } })
         : await fetch(url, form({ ...bodyFor(path), _csrf: who.s.csrf }, who.s.cookie));
-      assert.ok(refused(path, res.status), `${who.label}: ${method.toUpperCase()} ${path} answered ${res.status}`);
+      if (who.guild === GUILD_A && method === "get" && path === "/:guildId/premium") {
+        // The Premium page is open to every member of the server (and always on while Premium is in Alpha),
+        // but members get the plain page, never the staff sidebar or settings.
+        assert.equal(res.status, 200, `${who.label}: GET ${path}`);
+        assert.ok(!(await res.text()).includes('id="dash-sidebar"'), `${who.label}: GET ${path} showed the staff layout`);
+      } else {
+        assert.ok(refused(path, res.status), `${who.label}: ${method.toUpperCase()} ${path} answered ${res.status}`);
+      }
       const touched = h.calls.slice(before).filter(c => c.path.startsWith("data.") || c.path.startsWith("modules.") || c.path.startsWith("extras."));
       assert.deepEqual(touched.map(c => c.path), [], `${who.label}: ${method.toUpperCase()} ${path} reached the data layer`);
     }
