@@ -131,6 +131,27 @@ test("with no record, a post already in the channel counts as announced", async 
   assert.equal(store.rows.get(CHANNEL)?.version, "3.2.0");
 });
 
+test("3.16.0 posted before the revamp: the first boot of the continued release records it and posts nothing", async () => {
+  const fake = fakeChannel();
+  fake.history.push({ id: "1577010825355599972", title: "Aegis 3.16.0" }, { id: "older", title: "Aegis 3.15.2" });
+  const store = memoryAnnounceStore();
+  const d = deps(fake.channel, {
+    store, version: VERSION, dashboardVersion: DASHBOARD_VERSION,
+    changelog: readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8"),
+    dashboardChangelog: readFileSync(path.join(ROOT, "DASHBOARD_CHANGELOG.md"), "utf8"),
+  });
+  const first = await announceOnStartup(d);
+  assert.equal(first.status, "already-posted");
+  assert.equal(first.messageId, "1577010825355599972");
+  const row = store.rows.get(CHANNEL);
+  assert.equal(row?.version, "3.16.0");
+  assert.equal(row?.dashboardVersion, "2.2.0");
+  assert.equal(row?.messageId, "1577010825355599972");
+  const restart = await announceOnStartup(d);
+  assert.equal(restart.status, "already-posted");
+  assert.equal(fake.sent.length, 0);
+});
+
 test("only the last 20 posts by Aegis are checked", async () => {
   let asked = 0;
   const fake = fakeChannel({ recentOwnPosts: async limit => { asked = limit; return []; } });

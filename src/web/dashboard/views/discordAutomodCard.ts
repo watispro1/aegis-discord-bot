@@ -22,7 +22,7 @@ export interface DiscordAutomodCardState {
   result?: { ok: boolean; lines: string[] } | null;
 }
 
-const MANAGE_SERVER_STEPS = "Aegis needs the Manage Server permission to create Discord AutoMod rules; Discord's Auto Moderation API requires it. The invite asks for it, so it is missing only if Aegis was added before 3.17.0 or someone removed it. Give Aegis's role Manage Server in Server Settings → Roles (or open the invite again), then reload this page.";
+const MANAGE_SERVER_STEPS = "Aegis needs the Manage Server permission to create Discord AutoMod rules; Discord's Auto Moderation API requires it. The invite asks for it, so it is missing only if Aegis was added before the invite included it or someone removed it. Give Aegis's role Manage Server in Server Settings → Roles (or open the invite again), then reload this page.";
 
 function button(action: string, ctx: GuildContext, label: string, style: string): string {
   return `<form method="post" action="${esc(action)}">${csrfField(ctx.viewer)}<button class="btn ${style}" type="submit">${esc(label)}</button></form>`;

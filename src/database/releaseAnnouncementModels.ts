@@ -8,7 +8,7 @@ import "./querySafety";
 
 const ReleaseAnnouncementSchema = new mongoose.Schema({
   channelId: { type: String, required: true, unique: true, maxlength: 20 },
-  /** Bot version last posted here, e.g. "3.17.0"; null until the first post. */
+  /** Bot version last posted here, e.g. "3.16.0"; null until the first post. */
   version: { type: String, default: null, maxlength: 20 },
   /** Dashboard version at that post, so the next post mentions it only when it changed. */
   dashboardVersion: { type: String, default: null, maxlength: 20 },

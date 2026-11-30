@@ -29,7 +29,7 @@ export const IMPLICIT_BOT_PERMISSIONS = [
 /**
  * Used by an optional part of a feature and deliberately not requested on the
  * invite. Aegis works without them and says so where they matter. Empty since
- * 3.17.0, when Manage Server joined the invite for Discord AutoMod rules.
+ * 3.16.0, when Manage Server joined the invite for Discord AutoMod rules.
  */
 export const OPTIONAL_BOT_PERMISSIONS: { flag: bigint; name: string; why: string }[] = [];
 

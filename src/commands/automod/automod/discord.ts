@@ -5,7 +5,7 @@
  *
  * The /automod command already requires Manage Server from the member; Aegis
  * itself needs Manage Server too (Discord's Auto Moderation API). The invite
- * asks for it since 3.17.0; servers that added Aegis earlier may not have it,
+ * asks for it since 3.16.0; servers that added Aegis earlier may not have it,
  * so each subcommand says how to grant it.
  */
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, EmbedBuilder, MessageFlags, type ChatInputCommandInteraction, type Message } from "discord.js";

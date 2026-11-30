@@ -138,7 +138,7 @@ export function announceOnStartup(deps: AnnounceDeps): Promise<AnnounceResult> {
 export function announceManually(deps: AnnounceDeps, requested: string | null): Promise<AnnounceResult> {
   const version = (requested ?? deps.version).trim();
   if (!isVersion(version)) {
-    return Promise.resolve({ status: "no-notes", version, messageId: null, detail: `"${version.slice(0, 20)}" is not a version like 3.17.0.` });
+    return Promise.resolve({ status: "no-notes", version, messageId: null, detail: `"${version.slice(0, 20)}" is not a version like 3.16.0.` });
   }
   return withLease(deps, version, async () => {
     const bot = releaseNotes(deps.changelog, version);

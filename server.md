@@ -434,7 +434,7 @@ Official Aegis links. Website: https://aegis-d7af.fadehost.app/ - Invite: https:
 One post per Aegis release with the version, date and main changes. Full history: https://aegis-d7af.fadehost.app/changelog - Dashboard changes: https://aegis-d7af.fadehost.app/dashboard/changelog
 ```
 
-From 3.17.0 the bot posts here itself on startup when its version is newer
+From 3.16.0 the bot posts here itself on startup when its version is newer
 than the last one it posted (`RELEASE_ANNOUNCE_CHANNEL_ID`, default: this
 channel, `1576731778566328500`, found by name). It needs View Channel, Send
 Messages, Embed Links and Read Message History here. Repost with

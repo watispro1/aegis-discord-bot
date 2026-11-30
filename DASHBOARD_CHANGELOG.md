@@ -9,75 +9,25 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
-## [2.3.0] - 2026-11-30
+## [2.2.0] - 2026-11-30
 
 ### In short
 
 - The sidebar is grouped by job: Overview, Moderation, Automation, Community, Premium (Alpha) and Settings.
 - Server health shows four tiles: bot permissions, setup progress, Discord AutoMod and modules, each linking to its fix.
+- The Automod page has a Discord AutoMod card with Set up, Sync and Remove buttons. The rules keep working while Aegis is offline.
+- Premium has its own page with an Alpha tag, a "Set up Premium" checklist and a link to request alpha access.
 - Missing permissions are named one by one, with a link that reopens the invite for this server.
 - Six stat cards replace ten, and case tables become readable cards on phones.
-- Settings pages have a short description, and each log category sits on one row.
-- A loading skeleton shows when a page takes a moment, and focus rings are easier to see on every theme.
+- Settings pages have a short description, slow pages show a loading skeleton, and focus rings are easier to see on every theme.
 
-Dashboard 2.3.0. Released alongside bot version 3.17.0, a dashboard revamp and
-quality-of-life update. No new routes, OAuth scopes or environment variables.
-The strict Content Security Policy is unchanged: the setup progress bar is a
-native `<progress>` element, and the skeleton is plain markup shown by
-`dashboard.js`, with no inline scripts or styles.
-
-### Added
-- `healthTiles()` in `views/overviewHero.ts`: permission, setup, Discord
-  AutoMod and module tiles under the health summary. The overview route reads
-  the Discord AutoMod state through `DashboardDeps.discordAutomod` (best
-  effort; a failed read shows "Unknown").
-- `PAGE_LEADS` in `views/layout.ts`: one-line descriptions under the Escalation,
-  Automod, Logging, Welcome & Goodbye, Tickets, Verification and Starboard
-  titles.
-- `clientRevamp.ts` and `theme/dashboardRevamp.ts`: the loading skeleton
-  (skipped while a form has unsaved changes, cleared on Back, still with
-  reduced motion), health tiles, phone case tables and focus rings.
-
-### Changed
-- `MODULE_NAV` is regrouped; Premium is its own group with the Alpha tag on
-  the group title. The escalation page is called Escalation in the sidebar and
-  its title, and Settings is "All settings".
-- Overview stats: Members, Cases and Warnings for 7 days (with the 30-day count
-  underneath), Open tickets, Pending appeals and Automod hits. Bot latency
-  moved to the health card.
-- Open tickets list the opener, age and claim state on one line, with an
-  "unclaimed" tag instead of copy buttons. Copy buttons in case tables show on
-  row hover or focus.
-- Empty states are centred with the icon in a soft circle.
-
-### Fixed
-- The health title counted a problem twice when the checklist and a module
-  card both reported it (a hidden log channel, or a missing Manage Roles),
-  so "5 problems" could sit above three checklist items.
-- Case tables overflowed on phones: the cells had labels for a stacked layout,
-  but no rule used them. The overview's Recent cases card also scrolled
-  sideways on desktop; each case now wraps onto labelled lines there.
-- Log category rows put the description beside the checkbox and the channel
-  picker on the next line; the description now sits under its checkbox.
-- The Discord AutoMod sync result lists exempt roles and channels that didn't
-  fit Discord's per-rule cap, instead of leaving them out silently.
-
-## [2.2.0] - 2026-11-30
-
-### In short
-
-- The Automod page has a Discord AutoMod card with Set up, Sync and Remove buttons.
-- Those rules run inside Discord, keep working while Aegis is offline, and update on their own when you save automod settings.
-- When Aegis lacks Manage Server, the card says how to grant it instead of showing buttons. Remove asks you to tick a box first.
-- Premium is in the sidebar for every server, with an Alpha tag and a "Set up Premium" checklist.
-- Without purchases open, the Premium page links the support server to request alpha access, instead of a dead button.
-- The Get started card offers Discord AutoMod and Premium setup as optional extras.
-
-Dashboard 2.2.0. Released alongside bot version 3.16.0, a moderation and
-quality-of-life update. No new OAuth scopes and no new environment variables.
-The strict Content Security Policy is unchanged: the new card and page are
-plain CSRF-protected forms and links with no inline scripts or styles and no
-Stripe.js.
+Dashboard 2.2.0. Released alongside bot version 3.16.0, a moderation,
+dashboard and quality-of-life update. No new OAuth scopes and no new
+environment variables. The strict Content Security Policy is unchanged: the
+new card and pages are plain CSRF-protected forms and links with no inline
+scripts or styles and no Stripe.js, the setup progress bar is a native
+`<progress>` element, and the skeleton is plain markup shown by
+`dashboard.js`.
 
 ### Added
 - `views/discordAutomodCard.ts` and `routes/discordAutomod.ts`:
@@ -95,6 +45,16 @@ Stripe.js.
   tag next to Premium in the sidebar (`data-premium-alpha`).
 - An optional "set up Aegis Premium" line under the Get started checklist,
   hidden once the server has Premium. It is not a counted step.
+- `healthTiles()` in `views/overviewHero.ts`: permission, setup, Discord
+  AutoMod and module tiles under the health summary. The overview route reads
+  the Discord AutoMod state through `DashboardDeps.discordAutomod` (best
+  effort; a failed read shows "Unknown").
+- `PAGE_LEADS` in `views/layout.ts`: one-line descriptions under the Escalation,
+  Automod, Logging, Welcome & Goodbye, Tickets, Verification and Starboard
+  titles.
+- `clientRevamp.ts` and `theme/dashboardRevamp.ts`: the loading skeleton
+  (skipped while a form has unsaved changes, cleared on Back, still with
+  reduced motion), health tiles, phone case tables and focus rings.
 
 ### Changed
 - The Premium sidebar entry and page follow `premiumDashboardEnabled()`: always
@@ -106,11 +66,31 @@ Stripe.js.
 - The Discord AutoMod card says saved automod settings update the rules on
   their own; Sync runs it at once. "Set up again" keeps the rule kinds the
   server chose before.
+- `MODULE_NAV` is regrouped; Premium is its own group with the Alpha tag on
+  the group title. The escalation page is called Escalation in the sidebar and
+  its title, and Settings is "All settings".
+- Overview stats: Members, Cases and Warnings for 7 days (with the 30-day count
+  underneath), Open tickets, Pending appeals and Automod hits. Bot latency
+  moved to the health card.
+- Open tickets list the opener, age and claim state on one line, with an
+  "unclaimed" tag instead of copy buttons. Copy buttons in case tables show on
+  row hover or focus.
+- Empty states are centred with the icon in a soft circle.
 
 ### Fixed
 - The Premium setup checklist marks "Request alpha access" or "Subscribe" done
   only while Premium is active. A canceled or expired entitlement now says
   Premium has ended and how to turn it back on, matching the status panel.
+- The health title counted a problem twice when the checklist and a module
+  card both reported it (a hidden log channel, or a missing Manage Roles),
+  so "5 problems" could sit above three checklist items.
+- Case tables overflowed on phones: the cells had labels for a stacked layout,
+  but no rule used them. The overview's Recent cases card also scrolled
+  sideways on desktop; each case now wraps onto labelled lines there.
+- Log category rows put the description beside the checkbox and the channel
+  picker on the next line; the description now sits under its checkbox.
+- The Discord AutoMod sync result lists exempt roles and channels that didn't
+  fit Discord's per-rule cap, instead of leaving them out silently.
 
 ## [2.1.2] - 2026-11-29
 

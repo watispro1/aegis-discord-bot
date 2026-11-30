@@ -11,114 +11,39 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
-## [3.17.0] - 2026-11-30
-
-### In short
-
-- A dashboard revamp and quality-of-life update.
-- The invite now asks for Manage Server, so Discord AutoMod rules can be set up right after Aegis joins.
-- Servers that added Aegis earlier can give its role Manage Server, or open the invite again to approve it.
-- When Aegis lacks a permission, it now says exactly what to grant: on its role, or in one channel's settings.
-- Ban, kick, timeout and warning replies share one colour per action and an Aegis footer with the case ID.
-- The welcome message on join lists three setup steps and warns about any missing permissions.
-- New releases are posted automatically in the support server's changelog channel.
-
-Released alongside dashboard 2.3.0; the details are in `DASHBOARD_CHANGELOG.md`.
-The invite permissions integer changes from `1460691659798` to
-`1460691659830`: it adds Manage Server (`1 << 5`) and nothing else. Discord
-does not change the permissions of servers that already have Aegis; their
-dashboard and `/diagnostics` now list Manage Server as missing, with a link
-that reopens the invite for that server. `/developer` gains an
-`announce-release` subcommand, so re-deploy commands (`npm run deploy`). Two
-optional environment variables, `RELEASE_ANNOUNCE_CHANNEL_ID` and
-`RELEASE_ANNOUNCE_ROLE_ID`, and one collection, `releaseannouncements`
-(bot-wide, no member data). No new secrets.
-
-### Added
-- `src/permissions/missingPermissions.ts`: `permissionGaps()` sorts what Aegis
-  lacks into role gaps and channel gaps (a channel override that removes a
-  permission the role has), and `missingPermissionSteps()` turns them into
-  steps that name Aegis's role, the channel and, for role gaps, the invite.
-  Server-wide permissions (bans, kicks, timeouts, roles) are checked against
-  the role alone, so an unrelated channel override never blocks them.
-- `guildInviteLink(guildId)` in `src/config/links.ts`: the invite with the
-  server preselected, used by the command pre-check, `/diagnostics` ("Approve
-  missing permissions") and the dashboard.
-- `actionColor()`, `caseFooter()`, `confirmFooter()` and `noticeFooter()` in
-  `src/utils/embedStyle.ts`, plus `COLORS.caution`, `COLORS.revoked` and
-  `COLORS.info`.
-- Join welcome: `JOIN_SETUP_STEPS` (`/diagnostics`, `/logging channel`,
-  `/preset apply` and `/automod discord setup`) as embed fields, a timestamp,
-  and a "Missing permissions" field from `missingInvitePermissions()`.
-- Release announcements (`src/services/releaseAnnounce/`): on startup Aegis
-  posts one embed for the running version to the release-notes channel when
-  it is newer than the last version recorded for that channel. The embed has
-  the release date, the "In short" lines (trimmed to fit Discord's limits with
-  a link to the rest), the dashboard version when it changed, and a link to
-  `/changelog`. Mentions are off; `RELEASE_ANNOUNCE_ROLE_ID` adds one role
-  ping. Announcement channels are published to followers. The channel is
-  `RELEASE_ANNOUNCE_CHANNEL_ID`, or `#changelog` in the support server when
-  unset; `off` turns it off. A database lease keeps two processes from
-  posting, and with no record yet a post already titled for this version in
-  the last 20 Aegis messages counts as announced, so restarts never repost.
-  Missing permissions or no channel log one line and skip.
-- `/developer announce-release [version]` reposts a release's notes (the
-  running version by default). Bot owners only.
-
-### Changed
-- Invite: `/automod` and `/incident` declare Manage Server as a feature
-  permission, so the computed invite is `1460691659830`.
-  `OPTIONAL_BOT_PERMISSIONS` is now empty, `BOT_PERMISSION_WHY` explains Manage
-  Server, and the README, DEPLOYMENT.md, server.md, the docs permissions table
-  and the `/automod discord` help text no longer call it optional.
-- `/ban`, `/kick`, `/softban`, `/timeout`, `/unban`, `/removetimeout`, `/warn`
-  and `/temprole` use the shared colours and footers ("Aegis · Case …",
-  "Aegis · This confirmation expires in 30 seconds"). `/case` colours come from
-  the same `actionColor()`.
-- `/diagnostics` has a footer and timestamp, and its re-invite button and line
-  preselect the server.
-
-### Fixed
-- The command pre-check read Aegis's server-wide permissions first, so a
-  channel override that removed Send Messages, Embed Links or another channel
-  permission passed the check and the command failed afterwards. Channel
-  permissions sent with the interaction are now checked for those.
-- `/case` showed softbans in the ban colour while `/softban` used the kick
-  colour; both now use the kick colour.
-- Discord AutoMod sync dropped every exempt role past Discord's 20 per rule
-  without saying so, so members in roles the server exempted could still be
-  blocked. Configured exemptions now come before the staff roles Aegis adds,
-  and anything still over the cap (roles or channels) is listed in the sync
-  notes, once per problem with the rules it affects.
-- Lint tooling: ESLint 10 and `@eslint/js` 10, `typescript-eslint` 8.74
-  (Dependabot PR #86 without its TypeScript 7 bump, which typescript-eslint
-  can't load). Dependabot now skips TypeScript majors in `tools/lint`.
-
 ## [3.16.0] - 2026-11-30
 
 ### In short
 
-- A moderation and quality-of-life update.
+- A moderation, dashboard and quality-of-life update.
 - Aegis can create Discord's own AutoMod rules with `/automod discord setup`. They keep blocking spam, slurs and invite links while Aegis is offline.
-- Those rules follow your automod settings and update on their own a few seconds after you change them.
-- `/automod discord status`, `sync` and `remove` show, update and delete only the rules Aegis made. `/preset apply` offers them as an opt-in button.
-- Aegis Premium is in Alpha: the dashboard has a Premium page with a setup checklist, and `/premium` works before purchases open.
-- Ask for alpha access in the support server; nothing is charged. Bot owners grant it with `/developer premium-grant`.
-- Smaller fixes: slow database writes no longer time out `/developer premium-grant`, and a lapsed Premium no longer shows as set up.
+- Aegis Premium is in Alpha: `/premium` and a dashboard Premium page work before purchases open. Ask in the support server; nothing is charged.
+- The dashboard revamp groups the sidebar by job, adds server health tiles, trims the stat cards and makes case tables readable on phones.
+- The invite now asks for Manage Server. Servers that added Aegis earlier can give its role Manage Server, or open the invite again to approve it.
+- When Aegis lacks a permission, it now says exactly what to grant: on its role, or in one channel's settings.
+- New releases are posted automatically in the support server's changelog channel.
+- Fixes: AutoMod exempt roles over Discord's cap are reported, slow Premium grants no longer time out, and a lapsed Premium no longer shows as set up.
 
 Released alongside dashboard 2.2.0; the details are in `DASHBOARD_CHANGELOG.md`.
-Live was 3.15.1, and this is the next release after it: the Premium alpha and
-Discord AutoMod work ship together as 3.16.0. The `/premium` description, the
-new `/automod discord` group and the new `/developer` subcommands change slash
-command definitions, so re-deploy commands (`/sync` or `npm run deploy`) after
-updating. The invite permissions integer stays `1460691659798`: Manage Server
-is optional and only needed for Discord AutoMod rules (and Incident Mode's
-invite pause), and `/automod discord` explains how to grant it. No new
-environment variables and no new secrets. One new Mongo collection,
-`discordautomodstates`, holds rule IDs per server and is covered by the data
-purge. Premium purchases still happen only in Discord, and only once
-`DISCORD_PREMIUM_SKU_ID` and `DISCORD_APPLICATION_ID` are set; web (Stripe)
-checkout stays off in code.
+Live was 3.15.1, and this is the next release after it: Discord AutoMod, the
+Premium alpha and the dashboard revamp ship together as 3.16.0. The `/premium`
+description, the new `/automod discord` group and the new `/developer`
+subcommands (including `announce-release`) change slash command definitions,
+so re-deploy commands (`/sync` or `npm run deploy`) after updating.
+
+The invite permissions integer changes from `1460691659798` to
+`1460691659830`: it adds Manage Server (`1 << 5`), which Discord AutoMod rules
+and Incident Mode's invite pause need, and nothing else. Discord does not
+change the permissions of servers that already have Aegis; their dashboard and
+`/diagnostics` list Manage Server as missing, with a link that reopens the
+invite for that server.
+
+Two optional environment variables, `RELEASE_ANNOUNCE_CHANNEL_ID` and
+`RELEASE_ANNOUNCE_ROLE_ID`, and no new secrets. Two new Mongo collections:
+`discordautomodstates` holds rule IDs per server and is covered by the data
+purge, and `releaseannouncements` is bot-wide with no member data. Premium
+purchases still happen only in Discord, and only once `DISCORD_PREMIUM_SKU_ID`
+and `DISCORD_APPLICATION_ID` are set; web (Stripe) checkout stays off in code.
 
 ### Added
 - `src/services/discordAutomod/`: `plan.ts` maps Aegis's automod settings to
@@ -171,12 +96,39 @@ checkout stays off in code.
 - Tests: `discordAutomodFixes` covers the automatic sync, leaving a server,
   failed list and delete calls, set up keeping earlier choices and the
   one-minute timeout floor; `premiumAlpha` covers a lapsed entitlement.
+- `src/permissions/missingPermissions.ts`: `permissionGaps()` sorts what Aegis
+  lacks into role gaps and channel gaps (a channel override that removes a
+  permission the role has), and `missingPermissionSteps()` turns them into
+  steps that name Aegis's role, the channel and, for role gaps, the invite.
+  Server-wide permissions (bans, kicks, timeouts, roles) are checked against
+  the role alone, so an unrelated channel override never blocks them.
+- `guildInviteLink(guildId)` in `src/config/links.ts`: the invite with the
+  server preselected, used by the command pre-check, `/diagnostics` ("Approve
+  missing permissions") and the dashboard.
+- `actionColor()`, `caseFooter()`, `confirmFooter()` and `noticeFooter()` in
+  `src/utils/embedStyle.ts`, plus `COLORS.caution`, `COLORS.revoked` and
+  `COLORS.info`.
+- Join welcome: `JOIN_SETUP_STEPS` (`/diagnostics`, `/logging channel`,
+  `/preset apply` and `/automod discord setup`) as embed fields, a timestamp,
+  and a "Missing permissions" field from `missingInvitePermissions()`.
+- Release announcements (`src/services/releaseAnnounce/`): on startup Aegis
+  posts one embed for the running version to the release-notes channel when
+  it is newer than the last version recorded for that channel. The embed has
+  the release date, the "In short" lines (trimmed to fit Discord's limits with
+  a link to the rest), the dashboard version when it changed, and a link to
+  `/changelog`. Mentions are off; `RELEASE_ANNOUNCE_ROLE_ID` adds one role
+  ping. Announcement channels are published to followers. The channel is
+  `RELEASE_ANNOUNCE_CHANNEL_ID`, or `#changelog` in the support server when
+  unset; `off` turns it off. A database lease keeps two processes from
+  posting, and with no record yet a post already titled for this version in
+  the last 20 Aegis messages counts as announced, so restarts never repost.
+  Missing permissions or no channel log one line and skip.
+- `/developer announce-release [version]` reposts a release's notes (the
+  running version by default). Bot owners only.
 
 ### Changed
 - `/preset apply` shows an "Also add Discord AutoMod rules" button after the
   preset is saved. Nothing is created unless it is pressed.
-- The optional Manage Server note in the permissions guide and docs now
-  mentions Discord AutoMod rules.
 - `/premium` works without the Discord SKU: it shows the server's status, what
   Premium adds, "Purchases open soon" with a "Request alpha access" link to the
   support server, and a link to the dashboard setup page. Its title and
@@ -186,6 +138,17 @@ checkout stays off in code.
   SKU nor Stripe is configured, while `PREMIUM_STAGE` is `"alpha"`.
 - `/automod discord sync` and the dashboard card say the rules now update on
   their own; Sync still runs it at once.
+- Invite: `/automod` and `/incident` declare Manage Server as a feature
+  permission, so the computed invite is `1460691659830`.
+  `OPTIONAL_BOT_PERMISSIONS` is now empty, `BOT_PERMISSION_WHY` explains Manage
+  Server, and the README, DEPLOYMENT.md, server.md, the docs permissions table
+  and the `/automod discord` help text no longer call it optional.
+- `/ban`, `/kick`, `/softban`, `/timeout`, `/unban`, `/removetimeout`, `/warn`
+  and `/temprole` use the shared colours and footers ("Aegis · Case …",
+  "Aegis · This confirmation expires in 30 seconds"). `/case` colours come from
+  the same `actionColor()`.
+- `/diagnostics` has a footer and timestamp, and its re-invite button and line
+  preselect the server.
 
 ### Fixed
 - When Aegis leaves a server, native AutoMod is turned off for it and the
@@ -205,6 +168,20 @@ checkout stays off in code.
   Discord drops the button press.
 - `/developer premium-grant` and `premium-revoke` defer their reply, so a slow
   database write no longer ends in "The application did not respond".
+- The command pre-check read Aegis's server-wide permissions first, so a
+  channel override that removed Send Messages, Embed Links or another channel
+  permission passed the check and the command failed afterwards. Channel
+  permissions sent with the interaction are now checked for those.
+- `/case` showed softbans in the ban colour while `/softban` used the kick
+  colour; both now use the kick colour.
+- Discord AutoMod sync dropped every exempt role past Discord's 20 per rule
+  without saying so, so members in roles the server exempted could still be
+  blocked. Configured exemptions now come before the staff roles Aegis adds,
+  and anything still over the cap (roles or channels) is listed in the sync
+  notes, once per problem with the rules it affects.
+- Lint tooling: ESLint 10 and `@eslint/js` 10, `typescript-eslint` 8.74
+  (Dependabot PR #86 without its TypeScript 7 bump, which typescript-eslint
+  can't load). Dependabot now skips TypeScript majors in `tools/lint`.
 
 ## [3.15.2] - 2026-11-29
 

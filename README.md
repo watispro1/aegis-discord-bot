@@ -20,7 +20,7 @@ review cases and change settings in a web dashboard.
 | Roadmap | https://aegis-d7af.fadehost.app/roadmap |
 | Support server | https://discord.gg/kyRXD5S89N |
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
-| Current version | bot 3.17.0, dashboard 2.3.0 |
+| Current version | bot 3.16.0, dashboard 2.2.0 |
 
 > **Self-hosting and the source.** The source code is public so it can be read
 > and reviewed. It is not open source: copying, modifying, redistributing or
@@ -178,7 +178,7 @@ and View Audit Log are never requested.
 A lock needs **Manage Roles** (shown as *Manage Permissions* in a channel's
 settings), plus View Channel and Send Messages in that channel, not Manage
 Channels. Members running `/lock` need Manage Channels. `/diagnostics` lists
-anything Aegis is missing. Servers that added Aegis before 3.17.0 can give
+anything Aegis is missing. Servers that added Aegis before the invite included Manage Server can give
 its role Manage Server, or open the invite again to grant it. The full table is on the
 [docs page](https://aegis-d7af.fadehost.app/docs#permissions-bot).
 

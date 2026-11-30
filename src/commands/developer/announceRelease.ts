@@ -10,7 +10,7 @@ import { announceManually, type AnnounceResult } from "../../services/releaseAnn
 
 export const announceReleaseSubcommand = (sub: SlashCommandSubcommandBuilder) =>
   sub.setName("announce-release").setDescription("Post a release's notes to the release-notes channel again")
-    .addStringOption(o => o.setName("version").setDescription("Version such as 3.17.0 (default: the running version)").setMaxLength(20));
+    .addStringOption(o => o.setName("version").setDescription("Version such as 3.16.0 (default: the running version)").setMaxLength(20));
 
 /** The owner's reply for a result. Pure. */
 export function announceReply(result: AnnounceResult): string {

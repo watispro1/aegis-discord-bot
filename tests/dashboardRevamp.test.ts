@@ -19,7 +19,7 @@ import type { SiteConfig } from "../src/web/pages";
 import type { OverviewData } from "../src/web/dashboard/data";
 
 const GUILD = "800000000000000001";
-const site: SiteConfig = { inviteUrl: "https://discord.com/oauth2/authorize?client_id=1", supportUrl: "", version: "3.17.0", contactEmail: "c@example.com", assetVersion: "t" };
+const site: SiteConfig = { inviteUrl: "https://discord.com/oauth2/authorize?client_id=1", supportUrl: "", version: "3.16.0", contactEmail: "c@example.com", assetVersion: "t" };
 const ctx: GuildContext = {
   guild: { id: GUILD, name: "Test Server", memberCount: 42, iconUrl: null },
   viewer: { userId: "900000000000000001", username: "mod", globalName: null, csrf: "csrf" },

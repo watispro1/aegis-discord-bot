@@ -64,7 +64,7 @@ const names = (list: readonly PermissionResolvable[] | undefined) =>
 
 /** The invite before the audit, for the record (and so the change is deliberate). */
 const OLD_INVITE = 1099645938774n;
-/** Before 3.17.0, without Manage Server. */
+/** The invite before Manage Server joined it. */
 const PRE_AUTOMOD_INVITE = 1460691659798n;
 const NEW_INVITE = 1460691659830n;
 
@@ -99,7 +99,7 @@ test("invite bitfield is the union of declarations plus the channel basics, with
   assert.equal(bits, union);
   assert.equal(bits, NEW_INVITE, `invite integer changed: ${bits} (update docs, README and CHANGELOG)`);
   assert.notEqual(bits, OLD_INVITE);
-  assert.equal(bits, PRE_AUTOMOD_INVITE | PermissionFlagsBits.ManageGuild, "3.17.0 adds exactly Manage Server");
+  assert.equal(bits, PRE_AUTOMOD_INVITE | PermissionFlagsBits.ManageGuild, "Manage Server is the only addition");
   assert.ok(bits & PermissionFlagsBits.ManageGuild, "Manage Server is requested (Discord AutoMod rules)");
   assert.equal(bits & PermissionFlagsBits.Administrator, 0n);
   assert.equal(bits & PermissionFlagsBits.AddReactions, 0n, "nothing reacts in a server");

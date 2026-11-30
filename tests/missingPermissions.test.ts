@@ -1,5 +1,5 @@
 /**
- * The "missing permissions" helper (3.17.0): what Aegis lacks, whether the
+ * The "missing permissions" helper (3.16.0): what Aegis lacks, whether the
  * role or a channel override is the cause, and the exact steps an admin
  * follows. Also the shared moderation embed colours and footers.
  */
