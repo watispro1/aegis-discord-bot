@@ -1,11 +1,11 @@
 /**
- * Dashboard 2.3: the overview's health tiles, the tighter stat strip, case
+ * Dashboard revamp: the overview's health tiles, the tighter stat strip, case
  * tables that stack on phones, tidier ticket rows, the Premium nav group,
  * the loading skeleton shown while the next page loads, and focus rings that
  * stay visible on every theme. Tokens only, scoped to .app-body; Glass picks
  * the surfaces up from its own rules.
  */
-export const cssDashboardRevamp = String.raw`/* Dashboard 2.3 */
+export const cssDashboardRevamp = String.raw`/* Dashboard revamp */
 
 /* Health tiles: a row under the health card's summary. */
 .ov-health .ov-tiles { grid-column: 1 / -1; }

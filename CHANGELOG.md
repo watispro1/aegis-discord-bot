@@ -15,18 +15,17 @@ separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 
 ### In short
 
-- A moderation, dashboard and quality-of-life update.
+- A moderation, dashboard, Premium and quality-of-life update.
 - Aegis can create Discord's own AutoMod rules with `/automod discord setup`. They keep blocking spam, slurs and invite links while Aegis is offline.
-- Aegis Premium is in Alpha: `/premium` and a dashboard Premium page work before purchases open. Ask in the support server; nothing is charged.
+- Aegis Premium (Alpha, free by request in the support server) now also raises automod lists, case history and exports, and how long ModMail transcripts stay.
 - The dashboard revamp groups the sidebar by job, adds server health tiles, trims the stat cards and makes case tables readable on phones.
 - The invite now asks for Manage Server. Servers that added Aegis earlier can give its role Manage Server, or open the invite again to approve it.
-- When Aegis lacks a permission, it now says exactly what to grant: on its role, or in one channel's settings.
-- New releases are posted automatically in the support server's changelog channel.
-- Fixes: AutoMod exempt roles over Discord's cap are reported, slow Premium grants no longer time out, and a lapsed Premium no longer shows as set up.
+- When Aegis lacks a permission, it now says exactly what to grant. New releases are posted automatically in the support server's changelog channel.
+- Fixes: AutoMod exempt roles past Discord's cap are reported, Premium grants no longer time out, and long word lists no longer lock the dashboard form.
 
 Released alongside dashboard 2.2.0; the details are in `DASHBOARD_CHANGELOG.md`.
-Live was 3.15.1, and this is the next release after it: Discord AutoMod, the
-Premium alpha and the dashboard revamp ship together as 3.16.0. The `/premium`
+Live was 3.15.2, and this is the next release after it: Discord AutoMod, the
+Premium alpha, its new perks and the dashboard revamp ship together as 3.16.0. The `/premium`
 description, the new `/automod discord` group and the new `/developer`
 subcommands (including `announce-release`) change slash command definitions,
 so re-deploy commands (`/sync` or `npm run deploy`) after updating.
@@ -44,6 +43,8 @@ Two optional environment variables, `RELEASE_ANNOUNCE_CHANNEL_ID` and
 purge, and `releaseannouncements` is bot-wide with no member data. Premium
 purchases still happen only in Discord, and only once `DISCORD_PREMIUM_SKU_ID`
 and `DISCORD_APPLICATION_ID` are set; web (Stripe) checkout stays off in code.
+The Premium perks need no new collections or settings: every one is a limit in
+`PREMIUM_LIMITS`, and free servers keep the limits they had.
 
 ### Added
 - `src/services/discordAutomod/`: `plan.ts` maps Aegis's automod settings to
@@ -126,6 +127,20 @@ and `DISCORD_APPLICATION_ID` are set; web (Stripe) checkout stays off in code.
 - `/developer announce-release [version]` reposts a release's notes (the
   running version by default). Bot owners only.
 
+- Premium perks, each a limit in `PREMIUM_LIMITS` checked through
+  `premiumLimit()` (the one `isPremium` check): automod blocked words 500 to
+  1,000; automod allowed domains or invites per list 50 to 100; cases per member
+  in `/case user` 100 to 250; cases per export 5,000 to 10,000 (`/case export`
+  and the dashboard CSV); days a closed ModMail transcript is kept 90 to 180.
+  The transcript length is fixed when it closes, so a server whose Premium ends
+  keeps the date it was given. `/premium` and the public Premium and pricing
+  pages list them from the same table.
+- `premiumUpsell()` in `src/services/premiumLimits.ts`: one wording for "this
+  is the cap; Aegis Premium raises it to N; see /premium", used by every capped
+  command and dashboard form while Premium can be had (alpha or on sale).
+- `premiumLimitQuick()` for replies that can't wait on the database; slow means
+  the free cap for that reply.
+
 ### Changed
 - `/preset apply` shows an "Also add Discord AutoMod rules" button after the
   preset is saved. Nothing is created unless it is pressed.
@@ -149,6 +164,18 @@ and `DISCORD_APPLICATION_ID` are set; web (Stripe) checkout stays off in code.
   the same `actionColor()`.
 - `/diagnostics` has a footer and timestamp, and its re-invite button and line
   preselect the server.
+
+- A server whose Premium ends keeps lists saved above the free cap. It can
+  still edit its other automod settings on the dashboard, and remove entries,
+  but can't add more until it is under the cap.
+- `/case export` replies point to the dashboard Cases page, which can filter by
+  date and type, when the server has more cases than one export holds or the
+  file would pass Discord's 10 MiB attachment limit.
+- `/premium` no longer lists "Priority webhook & notification delivery": Aegis
+  runs as one instance, so there is no priority lane to sell.
+- The privacy page gives the 180-day ModMail transcript period for Premium
+  servers; its "Last updated" date is 2026-11-30. The docs and features page
+  say the same.
 
 ### Fixed
 - When Aegis leaves a server, native AutoMod is turned off for it and the
@@ -182,6 +209,22 @@ and `DISCORD_APPLICATION_ID` are set; web (Stripe) checkout stays off in code.
 - Lint tooling: ESLint 10 and `@eslint/js` 10, `typescript-eslint` 8.74
   (Dependabot PR #86 without its TypeScript 7 bump, which typescript-eslint
   can't load). Dependabot now skips TypeScript majors in `tools/lint`.
+
+- The command loader warned "Skipping invalid command module" on every boot
+  for `developer/announceRelease.ts`, `developer/automodStats.ts` and
+  `developer/premiumGrant.ts`. They are `/developer` subcommand helpers, not
+  commands, so `/developer` worked, but the warning hid real load failures.
+  They now live in `src/commands/developer/parts/`, and a test checks that no
+  command folder file is skipped.
+- `/automod words add` had no limit while the dashboard allowed 500 words, so a
+  list grown by command made the whole dashboard Automod form refuse to save.
+  The command now has the same cap, and the form accepts a saved list that is
+  already longer as long as it doesn't grow.
+- The autoresponder cap message only mentioned Premium once the Discord SKU
+  was set, so during the alpha it never did. ModMail snippet, shop and
+  autoresponder caps now all name `/premium` the same way.
+- `/case export` told a server with too many cases to "narrow the export",
+  but the command has no filter.
 
 ## [3.15.2] - 2026-11-29
 

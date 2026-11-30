@@ -1,5 +1,5 @@
 /**
- * Dashboard 2.3: the grouped sidebar, page descriptions, the overview's
+ * Dashboard 2.2.0: the grouped sidebar, page descriptions, the overview's
  * health tiles (permissions, setup progress, Discord AutoMod, modules), the
  * health count that no longer counts one problem twice, and the loading
  * skeleton script.
