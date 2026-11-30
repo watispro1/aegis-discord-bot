@@ -9,6 +9,29 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [2.3.0] - 2026-11-29
+
+### In short
+
+- The Automod page has a Discord AutoMod card with Set up, Sync and Remove buttons.
+- It explains that these rules run inside Discord and keep working while Aegis is offline.
+- When Aegis lacks Manage Server, the card says how to grant it instead of showing buttons.
+- Remove asks you to tick a box first and only deletes rules Aegis made.
+- The Get started card offers Discord AutoMod as an optional extra.
+
+Dashboard 2.3.0. Released alongside bot version 3.17.0. No new OAuth scopes
+or environment variables, and the strict Content Security Policy is unchanged:
+the card is plain forms with no inline scripts or styles.
+
+### Added
+- `views/discordAutomodCard.ts` and `routes/discordAutomod.ts`:
+  `POST /dashboard/:guildId/settings/automod/discord/(setup|sync|remove)`,
+  behind the usual rate limit, session, CSRF and live Manage Server checks.
+  Remove is refused without its confirm box. Each press is written to the
+  Activity log as `settings.automod.discord.*`.
+- `DashboardDeps.discordAutomod`, so tests can pass a fake; production uses
+  `liveDiscordAutomod(client)`.
+
 ## [2.2.0] - 2026-11-29
 
 ### In short

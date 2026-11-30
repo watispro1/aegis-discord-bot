@@ -11,6 +11,61 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [3.17.0] - 2026-11-29
+
+### In short
+
+- Aegis can now create Discord's own AutoMod rules for your server with `/automod discord setup`.
+- These rules run inside Discord, so spam, slurs and invite links are still blocked when Aegis is offline.
+- They follow your automod settings: blocked words, allowed invites, mention limit, timeouts and exempt roles.
+- `/automod discord status`, `sync` and `remove` show, update and delete only the rules Aegis made.
+- Aegis needs Manage Server for this. The default invite doesn't ask for it, so the command explains how to grant it.
+- `/preset apply` offers to add the rules too, as an opt-in button.
+
+Released alongside dashboard 2.3.0. The new `/automod discord` group and
+`/developer automod-stats` change slash command definitions, so re-deploy
+commands (`/sync` or `npm run deploy`) after updating. The invite permissions
+integer stays `1460691659798`: Manage Server is optional and only needed for
+Discord AutoMod rules (and Incident Mode's invite pause). No new environment
+variables. One new Mongo collection, `discordautomodstates`, holds rule IDs per
+server and is covered by the data purge.
+
+### Added
+- `src/services/discordAutomod/`: `plan.ts` maps Aegis's automod settings to
+  Discord AutoMod rule bodies within Discord's limits (6 keyword rules, one each
+  of spam, keyword preset, mention spam and member profile; 1000 keywords of 60
+  characters; 100 allow-list entries; 20 exempt roles; 50 exempt channels;
+  28-day timeouts). `sync.ts` creates, edits and deletes only rules whose
+  creator is Aegis, matching them by stored ID and then by name so repeat runs
+  change nothing. `discordApi.ts` wraps the REST calls with audit-log reasons
+  and turns 403, 429 and 400 answers into plain messages. `service.ts` runs one
+  change per server at a time with a 15-second cooldown and posts a summary to
+  the mod-action log channel.
+- Recommended set from `/automod discord setup`: Discord's profanity, sexual
+  content and slur lists; spam detection; mention spam with raid protection; an
+  invite-link regex that allows the server's vanity and permanent invites and
+  Aegis's allowed codes; and the blocked words when there are any. Each rule
+  blocks the message (with an optional custom message) and alerts the log
+  channel; words, invites and mentions also time out when that Aegis rule's
+  action is timeout and Aegis has Moderate Members. An opt-in member-name rule
+  blocks blocked words and staff impersonation in names.
+- Staff exemptions: Aegis's global and per-rule exempt roles and channels, the
+  ModMail staff role, and roles with moderation permissions. Roles with
+  Administrator or Manage Server are left out because Discord already exempts them.
+- `/developer automod-stats` (owner-only): enabled AutoMod rules Aegis created
+  in each server and the total toward the 100 Discord's AutoMod badge needs.
+- `DiscordAutomodState` model, listed in the guild data registry and the
+  privacy table.
+- Tests: `discordAutomodPlan`, `discordAutomodSync` and
+  `discordAutomodCommands` cover the mapping, limits, idempotency, permission
+  and rate-limit errors, owner-only stats and the dashboard routes.
+
+### Changed
+- `/preset apply` shows an "Also add Discord AutoMod rules" button after the
+  preset is saved. Nothing is created unless it is pressed.
+- The optional Manage Server note in the permissions guide and docs now
+  mentions Discord AutoMod rules.
+
 ## [3.16.0] - 2026-11-29
 
 ### In short
