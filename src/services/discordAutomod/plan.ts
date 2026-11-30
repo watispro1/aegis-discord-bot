@@ -163,7 +163,7 @@ function messageActions(config: AutomodConfig, kind: NativeKind, facts: GuildFac
   const source = SOURCE_RULE[kind];
   const canTimeout = kind === "words" || kind === "invites" || kind === "mentions";
   if (canTimeout && source && config[source].action === "timeout" && facts.botCanTimeout) {
-    const seconds = Math.min(config.timeoutMinutes * 60, LIMITS.timeoutSeconds);
+    const seconds = Math.max(60, Math.min(config.timeoutMinutes * 60, LIMITS.timeoutSeconds));
     actions.push({ type: ACTION.timeout, metadata: { duration_seconds: seconds } });
   }
   return actions;

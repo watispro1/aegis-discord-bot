@@ -37,15 +37,17 @@ export async function handlePremiumGrant(interaction: ChatInputCommandInteractio
   if (sub !== "premium-grant" && sub !== "premium-revoke") return false;
   const guildId = interaction.options.getString("server", true).trim();
   const kind = sub === "premium-grant" ? "grant" : "revoke";
+  // Defer first: a slow database write would otherwise outlast Discord's 3-second reply window.
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   try {
     const result = kind === "grant"
       ? await grantAlphaPremium(guildId, interaction.user.id, alphaGrantDays(interaction.options.getInteger("days")))
       : await revokeAlphaPremium(guildId);
     if (result.ok) logger.info(`Premium alpha ${kind} for guild ${guildId} by ${interaction.user.id}`);
-    await interaction.reply({ content: premiumGrantReply(kind, guildId, result), flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+    await interaction.editReply({ content: premiumGrantReply(kind, guildId, result), allowedMentions: { parse: [] } });
   } catch (err) {
     logger.warn(`Premium alpha ${kind} failed for guild ${guildId}: ${err instanceof Error ? err.message : String(err)}`);
-    await interaction.reply({ content: "Couldn't save that right now. Check the database connection and try again.", flags: MessageFlags.Ephemeral });
+    await interaction.editReply({ content: "Couldn't save that right now. Check the database connection and try again." }).catch(() => null);
   }
   return true;
 }

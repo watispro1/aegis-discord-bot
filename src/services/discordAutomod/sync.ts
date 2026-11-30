@@ -98,7 +98,9 @@ export async function applyPlan(api: RulesApi, plan: NativePlan, botId: string, 
   try {
     existing = await api.list();
   } catch (err) {
+    // Nothing was read, so nothing changed: keep every stored ID.
     result.failure = classify(err);
+    result.ruleIds = { ...stored };
     return result;
   }
 
@@ -112,14 +114,20 @@ export async function applyPlan(api: RulesApi, plan: NativePlan, botId: string, 
   }
 
   // Deletes first, so their slots are free for the creates below.
-  for (const r of mine.filter(r => ![...claimed.values()].includes(r))) {
+  const leftover = mine.filter(r => ![...claimed.values()].includes(r));
+  for (const [i, r] of leftover.entries()) {
     try {
       await api.remove(r.id, reason);
       result.deleted++;
     } catch (err) {
       const f = classify(err);
-      if (stops(f.kind)) { result.failure = f; return withKept(result, claimed); }
+      if (stops(f.kind)) {
+        result.failure = f;
+        keepUndeleted(result, stored, leftover.slice(i));
+        return withKept(result, claimed);
+      }
       result.notes.push(`Couldn't remove "${r.name}": ${f.message}`);
+      keepUndeleted(result, stored, [r]);
     }
   }
 
@@ -131,6 +139,15 @@ export async function applyPlan(api: RulesApi, plan: NativePlan, botId: string, 
     if (failure) { result.failure = failure; return withKept(result, claimed); }
   }
   return result;
+}
+
+/**
+ * Keep the stored slot of each rule that is still in Discord after a failed
+ * delete, so the next sync or remove can find it even if staff renamed it.
+ */
+function keepUndeleted(result: SyncResult, stored: Record<string, string>, rules: readonly ApiRule[]): void {
+  const ids = new Set(rules.map(r => r.id));
+  for (const [slot, id] of Object.entries(stored)) if (ids.has(id) && !result.ruleIds[slot]) result.ruleIds[slot] = id;
 }
 
 /** On an early stop, keep the IDs of rules that were matched but not reached yet. */

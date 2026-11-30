@@ -16,7 +16,7 @@ import { botCanManageGuild, discordRulesApi, guildFacts, MANAGE_SERVER_HELP } fr
 import { mongoNativeStore, type NativeStore } from "./store";
 
 export type NativeOp = "setup" | "sync" | "remove";
-export type NativeSource = "command" | "dashboard" | "preset";
+export type NativeSource = "command" | "dashboard" | "preset" | "auto";
 
 export interface NativeRequest {
   op: NativeOp;
@@ -85,7 +85,7 @@ export async function runNative(deps: NativeDeps, req: NativeRequest): Promise<N
     } else {
       if (req.op === "setup") {
         state.settings.active = true;
-        state.settings.kinds = { ...RECOMMENDED_KINDS, ...(req.kinds ?? {}) };
+        state.settings.kinds = { ...(state.settings.kinds ?? RECOMMENDED_KINDS), ...(req.kinds ?? {}) };
         if (!state.settings.presets.length) state.settings.presets = [...DEFAULT_PRESETS];
         if (req.customMessage !== undefined) state.settings.customMessage = req.customMessage?.trim().slice(0, LIMITS.customMessage) || null;
       }

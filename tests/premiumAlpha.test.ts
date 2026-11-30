@@ -89,6 +89,16 @@ test("setup checklist: request alpha access without the SKU, Subscribe with it, 
   assert.ok(alphaRequestCtaHtml("javascript:alert(1)").includes('href="#"'), "unsafe support URL is dropped");
 });
 
+test("setup checklist: a canceled or expired entitlement does not mark the get step done", () => {
+  const ended = { ...alphaGrantEntitlement(GUILD, OWNER, 30, new Date()), status: "canceled" as const };
+  const steps = premiumSetupSteps({ premium: false, entitlement: ended, discord: null, supportUrl: SUPPORT });
+  assert.deepEqual(steps.map(s => [s.key, s.done]), [["learn", true], ["get", false], ["verify", false]]);
+  assert.match(steps[1].detailHtml, /has ended/);
+  assert.doesNotMatch(steps[1].detailHtml, /was given alpha access/);
+  const sold = premiumSetupSteps({ premium: false, entitlement: ended, discord: offer, supportUrl: SUPPORT });
+  assert.match(sold[1].detailHtml, /turn it back on/);
+});
+
 test("dashboard page in Alpha: Alpha label and checklist, request CTA without the SKU, alpha-grant status, CSP-clean", () => {
   const base = { guild, viewer, premium: false, entitlement: null, discord: null, stripePortal: false, buyerName: null, noticeCode: null, supportUrl: SUPPORT };
   const off = renderPremiumPage(site, base);

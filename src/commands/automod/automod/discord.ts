@@ -107,7 +107,9 @@ export async function awaitNativeOffer(interaction: ChatInputCommandInteraction,
   }).catch(() => null);
   await interaction.editReply({ components: keepRows }).catch(() => null);
   if (!click || !interaction.guild) return;
-  await click.deferReply({ flags: MessageFlags.Ephemeral });
+  // The preset is already saved; a lost button press must not read as a failed preset.
+  const deferred = await click.deferReply({ flags: MessageFlags.Ephemeral }).then(() => true, () => false);
+  if (!deferred) return;
   const outcome = await runNativeForGuild(interaction.client, interaction.guild, { op: "setup", actor: actor(interaction), source });
   await click.editReply({ content: `${outcomeText(outcome, "set up")}${outcome.result ? `\n${OFFLINE_NOTE}` : ""}`, allowedMentions: { parse: [] } }).catch(() => null);
 }
