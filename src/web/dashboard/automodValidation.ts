@@ -152,9 +152,9 @@ export function parseAutomod(
 ): Parsed<AutomodSettings> {
   const errors = new Errors();
   const premium = ctx.premium === true;
-  const wordCap = listCap("automodWords", premium, previous.words?.list.length);
-  const domainCap = listCap("automodAllowlist", premium, previous.links?.allowedDomains.length);
-  const inviteCap = listCap("automodAllowlist", premium, previous.invites?.allowedCodes.length);
+  const wordCap = listCap("automodWords", premium, previous.words?.list?.length);
+  const domainCap = listCap("automodAllowlist", premium, previous.links?.allowedDomains?.length);
+  const inviteCap = listCap("automodAllowlist", premium, previous.invites?.allowedCodes?.length);
   const rawWords = typeof body?.words_list === "string" ? body.words_list : "";
   const words = rawWords.length > AUTOMOD_WORDS_TEXT_MAX
     ? { list: [] as string[], error: `The blocked word list is too long. Keep it to ${num(wordCap)} words of up to ${AUTOMOD_WORD_MAX} characters.` }
