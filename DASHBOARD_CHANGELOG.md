@@ -9,19 +9,22 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
-## [2.3.0] - 2026-11-29
+## [2.2.0] - 2026-11-30
 
 ### In short
 
 - The Automod page has a Discord AutoMod card with Set up, Sync and Remove buttons.
-- It explains that these rules run inside Discord and keep working while Aegis is offline.
-- When Aegis lacks Manage Server, the card says how to grant it instead of showing buttons.
-- Remove asks you to tick a box first and only deletes rules Aegis made.
-- The Get started card offers Discord AutoMod as an optional extra.
+- Those rules run inside Discord, keep working while Aegis is offline, and update on their own when you save automod settings.
+- When Aegis lacks Manage Server, the card says how to grant it instead of showing buttons. Remove asks you to tick a box first.
+- Premium is in the sidebar for every server, with an Alpha tag and a "Set up Premium" checklist.
+- Without purchases open, the Premium page links the support server to request alpha access, instead of a dead button.
+- The Get started card offers Discord AutoMod and Premium setup as optional extras.
 
-Dashboard 2.3.0. Released alongside bot version 3.17.0. No new OAuth scopes
-or environment variables, and the strict Content Security Policy is unchanged:
-the card is plain forms with no inline scripts or styles.
+Dashboard 2.2.0. Released alongside bot version 3.16.0, a moderation and
+quality-of-life update. No new OAuth scopes and no new environment variables.
+The strict Content Security Policy is unchanged: the new card and page are
+plain CSRF-protected forms and links with no inline scripts or styles and no
+Stripe.js.
 
 ### Added
 - `views/discordAutomodCard.ts` and `routes/discordAutomod.ts`:
@@ -31,22 +34,6 @@ the card is plain forms with no inline scripts or styles.
   Activity log as `settings.automod.discord.*`.
 - `DashboardDeps.discordAutomod`, so tests can pass a fake; production uses
   `liveDiscordAutomod(client)`.
-
-## [2.2.0] - 2026-11-29
-
-### In short
-
-- Premium is in the sidebar for every server, with an Alpha tag.
-- The Premium page has a "Set up Premium" checklist: what it adds, how to get it, and a check that it is on.
-- Without purchases open, the page says so and links the support server to request alpha access, instead of a dead button.
-- Servers with alpha access see when it ends; nothing is charged.
-- The Get started card on the overview links to Premium setup as an optional extra.
-
-Dashboard 2.2.0. Released alongside bot version 3.16.0. No new OAuth scopes,
-no new environment variables, and the page keeps the strict Content Security
-Policy: no inline scripts or styles and no Stripe.js.
-
-### Added
 - `src/web/dashboard/views/premiumOnboarding.ts`: the three-step setup card
   (`premiumSetupSteps`, `premiumSetupCard`) and the "Request alpha access"
   call to action, built on the overview's checklist styles. Each step's done
@@ -63,6 +50,14 @@ Policy: no inline scripts or styles and no Stripe.js.
 - Without the Discord SKU the Premium page shows "Purchases open soon" and the
   support server link instead of "Coming soon on Discord".
 - Alpha grants show "Alpha access is on until ..." with no billing buttons.
+- The Discord AutoMod card says saved automod settings update the rules on
+  their own; Sync runs it at once. "Set up again" keeps the rule kinds the
+  server chose before.
+
+### Fixed
+- The Premium setup checklist marks "Request alpha access" or "Subscribe" done
+  only while Premium is active. A canceled or expired entitlement now says
+  Premium has ended and how to turn it back on, matching the status panel.
 
 ## [2.1.2] - 2026-11-29
 
