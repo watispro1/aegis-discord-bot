@@ -13,6 +13,13 @@ import { enabledAutomodRules } from "../../../services/automod";
 import { type GuildContext, csrfField, relTime } from "./layout";
 import { pill } from "./moduleKit";
 import { auditLabel } from "./activity";
+import { PREMIUM_ALPHA_LABEL, isPremiumAlpha, premiumDashboardEnabled } from "../../../config/premiumAlpha";
+
+/** An optional line under the checklist pointing to Premium's setup while it is in Alpha. Not a counted step. */
+export function premiumSetupHint(ctx: GuildContext): string {
+  if (ctx.premium || !isPremiumAlpha() || !premiumDashboardEnabled()) return "";
+  return `<p class="faint" data-premium-hint>Optional: <a class="text-link" href="/dashboard/${esc(ctx.guild.id)}/premium">set up Aegis Premium</a> <span class="theme-beta">${PREMIUM_ALPHA_LABEL}</span> for higher limits.</p>`;
+}
 
 export interface OnboardingStep {
   key: "logging" | "automod" | "staff" | "trust" | "invite";
@@ -86,6 +93,7 @@ export function gettingStartedCard(ctx: GuildContext, steps: readonly Onboarding
     <h2 id="get-started-h">Get started</h2>
     <p class="muted">${done} of ${steps.length} done. A few steps to get Aegis ready for this server.</p>
     <ul class="checklist">${items}</ul>
+    ${premiumSetupHint(ctx)}
     ${dismiss}
   </section>`;
 }

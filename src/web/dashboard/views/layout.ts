@@ -6,7 +6,7 @@ import type { GuildSummary, ViewerRoleLimit } from "../botView";
 import { DASHBOARD_VERSION } from "../../../version";
 import { NOTICES } from "./notices";
 import { isDiscordCdnUrl } from "../cdn";
-import { premiumPageAvailable } from "../../../config/stripe";
+import { PREMIUM_ALPHA_LABEL, isPremiumAlpha, premiumDashboardEnabled } from "../../../config/premiumAlpha";
 import { PREMIUM_BADGE } from "../../../config/premium";
 
 export interface Viewer {
@@ -130,20 +130,21 @@ export function memberLabel(n: number): string {
   return `${v.toLocaleString("en-US")} member${v === 1 ? "" : "s"}`;
 }
 
-/** Shown at the end of General when Premium is sold on Discord, or Stripe is configured for earlier website subscribers. */
+/** Shown at the end of General while Premium is in Alpha, when it is sold on Discord, or when Stripe is configured for earlier website subscribers. */
 export const PREMIUM_NAV_ITEM: NavItem = { key: "premium", label: "Premium", href: "/premium", icon: "✦" };
 
 function sidebar(ctx: GuildContext, active: GuildSection): string {
   const g = ctx.guild;
   const base = `/dashboard/${esc(g.id)}`;
-  const offered = premiumPageAvailable();
+  const offered = premiumDashboardEnabled();
+  const alphaTag = isPremiumAlpha() ? ` <span class="theme-beta" data-premium-alpha>${PREMIUM_ALPHA_LABEL}</span>` : "";
   const groups = MODULE_NAV.map(group => {
     const grp = offered && group.group === "General" ? { ...group, items: [...group.items, PREMIUM_NAV_ITEM] } : group;
     const hasActive = grp.items.some(i => i.key === active);
     return `<li class="nav-group"><details class="nav-group-details" open data-nav-group="${esc(grp.group)}"${hasActive ? ' data-active-group=""' : ""}>
       <summary class="nav-group-title"><span>${esc(grp.group)}</span><span class="nav-caret" aria-hidden="true">▾</span></summary>
       <ul class="nav-group-items">
-        ${grp.items.map(i => `<li data-nav-item><a class="side-link" data-nav-key="${esc(i.key)}" title="${esc(i.label)}" href="${base}${i.href}"${i.key === active ? ' aria-current="page"' : ""}><span class="side-icon" aria-hidden="true">${icon(i.key)}</span>${esc(i.label)}</a></li>`).join("")}
+        ${grp.items.map(i => `<li data-nav-item><a class="side-link" data-nav-key="${esc(i.key)}" title="${esc(i.label)}" href="${base}${i.href}"${i.key === active ? ' aria-current="page"' : ""}><span class="side-icon" aria-hidden="true">${icon(i.key)}</span>${esc(i.label)}${i.key === "premium" ? alphaTag : ""}</a></li>`).join("")}
       </ul>
     </details></li>`;
   }).join("");

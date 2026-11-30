@@ -2,8 +2,10 @@
  * /premium: this server's Aegis Premium status, what it adds, and Discord's
  * native Subscribe button. Premium is sold only as a Discord in-app
  * subscription, never through a web checkout. Anyone in the server may run it;
- * the reply is private. Without the Discord SKU configured it says Premium is
- * coming soon on Discord.
+ * the reply is private. Premium is in Alpha, so the reply is labelled Alpha;
+ * without the Discord SKU configured it shows the server's status and what
+ * Premium adds, says purchases open soon, and links the support server where
+ * alpha access is given by request.
  */
 import {
   ActionRowBuilder,
@@ -17,7 +19,8 @@ import {
 } from "discord.js";
 import type { Command } from "../../types/discord";
 import { COLORS, footer } from "../../utils/embedStyle";
-import { siteUrl } from "../../config/links";
+import { siteUrl, supportServerUrl } from "../../config/links";
+import { PURCHASES_OPEN_SOON_TEXT, alphaSuffix, isAlphaGrant } from "../../config/premiumAlpha";
 import { discordPremiumOffer } from "../../config/discordSku";
 import { applyDiscordEntitlement } from "../../services/discordEntitlements";
 import { PREMIUM_BADGE, PREMIUM_GRACE_DAYS, PREMIUM_PRICE_LABEL, premiumBenefitLines } from "../../config/premium";
@@ -35,6 +38,10 @@ const ts = (d: Date, style = "D") => `<t:${Math.floor(d.getTime() / 1000)}:${sty
 export function premiumStatusLine(s: PremiumSummary | null): string {
   const e = s?.entitlement;
   if (!s || !e) return "This server doesn't have Premium.";
+  if (isAlphaGrant(e)) {
+    if (!s.premium) return "This server's Premium alpha access has ended.";
+    return `${PREMIUM_BADGE} alpha access is on${e.cancelAt ? ` until ${ts(e.cancelAt)}` : ""}.`;
+  }
   if (s.premium && e.status === "past_due") {
     const end = graceEndsAt(e);
     return `${PREMIUM_BADGE} is on, but the last payment failed. It stays on until ${end ? ts(end, "f") : `${PREMIUM_GRACE_DAYS} days after the failure`} while the payment is retried.`;
@@ -45,10 +52,16 @@ export function premiumStatusLine(s: PremiumSummary | null): string {
   return "This server doesn't have Premium. Its earlier subscription has ended.";
 }
 
+/** How to get Premium, for the embed. Pure. */
+export function howToGetLine(onSale: boolean): string {
+  if (!onSale) return `**${PREMIUM_PRICE_LABEL} per server** once purchases open in Discord. ${PURCHASES_OPEN_SOON_TEXT} Nothing is charged during the alpha.`;
+  return `**${PREMIUM_PRICE_LABEL} per server** (Discord shows the price in your local currency). Anyone in the server can subscribe in Discord: press **Subscribe** below, or open Aegis's profile and choose **Subscribe**. Discord handles billing, cancellation and refunds.`;
+}
+
 export const command: Command = {
   data: new SlashCommandBuilder()
     .setName("premium")
-    .setDescription("This server's Aegis Premium status, what it adds, and where to subscribe or manage it.")
+    .setDescription("This server's Aegis Premium (Alpha) status, what it adds, and how to get it.")
     .setContexts(InteractionContextType.Guild),
 
   guildOnly: true,
@@ -56,12 +69,8 @@ export const command: Command = {
   execute: async (interaction: ChatInputCommandInteraction) => {
     if (!interaction.guildId) return;
     const offer = discordPremiumOffer();
-    if (!offer) {
-      await interaction.reply({ content: "Aegis Premium is coming soon on Discord. It will be sold only as a Discord in-app subscription, not on the website. Everything Aegis does stays free.", flags: MessageFlags.Ephemeral });
-      return;
-    }
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-    if (interaction.entitlements && interaction.entitlements.size > 0) {
+    if (offer && interaction.entitlements && interaction.entitlements.size > 0) {
       for (const ent of interaction.entitlements.values()) {
         if (ent.guildId === interaction.guildId) {
           await applyDiscordEntitlement(ent).catch(() => null);
@@ -71,15 +80,17 @@ export const command: Command = {
     const summary = await premiumSummary(interaction.guildId).catch(() => null);
     const embed = new EmbedBuilder()
       .setColor(COLORS.brand)
-      .setTitle(summary?.premium ? `${PREMIUM_BADGE} · ${interaction.guild?.name ?? "This server"}` : "Aegis Premium")
-      .setDescription(`${summary ? premiumStatusLine(summary) : "I couldn't read this server's Premium status just now."}\n\n` +
-        `**${PREMIUM_PRICE_LABEL} per server** (Discord shows the price in your local currency). Anyone in the server can subscribe in Discord: press **Subscribe** below, or open Aegis's profile and choose **Subscribe**. Discord handles billing, cancellation and refunds.`)
+      .setTitle(`${summary?.premium ? `${PREMIUM_BADGE} · ${interaction.guild?.name ?? "This server"}` : "Aegis Premium"}${alphaSuffix()}`)
+      .setDescription(`${summary ? premiumStatusLine(summary) : "I couldn't read this server's Premium status just now."}\n\n${howToGetLine(offer !== null)}`)
       .addFields({ name: "What Premium adds", value: premiumBenefitLines().map(l => `• ${l}`).join("\n").slice(0, 1024) },
         { name: "Nothing free changes", value: "Every feature stays free. If Premium ends, nothing you made is deleted; you just can't add more past the free limits.", inline: false })
       .setFooter(footer("Premium is per server"));
 
     const buttons: ButtonBuilder[] = [];
-    if (!summary?.premium) {
+    if (!offer) {
+      if (!summary?.premium) buttons.push(new ButtonBuilder().setLabel("Request alpha access").setStyle(ButtonStyle.Link).setURL(supportServerUrl()));
+      buttons.push(new ButtonBuilder().setLabel("Set up on the dashboard").setStyle(ButtonStyle.Link).setURL(premiumDashboardUrl(interaction.guildId)));
+    } else if (!summary?.premium) {
       // Discord's native Subscribe button for the Premium SKU: the purchase happens in Discord.
       buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Premium).setSKUId(offer.skuId));
     } else {

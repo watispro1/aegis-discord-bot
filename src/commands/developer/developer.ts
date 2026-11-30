@@ -5,6 +5,7 @@ import { commands } from "../loader";
 import { contextMenus } from "../contextMenus";
 import { replyPagedList } from "../../utils/listPager";
 import { describeMirrorHealth } from "../../services/aegisMirror";
+import { handlePremiumGrant, premiumGrantSubcommand, premiumRevokeSubcommand } from "./premiumGrant";
 
 /** Category fields for /developer commands, each kept inside Discord's 1024-character field limit. Pure. */
 export function commandFields(byCategory: Map<string, string[]>): Array<{ name: string; value: string; inline: boolean }> {
@@ -26,7 +27,7 @@ export function commandFields(byCategory: Map<string, string[]>): Array<{ name: 
 export const command: Command = {
   data: new SlashCommandBuilder()
     .setName("developer")
-    .setDescription("Bot owner tools: runtime stats, server list and loaded commands.")
+    .setDescription("Bot owner tools: runtime stats, server list, loaded commands and Premium alpha access.")
     .addSubcommand(sub =>
       sub.setName("stats").setDescription("Memory, uptime, ping and cache sizes (bot owners only)")
     )
@@ -35,7 +36,9 @@ export const command: Command = {
     )
     .addSubcommand(sub =>
       sub.setName("commands").setDescription("Slash commands and context menus loaded right now")
-    ),
+    )
+    .addSubcommand(premiumGrantSubcommand)
+    .addSubcommand(premiumRevokeSubcommand),
 
   execute: async (interaction: ChatInputCommandInteraction) => {
     if (!BOT_OWNER_IDS.has(interaction.user.id)) {
@@ -43,6 +46,7 @@ export const command: Command = {
     }
 
     const sub = interaction.options.getSubcommand();
+    if (await handlePremiumGrant(interaction, sub)) return;
 
     if (sub === "stats") {
       const mem = process.memoryUsage();

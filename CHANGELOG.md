@@ -11,6 +11,49 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [3.16.0] - 2026-11-29
+
+### In short
+
+- Aegis Premium is switched on in Alpha. The dashboard's Premium page is always there now, labelled Alpha.
+- A "Set up Premium" checklist on that page shows what Premium adds, how to get it and whether it is on.
+- Purchases open soon. Until then, ask for alpha access in the support server; nothing is charged.
+- `/premium` is labelled Alpha and shows your server's status even before purchases open.
+- Bot owners can give or end alpha access with `/developer premium-grant` and `/developer premium-revoke`.
+
+Premium moves from hidden to Alpha. Released alongside dashboard 2.2.0; the
+details are in `DASHBOARD_CHANGELOG.md`. The `/premium` description and the
+new `/developer` subcommands change slash command definitions, so re-deploy
+commands (`/sync` or `npm run deploy`) after updating. No new bot permissions,
+no new environment variables and no new secrets. Purchases still happen only
+in Discord, and only once `DISCORD_PREMIUM_SKU_ID` and
+`DISCORD_APPLICATION_ID` are set; web (Stripe) checkout stays off in code.
+
+### Added
+- `src/config/premiumAlpha.ts`: `PREMIUM_STAGE` (a code constant, `"alpha"`),
+  `premiumDashboardEnabled()`, and the alpha-grant entitlement helpers. A
+  grant is one `PremiumEntitlement` row per server with subscription ID
+  `alpha_<guildId>`, no customer ID, and an end date of 1 to 90 days
+  (default 30). The grace period does not stretch it.
+- `src/services/premiumAlpha.ts`: `grantAlphaPremium()` and
+  `revokeAlphaPremium()`, which save the row and clear the cached `isPremium`
+  answer so the higher limits apply at once.
+- `/developer premium-grant server:<id> [days]` and
+  `/developer premium-revoke server:<id>`, behind `BOT_OWNER_IDS`. Replies are
+  ephemeral with no mentions, and each grant or revoke is logged.
+- `tests/premiumAlpha.test.ts` covers the stage switch, grant and revoke, the
+  setup checklist, the alpha copy on the dashboard and in `/premium`, and the
+  `/developer` subcommands.
+
+### Changed
+- `/premium` works without the Discord SKU: it shows the server's status, what
+  Premium adds, "Purchases open soon" with a "Request alpha access" link to the
+  support server, and a link to the dashboard setup page. Its title and
+  description say Alpha. With the SKU set it still shows Discord's Subscribe
+  button.
+- The dashboard Premium route no longer answers 404 when neither the Discord
+  SKU nor Stripe is configured, while `PREMIUM_STAGE` is `"alpha"`.
+
 ## [3.15.2] - 2026-11-29
 
 ### In short
