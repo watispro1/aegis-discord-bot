@@ -43,7 +43,7 @@ export function discordAutomodCard(ctx: GuildContext, s: DiscordAutomodCardState
   const actions = !s.botCanManage
     ? `<p class="field-error">${esc(MANAGE_SERVER_STEPS)}</p>`
     : `<div class="btn-row">
-        ${button(`${base}/setup`, ctx, s.active ? "Set up again (recommended rules)" : "Set up Discord AutoMod", "")}
+        ${button(`${base}/setup`, ctx, s.active ? "Set up again" : "Set up Discord AutoMod", "")}
         ${s.active ? button(`${base}/sync`, ctx, "Sync with these settings", "ghost") : ""}
       </div>
       ${s.active || s.ruleCount ? `<details class="cancel-gw"><summary class="btn sm ghost">Remove…</summary>
@@ -55,7 +55,7 @@ export function discordAutomodCard(ctx: GuildContext, s: DiscordAutomodCardState
       </details>` : ""}`;
   return `<section class="panel-card" aria-labelledby="discord-am-h" id="discord-automod" data-discord-automod>
     <h2 id="discord-am-h">Discord AutoMod ${state}</h2>
-    <p class="muted">Aegis can also create Discord's own AutoMod rules from the settings on this page. They run inside Discord, so they keep blocking messages even when Aegis is offline. Change a setting above, then press Sync to update them.</p>
+    <p class="muted">Aegis can also create Discord's own AutoMod rules from the settings on this page. They run inside Discord, so they keep blocking messages even when Aegis is offline. Once they are set up, saving a setting above updates them automatically after a few seconds; Sync does it right away.</p>
     ${result}
     ${details}
     ${actions}

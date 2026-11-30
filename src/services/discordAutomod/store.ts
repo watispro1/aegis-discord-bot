@@ -29,6 +29,24 @@ export function emptyNativeState(): NativeState {
   return { settings: normalizeNativeSettings(null), ruleIds: {}, lastSyncAt: null, lastSyncBy: null, lastError: null };
 }
 
+export const LEFT_SERVER_NOTE = "Aegis was removed from this server. Discord keeps the rules Aegis made; delete them in Server Settings → AutoMod, or run /automod discord setup after re-adding Aegis to manage them again.";
+
+/**
+ * Aegis left the server: turn native rules off and forget their IDs, so no
+ * sync runs against a server Aegis is not in. Discord does not delete the
+ * rules with the bot, and a bot that has left can't delete them either.
+ * Servers that never used native rules get no record.
+ */
+export async function forgetRulesOnLeave(store: NativeStore, guildId: string): Promise<boolean> {
+  const state = await store.get(guildId);
+  if (!state.settings.active && !Object.keys(state.ruleIds).length && !state.lastSyncAt) return false;
+  state.settings.active = false;
+  state.ruleIds = {};
+  state.lastError = LEFT_SERVER_NOTE;
+  await store.save(guildId, state);
+  return true;
+}
+
 export function memoryNativeStore(): NativeStore & { rows: Map<string, NativeState> } {
   const rows = new Map<string, NativeState>();
   return {
