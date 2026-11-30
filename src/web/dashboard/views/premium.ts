@@ -7,6 +7,9 @@
  * "Subscribe in Discord" link (or "Coming soon on Discord") and never a web
  * checkout, and it loads no Stripe.js. For a subscription bought earlier on
  * the website, the buyer still gets Stripe billing-portal buttons.
+ * While Premium is in Alpha the page is always on, carries an Alpha label and
+ * a setup checklist, and without the SKU offers alpha access by request in the
+ * support server instead of a Subscribe button.
  * No inline scripts or styles.
  */
 import { escapeHtml as esc, type SiteConfig } from "../../pages";
@@ -17,6 +20,9 @@ import { graceEndsAt, type Entitlement } from "../../../services/premiumState";
 import { type GuildContext, type Viewer, csrfField, fmtDate, head, notice, shell } from "./layout";
 import { modulePage } from "./parts";
 import { pill, summaryStrip } from "./moduleKit";
+import { PREMIUM_ALPHA_LABEL, isAlphaGrant, isPremiumAlpha } from "../../../config/premiumAlpha";
+import { supportServerUrl } from "../../../config/links";
+import { alphaRequestCtaHtml, premiumSetupCard } from "./premiumOnboarding";
 
 export interface PremiumView {
   guild: GuildSummary;
@@ -32,12 +38,15 @@ export interface PremiumView {
   /** Display name of the buyer, if the bot knows them. */
   buyerName: string | null;
   noticeCode: string | null;
+  /** Support server invite for alpha access requests; defaults to SUPPORT_SERVER_URL. */
+  supportUrl?: string;
 }
 
 function statusPill(v: PremiumView): string {
   const e = v.entitlement;
   if (v.premium && e?.status === "past_due") return pill("Payment failed: in grace period", "warn");
   if (v.premium && e?.cancelAt) return pill("On until it ends", "warn");
+  if (v.premium && isAlphaGrant(e)) return pill(`${PREMIUM_BADGE} (alpha access)`, "ok");
   if (v.premium) return pill(PREMIUM_BADGE, "ok");
   if (e?.status === "paused") return pill("Paused", "off");
   return pill("Not active", "off");
@@ -46,6 +55,10 @@ function statusPill(v: PremiumView): string {
 function statusText(v: PremiumView): string {
   const e = v.entitlement;
   if (!e) return "This server doesn't have Premium yet.";
+  if (isAlphaGrant(e)) {
+    if (v.premium) return e.cancelAt ? `Alpha access is on until ${fmtDate(e.cancelAt)}.` : "Alpha access is on.";
+    return "Alpha access for this server has ended. Nothing it unlocked was deleted; you just can't add more past the free limits.";
+  }
   if (v.premium && e.status === "past_due") {
     const end = graceEndsAt(e);
     return `The last renewal payment failed. Premium stays on until ${end ? fmtDate(end) : `${PREMIUM_GRACE_DAYS} days after it failed`} while Stripe retries it. The buyer can update the payment method below.`;
@@ -71,6 +84,9 @@ function actions(v: PremiumView): string {
   const base = `/dashboard/${esc(v.guild.id)}/premium`;
   const e = v.entitlement;
   if (v.premium) {
+    if (isAlphaGrant(e)) {
+      return `<p class="muted">Alpha access was granted by the Aegis team${v.buyerName ? ` (<strong>${esc(v.buyerName)}</strong>)` : ""}. Nothing is charged. Ask in the support server if you need it extended.</p>`;
+    }
     if (!isStripeSubscription(e)) {
       return `<p class="muted">Subscribed in Discord${v.buyerName ? ` by <strong>${esc(v.buyerName)}</strong>` : ""}. Whoever subscribed manages or cancels it from the Subscriptions section of their Discord settings.</p>
       <p class="faint">${DISCORD_BILLING_HTML}</p>`;
@@ -84,6 +100,7 @@ function actions(v: PremiumView): string {
     }
     return `<p class="muted">Bought by ${v.buyerName ? `<strong>${esc(v.buyerName)}</strong>` : "another member"}. Only they can manage or cancel the subscription.</p>`;
   }
+  if (!v.discord && isPremiumAlpha()) return alphaRequestCtaHtml(v.supportUrl || supportServerUrl());
   return discordCtaHtml(v.discord);
 }
 
@@ -92,9 +109,11 @@ export function renderPremiumPage(cfg: SiteConfig, v: PremiumView): string {
   const stats = summaryStrip([
     { label: "Status", value: "", html: statusPill(v) },
     { label: "Price", value: `${PREMIUM_PRICE_LABEL} per server` },
+    ...(isPremiumAlpha() ? [{ label: "Stage", value: "", html: pill(PREMIUM_ALPHA_LABEL, "warn") }] : []),
     ...(e?.currentPeriodEnd && v.premium ? [{ label: e.cancelAt ? "Ends" : "Renews", value: fmtDate(e.cancelAt ?? e.currentPeriodEnd) }] : []),
   ], "Premium summary");
-  const body = `${notice(v.noticeCode)}${stats}
+  const setup = isPremiumAlpha() ? premiumSetupCard({ premium: v.premium, entitlement: e, discord: v.discord, supportUrl: v.supportUrl || supportServerUrl() }) : "";
+  const body = `${notice(v.noticeCode)}${stats}${setup}
   <section class="panel-card" aria-labelledby="pr-status-h"><h2 id="pr-status-h">This server</h2>
     <p>${esc(statusText(v))}</p>
     ${actions(v)}
@@ -103,7 +122,9 @@ export function renderPremiumPage(cfg: SiteConfig, v: PremiumView): string {
     ${benefitsTable()}
     <p class="faint">Every feature stays free; Premium only raises these limits. If it ends, nothing is deleted. <a href="/premium">More about Premium</a>.</p>
   </section>`;
-  const lead = "Aegis Premium for this server: higher limits and a badge. Anyone in the server can subscribe in Discord.";
+  const lead = isPremiumAlpha()
+    ? `Aegis Premium (${PREMIUM_ALPHA_LABEL}) for this server: higher limits and a badge. It is new, so details may change.`
+    : "Aegis Premium for this server: higher limits and a badge. Anyone in the server can subscribe in Discord.";
   const path = `/dashboard/${v.guild.id}/premium`;
   if (v.ctx) {
     return modulePage(cfg, v.ctx, { active: "premium", title: "Premium", lead, path, body });

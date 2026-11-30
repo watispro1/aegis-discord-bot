@@ -9,6 +9,38 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [2.2.0] - 2026-11-29
+
+### In short
+
+- Premium is in the sidebar for every server, with an Alpha tag.
+- The Premium page has a "Set up Premium" checklist: what it adds, how to get it, and a check that it is on.
+- Without purchases open, the page says so and links the support server to request alpha access, instead of a dead button.
+- Servers with alpha access see when it ends; nothing is charged.
+- The Get started card on the overview links to Premium setup as an optional extra.
+
+Dashboard 2.2.0. Released alongside bot version 3.16.0. No new OAuth scopes,
+no new environment variables, and the page keeps the strict Content Security
+Policy: no inline scripts or styles and no Stripe.js.
+
+### Added
+- `src/web/dashboard/views/premiumOnboarding.ts`: the three-step setup card
+  (`premiumSetupSteps`, `premiumSetupCard`) and the "Request alpha access"
+  call to action, built on the overview's checklist styles. Each step's done
+  state comes from the server's entitlement.
+- A Stage tile with an Alpha pill in the Premium summary strip, and an Alpha
+  tag next to Premium in the sidebar (`data-premium-alpha`).
+- An optional "set up Aegis Premium" line under the Get started checklist,
+  hidden once the server has Premium. It is not a counted step.
+
+### Changed
+- The Premium sidebar entry and page follow `premiumDashboardEnabled()`: always
+  on in Alpha, and after Alpha only when the Discord SKU or Stripe is set, as
+  before.
+- Without the Discord SKU the Premium page shows "Purchases open soon" and the
+  support server link instead of "Coming soon on Discord".
+- Alpha grants show "Alpha access is on until ..." with no billing buttons.
+
 ## [2.1.2] - 2026-11-29
 
 ### In short

@@ -11,8 +11,9 @@
  * through requireGuild. The buyer of an earlier website (Stripe) subscription
  * may always open it, even after leaving the server, to manage or cancel, and
  * only they get Stripe billing-portal links, since the portal shows their billing.
- * Hidden (404) unless Premium is sold on Discord or Stripe is configured for
- * those earlier subscribers.
+ * While Premium is in Alpha (PREMIUM_STAGE) the page is always on. After
+ * Alpha it is hidden (404) unless Premium is sold on Discord or Stripe is
+ * configured for those earlier subscribers.
  */
 import type { NextFunction, Request, Response, Router } from "express";
 import { logger } from "../../../utils/logger";
@@ -25,6 +26,7 @@ import type { PremiumStore } from "../../../services/premiumStore";
 import { isSnowflake } from "../permissions";
 import type { FormBody } from "../validation";
 import { isStripeSubscription, renderPremiumPage } from "../views/premium";
+import { PREMIUM_STAGE, isPremiumAlpha, type PremiumStage } from "../../../config/premiumAlpha";
 import type { Authed, GuildLocals, RouteKit } from "./context";
 
 export interface PremiumDeps {
@@ -34,6 +36,8 @@ export interface PremiumDeps {
   discord?: () => DiscordPremiumOffer | null;
   /** Stripe API fetch, for checkout and portal sessions (tests pass a fake). */
   stripeFetch?: FetchLike;
+  /** Premium's release stage (tests pass "general"); defaults to PREMIUM_STAGE. */
+  stage?: () => PremiumStage;
 }
 
 export function registerPremiumRoutes(router: Router, k: RouteKit, p: PremiumDeps = {}): void {
@@ -41,13 +45,14 @@ export function registerPremiumRoutes(router: Router, k: RouteKit, p: PremiumDep
   const store = () => p.store ?? premiumStore();
   const stripe = () => (p.stripe ?? readStripeConfig)();
   const discord = () => (p.discord ?? discordPremiumOffer)();
+  const alpha = () => isPremiumAlpha(p.stage ? p.stage() : PREMIUM_STAGE);
 
   /** Member, staff (delegates to requireGuild) or buyer; 404 when Premium is not offered. */
   const requirePremiumAccess = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const authed = res.locals.dash as Authed;
       const guildId = String(req.params.guildId ?? "");
-      if (!discord() && !stripe()) return fail(res, 404, "Premium isn't offered", "Aegis Premium is coming soon on Discord. Everything stays free.", authed.viewer);
+      if (!alpha() && !discord() && !stripe()) return fail(res, 404, "Premium isn't offered", "Aegis Premium is coming soon on Discord. Everything stays free.", authed.viewer);
       if (!isSnowflake(guildId)) return fail(res, 404, "Server not found", "That is not a server ID.", authed.viewer);
       const guild = deps.bot.guild(guildId);
       if (!guild) return fail(res, 404, "Aegis is not in that server", "Premium can only be bought for a server Aegis is in.", authed.viewer);
@@ -80,6 +85,7 @@ export function registerPremiumRoutes(router: Router, k: RouteKit, p: PremiumDep
         stripePortal: stripe() !== null,
         buyerName: entitlement?.userId ? deps.bot.userName(entitlement.userId) : null,
         noticeCode: noticeParam(req),
+        supportUrl: deps.site.supportUrl,
       }));
     } catch (err) { next(err); }
   });

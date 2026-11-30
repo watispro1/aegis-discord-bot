@@ -70,6 +70,7 @@ let server: Server, url = "";
 const cookies: Record<string, string> = {}, csrfs: Record<string, string> = {};
 let offered = true;
 let onDiscord = true;
+let stage: "alpha" | "general" = "alpha";
 
 before(async () => {
   const config = readDashboardConfig({ DISCORD_APPLICATION_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "x", DASHBOARD_SESSION_SECRET: SECRET, DASHBOARD_REDIRECT_URI: "http://127.0.0.1/dashboard/callback" })!;
@@ -84,7 +85,7 @@ before(async () => {
   const app = express();
   app.use((req, res, next) => { for (const [k, v] of Object.entries(securityHeaders(req.path))) res.setHeader(k, v); next(); });
   app.use("/dashboard", createDashboardRouter({ site, config, bot, data, sessions, audit: memoryAuditStore(), limits: { auth: 100, post: 1000, page: 2000 },
-    premium: { store, stripe: () => (offered ? stripe : null), discord: () => (onDiscord ? discordOffer : null), stripeFetch: fakeStripe } }));
+    premium: { store, stripe: () => (offered ? stripe : null), discord: () => (onDiscord ? discordOffer : null), stripeFetch: fakeStripe, stage: () => stage } }));
   server = app.listen(0);
   await new Promise(r => server.once("listening", r));
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -124,11 +125,11 @@ test("a plain member gets Subscribe in Discord, never a checkout, and no Stripe.
   assert.equal(other.headers.get("content-security-policy"), CONTENT_SECURITY_POLICY, "every other page keeps the strict policy");
 });
 
-test("without the Discord SKU the page says Coming soon on Discord, with no price call to action", async () => {
+test("without the Discord SKU the alpha page offers access by request, with no price call to action", async () => {
   onDiscord = false;
   try {
     const html = await (await get(`/dashboard/${GUILD}/premium`, MEMBER)).text();
-    assert.ok(html.includes("Coming soon on Discord"));
+    assert.ok(html.includes("Purchases open soon") && html.includes("data-premium-alpha-request"));
     assert.ok(!html.includes("Subscribe in Discord") && !html.includes("application-directory"));
     assert.doesNotMatch(html, /js\.stripe\.com|data-premium-checkout/);
   } finally { onDiscord = true; }
@@ -149,7 +150,7 @@ test("checkout answers 403 web_checkout_disabled even with every Stripe secret s
   assert.ok(!portalCalls.some(c => c.url.includes("/checkout/sessions")), "never a checkout session");
 });
 
-test("staff see the page in the sidebar layout; strangers are refused; hidden with neither Discord nor Stripe", async () => {
+test("staff see the page in the sidebar layout; strangers are refused; in alpha it shows with neither Discord nor Stripe", async () => {
   const staff = await (await get(`/dashboard/${GUILD}/premium`, STAFF)).text();
   assert.ok(staff.includes('id="dash-sidebar"'));
   assert.equal((await get(`/dashboard/${GUILD}/premium`, STRANGER)).status, 403);
@@ -158,8 +159,10 @@ test("staff see the page in the sidebar layout; strangers are refused; hidden wi
   try {
     assert.equal((await get(`/dashboard/${GUILD}/premium`, MEMBER)).status, 200, "Discord alone is enough");
     onDiscord = false;
-    assert.equal((await get(`/dashboard/${GUILD}/premium`, MEMBER)).status, 404);
-  } finally { offered = true; onDiscord = true; }
+    assert.equal((await get(`/dashboard/${GUILD}/premium`, MEMBER)).status, 200, "Alpha keeps the page on");
+    stage = "general";
+    assert.equal((await get(`/dashboard/${GUILD}/premium`, MEMBER)).status, 404, "after Alpha it hides again");
+  } finally { offered = true; onDiscord = true; stage = "alpha"; }
 });
 
 test("an active server shows the badge and no second checkout; only the buyer gets billing controls", async () => {
