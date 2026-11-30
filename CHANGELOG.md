@@ -11,6 +11,64 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [3.17.0] - 2026-11-30
+
+### In short
+
+- A dashboard revamp and quality-of-life update.
+- The invite now asks for Manage Server, so Discord AutoMod rules can be set up right after Aegis joins.
+- Servers that added Aegis earlier can give its role Manage Server, or open the invite again to approve it.
+- When Aegis lacks a permission, it now says exactly what to grant: on its role, or in one channel's settings.
+- Ban, kick, timeout and warning replies share one colour per action and an Aegis footer with the case ID.
+- The welcome message on join lists three setup steps and warns about any missing permissions.
+
+Released alongside dashboard 2.3.0; the details are in `DASHBOARD_CHANGELOG.md`.
+The invite permissions integer changes from `1460691659798` to
+`1460691659830`: it adds Manage Server (`1 << 5`) and nothing else. Discord
+does not change the permissions of servers that already have Aegis; their
+dashboard and `/diagnostics` now list Manage Server as missing, with a link
+that reopens the invite for that server. No slash command definitions change,
+so there is nothing to re-deploy. No new environment variables, secrets or
+collections.
+
+### Added
+- `src/permissions/missingPermissions.ts`: `permissionGaps()` sorts what Aegis
+  lacks into role gaps and channel gaps (a channel override that removes a
+  permission the role has), and `missingPermissionSteps()` turns them into
+  steps that name Aegis's role, the channel and, for role gaps, the invite.
+  Server-wide permissions (bans, kicks, timeouts, roles) are checked against
+  the role alone, so an unrelated channel override never blocks them.
+- `guildInviteLink(guildId)` in `src/config/links.ts`: the invite with the
+  server preselected, used by the command pre-check, `/diagnostics` ("Approve
+  missing permissions") and the dashboard.
+- `actionColor()`, `caseFooter()`, `confirmFooter()` and `noticeFooter()` in
+  `src/utils/embedStyle.ts`, plus `COLORS.caution`, `COLORS.revoked` and
+  `COLORS.info`.
+- Join welcome: `JOIN_SETUP_STEPS` (`/diagnostics`, `/logging channel`,
+  `/preset apply` and `/automod discord setup`) as embed fields, a timestamp,
+  and a "Missing permissions" field from `missingInvitePermissions()`.
+
+### Changed
+- Invite: `/automod` and `/incident` declare Manage Server as a feature
+  permission, so the computed invite is `1460691659830`.
+  `OPTIONAL_BOT_PERMISSIONS` is now empty, `BOT_PERMISSION_WHY` explains Manage
+  Server, and the README, DEPLOYMENT.md, server.md, the docs permissions table
+  and the `/automod discord` help text no longer call it optional.
+- `/ban`, `/kick`, `/softban`, `/timeout`, `/unban`, `/removetimeout`, `/warn`
+  and `/temprole` use the shared colours and footers ("Aegis · Case …",
+  "Aegis · This confirmation expires in 30 seconds"). `/case` colours come from
+  the same `actionColor()`.
+- `/diagnostics` has a footer and timestamp, and its re-invite button and line
+  preselect the server.
+
+### Fixed
+- The command pre-check read Aegis's server-wide permissions first, so a
+  channel override that removed Send Messages, Embed Links or another channel
+  permission passed the check and the command failed afterwards. Channel
+  permissions sent with the interaction are now checked for those.
+- `/case` showed softbans in the ban colour while `/softban` used the kick
+  colour; both now use the kick colour.
+
 ## [3.16.0] - 2026-11-30
 
 ### In short
