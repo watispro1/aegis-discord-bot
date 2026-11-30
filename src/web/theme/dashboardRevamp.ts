@@ -29,8 +29,9 @@ export const cssDashboardRevamp = String.raw`/* Dashboard 2.3 */
 .ov-progress::-webkit-progress-value { background: var(--tile); border-radius: 99px; }
 .ov-progress::-moz-progress-bar { background: var(--tile); border-radius: 99px; }
 
-/* Six stat cards on one row (two or three on smaller screens) instead of ten. */
-.app-body .app-content .ov-stats { grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); }
+/* Six stat cards: three per row, all six on one row on wide screens, two on phones. */
+.app-body .app-content .ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 1200px) { .app-body .app-content .ov-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .app-body .ov-stats dd small { display: block; margin: .15rem 0 0; padding: 0; border: 0; background: none; font-size: .74rem; font-weight: 500; color: var(--muted); }
 
 /* Copy buttons in tables show on row hover or focus, so IDs stop crowding the cells. */
@@ -39,6 +40,19 @@ export const cssDashboardRevamp = String.raw`/* Dashboard 2.3 */
   .app-body .case-table tr:hover .copy-id, .app-body .case-table .copy-id:focus-visible { opacity: 1; }
 }
 .app-body .case-table td .faint { font-family: var(--mono); font-size: .74rem; white-space: nowrap; }
+
+/* Recent cases on the overview: when the card is narrow, each case wraps onto
+   two labelled lines instead of scrolling sideways. */
+.ov-cases { container-type: inline-size; }
+@container (max-width: 44rem) {
+  .app-body .ov-cases .case-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .app-body .ov-cases .case-table, .app-body .ov-cases .case-table tbody { display: block; width: 100%; }
+  .app-body .ov-cases .case-table tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; padding: .6rem .75rem; border-bottom: 1px solid var(--border); }
+  .app-body .ov-cases .case-table td { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .4rem; min-width: 0; padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .app-body .ov-cases .case-table td[data-label]::before { content: attr(data-label); font: 600 .66rem/1.6 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--faint); }
+  .app-body .ov-cases .case-table td[data-label="Reason"] { flex-basis: 100%; }
+  .app-body .ov-cases .table-wrap { overflow: visible; }
+}
 
 /* Open tickets: who and when on one line, wrapping cleanly on phones. */
 .ov-ticket { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem; }

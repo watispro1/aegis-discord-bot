@@ -55,7 +55,8 @@ native `<progress>` element, and the skeleton is plain markup shown by
   card both reported it (a hidden log channel, or a missing Manage Roles),
   so "5 problems" could sit above three checklist items.
 - Case tables overflowed on phones: the cells had labels for a stacked layout,
-  but no rule used them.
+  but no rule used them. The overview's Recent cases card also scrolled
+  sideways on desktop; each case now wraps onto labelled lines there.
 - Log category rows put the description beside the checkbox and the channel
   picker on the next line; the description now sits under its checkbox.
 
