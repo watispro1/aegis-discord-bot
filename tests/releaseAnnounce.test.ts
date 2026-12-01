@@ -141,7 +141,7 @@ test("3.16.0 posted before the revamp: the first boot of the continued release r
   fake.history.push({ id: "1577010825355599972", title: "Aegis 3.16.0" }, { id: "older", title: "Aegis 3.15.2" });
   const store = memoryAnnounceStore();
   const d = deps(fake.channel, {
-    store, version: VERSION, dashboardVersion: DASHBOARD_VERSION,
+    store, version: "3.16.0", dashboardVersion: "2.2.0",
     changelog: readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8"),
     dashboardChangelog: readFileSync(path.join(ROOT, "DASHBOARD_CHANGELOG.md"), "utf8"),
   });
@@ -155,6 +155,24 @@ test("3.16.0 posted before the revamp: the first boot of the continued release r
   const restart = await announceOnStartup(d);
   assert.equal(restart.status, "already-posted");
   assert.equal(fake.sent.length, 0);
+});
+
+test("the 3.16.1 patch is posted once over a channel that already has 3.16.0", async () => {
+  const fake = fakeChannel();
+  fake.history.push({ id: "1577010825355599972", title: "Aegis 3.16.0" });
+  const store = memoryAnnounceStore();
+  const d = deps(fake.channel, {
+    store, version: VERSION, dashboardVersion: DASHBOARD_VERSION,
+    changelog: readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8"),
+    dashboardChangelog: readFileSync(path.join(ROOT, "DASHBOARD_CHANGELOG.md"), "utf8"),
+  });
+  const first = await announceOnStartup(d);
+  assert.equal(first.status, "posted");
+  assert.equal(fake.sent.length, 1);
+  assert.equal(fake.sent[0].embeds[0].title, `Aegis ${VERSION}`);
+  const restart = await announceOnStartup(d);
+  assert.equal(restart.status, "already-posted");
+  assert.equal(fake.sent.length, 1);
 });
 
 test("only the last 20 posts by Aegis are checked", async () => {
@@ -303,4 +321,14 @@ test("each announcement attempt has its own lease owner, so an overlapping one i
   const now = new Date();
   assert.equal(await store.claim(channel.id, a.owner, 60_000, now), true);
   assert.equal(await store.claim(channel.id, b.owner, 60_000, now), false);
+});
+
+test("every startup result logs at info or warn, so each boot shows the release check in the console", async () => {
+  const { resultLogLevel } = await import("../src/services/releaseAnnounce/discord");
+  assert.equal(resultLogLevel("posted"), "info");
+  assert.equal(resultLogLevel("already-posted"), "info");
+  assert.equal(resultLogLevel("busy"), "info");
+  assert.equal(resultLogLevel("no-permission"), "warn");
+  assert.equal(resultLogLevel("no-notes"), "warn");
+  assert.equal(resultLogLevel("failed"), "warn");
 });

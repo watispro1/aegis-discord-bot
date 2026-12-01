@@ -11,6 +11,29 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [3.16.1] - 2026-12-01
+
+### In short
+
+- A small security and reliability patch. Nothing changes in how you use Aegis.
+- The lint tooling no longer pulls in a version of cross-spawn with a known command injection flaw.
+- Each time Aegis starts, its console now says whether the release notes were posted or were already up.
+
+No slash command definitions changed, so no re-deploy of commands is needed,
+and no new bot permissions. Dashboard stays at 2.2.0.
+
+### Fixed
+- The release announcer logs "already posted" and "busy" results at info
+  instead of debug, so every boot's console shows that the release check ran
+  (`resultLogLevel` in `src/services/releaseAnnounce/discord.ts`, tested in
+  `tests/releaseAnnounce.test.ts`).
+
+### Security
+- `tools/lint/package-lock.json` moves cross-spawn from 7.0.6 to 7.1.2, which
+  fixes the critical Dependabot alert for command injection on Windows when
+  spawning batch files (cross-spawn below 7.1.0). It is lint tooling only and
+  never ships with the bot. `npm audit` is clean for the root and `tools/lint`.
+
 ## [3.16.0] - 2026-11-30
 
 ### In short

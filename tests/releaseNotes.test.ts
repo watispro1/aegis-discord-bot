@@ -1,4 +1,4 @@
-/** The newest releases: bot 3.16.0 and dashboard 2.2.0 (Discord AutoMod, Premium alpha, dashboard revamp, Manage Server on the invite), then 3.15.2 / 2.1.2. */
+/** The newest releases: bot 3.16.1 (patch), 3.16.0 and dashboard 2.2.0 (Discord AutoMod, Premium alpha, dashboard revamp, Manage Server on the invite), then 3.15.2 / 2.1.2. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -11,12 +11,24 @@ const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).
 const botRelease = (v: string) => bot.find((r) => r.version === v)!;
 const dashRelease = (v: string) => dash.find((r) => r.version === v)!;
 
-test("3.16.0: newest bot release, one step up from 3.15.x, In short covers the whole update", () => {
+test("3.16.1: newest bot release, a security patch on 3.16.0 with the dashboard unchanged", () => {
   const r = bot[0];
+  assert.equal(r.version, "3.16.1");
+  assert.equal(r.date, "2026-12-01");
+  assert.equal(VERSION, "3.16.1");
+  assert.equal(bot[1].version, "3.16.0");
+  assert.ok(r.summary.length >= 2 && r.summary.length <= 8);
+  for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
+  const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
+  for (const needle of ["cross-spawn", "7.1.2", "2.2.0", "resultLogLevel"]) assert.ok(text.includes(needle), `3.16.1 mentions ${needle}`);
+  assert.deepEqual(r.sections.map((s) => s.title), ["Fixed", "Security"]);
+});
+
+test("3.16.0: one step up from 3.15.x, In short covers the whole update", () => {
+  const r = botRelease("3.16.0");
   assert.equal(r.version, "3.16.0");
   assert.equal(r.date, "2026-11-30");
-  assert.equal(VERSION, "3.16.0");
-  assert.ok(bot[1].version.startsWith("3.15."), "the release before it is 3.15.x");
+  assert.ok(bot[2].version.startsWith("3.15."), "the release before it is 3.15.x");
   assert.equal(bot.filter((b) => b.version === "3.17.0").length, 0, "no separate 3.17.0");
   const notes = r.notes.join(" ");
   assert.ok(notes.includes("2.2.0"), "names the dashboard release");
