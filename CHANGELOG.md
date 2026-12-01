@@ -242,6 +242,9 @@ The Premium perks need no new collections or settings: every one is a limit in
 - The startup release post and `/developer announce-release` shared one lease
   owner per process, so if they overlapped both could post the same release.
   Each attempt now has its own owner and the second one reports busy.
+- When `/case user` loads only a member's newest cases, its footer pointed to
+  `/case export`, which refuses a server over its export cap. It now points to
+  the dashboard's Cases page filtered to that member, which exports CSV.
 
 ## [3.15.2] - 2026-11-29
 

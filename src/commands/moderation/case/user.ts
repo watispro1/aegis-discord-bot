@@ -14,6 +14,7 @@ import {
 import { ModerationCaseModel } from "../../../database/mongo";
 import {
   caseCountLabel,
+  caseHistoryMore,
   caseUserQuery,
   describeCaseFilter,
   movePage,
@@ -89,7 +90,7 @@ export async function runCaseUser(interaction: ChatInputCommandInteraction): Pro
       const flags = `${r.revoked ? " · *revoked*" : ""}${r.proofUrl ? " · 📎" : ""}`;
       return `**${info.start + i + 1}.** ${icon} \`${r.action.toUpperCase()}\` — ${clip((r.reason || "No reason").replace(/\s+/g, " "), 300)} (${dateStr})\n└ *ID:* \`${String(r._id)}\` · *Mod:* <@${r.moderatorId}>${flags}`;
     });
-    const more = total > records.length ? `Newest ${records.length} loaded; /case export has the rest.${premiumUpsell("caseHistory", max)}` : "";
+    const more = caseHistoryMore(records.length, total, premiumUpsell("caseHistory", max));
     const footer = [`Page ${info.page + 1}/${info.totalPages}`, filterText, "/case view case_id:<id> for details", more].filter(Boolean).join(" · ");
     const embed = new EmbedBuilder()
       .setTitle(`📜 Case History for ${user.tag} (${caseCountLabel(records.length, total)})`)

@@ -7,6 +7,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { PREMIUM_LIMITS, limitValue, maxLimitValue, num, premiumBenefitLines } from "../src/config/premium";
 import { premiumUpsell } from "../src/services/premiumLimits";
+import { caseHistoryMore } from "../src/services/casePaging";
 import { isPremium, premiumLimit, premiumLimitQuick, setPremiumStore } from "../src/services/premium";
 import { memoryPremiumStore } from "../src/services/premiumStore";
 import { grantAlphaPremium } from "../src/services/premiumAlpha";
@@ -144,4 +145,13 @@ test("/premium and the dashboard Premium page list every perk, and nothing that 
   assert.match(html, /<th scope="col">Where<\/th>/);
   assert.match(html, /href="\/dashboard\/800000000000000001\/cases">Cases, and \/case export<\/a>/);
   assert.match(html, /<td data-label="Premium"><strong>10,000<\/strong><\/td>/);
+});
+
+test("/case user sends staff to the dashboard's filtered export when it loaded only the newest cases", () => {
+  assert.equal(caseHistoryMore(100, 100), "");
+  const text = caseHistoryMore(100, 340, " Aegis Premium raises it to 250; see /premium.");
+  assert.match(text, /^Newest 100 loaded; the dashboard's Cases page, filtered to this member, has the rest as CSV\./);
+  assert.match(text, /raises it to 250/);
+  // /case export refuses the whole export past its cap, so it is never the pointer.
+  assert.doesNotMatch(text, /\/case export/);
 });

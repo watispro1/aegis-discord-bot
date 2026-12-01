@@ -77,3 +77,13 @@ export function describeCaseFilter(filter: CaseUserFilter): string {
   if (filter.hideRevoked) parts.push("revoked hidden");
   return parts.join(" · ");
 }
+
+/**
+ * Footer note when /case user loaded only the newest cases. Points to the
+ * dashboard's member filter and CSV download: /case export refuses a server
+ * over its export cap outright, so it can't be relied on for the rest. Pure.
+ */
+export function caseHistoryMore(loaded: number, total: number, upsell = ""): string {
+  if (total <= loaded) return "";
+  return `Newest ${loaded} loaded; the dashboard's Cases page, filtered to this member, has the rest as CSV.${upsell}`;
+}
