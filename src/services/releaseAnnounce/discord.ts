@@ -10,7 +10,7 @@ import { announceConfig, pickNamedChannel, type AnnounceConfig } from "./config"
 import { announceOnStartup, type AnnounceChannel, type AnnounceDeps, type AnnounceResult } from "./service";
 import { mongoAnnounceStore, type AnnounceStore } from "./store";
 
-/** One lease owner per process. */
+/** Prefix for lease owners from this process; each attempt adds its own suffix. */
 const PROCESS_OWNER = randomUUID();
 
 const NEEDED: ReadonlyArray<[bigint, string]> = [
@@ -83,7 +83,9 @@ export function announceDeps(client: Client, channel: PostChannel, config: Annou
   return {
     store,
     channel: wrapChannel(client, channel),
-    owner: PROCESS_OWNER,
+    // Per attempt, not per process: the startup post and /developer announce-release
+    // can overlap in one process, and the second must see the lease as busy.
+    owner: `${PROCESS_OWNER}:${randomUUID()}`,
     now: () => new Date(),
     version: VERSION,
     dashboardVersion: DASHBOARD_VERSION,

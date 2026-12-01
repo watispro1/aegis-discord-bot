@@ -290,3 +290,17 @@ test("/developer has an announce-release subcommand with an optional version", (
   assert.equal(sub.options?.[0].name, "version");
   assert.notEqual(sub.options?.[0].required, true);
 });
+
+test("each announcement attempt has its own lease owner, so an overlapping one in the same process is busy", async () => {
+  const { announceDeps } = await import("../src/services/releaseAnnounce/discord");
+  const store = memoryAnnounceStore();
+  const client = { user: { id: "1" } } as unknown as Parameters<typeof announceDeps>[0];
+  const channel = { id: "1576731778566328500", type: 0 } as unknown as Parameters<typeof announceDeps>[1];
+  const config = announceConfig({});
+  const a = announceDeps(client, channel, config, store);
+  const b = announceDeps(client, channel, config, store);
+  assert.notEqual(a.owner, b.owner);
+  const now = new Date();
+  assert.equal(await store.claim(channel.id, a.owner, 60_000, now), true);
+  assert.equal(await store.claim(channel.id, b.owner, 60_000, now), false);
+});

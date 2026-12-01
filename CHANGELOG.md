@@ -239,6 +239,9 @@ The Premium perks need no new collections or settings: every one is a limit in
   cut to this server's caps, with a warning.
 - A release post whose first "In short" bullet was longer than the embed allows
   showed only "and 1 more"; the bullet is now shortened to fit.
+- The startup release post and `/developer announce-release` shared one lease
+  owner per process, so if they overlapped both could post the same release.
+  Each attempt now has its own owner and the second one reports busy.
 
 ## [3.15.2] - 2026-11-29
 
