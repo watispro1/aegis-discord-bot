@@ -17,6 +17,8 @@ import { describeCommandError, newErrorId } from "../utils/errorReport";
 import { logger } from "../utils/logger";
 import { docsUrl } from "../config/links";
 import { permissionName } from "../utils/embedStyle";
+import { missingPermissionSteps, permissionGaps } from "../permissions/missingPermissions";
+import { guildInviteLink } from "../config/links";
 import { startSlowCommandGuard, type SlowGuardInteraction } from "./slowGuard";
 
 const PERMISSION_NAMES: Partial<Record<string, string>> = {
@@ -140,16 +142,21 @@ function precheck(command: Checked, interaction: CommandInteraction): string | n
 
   // In DMs there are no server permissions to check (Aegis can always embed there).
   if (command.botPermissions?.length && interaction.inGuild()) {
-    const have = interaction.guild?.members.me?.permissions ?? interaction.appPermissions ?? null;
-    if (!have) return "❌ I couldn't verify my permissions in this server.";
-    const missing = command.botPermissions.filter((p) => !have.has(p));
-    if (missing.length) {
-      logger.warn(`Bot missing permissions for ${invocationLabel(interaction)} in guild ${interaction.guildId}: ${formatPermissions(missing)}`);
-      return (
-        `❌ I am missing the following permission(s): **${formatPermissions(missing)}**. ` +
-        "Grant these to Aegis's role (Server Settings → Roles → Aegis) or in this channel's settings → Permissions, then run `/diagnostics` to confirm. " +
-        `Permissions guide: ${docsUrl("permissions")}`
-      );
+    // Role-level permissions decide server-wide actions; the channel's (sent with
+    // the interaction) decide posting here, where an override can take them away.
+    const me = interaction.guild?.members.me ?? null;
+    const role = me?.permissions ?? null;
+    const channel = interaction.appPermissions ?? null;
+    if (!role && !channel) return "❌ I couldn't verify my permissions in this server.";
+    const gaps = permissionGaps(command.botPermissions, role, channel);
+    if (gaps.length) {
+      logger.warn(`Bot missing permissions for ${invocationLabel(interaction)} in guild ${interaction.guildId}: ${gaps.map(g => `${g.name} (${g.scope})`).join(", ")}`);
+      const steps = missingPermissionSteps(gaps, {
+        roleName: me?.roles?.botRole?.name ?? null,
+        channel: interaction.channelId ? `<#${interaction.channelId}>` : null,
+        inviteUrl: interaction.guildId ? guildInviteLink(interaction.guildId) : null,
+      });
+      return `❌ ${steps}\nPermissions guide: ${docsUrl("permissions")}`;
     }
   }
 

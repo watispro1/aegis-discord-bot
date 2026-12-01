@@ -7,6 +7,7 @@ import { dashboardModulePagesScript } from "./clientModulePages";
 import { dashboardTrustPagesScript } from "./clientTrustPages";
 import { dashboardCommunityPagesScript } from "./clientCommunityPages";
 import { dashboardRefreshScript } from "./clientRefresh";
+import { dashboardRevampScript } from "./clientRevamp";
 
 /**
  * Script served from /assets/dashboard.js. Plain ES5, progressive only: every
@@ -154,4 +155,4 @@ const baseScript = String.raw`
 `;
 
 /** Everything served from /assets/dashboard.js: the original helpers, then the app shell's. */
-export const dashboardScript = baseScript + dashboardAppScript + dashboardPaletteScript + dashboardQolScript + dashboardRedesignScript + dashboardModulePagesScript + dashboardModulesScript + dashboardTrustPagesScript + dashboardCommunityPagesScript + dashboardRefreshScript;
+export const dashboardScript = baseScript + dashboardAppScript + dashboardPaletteScript + dashboardQolScript + dashboardRedesignScript + dashboardModulePagesScript + dashboardModulesScript + dashboardTrustPagesScript + dashboardCommunityPagesScript + dashboardRefreshScript + dashboardRevampScript;

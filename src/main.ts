@@ -124,6 +124,8 @@ async function main(): Promise<void> {
     startLowTrustSync(c);
     startRetentionSweep(c);
     startNativeAutoSync(c);
+    const { announceReleaseOnReady } = await import("./services/releaseAnnounce/discord");
+    void announceReleaseOnReady(c);
   });
 
   // Order matters: stop timers first so nothing new starts, disconnect from

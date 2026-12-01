@@ -3,6 +3,7 @@
  * temporary ban, which the member was never told) and the appeal code.
  * Split from ban.ts to keep it under the 400-line limit.
  */
+import { COLORS, noticeFooter } from "../../../utils/embedStyle";
 import { EmbedBuilder, type Guild, type User } from "discord.js";
 import { BanAppealModel } from "../../../database/mongo";
 import { logger } from "../../../utils/logger";
@@ -12,10 +13,10 @@ import { generateAppealCode } from "../appeal";
 /** The ban notice embed. `endsAtMs` is set for a temporary ban. Pure. */
 export function banNoticeEmbed(guildName: string, reason: string, temp: { label: string; endsAtMs: number } | null): EmbedBuilder {
   const embed = new EmbedBuilder()
-    .setColor(0xED4245)
+    .setColor(COLORS.danger)
     .setTitle(`🔨 You have been banned from **${guildName}**`)
     .addFields({ name: "📝 Reason", value: reason })
-    .setFooter({ text: "If you believe this was a mistake, please contact server staff." })
+    .setFooter(noticeFooter())
     .setTimestamp();
   if (temp) {
     embed.addFields(
@@ -47,7 +48,7 @@ export async function issueAppealCode(input: {
     await BanAppealModel.create({ appealCode, guildId: guild.id, userId: target.id, moderatorId: input.moderatorId, banReason: reason });
     if (input.silent) return { appealCode, appealDelivered: false };
     const appealEmbed = new EmbedBuilder()
-      .setColor(0xFEE75C)
+      .setColor(COLORS.warn)
       .setTitle("📋 You Have Been Banned — Appeal Information")
       .setDescription(
         `You were banned from **${guild.name}**.\n\n` +

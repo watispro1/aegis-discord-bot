@@ -28,7 +28,6 @@ export function renderOverview(cfg: SiteConfig, ctx: GuildContext, data: Overvie
   const health = overviewHealth(checks, cards);
   const steps = model.snapshot ? onboardingSteps(g.id, model.snapshot, model.audit ?? [], ctx.viewer.userId) : [];
   const gettingStarted = showGettingStarted(model.snapshot, data, steps) ? gettingStartedCard(ctx, steps, model.canDismissOnboarding === true) : "";
-  const ping = model.pingMs !== undefined && model.pingMs !== null && model.pingMs >= 0 ? model.pingMs : null;
   const headActions = `<a class="btn ghost sm" href="${base}/settings">${icon("settings")}Settings</a><a class="btn sm" href="${base}/cases">${icon("cases")}View cases</a>`;
 
   const recentCases = data.recentCases.length
@@ -43,20 +42,16 @@ export function renderOverview(cfg: SiteConfig, ctx: GuildContext, data: Overvie
     active: "overview",
     body: `${head(g.name, "Overview of moderation and modules in this server.", [["Servers", "/dashboard"], [g.name, null]], { eyebrow: "Overview", actions: headActions })}
   ${notice(model.noticeCode)}
-  ${healthCard(ctx, data, model, health, cards)}
+  ${healthCard(ctx, data, { ...model, reinviteUrl: model.reinviteUrl ?? `/invite?guild_id=${encodeURIComponent(g.id)}` }, health, cards, steps.length ? { done: steps.filter(st => st.done).length, total: steps.length } : null)}
   ${gettingStarted}
   <section class="ov-glance" aria-labelledby="glance-h">
   <h2 class="visually-hidden" id="glance-h">Last 7 and 30 days</h2>
-  <dl class="stat-grid">
+  <dl class="stat-grid ov-stats">
     ${statCard("Members", g.memberCount, { icon: "members" })}
-    ${statCard("Cases, 7 days", data.cases7, { icon: "cases", href: `${base}/cases` })}
-    ${statCard("Cases, 30 days", data.cases30, { icon: "cases", href: `${base}/cases` })}
-    ${statCard("Warnings, 7 days", data.warnings7, { icon: "incident" })}
-    ${statCard("Warnings, 30 days", data.warnings30, { icon: "incident" })}
+    ${statCard("Cases, 7 days", data.cases7, { icon: "cases", href: `${base}/cases`, note: `${data.cases30.toLocaleString("en-US")} in 30 days` })}
+    ${statCard("Warnings, 7 days", data.warnings7, { icon: "incident", note: `${data.warnings30.toLocaleString("en-US")} in 30 days` })}
     ${statCard("Open tickets", data.openTicketCount, { icon: "tickets" })}
-    ${ping !== null ? statCard("Bot latency", ping, { note: "ms", icon: "pulse" }) : ""}
-    ${statCard("Pending appeals", data.pendingAppeals, { note: data.pendingAppeals > 0 ? "see Appeals" : "", href: `${base}/appeals`, icon: "appeals", tone: data.pendingAppeals > 0 ? "warn" : undefined })}
-    ${x ? statCard("Active giveaways", x.activeGiveaways, { href: `${base}/giveaways`, icon: "giveaways" }) : ""}
+    ${statCard("Pending appeals", data.pendingAppeals, { note: data.pendingAppeals > 0 ? "to review" : "", href: `${base}/appeals`, icon: "appeals", tone: data.pendingAppeals > 0 ? "warn" : undefined })}
     ${x ? statCard("Automod hits, 7 days", x.automodHits7, { href: `${base}/settings/automod`, icon: "automod" }) : ""}
   </dl>
   </section>

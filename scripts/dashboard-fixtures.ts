@@ -136,7 +136,13 @@ export function dashboardAuditPages(cfg: SiteConfig): [string, string][] {
   ];
   const overview = { cases7: 1, cases30: 4, warnings7: 2, warnings30: 9, recentCases: [record], openTicketCount: 12, openTickets, pendingAppeals: 2 };
   pages.push(["/dashboard/:id (full overview)", renderOverview(cfg, { ...ctx, servers: [{ id: GUILD, name: "Test Server" }, { id: "800000000000000002", name: "Other" }] }, overview, {
-    extras, snapshot, rolePanels: 2, hidden: new Set(["700000000000000009"]), missingBotPermissions: ["Manage Roles"],
+    extras, snapshot, rolePanels: 2, hidden: new Set(["700000000000000009"]), missingBotPermissions: ["Manage Roles", "Manage Server"],
+    nativeAutomod: { botCanManage: false, active: false, ruleCount: 0 }, pingMs: 42,
+  })]);
+  const healthy = { ...snapshot, guild: { ...snapshot.guild, loggingChannelId: "700000000000000001" } };
+  pages.push(["/dashboard/:id (healthy overview)", renderOverview(cfg, ctx, overview, {
+    extras, snapshot: healthy, rolePanels: 2, hidden: new Set(), missingBotPermissions: [],
+    nativeAutomod: { botCanManage: true, active: true, ruleCount: 5 }, pingMs: 38,
   })]);
   pages.push(["/dashboard/:id/settings", renderGeneralSettings(cfg, ctx, { states: moduleStates(GUILD, overview, { snapshot, extras, rolePanels: 2 }), missingBotPermissions: [], hiddenCount: 1 })]);
   pages.push(["/dashboard/:id/autoresponders", renderAutoResponders(cfg, ctx, {

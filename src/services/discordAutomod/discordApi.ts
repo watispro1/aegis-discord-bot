@@ -10,7 +10,8 @@ import type { GuildFacts, RuleBody } from "./plan";
 
 export const MANAGE_SERVER_HELP =
   "Aegis needs the **Manage Server** permission to create Discord AutoMod rules (Discord's Auto Moderation API requires it). " +
-  "Give Aegis's role Manage Server in Server Settings → Roles, run this again, and you can take it away later: the rules keep working without it, but Aegis can't sync or remove them.";
+  "Aegis's invite asks for it, so it is missing only if Aegis was added before the invite included it or someone took it away. " +
+  "Give Aegis's role Manage Server in Server Settings → Roles (or open the invite again and approve it), then run this again.";
 
 /** Turn a REST failure into a RuleApiError with a sentence a moderator can act on. */
 export function toRuleError(err: unknown): RuleApiError {

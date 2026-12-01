@@ -21,12 +21,13 @@ export function registerCaseRoutes(router: Router, k: RouteKit): void {
       const id = ctx.guild.id;
       // The extra panels are best-effort: a failure in one never blocks the overview.
       const soft = <T>(p: Promise<T>): Promise<T | null> => p.catch(() => null);
-      const [data, extras, snapshot, panels, recent] = await Promise.all([
+      const [data, extras, snapshot, panels, recent, native] = await Promise.all([
         deps.data.overview(id),
         soft(k.modules.overviewExtras(id)),
         soft(deps.data.loadSettings(id)),
         soft(deps.data.listRolePanels(id)),
         soft(audit.list(id, { page: 1, perPage: OVERVIEW_AUDIT_READ })),
+        deps.discordAutomod ? soft(deps.discordAutomod.card(id)) : Promise.resolve(undefined),
       ]);
       send(res, renderOverview(deps.site, ctx, data, {
         extras, snapshot, rolePanels: panels?.length ?? 0,
@@ -36,6 +37,7 @@ export function registerCaseRoutes(router: Router, k: RouteKit): void {
         audit: recent ? recent.items : null,
         canDismissOnboarding: typeof deps.data.dismissOnboarding === "function",
         noticeCode: noticeParam(req),
+        nativeAutomod: native === undefined ? undefined : native && { botCanManage: native.botCanManage, active: native.active, ruleCount: native.ruleCount },
       }));
     } catch (err) {
       next(err);

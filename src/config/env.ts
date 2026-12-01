@@ -131,6 +131,12 @@ export const ENV_SCHEMA: readonly EnvRule[] = [
   { name: "DISCORD_TEST_GUILD_ID", description: "test guild", check: v => (SNOWFLAKE.test(v) ? null : "must be a Discord ID") },
   { name: "BOT_OWNER_IDS", description: "bot owner IDs", check: v => (splitList(v).every(id => SNOWFLAKE.test(id)) ? null : "must be a comma-separated list of Discord IDs") },
   { name: "DISCORD_OWNER_ID", description: "legacy single bot owner ID", check: v => (SNOWFLAKE.test(v) ? null : "must be a Discord ID") },
+  {
+    name: "RELEASE_ANNOUNCE_CHANNEL_ID",
+    description: "channel for automatic release posts, or \"off\"",
+    check: v => (SNOWFLAKE.test(v) || v.toLowerCase() === "off" ? null : "must be a Discord channel ID or off"),
+  },
+  { name: "RELEASE_ANNOUNCE_ROLE_ID", description: "role pinged by release posts", check: v => (SNOWFLAKE.test(v) ? null : "must be a Discord role ID") },
   { name: "PORT", description: "web server port", check: v => (/^\d+$/.test(v) && Number(v) > 0 && Number(v) < 65536 ? null : "must be a port number") },
   { name: "LOG_LEVEL", description: "log level", check: oneOf("debug", "info", "warn", "error") },
   { name: "LOG_FORMAT", description: "log format", check: oneOf("json", "pretty") },

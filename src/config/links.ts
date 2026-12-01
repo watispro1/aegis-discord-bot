@@ -88,6 +88,24 @@ export function inviteUrl(): string {
   return siteUrl("/invite");
 }
 
+/**
+ * The invite with one server preselected, for "approve the missing
+ * permissions" links. Re-approving an invite for a server Aegis is already in
+ * only updates its role's permissions.
+ */
+export function guildInviteLink(guildId: string): string {
+  const base = inviteUrl();
+  if (!/^\d{17,20}$/.test(guildId)) return base;
+  try {
+    const url = new URL(base);
+    url.searchParams.set("guild_id", guildId);
+    if (url.hostname.endsWith("discord.com")) url.searchParams.set("disable_guild_select", "true");
+    return url.toString();
+  } catch {
+    return base;
+  }
+}
+
 /** Docs anchors used by /help and permission errors. */
 export const DOC_ANCHORS = {
   quickstart: "quickstart",

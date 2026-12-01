@@ -27,6 +27,10 @@ export interface OverviewModel {
   canDismissOnboarding?: boolean;
   /** ?notice= code from a redirect (e.g. after Dismiss). */
   noticeCode?: string | null;
+  /** Discord AutoMod state; null when it couldn't be read, undefined to leave the tile out. */
+  nativeAutomod?: { botCanManage: boolean; active: boolean; ruleCount: number } | null;
+  /** The invite with this server preselected, to approve missing permissions. */
+  reinviteUrl?: string | null;
 }
 
 export interface ModuleState {

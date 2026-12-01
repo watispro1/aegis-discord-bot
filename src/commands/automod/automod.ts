@@ -69,7 +69,7 @@ export const command: Command = {
   guildOnly: true,
 
   // Used by subcommands, buttons or background work; requested on the invite, checked where used.
-  featurePermissions: [PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ModerateMembers],
+  featurePermissions: [PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ModerateMembers, PermissionFlagsBits.ManageGuild],
   userPermissions: [PermissionFlagsBits.ManageGuild],
 
   /** Suggests the server's blocked words, allowed domains and allowed invite codes. Managers only. */

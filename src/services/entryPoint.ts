@@ -6,13 +6,14 @@
  */
 import mongoose from "mongoose";
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, PermissionFlagsBits, PermissionsBitField,
   type Client, type Guild, type GuildBasedChannel, type GuildMember, type Message,
 } from "discord.js";
 import { JoinWelcomeModel } from "../database/extraModels";
 import { isDuplicateKey } from "../database/modmailModels";
 import { dashboardUrl, inviteUrl, siteUrl, supportServerUrl } from "../config/links";
-import { footer } from "../utils/embedStyle";
+import { COLORS, footer, permissionName } from "../utils/embedStyle";
+import { botPermissionBitfield } from "../web/catalogPermissions";
 import { TtlCache } from "../utils/ttlCache";
 import { logger } from "../utils/logger";
 import {
@@ -151,21 +152,50 @@ export function memoryWelcomeStore(): WelcomeStore & { claimed: Set<string> } {
   };
 }
 
-export function buildJoinWelcome(): { embeds: EmbedBuilder[]; components: ActionRowBuilder<ButtonBuilder>[] } {
+/** The three first steps the join welcome suggests, in order. Exported for tests. */
+export const JOIN_SETUP_STEPS: ReadonlyArray<{ name: string; value: string }> = [
+  { name: "1. Check permissions", value: "`/diagnostics` lists anything Aegis is missing and exactly where to grant it." },
+  { name: "2. Pick a log channel", value: "`/logging channel` so every moderation action is recorded." },
+  { name: "3. Turn on protection", value: "`/preset apply` sets sensible automod rules; `/automod discord setup` adds Discord's own AutoMod rules." },
+];
+
+/**
+ * The one message Aegis posts when it joins a server. `missing` lists
+ * permission names Aegis's role lacks (from the invite), shown as a warning
+ * so the admin who just added it can fix them first.
+ */
+export function buildJoinWelcome(o: { missing?: readonly string[] } = {}): { embeds: EmbedBuilder[]; components: ActionRowBuilder<ButtonBuilder>[] } {
+  const missing = (o.missing ?? []).slice(0, 12);
   const embed = new EmbedBuilder()
-    .setColor(0x57f287)
+    .setColor(missing.length ? COLORS.warn : COLORS.brand)
     .setTitle("🛡️ Thanks for adding Aegis!")
     .setDescription(
       "Run **/help** to get started: it lists every command you can use here.\n" +
       "Admins can set up moderation, automod, logging and more from the dashboard.",
     )
-    .setFooter(footer("You can also @mention me any time for a quick start"));
+    .addFields(JOIN_SETUP_STEPS.map(f => ({ ...f, inline: false })))
+    .setFooter(footer("You can also @mention me any time for a quick start"))
+    .setTimestamp();
+  if (missing.length) {
+    embed.addFields({
+      name: "⚠️ Missing permissions",
+      value: `Aegis's role is missing ${missing.map(n => `**${n}**`).join(", ")}. Give them to the role in Server Settings → Roles, or open the invite again and approve them.`.slice(0, 1024),
+    });
+  }
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder().setLabel("Dashboard").setStyle(ButtonStyle.Link).setURL(dashboardUrl()).setEmoji("🖥️"),
     new ButtonBuilder().setLabel("Commands").setStyle(ButtonStyle.Link).setURL(siteUrl("/commands")).setEmoji("📋"),
     new ButtonBuilder().setLabel("Support server").setStyle(ButtonStyle.Link).setURL(supportServerUrl()).setEmoji("💬"),
   );
   return { embeds: [embed], components: [row] };
+}
+
+/** Invite permissions Aegis's role lacks right after joining, as Discord names them. */
+export function missingInvitePermissions(me: Pick<GuildMember, "permissions"> | { permissions?: unknown }): string[] {
+  const have = (me as { permissions?: { has?: (bit: bigint) => boolean } }).permissions;
+  if (!have || typeof have.has !== "function") return [];
+  const wanted = new PermissionsBitField(botPermissionBitfield());
+  return wanted.toArray().filter(f => !have.has!(PermissionFlagsBits[f])).map(permissionName);
 }
 
 function canSendIn(channel: GuildBasedChannel | null | undefined, me: GuildMember): boolean {
@@ -193,7 +223,7 @@ export async function sendJoinWelcome(guild: Guild, store: WelcomeStore = mongoW
   const targetId = pickWelcomeChannel(system ? { id: system.id, canSend: canSendIn(system, me), position: -1 } : null, others);
   if (!targetId) return "no-channel";
 
-  let claimed = false;
+  let claimed: boolean;
   try {
     claimed = await store.claim(guild.id);
   } catch (err) {
@@ -207,7 +237,7 @@ export async function sendJoinWelcome(guild: Guild, store: WelcomeStore = mongoW
     await store.release(guild.id).catch(() => null);
     return "failed";
   }
-  const sent = await channel.send({ ...buildJoinWelcome(), allowedMentions: ENTRY_MENTIONS }).catch(() => null);
+  const sent = await channel.send({ ...buildJoinWelcome({ missing: missingInvitePermissions(me) }), allowedMentions: ENTRY_MENTIONS }).catch(() => null);
   if (!sent) {
     await store.release(guild.id).catch(() => null);
     return "failed";

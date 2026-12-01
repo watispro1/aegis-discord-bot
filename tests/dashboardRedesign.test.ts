@@ -51,21 +51,20 @@ const sampleData: OverviewData = {
   recentCases: [],
 };
 
-test("overview: bot latency card is rendered when pingMs is provided", () => {
+test("overview: bot latency is listed in the health card when pingMs is provided", () => {
   const modelWithPing: OverviewModel = {
     pingMs: 48,
   };
   const html = renderOverview(site, ctx, sampleData, modelWithPing);
-  assert.ok(html.includes("Bot latency"), "renders 'Bot latency' label");
-  assert.ok(html.includes("<dd>48 <small>ms</small></dd>"), "renders latency value with ms unit");
+  assert.ok(html.includes("<li><strong>48 ms</strong> bot latency</li>"), "the health card lists the latency");
 });
 
 test("overview: bot latency card is omitted when pingMs is null or negative", () => {
   const htmlNull = renderOverview(site, ctx, sampleData, { pingMs: null });
-  assert.ok(!htmlNull.includes("Bot latency"), "omits card when pingMs is null");
+  assert.ok(!/bot latency/i.test(htmlNull), "omits latency when pingMs is null");
 
   const htmlNeg = renderOverview(site, ctx, sampleData, { pingMs: -1 });
-  assert.ok(!htmlNeg.includes("Bot latency"), "omits card when pingMs is negative");
+  assert.ok(!/bot latency/i.test(htmlNeg), "omits latency when pingMs is negative");
 });
 
 test("discordBotView: pingMs returns rounded positive ping or null", () => {
@@ -125,7 +124,8 @@ test("shell & layout: header includes switcher, theme toggle and drawer backdrop
   // Grouped folding navigation
   assert.ok(html.includes('details class="nav-group-details"'), "nav groups use details elements");
   assert.ok(html.includes('class="nav-caret"'), "nav group titles include folding carets");
-  assert.ok(html.includes('data-nav-group="General"'), "nav group has data-nav-group attribute");
+  assert.ok(html.includes('data-nav-group="Overview"'), "nav group has data-nav-group attribute");
+  for (const group of ["Moderation", "Automation", "Community", "Settings"]) assert.ok(html.includes(`data-nav-group="${group}"`), `${group} group`);
   assert.ok(html.includes('data-active-group=""'), "active group is marked with data-active-group");
 });
 

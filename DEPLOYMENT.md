@@ -32,8 +32,8 @@ A step-by-step guide for deploying Aegis to production on FadeHost with MongoDB 
     nothing to enable for them.
 - [ ] Under **OAuth2 → URL Generator**, select scopes: `bot`, `applications.commands`
 - [ ] Nothing to pick by hand: the site's `/invite` adds the computed permissions
-  (`1460691659798`: View Channel, Send Messages, Embed Links, Read Message
-  History, Attach Files, Manage Messages, Manage Channels, Manage Roles,
+  (`1460691659830`: View Channel, Send Messages, Embed Links, Read Message
+  History, Attach Files, Manage Server, Manage Messages, Manage Channels, Manage Roles,
   Manage Nicknames, Manage Threads, Create Private Threads, Send Messages in
   Threads, Moderate Members, Kick Members, Ban Members). A custom
   `BOT_INVITE_URL` gets the same permissions added to it.
@@ -332,6 +332,8 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `TRUST_PROXY`             | Optional | Express `trust proxy` for the client IP behind FadeHost's proxy: hop count, `true`, `false` or proxy IPs/CIDRs (default: `1`) |
 | `TRUSTED_PROXY_HEADER`    | Optional | One header to read the client IP from, e.g. `cf-connecting-ip`; off by default (see "Client IP behind the proxy") |
 | `RATE_LIMIT_STORE`        | Optional | Dashboard and `/api` rate-limit counters: `memory` (default) or `mongo` (shared across instances) |
+| `RELEASE_ANNOUNCE_CHANNEL_ID` | Optional | Channel for the automatic release post on startup, or `off`. Unset: `#changelog` in the Aegis support server, when the bot is in it |
+| `RELEASE_ANNOUNCE_ROLE_ID` | Optional | Role pinged by release posts; no ping when unset |
 | `TOPGG_TOKEN`             | Optional | Posts the server count to Top.gg every 30 minutes               |
 | `TOPGG_WEBHOOK_AUTH`      | Optional | Shared secret for the Top.gg vote webhook                       |
 | `AEGIS_BACKEND_SECRET`    | Production | Secret for AegisDB's HTTP API; AegisDB (secondary store) does not start without it outside development |

@@ -149,12 +149,43 @@ function chunk<T>(list: readonly T[], size: number): T[][] {
 
 const unique = (ids: readonly string[]) => [...new Set(ids)];
 
-function exemptions(config: AutomodConfig, kind: NativeKind, facts: GuildFacts): { roles: string[]; channels: string[] } {
+/**
+ * A native rule's exempt roles and channels. Configured exemptions (global, then
+ * the rule's own) come before the staff roles Aegis adds, so Discord's cap drops
+ * the automatic ones first. Anything still over the cap is recorded in `capped`
+ * (message to the rules it applies to) so the plan can report it once.
+ */
+type CapNotes = Map<string, string[]>;
+
+function exemptions(config: AutomodConfig, kind: NativeKind, facts: GuildFacts, capped?: CapNotes): { roles: string[]; channels: string[] } {
   const source = SOURCE_RULE[kind];
   const rule = source ? config[source] : null;
-  const roles = unique([...config.exemptRoleIds, ...(rule?.exemptRoleIds ?? []), ...facts.staffRoleIds]).slice(0, LIMITS.exemptRoles);
-  const channels = kind === "profile" ? [] : unique([...config.exemptChannelIds, ...(rule?.exemptChannelIds ?? [])]).slice(0, LIMITS.exemptChannels);
+  const configured = unique([...config.exemptRoleIds, ...(rule?.exemptRoleIds ?? [])]);
+  const allRoles = unique([...configured, ...facts.staffRoleIds]);
+  const allChannels = kind === "profile" ? [] : unique([...config.exemptChannelIds, ...(rule?.exemptChannelIds ?? [])]);
+  const roles = allRoles.slice(0, LIMITS.exemptRoles);
+  const channels = allChannels.slice(0, LIMITS.exemptChannels);
+  if (capped) {
+    const add = (message: string) => capped.set(message, [...(capped.get(message) ?? []), kind]);
+    const droppedConfigured = configured.slice(LIMITS.exemptRoles);
+    const droppedStaff = allRoles.length - roles.length - droppedConfigured.length;
+    if (droppedConfigured.length) {
+      add(`Discord allows ${LIMITS.exemptRoles} exempt roles per rule, so these exempt roles are not exempt there: ${droppedConfigured.map(id => `<@&${id}>`).join(", ")}.`);
+    }
+    if (droppedStaff > 0) add(`${droppedStaff} staff role(s) were left out of Discord's ${LIMITS.exemptRoles}-role exemption list to keep your configured exemptions.`);
+    if (allChannels.length > channels.length) {
+      add(`Discord allows ${LIMITS.exemptChannels} exempt channels per rule, so ${allChannels.length - channels.length} exempt channel(s) were left out.`);
+    }
+  }
   return { roles, channels };
+}
+
+/** One note per distinct cap problem, naming the rules it affects. */
+function capNotes(capped: CapNotes): string[] {
+  return [...capped].map(([message, kinds]) => {
+    const names = unique(kinds).map(k => KIND_LABELS[k as NativeKind].split(" (")[0]);
+    return `${names.join(", ")}: ${message}`;
+  });
 }
 
 function messageActions(config: AutomodConfig, kind: NativeKind, facts: GuildFacts, message: string): RuleBody["actions"] {
@@ -187,19 +218,20 @@ export function buildNativePlan(config: AutomodConfig, settings: NativeSettings,
   if (!settings.active) return { rules, notes };
   const message = settings.customMessage ?? DEFAULT_CUSTOM_MESSAGE;
   const on = settings.kinds;
+  const capped: CapNotes = new Map();
 
   if (on.presets && settings.presets.length) {
     rules.push(rule("presets", "presets", "Harmful language", TRIGGER.preset, { presets: [...settings.presets], allow_list: [] },
-      messageActions(config, "presets", facts, message), exemptions(config, "presets", facts)));
+      messageActions(config, "presets", facts, message), exemptions(config, "presets", facts, capped)));
   }
   if (on.spam) {
-    rules.push(rule("spam", "spam", "Suspected spam", TRIGGER.spam, {}, messageActions(config, "spam", facts, message), exemptions(config, "spam", facts)));
+    rules.push(rule("spam", "spam", "Suspected spam", TRIGGER.spam, {}, messageActions(config, "spam", facts, message), exemptions(config, "spam", facts, capped)));
   }
   if (on.mentions) {
     const limit = Math.max(1, Math.min(50, config.mentions.threshold));
     rules.push(rule("mentions", "mentions", "Mention spam", TRIGGER.mentionSpam,
       { mention_total_limit: limit, mention_raid_protection_enabled: true },
-      messageActions(config, "mentions", facts, message), exemptions(config, "mentions", facts)));
+      messageActions(config, "mentions", facts, message), exemptions(config, "mentions", facts, capped)));
   }
 
   let keywordRules = 0;
@@ -209,7 +241,7 @@ export function buildNativePlan(config: AutomodConfig, settings: NativeSettings,
     if (allow.length > LIMITS.keywordAllowList) notes.push(`Only the first ${LIMITS.keywordAllowList / 2} allowed invite codes fit in Discord's invite rule.`);
     rules.push(rule("invites", "invites", "Invite links", TRIGGER.keyword,
       { keyword_filter: [], regex_patterns: [INVITE_PATTERN], allow_list: allow.slice(0, LIMITS.keywordAllowList) },
-      messageActions(config, "invites", facts, message), exemptions(config, "invites", facts)));
+      messageActions(config, "invites", facts, message), exemptions(config, "invites", facts, capped)));
     keywordRules++;
   }
 
@@ -223,7 +255,7 @@ export function buildNativePlan(config: AutomodConfig, settings: NativeSettings,
     parts.slice(0, room).forEach((part, i) => {
       const name = parts.length > 1 ? `Blocked words (${i + 1})` : "Blocked words";
       rules.push(rule(`words-${i + 1}`, "words", name, TRIGGER.keyword, { keyword_filter: part, regex_patterns: [], allow_list: [] },
-        messageActions(config, "words", facts, message), exemptions(config, "words", facts)));
+        messageActions(config, "words", facts, message), exemptions(config, "words", facts, capped)));
     });
   } else if (on.words) {
     notes.push("No blocked words are saved yet, so there is no blocked-words rule. Add words with /automod words add, then sync.");
@@ -234,9 +266,10 @@ export function buildNativePlan(config: AutomodConfig, settings: NativeSettings,
     const actions: RuleBody["actions"] = [{ type: ACTION.blockInteraction }];
     if (facts.alertChannelId) actions.push({ type: ACTION.alert, metadata: { channel_id: facts.alertChannelId } });
     rules.push(rule("profile", "profile", "Member names", TRIGGER.memberProfile, { keyword_filter: names, regex_patterns: [], allow_list: [] },
-      actions, exemptions(config, "profile", facts), EVENT.memberUpdate));
+      actions, exemptions(config, "profile", facts, capped), EVENT.memberUpdate));
   }
 
+  notes.push(...capNotes(capped));
   if (!facts.alertChannelId) notes.push("No log channel is set, so Discord blocks without posting an alert. Set one with /config logging.");
   const wantsTimeout = (["words", "invites", "mentions"] as const).some(k => on[k] && config[k].action === "timeout");
   if (wantsTimeout && !facts.botCanTimeout) notes.push("Aegis lacks Moderate Members, so the native rules block messages but can't time members out.");

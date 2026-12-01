@@ -159,8 +159,8 @@ are in the [terms of service](https://aegis-d7af.fadehost.app/terms).
 ## Permissions
 
 The invite asks for exactly what the commands use, computed from each
-command's declarations: permissions integer **`1460691659798`**. Administrator,
-Manage Server and View Audit Log are never requested.
+command's declarations: permissions integer **`1460691659830`**. Administrator
+and View Audit Log are never requested.
 
 | Permission | Why |
 |---|---|
@@ -173,11 +173,13 @@ Manage Server and View Audit Log are never requested.
 | Manage Nicknames | `/nickname` |
 | Attach Files | Ticket transcripts |
 | Create Private Threads, Send Messages in Threads, Manage Threads | ModMail threads |
+| Manage Server | Discord AutoMod rules (`/automod discord`), which Discord only lets apps with Manage Server create, and Incident Mode's "pause invites" |
 
 A lock needs **Manage Roles** (shown as *Manage Permissions* in a channel's
 settings), plus View Channel and Send Messages in that channel, not Manage
 Channels. Members running `/lock` need Manage Channels. `/diagnostics` lists
-anything Aegis is missing. The full table is on the
+anything Aegis is missing. Servers that added Aegis before the invite included Manage Server can give
+its role Manage Server, or open the invite again to grant it. The full table is on the
 [docs page](https://aegis-d7af.fadehost.app/docs#permissions-bot).
 
 ## Running it yourself

@@ -83,7 +83,7 @@ export class DirLock {
       } catch (err) {
         if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
       }
-      let holder: LockOwner | null = null;
+      let holder: LockOwner | null;
       try {
         holder = JSON.parse(fs.readFileSync(file, "utf8")) as LockOwner;
       } catch {

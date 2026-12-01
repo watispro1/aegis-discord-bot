@@ -9,7 +9,8 @@ import { BOT_OWNER_IDS } from "../src/config/env";
 import { discordAutomodCard } from "../src/web/dashboard/views/discordAutomodCard";
 import { discordAutomodHint } from "../src/web/dashboard/views/gettingStarted";
 import { outcomeLines } from "../src/web/dashboard/discordAutomod";
-import { OPTIONAL_BOT_PERMISSIONS } from "../src/permissions/botPermissionGuide";
+import { BOT_PERMISSION_WHY, OPTIONAL_BOT_PERMISSIONS } from "../src/permissions/botPermissionGuide";
+import { MANAGE_SERVER_HELP } from "../src/services/discordAutomod/discordApi";
 import { PermissionFlagsBits, type Client } from "discord.js";
 import { BOT_ID, fakeApi, humanRule } from "./helpers/fakeAutomodApi";
 import { GUILD_A, USER, form, startHarness, type Harness } from "./support/dashboardHarness";
@@ -26,10 +27,11 @@ test("/automod discord has setup, status, sync and remove, each described within
   assert.ok(json.options.length <= 25);
 });
 
-test("Manage Server stays optional: the invite integer is unchanged and the guide explains the AutoMod use", () => {
-  const manage = OPTIONAL_BOT_PERMISSIONS.find(o => o.flag === PermissionFlagsBits.ManageGuild)!;
-  assert.match(manage.why, /Discord AutoMod rules/);
-  assert.equal(1460691659798n & PermissionFlagsBits.ManageGuild, 0n, "the default invite does not ask for Manage Server");
+test("Manage Server is on the invite for Discord AutoMod rules and no longer called optional", () => {
+  assert.equal(OPTIONAL_BOT_PERMISSIONS.find(o => o.flag === PermissionFlagsBits.ManageGuild), undefined);
+  assert.match(BOT_PERMISSION_WHY.ManageGuild, /Discord AutoMod rules/);
+  assert.notEqual(1460691659830n & PermissionFlagsBits.ManageGuild, 0n, "the invite asks for Manage Server");
+  assert.doesNotMatch(MANAGE_SERVER_HELP, /take it away later|doesn't ask/);
 });
 
 test("reply text: counts, notes and partial failures", () => {

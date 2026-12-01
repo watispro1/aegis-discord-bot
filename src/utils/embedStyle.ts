@@ -2,7 +2,44 @@
  * Shared embed styling so every command looks the same: brand colours,
  * a consistent "Aegis · …" footer, and actionable error text.
  */
-export const COLORS = { brand: 0x5865f2, ok: 0x57f287, warn: 0xfee75c, danger: 0xed4245, muted: 0x99aab5 } as const;
+export const COLORS = {
+  brand: 0x5865f2, ok: 0x57f287, warn: 0xfee75c, danger: 0xed4245, muted: 0x99aab5,
+  /** Kicks and softbans: firmer than a timeout, short of a ban. */
+  caution: 0xe67e22,
+  /** A revoked case or warning. */
+  revoked: 0x95a5a6,
+  info: 0x3498db,
+} as const;
+
+/**
+ * One colour per moderation action, shared by command confirmations, DMs,
+ * mod-log entries and /case, so the same action always looks the same.
+ */
+export function actionColor(action: string, revoked = false): number {
+  if (revoked) return COLORS.revoked;
+  switch (action.toLowerCase()) {
+    case "ban": case "massban": return COLORS.danger;
+    case "kick": case "softban": return COLORS.caution;
+    case "timeout": case "warn": return COLORS.warn;
+    case "unban": case "untimeout": case "removetimeout": case "unlock": case "clearwarnings": return COLORS.ok;
+    default: return COLORS.info;
+  }
+}
+
+/** Footer for a moderation result: "Aegis · Case 65a1…" so staff can paste the ID into /case. */
+export function caseFooter(caseId?: string | null, label = "Case"): { text: string } {
+  return footer(caseId ? `${label} ${caseId}` : null);
+}
+
+/** Footer for a confirm/cancel prompt that times out. */
+export function confirmFooter(seconds = 30): { text: string } {
+  return footer(`This confirmation expires in ${seconds} seconds`);
+}
+
+/** Footer for a DM telling a member about an action taken in a server. */
+export function noticeFooter(text = "If you think this was a mistake, contact the server's staff"): { text: string } {
+  return footer(text);
+}
 
 /** Footer in the house style: "Aegis · <text>". Text is capped to Discord's 2048. */
 export function footer(text?: string | null): { text: string } {

@@ -1,3 +1,4 @@
+import { COLORS, caseFooter } from "../../utils/embedStyle";
 import {
   SlashCommandBuilder,
   ChatInputCommandInteraction,
@@ -143,7 +144,7 @@ async function runAdd(interaction: ChatInputCommandInteraction) {
 
   const ends = `<t:${Math.floor(expiresAt / 1000)}:R>`;
   const embed = new EmbedBuilder()
-    .setColor(0x5865F2)
+    .setColor(COLORS.brand)
     .setTitle(plan.kind === "extend" ? "🏷️ Temporary Role Extended" : "🏷️ Temporary Role Given")
     .addFields(
       { name: "👤 Member", value: `${user.tag} (<@${user.id}>)`, inline: false },
@@ -151,13 +152,13 @@ async function runAdd(interaction: ChatInputCommandInteraction) {
       { name: "⏳ Length", value: scheduled ? `${durationLabel}, ends ${ends}` : `${durationLabel}. ⚠️ The removal timer could not be saved; take the role off by hand.`, inline: true },
       { name: "📝 Reason", value: reason, inline: false },
     )
-    .setFooter(caseId ? { text: `Case ID: ${caseId}` } : null)
+    .setFooter(caseFooter(caseId))
     .setTimestamp();
   await interaction.editReply({ embeds: [embed] });
 
   await sendGuildLog(interaction.client, guild.id, {
     title: plan.kind === "extend" ? "🏷️ Temporary Role Extended" : "🏷️ Temporary Role Given",
-    color: 0x5865F2,
+    color: COLORS.brand,
     description: `**User:** ${user.tag} (<@${user.id}>)\n**Role:** ${role}\n**Length:** ${durationLabel} (ends ${ends})\n**Reason:** ${reason}\n**Moderator:** ${interaction.user.tag}`,
   }, "modActions", caseId ? [modLogRow(guild.id, user.id, caseId)] : undefined);
 }
@@ -189,7 +190,7 @@ async function runRemove(interaction: ChatInputCommandInteraction) {
   await interaction.editReply(`✅ Took ${role} off ${user.tag}${hadRole ? "" : " (they no longer had it)"} and cancelled its timer.`);
   await sendGuildLog(interaction.client, guild.id, {
     title: "🏷️ Temporary Role Removed",
-    color: 0x57F287,
+    color: COLORS.ok,
     description: `**User:** ${user.tag} (<@${user.id}>)\n**Role:** ${role}\n**Removed early by:** ${interaction.user.tag}`,
   }, "modActions");
 }
@@ -203,7 +204,7 @@ async function runList(interaction: ChatInputCommandInteraction) {
 
   const lines = entries.slice(0, LIST_LIMIT).map(e => tempRoleListLine({ userId: e.userId, roleId: e.payload.roleId, expiresAtMs: e.executeAt.getTime(), reason: e.payload.reason }, !user));
   const embed = new EmbedBuilder()
-    .setColor(0x5865F2)
+    .setColor(COLORS.brand)
     .setTitle(user ? `🏷️ Temporary roles for ${user.tag}` : "🏷️ Temporary roles")
     .setDescription(lines.join("\n"))
     .setFooter({ text: entries.length > LIST_LIMIT ? `Showing the ${LIST_LIMIT} ending soonest of ${entries.length}` : `${entries.length} running` });

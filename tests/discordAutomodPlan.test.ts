@@ -154,3 +154,38 @@ test("describeRule explains each kind in a short line", () => {
   assert.match(line("presets"), /3 word lists/);
   assert.match(line("invites"), /1 pattern/);
 });
+
+test("exempt roles over Discord's 20: configured roles win over staff roles, and drops are reported once", () => {
+  const roleId = (n: number) => `4000000000000000${String(n).padStart(2, "0")}`;
+  const global = Array.from({ length: 18 }, (_, i) => roleId(i));
+  const spamOwn = Array.from({ length: 5 }, (_, i) => roleId(50 + i));
+  const cfg = config({ exemptRoleIds: global, spam: { ...config().spam, exemptRoleIds: spamOwn } });
+  const plan = buildNativePlan(cfg, active(), facts({ staffRoleIds: [STAFF, "300000000000000002"] }));
+  const spam = plan.rules.find(r => r.slot === "spam")!;
+  assert.equal(spam.body.exempt_roles.length, LIMITS.exemptRoles);
+  assert.deepEqual(spam.body.exempt_roles, [...global, ...spamOwn.slice(0, 2)]);
+  const dropped = plan.notes.find(n => /not exempt there/.test(n))!;
+  assert.match(dropped, /^Suspected spam: /);
+  assert.ok(spamOwn.slice(2).every(id => dropped.includes(`<@&${id}>`)));
+  assert.ok(!dropped.includes(`<@&${spamOwn[0]}>`));
+  // Only the spam rule is over the cap, so only it loses the two staff roles.
+  assert.deepEqual(plan.notes.filter(n => /staff role\(s\) were left out/.test(n)), [
+    "Suspected spam: 2 staff role(s) were left out of Discord's 20-role exemption list to keep your configured exemptions.",
+  ]);
+  const preset = plan.rules.find(r => r.slot === "presets")!;
+  assert.deepEqual(preset.body.exempt_roles, [...global, STAFF, "300000000000000002"]);
+});
+
+test("exemptions within the cap add no notes", () => {
+  const plan = buildNativePlan(config({ exemptRoleIds: ["400000000000000001"] }), active(), facts());
+  assert.ok(!plan.notes.some(n => /exempt|staff role/.test(n)));
+});
+
+test("the same dropped exemptions across several rules give one note naming each rule", () => {
+  const global = Array.from({ length: 22 }, (_, i) => `4100000000000000${String(i).padStart(2, "0")}`);
+  const plan = buildNativePlan(config({ exemptRoleIds: global }), active(), facts());
+  const dropped = plan.notes.filter(n => /not exempt there/.test(n));
+  assert.equal(dropped.length, 1);
+  assert.match(dropped[0], /^Harmful language, Suspected spam, Mention spam and mention raids, Invite links to other servers: /);
+  assert.ok(dropped[0].includes(`<@&${global[21]}>`));
+});

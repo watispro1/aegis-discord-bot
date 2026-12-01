@@ -62,7 +62,7 @@ const TOPIC_CHANNELS = [
 const VOICE_CHANNELS = ["General", "Support Voice", "Staff Voice"];
 
 /** The invite permissions integer from README.md and the website's invite link. */
-const BOT_INVITE_PERMISSIONS = 1460691659798n;
+const BOT_INVITE_PERMISSIONS = 1460691659830n;
 
 let catalog: CommandInfo[] = [];
 

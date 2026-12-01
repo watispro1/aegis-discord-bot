@@ -1,3 +1,4 @@
+import { COLORS, caseFooter, confirmFooter, noticeFooter } from "../../utils/embedStyle";
 import { replyEphemeralPrompt } from "./lib/prompt";
 import {
   SlashCommandBuilder,
@@ -77,7 +78,7 @@ export const command: Command = {
     if (hierarchyError) return interaction.reply({ content: hierarchyError, flags: MessageFlags.Ephemeral });
 
     const confirmEmbed = new EmbedBuilder()
-      .setColor(0xE67E22)
+      .setColor(COLORS.caution)
       .setTitle("⚠️ Softban Confirmation")
       .setThumbnail(target.displayAvatarURL())
       .setDescription(`You are about to **softban** ${target.tag}: ban, then unban straight away. Their messages from the last ${deleteDays} day(s) are deleted and they can rejoin with an invite.`)
@@ -87,7 +88,7 @@ export const command: Command = {
         { name: "🗑️ Msg Deletion", value: `${deleteDays} day(s)`, inline: true },
         { name: "🔕 Silent", value: silent ? "Yes, no DM" : "No", inline: true },
       )
-      .setFooter({ text: "This confirmation expires in 30 seconds." })
+      .setFooter(confirmFooter())
       .setTimestamp();
 
     const confirmRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -122,11 +123,11 @@ export const command: Command = {
       let delivered = false;
       if (!silent && member) {
         const dmEmbed = new EmbedBuilder()
-          .setColor(0xE67E22)
+          .setColor(COLORS.caution)
           .setTitle(`🧹 You have been softbanned from **${guild.name}**`)
           .setDescription("Your recent messages were removed. You are not banned and can rejoin with an invite link.")
           .addFields({ name: "📝 Reason", value: reason })
-          .setFooter({ text: "If you believe this was a mistake, please contact server staff." })
+          .setFooter(noticeFooter())
           .setTimestamp();
         delivered = (await target.send({ embeds: [dmEmbed] }).catch(softFail(`Softban notice DM to ${target.id}`, "debug"))) !== null;
       }
@@ -162,7 +163,7 @@ export const command: Command = {
 
       const unbanNote = unbanned ? "Lifted, they can rejoin" : "⚠️ Could not lift the ban. Run `/unban` for them.";
       const resultEmbed = new EmbedBuilder()
-        .setColor(unbanned ? 0xE67E22 : 0xED4245)
+        .setColor(unbanned ? COLORS.caution : COLORS.danger)
         .setTitle("🧹 Member Softbanned")
         .setThumbnail(target.displayAvatarURL())
         .addFields(
@@ -173,14 +174,14 @@ export const command: Command = {
           { name: "🔕 DM Sent", value: !silent && !member ? "❌ No (not in the server)" : dmSentLabel(dm), inline: true },
           { name: "🔓 Ban", value: unbanNote, inline: false },
         )
-        .setFooter(caseId ? { text: `Case ID: ${caseId}` } : null)
+        .setFooter(caseFooter(caseId))
         .setTimestamp();
 
       await i.editReply({ content: null, embeds: [resultEmbed], components: caseId ? [caseActionsRow(guildId, target.id, caseId)] : [] }).catch(() => null);
 
       await sendGuildLog(interaction.client, guildId, {
         title: "🧹 Member Softbanned",
-        color: unbanned ? 0xE67E22 : 0xED4245,
+        color: unbanned ? COLORS.caution : COLORS.danger,
         description: `**User:** ${target.tag} (<@${target.id}>)\n**Reason:** ${reason}\n**Moderator:** ${interaction.user.tag}\n**Msg Deletion:** ${deleteDays}d\n**DM Sent:** ${member ? dmSentText(dm) : "No (not in the server)"}${unbanned ? "" : "\n**Warning:** the ban could not be lifted; they are still banned."}`,
       }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
     }));

@@ -1,3 +1,4 @@
+import { COLORS, caseFooter, confirmFooter, noticeFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
 import {
@@ -134,7 +135,7 @@ export const command: Command = {
     const alreadyTimedOut = target.communicationDisabledUntil && target.communicationDisabledUntil > new Date();
 
     const confirmEmbed = new EmbedBuilder()
-      .setColor(0xFEE75C)
+      .setColor(COLORS.warn)
       .setTitle("⚠️ Timeout Confirmation")
       .setThumbnail(target.user.displayAvatarURL())
       .setDescription(
@@ -150,7 +151,7 @@ export const command: Command = {
         { name: "🛡️ Moderator", value: interaction.user.tag, inline: true },
         ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
       )
-      .setFooter({ text: "This confirmation expires in 30 seconds." })
+      .setFooter(confirmFooter())
       .setTimestamp();
 
     const confirmRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -211,20 +212,20 @@ export const command: Command = {
         let delivered = false;
         if (!silent) {
           const dmEmbed = new EmbedBuilder()
-            .setColor(0xFEE75C)
+            .setColor(COLORS.warn)
             .setTitle(`⏱️ You have been timed out in **${interaction.guild!.name}**`)
             .addFields(
               { name: "📝 Reason",  value: reason, inline: false },
               { name: "⏳ Duration", value: durationLabel, inline: true },
               { name: "🔓 Expires", value: `<t:${Math.floor(until.getTime() / 1000)}:R>`, inline: true },
             )
-            .setFooter({ text: "Please review the server rules to avoid further moderation action." })
+            .setFooter(noticeFooter("Please review the server rules to avoid further action"))
             .setTimestamp();
           delivered = (await target.user.send({ embeds: [dmEmbed] }).catch(softFail(`Timeout notice DM to ${target.id}`, "debug"))) !== null;
         }
 
         const resultEmbed = new EmbedBuilder()
-          .setColor(0xFEE75C)
+          .setColor(COLORS.warn)
           .setTitle("⏱️ Member Timed Out")
           .setThumbnail(target.user.displayAvatarURL())
           .addFields(
@@ -235,7 +236,7 @@ export const command: Command = {
             { name: "🔕 DM Sent",   value: dmSentLabel(dmOutcome(silent, delivered)), inline: true },
             ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
           )
-          .setFooter(caseId ? { text: `Case ID: ${caseId}` } : null)
+          .setFooter(caseFooter(caseId))
           .setTimestamp();
 
         const actionRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -257,7 +258,7 @@ export const command: Command = {
 
         await sendGuildLog(interaction.client, guildId, {
           title: "⏱️ Member Timed Out",
-          color: 0xFEE75C,
+          color: COLORS.warn,
           description: `**User:** ${target.user.tag} (<@${target.user.id}>)\n**Duration:** ${durationLabel}\n**Until:** <t:${Math.floor(until.getTime() / 1000)}:R>\n**Reason:** ${reason}\n**Moderator:** ${interaction.user.tag}${proof ? `\n**Proof:** ${proof.url}` : ""}`,
         }, "modActions", [modLogRow(guildId, target.id, caseId)]);
 

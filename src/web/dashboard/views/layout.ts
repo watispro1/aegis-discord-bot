@@ -51,47 +51,62 @@ export type GuildSection =
 
 interface NavItem { key: GuildSection; label: string; href: string; icon: string }
 
-/** The sidebar, grouped like the bot's modules. Hrefs are relative to /dashboard/:guildId. */
+/**
+ * The sidebar, grouped by the job people come to do: Overview, Moderation,
+ * Automation, Community, Premium and Settings. Hrefs are relative to
+ * /dashboard/:guildId. Premium is added by sidebar() only where it is offered.
+ */
 export const MODULE_NAV: ReadonlyArray<{ group: string; items: ReadonlyArray<NavItem> }> = [
-  { group: "General", items: [
+  { group: "Overview", items: [
     { key: "overview", label: "Overview", href: "", icon: "◎" },
     { key: "activity", label: "Activity", href: "/activity", icon: "⟲" },
-    { key: "settings", label: "Settings", href: "/settings", icon: "⚙" },
-    { key: "tools", label: "Modules & backup", href: "/tools", icon: "⇄" },
+    { key: "analytics", label: "Analytics", href: "/analytics", icon: "▥" },
   ] },
   { group: "Moderation", items: [
-    { key: "incident", label: "Incident Mode", href: "/incident", icon: "⚠" },
-    { key: "members", label: "Members", href: "/members", icon: "☻" },
-    { key: "trust", label: "Trust Score", href: "/trust", icon: "◈" },
-    { key: "moderation", label: "Moderation", href: "/settings/escalation", icon: "⚖" },
-    { key: "automod", label: "Automod", href: "/settings/automod", icon: "⛨" },
     { key: "cases", label: "Cases", href: "/cases", icon: "▤" },
     { key: "appeals", label: "Appeals", href: "/appeals", icon: "✉" },
+    { key: "members", label: "Members", href: "/members", icon: "☻" },
+    { key: "moderation", label: "Escalation", href: "/settings/escalation", icon: "⚖" },
+    { key: "incident", label: "Incident Mode", href: "/incident", icon: "⚠" },
+    { key: "trust", label: "Trust Score", href: "/trust", icon: "◈" },
     { key: "modmail", label: "ModMail", href: "/modmail", icon: "✆" },
-    { key: "digest", label: "Staff digest", href: "/digest", icon: "☰" },
     { key: "watchlist", label: "Ghost Watch", href: "/watchlist", icon: "◉" },
-    { key: "logging", label: "Logging", href: "/settings/logging", icon: "≡" },
+    { key: "digest", label: "Staff digest", href: "/digest", icon: "☰" },
+  ] },
+  { group: "Automation", items: [
+    { key: "automod", label: "Automod", href: "/settings/automod", icon: "⛨" },
+    { key: "autoresponders", label: "Autoresponders", href: "/autoresponders", icon: "↩" },
+    { key: "automations", label: "Scheduled messages", href: "/automations", icon: "◷" },
+    { key: "announce", label: "Announcements", href: "/announce", icon: "✺" },
   ] },
   { group: "Community", items: [
     { key: "welcome", label: "Welcome & Goodbye", href: "/settings/welcome", icon: "☺" },
     { key: "verification", label: "Verification", href: "/settings/verification", icon: "✓" },
     { key: "panels", label: "Role panels", href: "/panels", icon: "▦" },
     { key: "tickets", label: "Tickets", href: "/settings/tickets", icon: "✎" },
-    { key: "starboard", label: "Starboard", href: "/settings/starboard", icon: "★" },
     { key: "suggestions", label: "Suggestions", href: "/suggestions", icon: "?" },
     { key: "giveaways", label: "Giveaways", href: "/giveaways", icon: "✦" },
     { key: "polls", label: "Polls", href: "/polls", icon: "▮" },
+    { key: "starboard", label: "Starboard", href: "/settings/starboard", icon: "★" },
     { key: "economy", label: "Economy", href: "/economy", icon: "¤" },
   ] },
-  { group: "Automation", items: [
-    { key: "autoresponders", label: "Autoresponders", href: "/autoresponders", icon: "↩" },
-    { key: "automations", label: "Scheduled messages", href: "/automations", icon: "◷" },
-    { key: "announce", label: "Announcements", href: "/announce", icon: "✺" },
-  ] },
-  { group: "Records", items: [
-    { key: "analytics", label: "Analytics", href: "/analytics", icon: "▥" },
+  { group: "Settings", items: [
+    { key: "settings", label: "All settings", href: "/settings", icon: "⚙" },
+    { key: "logging", label: "Logging", href: "/settings/logging", icon: "≡" },
+    { key: "tools", label: "Modules & backup", href: "/tools", icon: "⇄" },
   ] },
 ];
+
+/** One-line descriptions shown under each page title, keyed like the sidebar. */
+export const PAGE_LEADS: Partial<Record<GuildSection, string>> = {
+  moderation: "How warnings add up: automatic timeouts, kicks or bans at the counts you choose, and when warnings expire.",
+  automod: "Rules that catch spam, bad words, links, invites, caps and mention floods, plus Discord's own AutoMod rules.",
+  logging: "Where Aegis records moderation actions and server events. Each event type can have its own channel.",
+  welcome: "Greet new members in a channel or by DM, give them a role, and say goodbye when they leave.",
+  tickets: "Private support channels members open with a button. Set auto-close and where transcripts go.",
+  verification: "Make new members press a button (or pass a check) before they can see the server.",
+  starboard: "Repost messages that collect enough stars in a highlights channel.",
+};
 
 function initial(name: string): string {
   const ch = Array.from(name.trim())[0] ?? "?";
@@ -130,21 +145,24 @@ export function memberLabel(n: number): string {
   return `${v.toLocaleString("en-US")} member${v === 1 ? "" : "s"}`;
 }
 
-/** Shown at the end of General while Premium is in Alpha, when it is sold on Discord, or when Stripe is configured for earlier website subscribers. */
+/** The Premium group's one page, shown while Premium is in Alpha, when it is sold on Discord, or when Stripe is configured for earlier website subscribers. */
 export const PREMIUM_NAV_ITEM: NavItem = { key: "premium", label: "Premium", href: "/premium", icon: "✦" };
 
 function sidebar(ctx: GuildContext, active: GuildSection): string {
   const g = ctx.guild;
   const base = `/dashboard/${esc(g.id)}`;
-  const offered = premiumDashboardEnabled();
-  const alphaTag = isPremiumAlpha() ? ` <span class="theme-beta" data-premium-alpha>${PREMIUM_ALPHA_LABEL}</span>` : "";
-  const groups = MODULE_NAV.map(group => {
-    const grp = offered && group.group === "General" ? { ...group, items: [...group.items, PREMIUM_NAV_ITEM] } : group;
+  const alpha = isPremiumAlpha();
+  // Premium gets its own group, before Settings, only where it is offered.
+  const nav = premiumDashboardEnabled()
+    ? [...MODULE_NAV.slice(0, -1), { group: "Premium", items: [PREMIUM_NAV_ITEM] }, ...MODULE_NAV.slice(-1)]
+    : MODULE_NAV;
+  const groups = nav.map(grp => {
     const hasActive = grp.items.some(i => i.key === active);
+    const tag = grp.group === "Premium" && alpha ? ` <span class="theme-beta" data-premium-alpha>${PREMIUM_ALPHA_LABEL}</span>` : "";
     return `<li class="nav-group"><details class="nav-group-details" open data-nav-group="${esc(grp.group)}"${hasActive ? ' data-active-group=""' : ""}>
-      <summary class="nav-group-title"><span>${esc(grp.group)}</span><span class="nav-caret" aria-hidden="true">▾</span></summary>
+      <summary class="nav-group-title"><span>${esc(grp.group)}${tag}</span><span class="nav-caret" aria-hidden="true">▾</span></summary>
       <ul class="nav-group-items">
-        ${grp.items.map(i => `<li data-nav-item><a class="side-link" data-nav-key="${esc(i.key)}" title="${esc(i.label)}" href="${base}${i.href}"${i.key === active ? ' aria-current="page"' : ""}><span class="side-icon" aria-hidden="true">${icon(i.key)}</span>${esc(i.label)}${i.key === "premium" ? alphaTag : ""}</a></li>`).join("")}
+        ${grp.items.map(i => `<li data-nav-item><a class="side-link" data-nav-key="${esc(i.key)}" title="${esc(i.label)}" href="${base}${i.href}"${i.key === active ? ' aria-current="page"' : ""}><span class="side-icon" aria-hidden="true">${icon(i.key)}</span>${esc(i.label)}</a></li>`).join("")}
       </ul>
     </details></li>`;
   }).join("");
@@ -175,6 +193,9 @@ function sidebar(ctx: GuildContext, active: GuildSection): string {
 
 /* Shell */
 
+/** Placeholder shapes dashboard.js reveals while the next page loads; hidden otherwise. */
+const PAGE_SKELETON = `<div class="page-skeleton" data-page-skeleton hidden aria-hidden="true"><span class="skeleton sk-title"></span><span class="skeleton sk-line"></span><span class="skeleton sk-block"></span></div>`;
+
 export function shell(cfg: SiteConfig, o: { title: string; path: string; body: string; viewer?: Viewer; scripts?: boolean; guild?: GuildContext; active?: GuildSection; extraScripts?: string }): string {
   const v = cfg.assetVersion ? `?v=${encodeURIComponent(cfg.assetVersion)}` : "";
   const support = cfg.supportUrl && /^https:\/\//.test(cfg.supportUrl) ? ` · <a href="${esc(cfg.supportUrl)}" rel="noopener noreferrer">Support server</a>` : "";
@@ -200,7 +221,7 @@ export function shell(cfg: SiteConfig, o: { title: string; path: string; body: s
           ${userMenu(o.viewer)}
         </div>
       </header>
-      <main class="app-content" id="main" tabindex="-1">${o.body}</main>
+      <main class="app-content" id="main" tabindex="-1">${PAGE_SKELETON}${o.body}</main>
       <footer class="dash-foot-wrap">${footer}</footer>
     </div>
   </div>${APP_CHROME}`;
