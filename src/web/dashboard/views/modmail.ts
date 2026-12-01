@@ -8,6 +8,14 @@ import { Form, channelOptions, roleOptions, type FormState, type Values } from "
 import { embedBuilder, embedValues } from "./embedBuilder";
 import { actionButton, errorSummary, modulePage } from "./parts";
 import { helpPanel, listFoot, listTools, pagedTable, pill, rowAttrs, sectionJump, summaryStrip } from "./moduleKit";
+import { PREMIUM_LIMITS, limitValue } from "../../../config/premium";
+
+/** How long closed transcripts are kept here, with the Premium length on a free server. */
+export function transcriptKeepText(ctx: Pick<GuildContext, "premium" | "guild">): string {
+  const days = limitValue("modmailTranscriptDays", ctx.premium === true);
+  const more = ctx.premium === true ? "" : ` <a href="/dashboard/${esc(ctx.guild.id)}/premium">Premium keeps them ${PREMIUM_LIMITS.modmailTranscriptDays.premium} days</a>.`;
+  return `Kept for ${days} days after a conversation closes; the length is set when it closes.${more}`;
+}
 
 export function modmailValues(c: ModmailConfig): Values {
   return {
@@ -54,7 +62,7 @@ export function renderModmail(cfg: SiteConfig, ctx: GuildContext, o: { overview:
   ${summaryStrip([
     { label: "Status", value: live ? "On" : "Off", tone: live ? "ok" : ov.config.enabled ? "warn" : "off", hint: live ? "Members can DM Aegis" : ov.config.enabled ? "Pick a staff channel" : "Turned off" },
     { label: "Open", value: ov.open.length, tone: ov.open.length ? "warn" : undefined, hint: ov.open.length ? "Waiting for staff" : "Nothing waiting" },
-    { label: "Transcripts", value: ov.closed.length, hint: "Kept 90 days" },
+    { label: "Transcripts", value: ov.closed.length, hint: `Kept ${limitValue("modmailTranscriptDays", ctx.premium === true)} days` },
     { label: "Blocked", value: ov.config.blockedUserIds.length },
   ], "ModMail summary")}
   ${sectionJump([["mm-open-h", "Open"], ["mm-closed-h", "Transcripts"], ["mm-cfg-h", "Settings"], ["mm-block-h", "Blocked"]])}
@@ -62,7 +70,7 @@ export function renderModmail(cfg: SiteConfig, ctx: GuildContext, o: { overview:
   <section class="panel-card" aria-labelledby="mm-open-h"><h2 id="mm-open-h">Open conversations ${ov.open.length ? pill(`${ov.open.length} waiting`, "warn") : ""}</h2>
     ${ov.open.length ? ticketTable(ctx, "mm-open", ov.open, false) : live ? emptyState("No open conversations.", "New DMs to Aegis show up here.") : emptyState("No open conversations.", "ModMail is off, so members can't open one yet.", { label: "Set up ModMail", href: "#mm-cfg-h" })}</section>
   <section class="panel-card" aria-labelledby="mm-closed-h"><h2 id="mm-closed-h">Transcripts</h2>
-    <p class="faint">Kept for 90 days after a conversation closes.</p>
+    <p class="faint">${transcriptKeepText(ctx)}</p>
     ${ov.closed.length ? ticketTable(ctx, "mm-closed", ov.closed, true) : emptyState("No transcripts yet.", "They appear when a conversation is closed.")}</section>
   <section class="panel-card" aria-labelledby="mm-cfg-h"><h2 id="mm-cfg-h">Settings</h2>
     ${helpPanel("How ModMail works", [

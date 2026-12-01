@@ -10,6 +10,9 @@ import type { Server } from "node:http";
 import express from "express";
 import { PermissionFlagsBits } from "discord.js";
 import { createDashboardRouter } from "../src/web/dashboard/router";
+import { setPremiumStore } from "../src/services/premium";
+import { memoryPremiumStore } from "../src/services/premiumStore";
+import { grantAlphaPremium } from "../src/services/premiumAlpha";
 import { readDashboardConfig } from "../src/web/dashboard/config";
 import { memorySessionStore } from "../src/web/dashboard/sessions";
 import type { BotView, DashboardPermission } from "../src/web/dashboard/botView";
@@ -848,6 +851,26 @@ test("automod POST accepts the advertised maximum word list (500 × 100 characte
   // Other dashboard forms keep the small limit.
   const bigLogging = await post(`/dashboard/${GUILD_OK}/settings/logging`, { _csrf: csrf, loggingChannelId: CHANNEL, pad: "x".repeat(40_000) });
   assert.equal(bigLogging.status, 413);
+});
+
+test("automod POST holds each server to its Premium word cap", async () => {
+  await login();
+  const path = `/dashboard/${GUILD_OK}/settings/automod`;
+  const csrf = await csrfFrom(path);
+  const list = (n: number) => Array.from({ length: n }, (_, i) => `w${i}`.padEnd(100, "x")).join("\n");
+  const free = await post(path, { _csrf: csrf, ...automodBase, words_list: list(501) });
+  assert.equal(free.status, 400);
+  assert.match(await free.text(), /Aegis Premium raises it to 1,000; see \/premium/);
+  const store = memoryPremiumStore();
+  setPremiumStore(store);
+  try {
+    await grantAlphaPremium(GUILD_OK, "900000000000000009", 30, store);
+    const premium = await post(path, { _csrf: csrf, ...automodBase, words_enabled: "on", words_list: list(1_000) });
+    assert.equal(premium.status, 303, "a Premium server saves 1,000 words");
+    assert.equal(lastSaved("automod").words.list.length, 1_000);
+  } finally {
+    setPremiumStore(null);
+  }
 });
 
 // Runs last: it uses up the auth limit for this client.

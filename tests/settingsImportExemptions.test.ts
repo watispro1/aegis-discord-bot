@@ -46,3 +46,23 @@ test("settings import carries every automod rule", () => {
   assert.ok(r.ok);
   for (const key of AUTOMOD_RULE_KEYS) assert.ok(r.automod && key in r.automod, `missing ${key}`);
 });
+
+test("settings import keeps automod lists within the server's caps; Premium keeps the larger lists", () => {
+  const words = Array.from({ length: 700 }, (_, i) => `word${i}`);
+  const domains = Array.from({ length: 80 }, (_, i) => `site${i}.example`);
+  const big: AutomodConfig = { ...automod, words: { ...automod.words, list: words }, links: { ...automod.links, allowedDomains: domains } };
+  const text = JSON.stringify(exportSettings(GUILD, "x", normalizeGuildConfig(GUILD), big, DEFAULT_ECONOMY_CONFIG));
+
+  const free = parseSettingsImport(text, ctx);
+  assert.ok(free.ok);
+  assert.equal((free.automod?.words as AutomodConfig["words"]).list.length, 500);
+  assert.deepEqual((free.automod?.links as AutomodConfig["links"]).allowedDomains, domains.slice(0, 50));
+  assert.ok(free.warnings.some(w => /up to 500 blocked words/.test(w)));
+  assert.ok(free.warnings.some(w => /up to 50 allowed domains/.test(w)));
+
+  const premium = parseSettingsImport(text, { ...ctx, premium: true });
+  assert.ok(premium.ok);
+  assert.equal((premium.automod?.words as AutomodConfig["words"]).list.length, 700);
+  assert.equal((premium.automod?.links as AutomodConfig["links"]).allowedDomains.length, 80);
+  assert.ok(!premium.warnings.some(w => /blocked words|allowed domains/.test(w)));
+});

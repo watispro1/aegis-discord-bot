@@ -1,5 +1,6 @@
 import { AutomodModel } from "../database/mongo";
 import { TtlCache } from "../utils/ttlCache";
+import { PREMIUM_LIMITS, maxLimitValue } from "../config/premium";
 
 export interface AutomodRule {
   enabled: boolean;
@@ -22,8 +23,10 @@ export const AUTOMOD_RULE_SHORT_LABELS: Record<AutomodRuleKey, string> = {
 export function enabledAutomodRules(config: Partial<Record<AutomodRuleKey, { enabled?: boolean } | undefined>>): AutomodRuleKey[] {
   return AUTOMOD_RULE_KEYS.filter(key => config[key]?.enabled === true);
 }
-/** Most allowed domains or invite codes one rule keeps. */
-export const MAX_ALLOWLIST = 50;
+/** Most allowed domains or invite codes one rule keeps on a free server; Premium raises it (PREMIUM_LIMITS.automodAllowlist). */
+export const MAX_ALLOWLIST: number = PREMIUM_LIMITS.automodAllowlist.free;
+/** Most any server keeps, so a list saved under Premium survives a read after it lapses. */
+const MAX_ALLOWLIST_STORED = maxLimitValue("automodAllowlist");
 /** Default and bounds for the timeout automod hands out, in minutes (up to 7 days). */
 export const DEFAULT_AUTOMOD_TIMEOUT_MINUTES = 5;
 export const MAX_AUTOMOD_TIMEOUT_MINUTES = 10_080;
@@ -158,7 +161,7 @@ export function cleanInviteCode(raw: unknown): string | null {
 
 function cleanList(value: unknown, clean: (v: unknown) => string | null): string[] {
   if (!Array.isArray(value)) return [];
-  return [...new Set(value.map(clean).filter((v): v is string => v !== null))].slice(0, MAX_ALLOWLIST);
+  return [...new Set(value.map(clean).filter((v): v is string => v !== null))].slice(0, MAX_ALLOWLIST_STORED);
 }
 
 /**

@@ -1,11 +1,22 @@
 import { escapeHtml as esc, type SiteConfig } from "../../pages";
 import type { CaseRecord } from "../data";
 import { CASE_REASON_MAX, CASE_TYPES, CASE_QUERY_MAX, type CaseFilter, CASE_PAGE_SIZES } from "../validation";
-import { CASE_EXPORT_MAX } from "../casesCsv";
+import { PREMIUM_LIMITS, limitValue, num } from "../../../config/premium";
 import { type GuildContext, csrfField, emptyState, head, idCode, notice, person, personId, relTime, shell } from "./layout";
 import { caseTable } from "./overview";
 import { pill, summaryStrip } from "./moduleKit";
 import { errorSummary } from "./parts";
+
+/** The CSV download link, capped per server; a free server over the cap is told Premium exports more. */
+export function exportLine(ctx: GuildContext, href: string, total: number): string {
+  const premium = ctx.premium === true;
+  const cap = limitValue("caseExport", premium);
+  const what = total > cap ? `the newest ${num(cap)}` : `all ${num(total)}`;
+  const more = total > cap && !premium
+    ? ` <a class="text-link" href="/dashboard/${esc(ctx.guild.id)}/premium">Premium exports up to ${num(PREMIUM_LIMITS.caseExport.premium)}</a>.`
+    : "";
+  return `<p class="muted"><a class="text-link" href="${esc(href)}" download>Download ${what} as CSV</a> <span class="faint">(uses the filter above)</span>${more}</p>`;
+}
 
 /* Cases */
 
@@ -82,7 +93,7 @@ export function renderCases(
     <div class="btn-row"><button class="btn" type="submit">Filter</button>${filtered ? `<a class="btn ghost" href="${base}">Clear</a>` : ""}</div>
   </form>
   </details>
-  ${result.total ? `<p class="muted"><a class="text-link" href="${base}/export.csv${esc(casesQuery({ ...filter, per: undefined }, 1))}" download>Download ${result.total > CASE_EXPORT_MAX ? `the newest ${CASE_EXPORT_MAX.toLocaleString("en-US")}` : `all ${result.total.toLocaleString("en-US")}`} as CSV</a> <span class="faint">(uses the filter above)</span></p>` : ""}
+  ${result.total ? exportLine(ctx, `${base}/export.csv${casesQuery({ ...filter, per: undefined }, 1)}`, result.total) : ""}
   ${result.items.length ? caseTable(ctx, result.items, "Cases matching the filter") : (filtered
     ? emptyState("Nothing matches.", "No case fits this filter. Try a wider date range or another type.", { label: "Clear the filter", href: base }, { icon: "⌕" })
     : emptyState("No cases yet.", "Cases appear here when someone is warned, timed out, kicked or banned with Aegis.", { label: "Set up automod", href: `/dashboard/${g.id}/settings/automod` }, { icon: "▤", secondary: { label: "Escalation rules", href: `/dashboard/${g.id}/settings/escalation` } }))}

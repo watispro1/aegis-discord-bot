@@ -79,8 +79,10 @@ export function fitBullets(bullets: readonly string[], budget: number, more: (n:
   let used = 0;
   for (let i = 0; i < bullets.length; i++) {
     let line = `- ${bullets[i]}`;
-    if (line.length > budget) line = `${line.slice(0, Math.max(0, budget - 1))}…`;
     const tail = i < bullets.length - 1 ? more(bullets.length - i - 1).length + 1 : 0;
+    // A bullet too long for the whole post is shortened, not dropped, when it comes first.
+    const room = budget - tail - 1;
+    if (!out.length && line.length > room && room > 1) line = `${line.slice(0, room - 1)}…`;
     if (used + line.length + 1 + tail > budget) {
       out.push(more(bullets.length - i));
       return out.join("\n");

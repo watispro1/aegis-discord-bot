@@ -19,6 +19,7 @@ import { updateGuildConfig } from "../../services/configuration";
 import { isObfuscatedChannel } from "../../utils/channels";
 import { logger } from "../../utils/logger";
 import { premiumLimit } from "../../services/premium";
+import { premiumUpsell } from "../../services/premiumLimits";
 import { PREMIUM_LIMITS } from "../../config/premium";
 import type { Actor, PanelResult } from "./data";
 import { suggestionMatch, suggestionPipeline, toPollRow, type PollRow, type SuggestionSort } from "./communityQuery";
@@ -197,7 +198,7 @@ export function mongoModuleData(client: Client): ModuleData {
     async addAutoResponder(guildId, input, actor) {
       const existing = await getAutoResponders(guildId);
       const max = await premiumLimit(guildId, "autoresponders");
-      if (existing.length >= max) return { ok: false, error: `This server already has ${max} autoresponders, the most Aegis keeps. Delete one first.` };
+      if (existing.length >= max) return { ok: false, error: `This server already has ${max} autoresponders, the most Aegis keeps. Delete one first.${premiumUpsell("autoresponders", max)}` };
       if (await autoResponderExists(guildId, input.trigger, input.matchType)) return { ok: false, error: "An autoresponder with that trigger and match type already exists." };
       const created = await addAutoResponder({ guildId, ...input, createdBy: actor.userId });
       if (!created) return { ok: false, error: "The autoresponder could not be saved. Try again in a moment." };

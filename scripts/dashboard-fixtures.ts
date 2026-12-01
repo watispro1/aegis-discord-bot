@@ -24,6 +24,7 @@ import { SETTINGS_SECTIONS } from "../src/web/dashboard/validation";
 import { renderAnnounce, renderAutoResponders, renderAutomations } from "../src/web/dashboard/views/automation";
 import { renderGeneralSettings, renderGiveaways, renderSuggestions, renderWatchlist } from "../src/web/dashboard/views/community";
 import { moduleStates } from "../src/web/dashboard/views/overview";
+import { renderPremiumPage } from "../src/web/dashboard/views/premium";
 
 const GUILD = "800000000000000001";
 
@@ -89,6 +90,7 @@ export function dashboardAuditPages(cfg: SiteConfig): [string, string][] {
       pendingAppeals: 2,
     })],
     ["/dashboard/:id/cases", renderCases(cfg, ctx, filter, { items: [record, revoked], total: 80 }, 25)],
+    ["/dashboard/:id/cases (over the export cap)", renderCases(cfg, ctx, filter, { items: [record, revoked], total: 6_200 }, 25)],
     ["/dashboard/:id/cases (empty)", renderCases(cfg, ctx, { ...filter, type: "kick", page: 1 }, { items: [], total: 0 }, 25)],
     ["/dashboard/:id/cases/:case", renderCase(cfg, ctx, record, { noticeCode: "reason" })],
     ["/dashboard/:id/cases/:case (revoked, error)", renderCase(cfg, ctx, revoked, { reasonError: "Write a reason.", reasonValue: "" })],
@@ -168,5 +170,8 @@ export function dashboardAuditPages(cfg: SiteConfig): [string, string][] {
   })]);
   pages.push(["/dashboard/:id/watchlist", renderWatchlist(cfg, ctx, { rows: [], noticeCode: null })]);
   pages.push(["/dashboard/:id/settings/verification (not set up)", renderSettings(cfg, ctx, "verification", { ...snapshot, verification: null }, { values: {}, errors: {} }, channels, roles, "verification-missing")]);
+  const premiumView = { guild: ctx.guild, viewer, ctx, entitlement: null, discord: null, stripePortal: false, buyerName: null, noticeCode: null, supportUrl: "https://discord.gg/support" };
+  pages.push(["/dashboard/:id/premium", renderPremiumPage(cfg, { ...premiumView, premium: false })]);
+  pages.push(["/dashboard/:id/settings/automod (Premium)", renderSettings(cfg, { ...ctx, premium: true }, "automod", snapshot, { values: settingsValues("automod", snapshot), errors: {} }, channels, roles, null)]);
   return pages;
 }

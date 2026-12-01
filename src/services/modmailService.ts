@@ -18,6 +18,7 @@ import {
 import { isObfuscatedChannel } from "../utils/channels";
 import { TtlCache } from "../utils/ttlCache";
 import { siteUrl } from "../config/links";
+import { premiumLimit } from "./premium";
 import { firstDmFrom, sendDmHelp } from "./entryPoint";
 import { shouldDmHelp } from "./entryPointLogic";
 import { logger } from "../utils/logger";
@@ -270,9 +271,11 @@ export async function staffReply(client: Client, o: {
 /** Close a ticket once (atomic status flip), tell the member, archive the thread, log a summary. */
 export async function closeTicket(client: Client, o: { guild: Guild; threadId: string; staff: User; reason: string | null }): Promise<ReplyResult> {
   const now = new Date();
+  // Fixed at close: a server whose Premium ends later keeps the longer date it was promised.
+  const keepDays = await premiumLimit(o.guild.id, "modmailTranscriptDays");
   const doc = (await ModmailThreadModel.findOneAndUpdate(
     { threadId: o.threadId, guildId: o.guild.id, status: "open" },
-    { $set: { status: "closed", closedAt: now, closedBy: o.staff.id, closeReason: o.reason?.slice(0, 512) ?? null, expiresAt: transcriptExpiry(now) } },
+    { $set: { status: "closed", closedAt: now, closedBy: o.staff.id, closeReason: o.reason?.slice(0, 512) ?? null, expiresAt: transcriptExpiry(now, keepDays) } },
     { returnDocument: "after" },
   ).lean()) as (TicketDoc & { lines: TranscriptLine[] }) | null;
   if (!doc) return { ok: false, error: "This thread has no open ModMail conversation (it may already be closed)." };
@@ -299,7 +302,7 @@ export async function closeTicket(client: Client, o: { guild: Guild; threadId: s
       `**Closed by:** <@${o.staff.id}>`,
       `**Messages:** ${lines.length}`,
       o.reason ? `**Reason:** ${o.reason.slice(0, 300)}` : null,
-      `**Transcript:** ${siteUrl(`/dashboard/${o.guild.id}/modmail/${String(doc._id)}`)} (kept 90 days)`,
+      `**Transcript:** ${siteUrl(`/dashboard/${o.guild.id}/modmail/${String(doc._id)}`)} (kept ${keepDays} days)`,
     ].filter(Boolean).join("\n"),
   }, "modActions");
   return { ok: true };

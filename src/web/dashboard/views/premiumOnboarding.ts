@@ -48,7 +48,7 @@ export function premiumSetupSteps(v: PremiumSetupInput): PremiumSetupStep[] {
       : "Premium is on. The higher limits apply now and the badge shows in the sidebar and in /help."
     : "Once it is on, this page says Active, the sidebar shows the Premium badge and <code class=\"inline\">/premium</code> in the server shows the status.";
   return [
-    { key: "learn", label: "See what Premium adds", done: true, detailHtml: "Higher caps on autoresponders, shop items, snippets, scheduled messages and role panel choices, plus a badge. Every feature stays free." },
+    { key: "learn", label: "See what Premium adds", done: true, detailHtml: "Higher caps on autoresponders, shop items, snippets, automod lists, case history and exports, and ModMail transcript storage, plus a badge. Every feature stays free." },
     { key: "get", label: v.discord ? "Subscribe" : "Request alpha access", done: has, detailHtml: getDetail },
     { key: "verify", label: "Check it is on for this server", done: v.premium, detailHtml: verifyDetail },
   ];

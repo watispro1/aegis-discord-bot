@@ -4,7 +4,7 @@
  * only as a Discord in-app subscription ("Subscribe in Discord"); there is no
  * web checkout.
  */
-import { PREMIUM_LIMITS, PREMIUM_PRICE_LABEL } from "../../config/premium";
+import { PREMIUM_LIMITS, PREMIUM_PRICE_LABEL, num } from "../../config/premium";
 import { SUPPORT_SERVER_INVITE } from "../layout";
 import { type SiteConfig, breadcrumb, escapeHtml as esc, faqBlock, page, safeUrl } from "./shared";
 import {
@@ -23,7 +23,7 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
   const inviteUrl = safeUrl(cfg.inviteUrl);
 
   const limitRows = Object.values(PREMIUM_LIMITS)
-    .map(l => `<tr><td>${esc(l.label)}</td><td>${l.free}</td><td><strong>${l.premium}</strong></td></tr>`)
+    .map(l => `<tr><td>${esc(l.label)}</td><td>${num(l.free)}</td><td><strong>${num(l.premium)}</strong></td></tr>`)
     .join("\n          ");
 
   const premiumCta = discordCtaHtml(offer);
@@ -36,7 +36,7 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
     { q: "What is your refund policy?", a: `<p>Refunds for Discord in-app subscriptions are handled by Discord under Discord's refund policy. ${earlierWebSubscriptionHtml(supportUrl)} Full details are on our <a href="/refunds">Refund Policy page</a>.</p>` },
     { q: "What happens if I cancel Premium?", a: "<p>Your subscription remains active until the end of the paid month. After that, nothing is deleted or disabled. Existing autoresponders, shop items, or snippets keep working; you just cannot create new ones beyond the free limits until you are below the free caps.</p>" },
     { q: "Which payment methods are supported?", a: "<p>Whatever Discord accepts for in-app subscriptions in your region, using the payment methods saved in your Discord account.</p>" },
-    { q: "What happens to my data when Premium ends?", a: "<p>Nothing is deleted. Your autoresponders, shop items, snippets and scheduled messages continue to work. You just cannot create new ones beyond the free tier limits until your usage drops below those limits naturally.</p>" },
+    { q: "What happens to my data when Premium ends?", a: "<p>Nothing is deleted. Your autoresponders, shop items, snippets and automod lists keep working. You just cannot create new ones beyond the free tier limits until your usage drops below those limits naturally.</p>" },
   ];
 
   const body = `
@@ -44,7 +44,7 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
   ${breadcrumb("Pricing")}
   <div class="page-head">
     <h1>Simple, transparent pricing</h1>
-    <p class="lead">Everything in Aegis is free. Upgrade your Discord server to Premium for higher caps, priority processing, and a server badge.</p>
+    <p class="lead">Everything in Aegis is free. Upgrade your Discord server to Premium for higher caps and a server badge.</p>
   </div>
 
   <div class="pricing-grid">
@@ -66,7 +66,6 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
           <li>&#10003; Up to <strong>50 autoresponders</strong></li>
           <li>&#10003; Up to <strong>50 economy shop items</strong></li>
           <li>&#10003; Up to <strong>50 ModMail snippets</strong></li>
-          <li>&#10003; Up to <strong>25 scheduled messages</strong></li>
         </ul>
       </div>
       <div>
@@ -81,16 +80,16 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
       <div>
         <span class="pill ok">✦ Premium</span> <span class="pill${onSale ? "" : " warn"}">${onSale ? "Subscribe in Discord" : "Coming soon on Discord"}</span>
         <h2 class="pricing-price">${esc(PREMIUM_PRICE_LABEL)}</h2>
-        <p class="faint">For larger servers that need doubled limits and extra power. Sold only as a Discord in-app subscription${onSale ? "" : " (not on sale yet)"}.</p>
+        <p class="faint">For larger servers that need doubled limits. Sold only as a Discord in-app subscription${onSale ? "" : " (not on sale yet)"}.</p>
         <ul class="pricing-features">
           <li>&#10003; <strong>Everything in Free included</strong></li>
           <li>&#10003; <strong>100 Autoresponders</strong> (2&times; limit)</li>
           <li>&#10003; <strong>100 Economy shop items</strong> (2&times; limit)</li>
           <li>&#10003; <strong>100 ModMail snippets</strong> (2&times; limit)</li>
-          <li>&#10003; <strong>50 Scheduled messages</strong> (2&times; limit)</li>
-          <li>&#10003; <strong>50 Role panel choices</strong> (2&times; limit)</li>
+          <li>&#10003; <strong>1,000 automod blocked words</strong> and 100 allowed links or invites per list</li>
+          <li>&#10003; <strong>Longer case history</strong> and 10,000-case CSV exports</li>
+          <li>&#10003; <strong>ModMail transcripts kept 180 days</strong> instead of 90</li>
           <li>&#10003; <strong>✦ Premium badge</strong> in <code class="inline">/help</code> and dashboard</li>
-          <li>&#10003; <strong>Priority event &amp; webhook processing</strong></li>
           <li>&#10003; <strong>Billed by Discord:</strong> manage or cancel from your Discord settings</li>
           <li>&#10003; Supports Aegis&#39;s hosting, uptime &amp; development</li>
         </ul>
@@ -119,11 +118,6 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
             <td>✦ Premium badge in <code class="inline">/help</code> &amp; dashboard</td>
             <td>&mdash;</td>
             <td><strong>Yes</strong></td>
-          </tr>
-          <tr>
-            <td>Priority infrastructure &amp; event handling</td>
-            <td>Standard</td>
-            <td><strong>High Priority</strong></td>
           </tr>
         </tbody>
       </table>

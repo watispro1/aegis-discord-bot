@@ -3,12 +3,11 @@ import type { ChannelOption, RoleOption } from "../botView";
 import {
   ALLOWED_DOMAINS_TEXT_MAX,
   ALLOWED_INVITES_TEXT_MAX,
-  ALLOWED_LIST_MAX_COUNT,
   AUTOMOD_BOUNDS as B,
   AUTOMOD_WORD_MAX,
-  AUTOMOD_WORDS_MAX_COUNT,
   AUTOMOD_WORDS_TEXT_MAX,
 } from "../validation";
+import { PREMIUM_LIMITS, limitValue, num, type PremiumLimitKey } from "../../../config/premium";
 import { ACTION_OPTIONS, type Form, channelPicks, rolePicks } from "./form";
 import { escapeHtml as esc } from "../../pages";
 import { helpPanel, pill } from "./moduleKit";
@@ -51,7 +50,15 @@ function legend(key: string): string {
 
 const LIST_ATTRS = ' spellcheck="false" autocapitalize="off"';
 
-export function automodForm(f: Form, channels: ChannelOption[], roles: RoleOption[], hidden: ReadonlySet<string>): string {
+/** "up to 500 (1,000 with Premium)" on a free server, "up to 1,000" on a Premium one. */
+export function listLimitText(key: PremiumLimitKey, premium: boolean, guildId?: string): string {
+  const cap = num(limitValue(key, premium));
+  if (premium) return `up to ${cap}`;
+  const more = num(PREMIUM_LIMITS[key].premium);
+  return `up to ${cap} (${guildId ? `<a href="/dashboard/${esc(guildId)}/premium">${more} with Premium</a>` : `${more} with Premium`})`;
+}
+
+export function automodForm(f: Form, channels: ChannelOption[], roles: RoleOption[], hidden: ReadonlySet<string>, premium = false, guildId?: string): string {
   return `${automodRuleSummary(f)}
       ${helpPanel("How automod rules work", [
         ["Checks", "Every rule that is on checks each new message from members who are not exempt."],
@@ -63,21 +70,21 @@ export function automodForm(f: Form, channels: ChannelOption[], roles: RoleOptio
         ${f.checkbox("words_enabled", "Filter blocked words")}
         ${f.select("words_action", "When it matches", ACTION_OPTIONS)}
         ${f.textarea("words_list", "Blocked words", AUTOMOD_WORDS_TEXT_MAX,
-          `One word or phrase per line, 2 to ${AUTOMOD_WORD_MAX} characters, up to ${AUTOMOD_WORDS_MAX_COUNT}. Matching ignores case. Same list as <code class="inline">/automod words add</code>.`,
+          `One word or phrase per line, 2 to ${AUTOMOD_WORD_MAX} characters, ${listLimitText("automodWords", premium, guildId)}. Matching ignores case. Same list as <code class="inline">/automod words add</code>.`,
           LIST_ATTRS)}
       </fieldset>
       <fieldset class="automod-rule" id="am-links">${legend("links")}
         ${f.checkbox("links_enabled", "Filter links")}
         ${f.select("links_action", "When it matches", ACTION_OPTIONS)}
         ${f.textarea("links_allowedDomains", "Allowed domains", ALLOWED_DOMAINS_TEXT_MAX,
-          `One domain per line, up to ${ALLOWED_LIST_MAX_COUNT}. Subdomains pass too, and pasted links are trimmed to their domain. Same list as <code class="inline">/automod links allow</code>.`,
+          `One domain per line, ${listLimitText("automodAllowlist", premium, guildId)}. Subdomains pass too, and pasted links are trimmed to their domain. Same list as <code class="inline">/automod links allow</code>.`,
           LIST_ATTRS)}
       </fieldset>
       <fieldset class="automod-rule" id="am-invites">${legend("invites")}
         ${f.checkbox("invites_enabled", "Filter invites to other Discord servers", "This server's own vanity invite always passes.")}
         ${f.select("invites_action", "When it matches", ACTION_OPTIONS)}
         ${f.textarea("invites_allowedCodes", "Allowed invites", ALLOWED_INVITES_TEXT_MAX,
-          `One invite code or discord.gg link per line, up to ${ALLOWED_LIST_MAX_COUNT}. Codes keep their case. Same list as <code class="inline">/automod invites allow</code>.`,
+          `One invite code or discord.gg link per line, ${listLimitText("automodAllowlist", premium, guildId)}. Codes keep their case. Same list as <code class="inline">/automod invites allow</code>.`,
           LIST_ATTRS)}
       </fieldset>
       <fieldset class="automod-rule" id="am-mentions">${legend("mentions")}

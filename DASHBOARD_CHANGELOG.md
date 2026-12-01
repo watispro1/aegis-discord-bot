@@ -15,11 +15,12 @@ page.
 
 - The sidebar is grouped by job: Overview, Moderation, Automation, Community, Premium (Alpha) and Settings.
 - Server health shows four tiles: bot permissions, setup progress, Discord AutoMod and modules, each linking to its fix.
-- The Automod page has a Discord AutoMod card with Set up, Sync and Remove buttons. The rules keep working while Aegis is offline.
+- The Automod page has a Discord AutoMod card with Set up, Sync and Remove buttons; its rules work while Aegis is offline.
 - Premium has its own page with an Alpha tag, a "Set up Premium" checklist and a link to request alpha access.
+- Premium servers get higher caps on the Automod, Cases and ModMail pages, listed on the Premium page.
 - Missing permissions are named one by one, with a link that reopens the invite for this server.
 - Six stat cards replace ten, and case tables become readable cards on phones.
-- Settings pages have a short description, slow pages show a loading skeleton, and focus rings are easier to see on every theme.
+- Settings pages have short descriptions, slow pages show a skeleton, focus rings are clearer, and the Saved toast goes once you use the page.
 
 Dashboard 2.2.0. Released alongside bot version 3.16.0, a moderation,
 dashboard and quality-of-life update. No new OAuth scopes and no new
@@ -56,6 +57,19 @@ scripts or styles and no Stripe.js, the setup progress bar is a native
   (skipped while a form has unsaved changes, cleared on Back, still with
   reduced motion), health tiles, phone case tables and focus rings.
 
+- Premium perks on the dashboard, read from `ctx.premium` (the same check the
+  sidebar badge uses): the Automod form takes up to 1,000 blocked words and 100
+  allowed domains or invites per list on a Premium server, and its hints say
+  "up to 500 (1,000 with Premium)" with a link on a free one. The Cases page
+  exports up to 10,000 rows on Premium, and a free server over 5,000 is told so
+  next to the download link. The ModMail page says how long transcripts are
+  kept here (90 or 180 days) and that the length is fixed when one closes.
+- The Premium page's table has a Where column linking each limit to its page,
+  and shows thousands with separators.
+- Dashboard fixtures for the Premium page, a Cases page over the export cap and
+  the Automod page on a Premium server, so `scripts/preview-dashboard.ts` and
+  the site audit cover them.
+
 ### Changed
 - The Premium sidebar entry and page follow `premiumDashboardEnabled()`: always
   on in Alpha, and after Alpha only when the Discord SKU or Stripe is set, as
@@ -77,6 +91,9 @@ scripts or styles and no Stripe.js, the setup progress bar is a native
   row hover or focus.
 - Empty states are centred with the icon in a soft circle.
 
+- The automod form's body limit is 1 MB (was 512 KB), enough for the Premium
+  word list in multi-byte text. The CSV export bucket comment says 10,000.
+
 ### Fixed
 - The Premium setup checklist marks "Request alpha access" or "Subscribe" done
   only while Premium is active. A canceled or expired entitlement now says
@@ -91,6 +108,26 @@ scripts or styles and no Stripe.js, the setup progress bar is a native
   picker on the next line; the description now sits under its checkbox.
 - The Discord AutoMod sync result lists exempt roles and channels that didn't
   fit Discord's per-rule cap, instead of leaving them out silently.
+
+- The "Saved" toast sat over form labels on laptop-width screens until it
+  timed out. A success toast is now narrower (22rem) and goes as soon as the
+  page is clicked, focused or typed in; error toasts still stay until dismissed
+  or timed out.
+- Link arrows ("Approve them on Discord →", "All cases →", "Configure →" and
+  others) could wrap onto a line of their own; the arrow is now joined to the
+  last word.
+- Overview stat labels such as "Warnings, 7 days" wrapped to two lines in the
+  six-across row, pushing their numbers out of line. The icon moved to the
+  card's corner, labels stay on one line (with the full label on hover), and
+  the six-across row starts at 1400px wide instead of 1200px.
+- Copy buttons beside IDs stretched their rows and touched the next link. They
+  are 24px with a small gap on each side.
+- A blocked word list longer than 500 (added with `/automod words add`, which
+  had no limit) made the Automod form refuse every save. The form now accepts
+  a saved list as long as it doesn't grow past the server's cap.
+- Settings import kept every blocked word and allowed domain or invite in the
+  file, so an export from a Premium server lifted a free server past its caps.
+  Imported lists are cut to this server's caps and the import says so.
 
 ## [2.1.2] - 2026-11-29
 

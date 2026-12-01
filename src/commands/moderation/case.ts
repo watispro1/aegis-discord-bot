@@ -11,6 +11,8 @@ import { ModerationCaseModel } from "../../database/mongo";
 import { sendGuildLog } from "../../services/logging";
 import { editCaseReason } from "../../services/moderationCases";
 import { CASE_USER_ACTIONS } from "../../services/casePaging";
+import { premiumLimit } from "../../services/premium";
+import { premiumUpsell } from "../../services/premiumLimits";
 import { CASE_ACTION_ICONS, runCaseUser } from "./case/user";
 import { truncate as clip } from "../../utils/safeText";
 import { rankChoices, shortAge, type AutocompleteItem } from "../../utils/autocomplete";
@@ -19,7 +21,17 @@ import { addCaseSearchSubcommand, runCaseSearch } from "../shared/caseSearch";
 import { caseColor, findCaseOrWarning, recentWarningsForAutocomplete } from "./lib/caseLookup";
 import { generalReasonSuggestions } from "./lib/presets";
 
-const MAX_EXPORT_CASES = 5_000;
+/** Discord's attachment limit for a bot is 10 MiB; stay under it with room for the request itself. */
+export const CASE_EXPORT_MAX_BYTES = 9_500_000;
+
+/** Why /case export can't send a file, or null when it can. Pure. */
+export function caseExportProblem(found: number, max: number, bytes: number, upsell = ""): string | null {
+  if (found > max) {
+    return `❌ This server has more than ${max.toLocaleString("en-US")} moderation cases, the most one export holds. The Cases page on the dashboard exports a filtered range as CSV.${upsell}`;
+  }
+  if (bytes > CASE_EXPORT_MAX_BYTES) return "❌ The export is larger than Discord lets a bot attach. The Cases page on the dashboard exports a filtered range as CSV.";
+  return null;
+}
 /** How many recent cases the case_id autocomplete searches. */
 export const CASE_AUTOCOMPLETE_SCAN = 200;
 
@@ -296,19 +308,18 @@ export const command: Command = {
 
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
+      const max = await premiumLimit(interaction.guild.id, "caseExport");
       const cases = await ModerationCaseModel.find({ guildId: interaction.guild.id })
         .select("guildId userId moderatorId action reason details proofUrl revoked revokedBy revokedAt createdAt")
         .sort({ createdAt: -1 })
-        .limit(MAX_EXPORT_CASES + 1)
+        .limit(max + 1)
         .lean();
-      if (cases.length > MAX_EXPORT_CASES) {
-        await interaction.editReply(
-          `❌ This server has more than ${MAX_EXPORT_CASES.toLocaleString()} moderation cases. Narrow the export before trying again.`,
-        );
+      const buffer = cases.length > max ? Buffer.alloc(0) : Buffer.from(JSON.stringify(cases, null, 2), "utf-8");
+      const problem = caseExportProblem(cases.length, max, buffer.length, premiumUpsell("caseExport", max));
+      if (problem) {
+        await interaction.editReply(problem);
         return;
       }
-      const jsonData = JSON.stringify(cases, null, 2);
-      const buffer = Buffer.from(jsonData, "utf-8");
       const attachment = new AttachmentBuilder(buffer, { name: `moderation-export-${interaction.guild.id}.json` });
 
       await interaction.editReply({

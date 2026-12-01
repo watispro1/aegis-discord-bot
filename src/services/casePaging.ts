@@ -1,8 +1,9 @@
 /** Pure pagination helpers for /case user. */
+import { PREMIUM_LIMITS } from "../config/premium";
 
 export const CASES_PER_PAGE = 5;
-/** Upper bound on how many cases /case user loads for paging. */
-export const MAX_CASES_BROWSABLE = 100;
+/** How many cases /case user loads for paging on a free server; Premium raises it (PREMIUM_LIMITS.caseHistory). */
+export const MAX_CASES_BROWSABLE: number = PREMIUM_LIMITS.caseHistory.free;
 
 export interface PageInfo {
   page: number;       // zero-based, clamped
@@ -75,4 +76,14 @@ export function describeCaseFilter(filter: CaseUserFilter): string {
   if (filter.action) parts.push(`action: ${filter.action}`);
   if (filter.hideRevoked) parts.push("revoked hidden");
   return parts.join(" · ");
+}
+
+/**
+ * Footer note when /case user loaded only the newest cases. Points to the
+ * dashboard's member filter and CSV download: /case export refuses a server
+ * over its export cap outright, so it can't be relied on for the rest. Pure.
+ */
+export function caseHistoryMore(loaded: number, total: number, upsell = ""): string {
+  if (total <= loaded) return "";
+  return `Newest ${loaded} loaded; the dashboard's Cases page, filtered to this member, has the rest as CSV.${upsell}`;
 }

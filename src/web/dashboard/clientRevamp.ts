@@ -1,5 +1,5 @@
 /**
- * Dashboard 2.3 script (appended to /assets/dashboard.js): when a link to
+ * Dashboard script (appended to /assets/dashboard.js): when a link to
  * another dashboard page takes more than a moment, the current page dims and
  * the skeleton at the top of <main> shows, so a slow server read looks like
  * loading rather than a dead click. Skipped while a form has unsaved changes

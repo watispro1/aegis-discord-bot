@@ -76,7 +76,7 @@ function sectionForm(
     }
 
     case "automod":
-      return automodForm(f, channels, roles, hidden);
+      return automodForm(f, channels, roles, hidden, ctx.premium === true, ctx.guild.id);
 
     case "welcome": {
       const sample = { username: ctx.viewer.username, serverName: ctx.guild.name, memberCount: ctx.guild.memberCount };

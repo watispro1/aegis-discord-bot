@@ -56,7 +56,7 @@ export const cssDashboardSurfaces = String.raw`/* ── Dashboard 2.0: surfaces
 }
 .app-body td[data-label="When"], .app-body td[data-label="Action"] { white-space: nowrap; }
 .app-body td .faint { font-size: .78rem; }
-.app-body .copy-id { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; padding: 0 .3rem; vertical-align: middle; color: var(--muted); }
+.app-body .btn.copy-id { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; margin: -.2rem .35rem -.2rem .2rem; padding: 0 .2rem; vertical-align: middle; color: var(--muted); }
 .app-body .copy-id:hover { color: var(--text); }
 .copy-id .ico { width: 14px; height: 14px; }
 .app-body .tag { border-radius: 999px; }

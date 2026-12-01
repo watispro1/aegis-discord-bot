@@ -14,7 +14,7 @@
  */
 import { escapeHtml as esc, type SiteConfig } from "../../pages";
 import type { GuildSummary } from "../botView";
-import { PREMIUM_BADGE, PREMIUM_GRACE_DAYS, PREMIUM_LIMITS, PREMIUM_PRICE_LABEL } from "../../../config/premium";
+import { PREMIUM_BADGE, PREMIUM_GRACE_DAYS, PREMIUM_LIMITS, PREMIUM_PRICE_LABEL, num, type PremiumLimitKey } from "../../../config/premium";
 import { DISCORD_BILLING_HTML, discordCtaHtml, type DiscordPremiumOffer } from "../../pages/billingCopy";
 import { graceEndsAt, type Entitlement } from "../../../services/premiumState";
 import { type GuildContext, type Viewer, csrfField, fmtDate, head, notice, shell } from "./layout";
@@ -69,10 +69,29 @@ function statusText(v: PremiumView): string {
   return "Premium has ended for this server. Nothing it unlocked was deleted; you just can't add more past the free limits.";
 }
 
-function benefitsTable(): string {
-  const rows = Object.values(PREMIUM_LIMITS).map(l => `<tr><td>${esc(l.label)}</td><td>${l.free}</td><td><strong>${l.premium}</strong></td></tr>`).join("");
-  return `<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Limit</th><th scope="col">Free</th><th scope="col">Premium</th></tr></thead>
-    <tbody>${rows}<tr><td>Premium badge in /help and on the dashboard</td><td>—</td><td><strong>Yes</strong></td></tr></tbody></table></div>`;
+/** Where each limit is used: a dashboard page under the server, or a slash command. */
+export const PREMIUM_LIMIT_WHERE: Record<PremiumLimitKey, { page?: string; text: string }> = {
+  autoresponders: { page: "autoresponders", text: "Autoresponders" },
+  shopItems: { page: "economy", text: "Economy" },
+  modmailSnippets: { page: "modmail", text: "ModMail" },
+  automodWords: { page: "settings/automod#am-words", text: "Automod" },
+  automodAllowlist: { page: "settings/automod#am-links", text: "Automod" },
+  caseHistory: { text: "/case user" },
+  caseExport: { page: "cases", text: "Cases, and /case export" },
+  modmailTranscriptDays: { page: "modmail", text: "ModMail" },
+};
+
+function benefitsTable(guildId: string): string {
+  const where = (key: PremiumLimitKey) => {
+    const w = PREMIUM_LIMIT_WHERE[key];
+    return w.page ? `<a href="/dashboard/${esc(guildId)}/${esc(w.page)}">${esc(w.text)}</a>` : `<code class="inline">${esc(w.text)}</code>`;
+  };
+  const rows = (Object.keys(PREMIUM_LIMITS) as PremiumLimitKey[]).map(key => {
+    const l = PREMIUM_LIMITS[key];
+    return `<tr><td data-label="Limit">${esc(l.label)}</td><td data-label="Free">${num(l.free)}</td><td data-label="Premium"><strong>${num(l.premium)}</strong></td><td data-label="Where">${where(key)}</td></tr>`;
+  }).join("");
+  return `<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Limit</th><th scope="col">Free</th><th scope="col">Premium</th><th scope="col">Where</th></tr></thead>
+    <tbody>${rows}<tr><td data-label="Limit">Premium badge in /help and on the dashboard</td><td data-label="Free">—</td><td data-label="Premium"><strong>Yes</strong></td><td data-label="Where">Overview</td></tr></tbody></table></div>`;
 }
 
 /** A subscription bought earlier on the website through Stripe (not a Discord entitlement). */
@@ -119,7 +138,7 @@ export function renderPremiumPage(cfg: SiteConfig, v: PremiumView): string {
     ${actions(v)}
   </section>
   <section class="panel-card" aria-labelledby="pr-adds-h"><h2 id="pr-adds-h">What Premium adds</h2>
-    ${benefitsTable()}
+    ${benefitsTable(v.guild.id)}
     <p class="faint">Every feature stays free; Premium only raises these limits. If it ends, nothing is deleted. <a href="/premium">More about Premium</a>.</p>
   </section>`;
   const lead = isPremiumAlpha()

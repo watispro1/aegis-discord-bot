@@ -79,7 +79,7 @@ test("overview: Common settings strip with each module's state, under the stats"
   cspClean(html, "overview");
   const strip = html.match(/<section class="panel-card quick-card"[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(strip, /<h2 id="quick-actions-h">Common settings<\/h2>/);
-  assert.match(strip, /href="\/dashboard\/800000000000000001\/settings">All settings &rarr;<\/a>/);
+  assert.match(strip, /href="\/dashboard\/800000000000000001\/settings">All settings&nbsp;&rarr;<\/a>/);
   for (const label of ["Automod", "Logging", "Moderation", "Welcome", "Verification", "Tickets", "Appeals", "Incident Mode"]) {
     assert.match(strip, new RegExp(`<span class="quick-label">${label}</span>`), label);
   }

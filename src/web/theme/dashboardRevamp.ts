@@ -1,11 +1,11 @@
 /**
- * Dashboard 2.3: the overview's health tiles, the tighter stat strip, case
+ * Dashboard revamp: the overview's health tiles, the tighter stat strip, case
  * tables that stack on phones, tidier ticket rows, the Premium nav group,
  * the loading skeleton shown while the next page loads, and focus rings that
  * stay visible on every theme. Tokens only, scoped to .app-body; Glass picks
  * the surfaces up from its own rules.
  */
-export const cssDashboardRevamp = String.raw`/* Dashboard 2.3 */
+export const cssDashboardRevamp = String.raw`/* Dashboard revamp */
 
 /* Health tiles: a row under the health card's summary. */
 .ov-health .ov-tiles { grid-column: 1 / -1; }
@@ -29,9 +29,15 @@ export const cssDashboardRevamp = String.raw`/* Dashboard 2.3 */
 .ov-progress::-webkit-progress-value { background: var(--tile); border-radius: 99px; }
 .ov-progress::-moz-progress-bar { background: var(--tile); border-radius: 99px; }
 
-/* Six stat cards: three per row, all six on one row on wide screens, two on phones. */
+/* Six stat cards: three per row, all six on one row on wide screens, two on phones.
+   The icon sits in the card's bottom corner so the label has the full width
+   and "Automod hits, 7 days" stays on one line. */
 .app-body .app-content .ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (min-width: 1200px) { .app-body .app-content .ov-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1400px) { .app-body .app-content .ov-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.app-body .ov-stats .stat { position: relative; }
+.app-body .ov-stats .stat dt { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-body .ov-stats .stat-ico { position: absolute; right: .8rem; bottom: .8rem; }
+.app-body .ov-stats dd { padding-right: 2.1rem; }
 .app-body .ov-stats dd small { display: block; margin: .15rem 0 0; padding: 0; border: 0; background: none; font-size: .74rem; font-weight: 500; color: var(--muted); }
 
 /* Copy buttons in tables show on row hover or focus, so IDs stop crowding the cells. */

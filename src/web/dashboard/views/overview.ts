@@ -59,9 +59,9 @@ export function renderOverview(cfg: SiteConfig, ctx: GuildContext, data: Overvie
   <div class="ov-columns">
     <div class="ov-col-main">
       <section class="panel-card ov-cases" aria-labelledby="recent-cases-h">
-        <div class="card-head"><h2 id="recent-cases-h">Recent cases</h2><a class="text-link" href="${base}/cases">All cases &rarr;</a></div>
+        <div class="card-head"><h2 id="recent-cases-h">Recent cases</h2><a class="text-link" href="${base}/cases">All cases&nbsp;&rarr;</a></div>
         ${recentCases}
-        ${data.pendingAppeals > 0 ? `<p class="card-foot"><a class="text-link" href="${base}/appeals">Review ${data.pendingAppeals.toLocaleString("en-US")} pending appeal${data.pendingAppeals === 1 ? "" : "s"} &rarr;</a></p>` : ""}
+        ${data.pendingAppeals > 0 ? `<p class="card-foot"><a class="text-link" href="${base}/appeals">Review ${data.pendingAppeals.toLocaleString("en-US")} pending appeal${data.pendingAppeals === 1 ? "" : "s"}&nbsp;&rarr;</a></p>` : ""}
       </section>
       <section class="panel-card" aria-labelledby="chart-h">
         <h2 id="chart-h">Cases per day</h2>

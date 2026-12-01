@@ -55,7 +55,7 @@ type Tone = "ok" | "warn" | "bad" | "info";
 
 function tile(o: { key: string; tone: Tone; label: string; value: string; detail: string; link?: { href: string; text: string; external?: boolean }; extra?: string }): string {
   const link = o.link
-    ? `<a class="text-link ov-tile-link" href="${esc(o.link.href)}"${o.link.external ? ' rel="noopener noreferrer"' : ""}>${esc(o.link.text)} <span aria-hidden="true">&rarr;</span></a>`
+    ? `<a class="text-link ov-tile-link" href="${esc(o.link.href)}"${o.link.external ? ' rel="noopener noreferrer"' : ""}>${esc(o.link.text)}&nbsp;<span aria-hidden="true">&rarr;</span></a>`
     : "";
   return `<li class="ov-tile" data-tile="${esc(o.key)}" data-tone="${o.tone}">
       <span class="ov-tile-label"><span class="ov-tile-dot" aria-hidden="true"></span>${esc(o.label)}</span>
@@ -134,7 +134,7 @@ export function healthCard(ctx: GuildContext, data: OverviewData, model: Overvie
 
 /** One stat card: icon, label, value, optional note and link. */
 export function statCard(label: string, value: number, o: { note?: string; href?: string; icon?: string; tone?: "warn" | "ok" } = {}): string {
-  const inner = `<dt>${o.icon ? `<span class="stat-ico" aria-hidden="true">${icon(o.icon)}</span>` : ""}${esc(label)}</dt><dd>${value.toLocaleString("en-US")}${o.note ? ` <small>${esc(o.note)}</small>` : ""}</dd>`;
+  const inner = `<dt title="${esc(label)}">${o.icon ? `<span class="stat-ico" aria-hidden="true">${icon(o.icon)}</span>` : ""}${esc(label)}</dt><dd>${value.toLocaleString("en-US")}${o.note ? ` <small>${esc(o.note)}</small>` : ""}</dd>`;
   return `<div class="stat"${o.tone ? ` data-tone="${o.tone}"` : ""}>${o.href ? `<a class="stat-link" href="${esc(o.href)}">${inner}</a>` : inner}</div>`;
 }
 

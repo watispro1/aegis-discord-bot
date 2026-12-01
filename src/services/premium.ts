@@ -94,6 +94,11 @@ export async function handleStripeEvent(event: StripeEvent, s: PremiumStore = pr
   return { outcome: "applied", guildId: t.entitlement.guildId };
 }
 
+/** premiumLimit bounded in time like isPremiumQuick, for text in a reply that can't wait. Slow means the free cap. */
+export async function premiumLimitQuick(guildId: string | null | undefined, key: PremiumLimitKey, timeoutMs = 750): Promise<number> {
+  return limitValue(key, await isPremiumQuick(guildId, timeoutMs));
+}
+
 /** isPremium bounded in time, for replies that must go out within Discord's 3 seconds. Slow means "no" for this reply. */
 export async function isPremiumQuick(guildId: string | null | undefined, timeoutMs = 750): Promise<boolean> {
   let timer: ReturnType<typeof setTimeout> | undefined;

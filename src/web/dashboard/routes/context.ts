@@ -34,11 +34,11 @@ export const AUDIT_PER_PAGE = 50;
 /** Body limit for ordinary dashboard forms. */
 export const DASHBOARD_FORM_LIMIT = "32kb";
 /**
- * Body limit for the automod settings form. A full blocked word list (500 × 100
- * characters) URL-encodes to at most about 450 KB when every character is
- * multi-byte; ASCII lists are around 55 KB. Still bounded.
+ * Body limit for the automod settings form. The largest blocked word list (the
+ * Premium cap of 1,000 × 100 characters) URL-encodes to at most about 900 KB
+ * when every character is multi-byte; ASCII lists are around 110 KB. Still bounded.
  */
-export const AUTOMOD_FORM_LIMIT = "512kb";
+export const AUTOMOD_FORM_LIMIT = "1mb";
 /**
  * Body limit for forms that carry the embed builder (announcements, welcome,
  * goodbye). A full embed is 6000 characters plus 2000 of message text; at the
@@ -151,10 +151,10 @@ export function createRouteKit(deps: DashboardDeps, cfg: DashboardConfig) {
   const pageLimit = limit(store, "page", deps.limits?.page ?? 240, deps);
   // Balance changes get their own, tighter bucket on top of the POST limit.
   const adjustLimit = limit(store, "econ-adjust", deps.limits?.adjust ?? 10, deps);
-  // CSV exports read up to 5,000 records each, so they get a small bucket of their own.
+  // CSV exports read up to 10,000 records each (Premium), so they get a small bucket of their own.
   const exportLimit = limit(store, "export", deps.limits?.export ?? 6, deps);
   const form = express.urlencoded({ extended: false, limit: DASHBOARD_FORM_LIMIT, parameterLimit: 200 });
-  // The automod page carries the blocked word list, which may be up to 500 × 100 characters.
+  // The automod page carries the blocked word list, which may be up to 1,000 × 100 characters on Premium.
   const automodForm = express.urlencoded({ extended: false, limit: AUTOMOD_FORM_LIMIT, parameterLimit: 200 });
   const embedForm = express.urlencoded({ extended: false, limit: EMBED_FORM_LIMIT, parameterLimit: 200 });
   const settingsForm = (req: Request, res: Response, next: NextFunction) =>
@@ -357,6 +357,7 @@ export function createRouteKit(deps: DashboardDeps, cfg: DashboardConfig) {
       textChannelIds: new Set(deps.bot.textChannels(guildId).map(c => c.id)),
       hiddenChannelIds: deps.bot.hiddenChannelIds(guildId),
       roles: new Map(rolesFor(ctx).map(r => [r.id, { assignable: r.assignable, aboveViewer: r.aboveViewer === true, dangerous: r.dangerous === true }])),
+      premium: ctx.premium === true,
     };
   }
 

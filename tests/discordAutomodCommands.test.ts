@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { automodData } from "../src/commands/automod/automod/builder";
 import { outcomeText } from "../src/commands/automod/automod/discord";
 import { command as developer } from "../src/commands/developer/developer";
-import { statsLines } from "../src/commands/developer/automodStats";
+import { statsLines } from "../src/commands/developer/parts/automodStats";
 import { BADGE_TARGET, countAegisRules, summarizeCounts } from "../src/services/discordAutomod/status";
 import { BOT_OWNER_IDS } from "../src/config/env";
 import { discordAutomodCard } from "../src/web/dashboard/views/discordAutomodCard";

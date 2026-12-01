@@ -100,6 +100,11 @@ test("long notes are trimmed inside Discord's embed limits with a pointer to the
   assert.ok(embedLength(embed) <= EMBED_LIMITS.total);
   assert.equal(fitBullets(["a", "b"], 100, n => `+${n}`), "- a\n- b");
   assert.equal(fitBullets(["aaaa", "bbbb", "cccc"], 12, n => `+${n}`), "- aaaa\n+2");
+  // An oversized first bullet is shortened to fit, not replaced by "1 more".
+  assert.equal(fitBullets(["x".repeat(50)], 10, n => `+${n}`), "- xxxxxx…");
+  const lead = fitBullets(["y".repeat(50), "z"], 12, n => `+${n}`);
+  assert.equal(lead, "- yyyyy…\n+1");
+  assert.ok(lead.length <= 12);
 });
 
 test("first start with no record posts once; a restart does not post again", async () => {
@@ -284,4 +289,18 @@ test("/developer has an announce-release subcommand with an optional version", (
   assert.ok(sub);
   assert.equal(sub.options?.[0].name, "version");
   assert.notEqual(sub.options?.[0].required, true);
+});
+
+test("each announcement attempt has its own lease owner, so an overlapping one in the same process is busy", async () => {
+  const { announceDeps } = await import("../src/services/releaseAnnounce/discord");
+  const store = memoryAnnounceStore();
+  const client = { user: { id: "1" } } as unknown as Parameters<typeof announceDeps>[0];
+  const channel = { id: "1576731778566328500", type: 0 } as unknown as Parameters<typeof announceDeps>[1];
+  const config = announceConfig({});
+  const a = announceDeps(client, channel, config, store);
+  const b = announceDeps(client, channel, config, store);
+  assert.notEqual(a.owner, b.owner);
+  const now = new Date();
+  assert.equal(await store.claim(channel.id, a.owner, 60_000, now), true);
+  assert.equal(await store.claim(channel.id, b.owner, 60_000, now), false);
 });

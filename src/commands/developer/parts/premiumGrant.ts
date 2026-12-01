@@ -4,9 +4,9 @@
  * caller (developer.ts) has already checked BOT_OWNER_IDS.
  */
 import { ChatInputCommandInteraction, MessageFlags, type SlashCommandSubcommandBuilder } from "discord.js";
-import { alphaGrantDays, DEFAULT_ALPHA_GRANT_DAYS, MAX_ALPHA_GRANT_DAYS } from "../../config/premiumAlpha";
-import { grantAlphaPremium, revokeAlphaPremium, type AlphaGrantResult } from "../../services/premiumAlpha";
-import { logger } from "../../utils/logger";
+import { alphaGrantDays, DEFAULT_ALPHA_GRANT_DAYS, MAX_ALPHA_GRANT_DAYS } from "../../../config/premiumAlpha";
+import { grantAlphaPremium, revokeAlphaPremium, type AlphaGrantResult } from "../../../services/premiumAlpha";
+import { logger } from "../../../utils/logger";
 
 export function premiumGrantSubcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
   return sub

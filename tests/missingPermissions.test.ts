@@ -42,6 +42,15 @@ test("unknown role permissions fall back to the channel's; nothing known means e
   assert.equal(permissionGaps([PermissionFlagsBits.KickMembers], null, null).length, 1);
 });
 
+test("a channel override that grants what the role lacks is enough for in-channel work", () => {
+  // Locked-down servers often leave Send Messages off the role and allow it per channel.
+  const role = bits(PermissionFlagsBits.ViewChannel);
+  const channel = bits(PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks);
+  assert.deepEqual(permissionGaps([PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks], role, channel), []);
+  // Missing in both places is still the role's to fix.
+  assert.deepEqual(permissionGaps([PermissionFlagsBits.AttachFiles], role, channel), [{ flag: "AttachFiles", name: "Attach Files", scope: "role" }]);
+});
+
 test("the steps name the role, the channel and the invite, and nothing when nothing is missing", () => {
   assert.equal(missingPermissionSteps([]), "");
   const text = missingPermissionSteps(
@@ -67,6 +76,11 @@ test("guildInviteLink preselects the server and ignores a bad id", () => {
     const url = new URL(guildInviteLink(GUILD));
     assert.equal(url.searchParams.get("guild_id"), GUILD);
     assert.equal(url.searchParams.get("disable_guild_select"), "true");
+    // The scope keeps Discord's %20 encoding, and discordapp.com links are preselected too.
+    process.env.BOT_INVITE_URL = "https://discordapp.com/oauth2/authorize?client_id=1&scope=bot%20applications.commands";
+    const legacy = guildInviteLink(GUILD);
+    assert.match(legacy, /scope=bot%20applications\.commands/);
+    assert.match(legacy, /disable_guild_select=true/);
   } finally {
     if (prev === undefined) delete process.env.BOT_INVITE_URL; else process.env.BOT_INVITE_URL = prev;
   }

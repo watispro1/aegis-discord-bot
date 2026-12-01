@@ -171,7 +171,7 @@ tr[data-filtered-out] { display: none; }
 .ep-embed[data-empty] { display: none; }
 
 /* Toasts, unsaved bar, confirm dialog */
-.toast-region { position: fixed; z-index: 60; right: 1.25rem; bottom: 1.25rem; display: grid; gap: .6rem; width: min(25rem, calc(100vw - 2.5rem)); }
+.toast-region { position: fixed; z-index: 60; right: 1.25rem; bottom: 1.25rem; display: grid; gap: .6rem; width: min(22rem, calc(100vw - 2.5rem)); }
 .toast { border: 1px solid var(--border-strong); border-left: 4px solid var(--ok); border-radius: 8px; background: var(--surface); color: var(--text); padding: .8rem 1rem; box-shadow: 0 10px 30px rgba(0,0,0,.22); display: flex; gap: .85rem; align-items: flex-start; }
 .toast.bad { border-left-color: var(--danger); }
 .toast p { margin: 0; flex: 1; font-size: .92rem; }

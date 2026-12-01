@@ -5,9 +5,9 @@ import { commands } from "../loader";
 import { contextMenus } from "../contextMenus";
 import { replyPagedList } from "../../utils/listPager";
 import { describeMirrorHealth } from "../../services/aegisMirror";
-import { handlePremiumGrant, premiumGrantSubcommand, premiumRevokeSubcommand } from "./premiumGrant";
-import { automodStatsSubcommand, handleAutomodStats } from "./automodStats";
-import { announceReleaseSubcommand, handleAnnounceRelease } from "./announceRelease";
+import { handlePremiumGrant, premiumGrantSubcommand, premiumRevokeSubcommand } from "./parts/premiumGrant";
+import { automodStatsSubcommand, handleAutomodStats } from "./parts/automodStats";
+import { announceReleaseSubcommand, handleAnnounceRelease } from "./parts/announceRelease";
 
 /** Category fields for /developer commands, each kept inside Discord's 1024-character field limit. Pure. */
 export function commandFields(byCategory: Map<string, string[]>): Array<{ name: string; value: string; inline: boolean }> {
