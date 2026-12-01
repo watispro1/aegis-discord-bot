@@ -97,10 +97,17 @@ export function announceDeps(client: Client, channel: PostChannel, config: Annou
   };
 }
 
-/** Log line for a startup result; quiet when the release was already posted. */
+/**
+ * Log level for a startup result. Every outcome logs at info or above, so the
+ * console of each boot shows whether the release check ran and what it decided.
+ */
+export function resultLogLevel(status: AnnounceResult["status"]): "info" | "warn" {
+  return status === "posted" || status === "already-posted" || status === "busy" ? "info" : "warn";
+}
+
+/** One log line for a startup result. */
 export function logResult(result: AnnounceResult): void {
-  if (result.status === "posted") logger.info(`Release notes: ${result.detail}`);
-  else if (result.status === "already-posted" || result.status === "busy") logger.debug(`Release notes: ${result.detail}`);
+  if (resultLogLevel(result.status) === "info") logger.info(`Release notes: ${result.detail}`);
   else logger.warn(`Release notes skipped: ${result.detail}`);
 }
 
