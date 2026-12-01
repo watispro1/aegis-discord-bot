@@ -54,10 +54,12 @@ export function permissionGaps(required: readonly PermissionResolvable[], role: 
     // Administrator on the role covers everything, overrides included.
     if (role?.has(PermissionFlagsBits.Administrator)) continue;
     const onRole = role ? role.has(bit) : channel ? channel.has(bit) : false;
-    if (!onRole) {
+    if (channel && CHANNEL_SCOPED.has(flag)) {
+      // In-channel work follows the channel's permissions: an override can grant
+      // what the role lacks (common in locked-down servers) or take it away.
+      if (!channel.has(bit)) gaps.push({ flag, name: permissionName(flag), scope: onRole ? "channel" : "role" });
+    } else if (!onRole) {
       gaps.push({ flag, name: permissionName(flag), scope: "role" });
-    } else if (channel && CHANNEL_SCOPED.has(flag) && !channel.has(bit)) {
-      gaps.push({ flag, name: permissionName(flag), scope: "channel" });
     }
   }
   return gaps;

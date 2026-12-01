@@ -6,6 +6,8 @@
  * site, is an environment change instead of a find-and-replace across commands.
  */
 
+import { guildInviteUrl } from "../web/invite";
+
 const DEFAULT_SITE_URL = "https://aegis-d7af.fadehost.app";
 const DEFAULT_SUPPORT_URL = "https://discord.gg/kyRXD5S89N";
 
@@ -96,10 +98,14 @@ export function inviteUrl(): string {
 export function guildInviteLink(guildId: string): string {
   const base = inviteUrl();
   if (!/^\d{17,20}$/.test(guildId)) return base;
+  // A Discord authorize link (BOT_INVITE_URL) keeps its %20-encoded scope and
+  // is preselected the same way as the site's /invite route does it.
+  const direct = guildInviteUrl(base, guildId);
+  if (direct) return direct;
   try {
     const url = new URL(base);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return base;
     url.searchParams.set("guild_id", guildId);
-    if (url.hostname.endsWith("discord.com")) url.searchParams.set("disable_guild_select", "true");
     return url.toString();
   } catch {
     return base;

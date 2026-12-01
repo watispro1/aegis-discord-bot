@@ -13,6 +13,7 @@ import { normalizeGuildConfig, type GuildConfig, type GuildConfigUpdate } from "
 import { normalizeEconomyConfig, type EconomyConfig } from "../../services/economyLogic";
 import type { AutomodConfig, AutomodRuleKey } from "../../services/automod";
 import type { ValidationContext } from "./validation";
+import { limitValue, num, type PremiumLimitKey } from "../../config/premium";
 
 export const SETTINGS_FORMAT = "aegis-settings";
 export const SETTINGS_FORMAT_VERSION = 1;
@@ -146,6 +147,7 @@ export function parseSettingsImport(text: string, ctx: ValidationContext): Impor
       }];
     }));
     if (dropped > 0) warnings.push(`Automod: ${dropped} exempt channel(s) or role(s) don't exist in this server and were skipped.`);
+    capImportedLists(rules, ctx.premium === true, warnings);
     // updateAutomodConfig re-normalises every rule (actions, thresholds, word list caps).
     automod = {
       ...rules,
@@ -155,4 +157,28 @@ export function parseSettingsImport(text: string, ctx: ValidationContext): Impor
   }
   const economy = doc.economy === undefined ? null : normalizeEconomyConfig(rec(doc.economy));
   return { ok: true, update, automod, economy, warnings };
+}
+
+/** List fields an import can fill whose size Premium raises: rule, field, limit, what an entry is called. */
+const CAPPED_LISTS: ReadonlyArray<[string, string, PremiumLimitKey, string]> = [
+  ["words", "list", "automodWords", "blocked words"],
+  ["links", "allowedDomains", "automodAllowlist", "allowed domains"],
+  ["invites", "allowedCodes", "automodAllowlist", "allowed invites"],
+];
+
+/**
+ * Keep imported automod lists within this server's caps, so a file exported
+ * from a Premium server can't lift a free server past its limits. The first
+ * entries are kept, as they would be on the automod page.
+ */
+function capImportedLists(rules: Record<string, unknown>, premium: boolean, warnings: string[]): void {
+  for (const [key, field, limit, noun] of CAPPED_LISTS) {
+    const rule = rules[key];
+    if (!rule || typeof rule !== "object" || Array.isArray(rule)) continue;
+    const list = (rule as Record<string, unknown>)[field];
+    const cap = limitValue(limit, premium);
+    if (!Array.isArray(list) || list.length <= cap) continue;
+    rules[key] = { ...(rule as Record<string, unknown>), [field]: list.slice(0, cap) };
+    warnings.push(`Automod: this server keeps up to ${num(cap)} ${noun}, so the first ${num(cap)} of ${num(list.length)} were imported.`);
+  }
 }

@@ -125,6 +125,9 @@ scripts or styles and no Stripe.js, the setup progress bar is a native
 - A blocked word list longer than 500 (added with `/automod words add`, which
   had no limit) made the Automod form refuse every save. The form now accepts
   a saved list as long as it doesn't grow past the server's cap.
+- Settings import kept every blocked word and allowed domain or invite in the
+  file, so an export from a Premium server lifted a free server past its caps.
+  Imported lists are cut to this server's caps and the import says so.
 
 ## [2.1.2] - 2026-11-29
 

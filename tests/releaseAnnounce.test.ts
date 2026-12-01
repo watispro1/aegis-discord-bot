@@ -100,6 +100,11 @@ test("long notes are trimmed inside Discord's embed limits with a pointer to the
   assert.ok(embedLength(embed) <= EMBED_LIMITS.total);
   assert.equal(fitBullets(["a", "b"], 100, n => `+${n}`), "- a\n- b");
   assert.equal(fitBullets(["aaaa", "bbbb", "cccc"], 12, n => `+${n}`), "- aaaa\n+2");
+  // An oversized first bullet is shortened to fit, not replaced by "1 more".
+  assert.equal(fitBullets(["x".repeat(50)], 10, n => `+${n}`), "- xxxxxx…");
+  const lead = fitBullets(["y".repeat(50), "z"], 12, n => `+${n}`);
+  assert.equal(lead, "- yyyyy…\n+1");
+  assert.ok(lead.length <= 12);
 });
 
 test("first start with no record posts once; a restart does not post again", async () => {

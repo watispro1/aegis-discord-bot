@@ -227,6 +227,18 @@ The Premium perks need no new collections or settings: every one is a limit in
   autoresponder caps now all name `/premium` the same way.
 - `/case export` told a server with too many cases to "narrow the export",
   but the command has no filter.
+- The new permission pre-check blocked commands in servers where Aegis's role
+  lacks Send Messages or Embed Links but the channel allows them, a common
+  locked-down setup. Channel permissions decide in-channel work again, both
+  ways.
+- The "approve the missing permissions" link rewrote a custom `BOT_INVITE_URL`
+  with `+` for spaces in its scope and only preselected the server on
+  discord.com links. It now builds the link the same way as `/invite`.
+- A settings import could lift a free server past its automod list caps (a
+  file exported from a Premium server kept all 1,000 words). Imported lists are
+  cut to this server's caps, with a warning.
+- A release post whose first "In short" bullet was longer than the embed allows
+  showed only "and 1 more"; the bullet is now shortened to fit.
 
 ## [3.15.2] - 2026-11-29
 
