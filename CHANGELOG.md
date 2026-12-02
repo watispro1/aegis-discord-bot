@@ -22,7 +22,7 @@ separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 - `/poll` takes any length from 1 minute to 30 days with `custom_duration`.
 - If a kick, ban or softban fails after the member was told by DM, the DM is taken back.
 - Safer role checks in `/giveaway`, `/starboard ignore` and `/temprole`, and clearer `/help` and `/escalation` messages.
-- Security and logging fixes: patched lint tooling, and every boot logs the release check.
+- Security and logging fixes: patched ws and lint tooling, and every boot logs the release check.
 
 Slash command definitions changed (economy descriptions, the new `/profile`
 command and `/poll custom_duration`); Aegis registers them again when it
@@ -80,6 +80,9 @@ starts. No new bot permissions. Dashboard stays at 2.2.0.
   fixes the critical Dependabot alert for command injection on Windows when
   spawning batch files (cross-spawn below 7.1.0). It is lint tooling only and
   never ships with the bot. `npm audit` is clean for the root and `tools/lint`.
+- `package-lock.json` moves ws (used by discord.js for the gateway) from
+  8.22.x to 8.23.1, fixing a high-severity memory exhaustion issue from
+  unbounded automatic pong replies (GHSA-37g9-w4hg-h9qr).
 
 ## [3.16.0] - 2026-11-30
 
