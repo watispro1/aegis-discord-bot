@@ -15,7 +15,7 @@ import {
   type Guild,
   type GuildBasedChannel,
 } from "discord.js";
-import { defineCommand, defineComponent } from "@aegis/framework";
+import { defineCommand, defineComponent } from "mythicalpluginmk3";
 import { channelTypeLabel, slowmodeLabel, yesNo } from "../../services/lookupFormat";
 import { dateAndAgo } from "../../services/infoFormat";
 import { isObfuscatedChannel } from "../../utils/channels";

@@ -1,10 +1,10 @@
 /**
- * The info plugin (/ping, /channelinfo) on @aegis/framework, and the bridge
+ * The info plugin (/ping, /channelinfo) on MythicalPluginMk3, and the bridge
  * that runs plugins next to the commands in src/commands.
  */
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { MemoryConfigStore, createFramework, definePlugin, type Framework } from "@aegis/framework";
+import { MemoryConfigStore, createFramework, definePlugin, type Framework } from "mythicalpluginmk3";
 import { commands, loadCommands, COMMAND_CATEGORIES } from "../src/commands/loader";
 import { componentRouter } from "../src/bot/interactions";
 import { aegisFramework } from "../src/framework/aegis";

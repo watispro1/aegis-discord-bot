@@ -37,12 +37,13 @@ npm run dev
 
 ## The plugin framework
 
-`packages/framework` holds `@aegis/framework`, the plugin framework new
-features are built on (see its [README](./packages/framework/README.md)).
-Aegis's plugins are in `src/plugins/`, and `src/framework/` connects them to
-the rest of the bot. The framework has its own
-[contributing notes](./packages/framework/CONTRIBUTING.md) and, unlike the rest
-of the repository, is MIT-licensed.
+New features are built as plugins on
+[MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3), an
+MIT-licensed framework in its own repository that Aegis installs from a git
+tag (`mythicalpluginmk3` in `package.json`). Aegis's plugins are in
+`src/plugins/`, and `src/framework/` connects them to the rest of the bot.
+Changes to the framework itself go to its repository: release a new tag
+there, then bump the tag here.
 
 ## Branches and pull requests
 

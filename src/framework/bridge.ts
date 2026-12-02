@@ -5,7 +5,7 @@
  * all see it), and the framework's customIds get one route in the component
  * router.
  */
-import { LEVELS, describeLevel, normalizeCooldown, safeReply, type Framework } from "@aegis/framework";
+import { LEVELS, describeLevel, normalizeCooldown, safeReply, type Framework } from "mythicalpluginmk3";
 import type { PermissionResolvable } from "discord.js";
 import type { Command } from "../types/discord";
 import type { ComponentRoute } from "../bot/interactions/router";

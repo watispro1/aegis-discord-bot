@@ -13,7 +13,7 @@ import {
   type Client,
 } from "discord.js";
 import mongoose from "mongoose";
-import { defineCommand, defineComponent } from "@aegis/framework";
+import { defineCommand, defineComponent } from "mythicalpluginmk3";
 import { footer } from "../../utils/embedStyle";
 import { dashboardUrl, siteUrl } from "../../config/links";
 import { databaseLatency, statusMonitor, uptimeRatio } from "../../services/statusMonitor";

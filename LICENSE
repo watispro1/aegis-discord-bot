@@ -5,11 +5,11 @@ Copyright (c) 2026 the Aegis maintainer (watispro1). All rights reserved.
 This repository contains the source code of Aegis, a Discord moderation bot,
 its web dashboard and its website (the "Software").
 
-1. Source published for review
+1. Private source
 
-   The source code is published on GitHub so it can be read and reviewed. It
-   is not open source. Publishing it does not grant any licence to it, except
-   as stated here.
+   The source code is private and is not open source. Having a copy of it,
+   however you got it, does not grant any licence to it, except as stated
+   here.
 
 2. What needs written permission
 
@@ -28,11 +28,17 @@ its web dashboard and its website (the "Software").
 4. Asking for permission
 
    To ask for permission, contact the maintainer through the support server
-   (https://discord.gg/kyRXD5S89N) or by opening an issue at
-   https://github.com/watispro1/aegis-discord-bot/issues. Permission counts only if it
-   is given in writing by the maintainer.
+   (https://discord.gg/kyRXD5S89N). Permission counts only if it is given in
+   writing by the maintainer.
 
-5. No warranty
+5. Building your own bot
+
+   The plugin framework Aegis is built on is published separately as
+   MythicalPluginMk3 (https://github.com/watispro1/MythicalPluginMk3) under
+   the MIT licence. Use it to build a bot of your own; this licence does not
+   cover it, and it does not cover this repository.
+
+6. No warranty
 
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,

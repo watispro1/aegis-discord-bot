@@ -1,10 +1,10 @@
 /**
- * Aegis's instance of @aegis/framework. Plugins listed here run next to the
+ * Aegis's instance of MythicalPluginMk3. Plugins listed here run next to the
  * commands in src/commands: the loader registers their commands, the
  * component router sends their customIds here, and main.ts runs their
- * lifecycle hooks. See packages/framework/README.md.
+ * lifecycle hooks. See https://github.com/watispro1/MythicalPluginMk3.
  */
-import { MongoConfigStore, createFramework, type Framework, type MongoConfigCollection } from "@aegis/framework";
+import { MongoConfigStore, createFramework, type Framework, type MongoConfigCollection } from "mythicalpluginmk3";
 import type { Client } from "discord.js";
 import { FrameworkConfigModel } from "../database/frameworkModels";
 import { BOT_OWNER_IDS } from "../config/env";

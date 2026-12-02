@@ -1,20 +1,18 @@
 # ── Production dependencies only ────────────────────────────────────────────
 FROM node:22-alpine AS deps
 WORKDIR /app
+# git fetches the plugin framework (mythicalpluginmk3), a dependency pinned to a GitHub tag.
+RUN apk add --no-cache git
 COPY package.json package-lock.json ./
-# The framework is an npm workspace; npm ci links it into node_modules.
-COPY packages/framework/package.json ./packages/framework/
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
 # ── Compile TypeScript (needs devDependencies) ──────────────────────────────
 FROM node:22-alpine AS builder
 WORKDIR /app
+RUN apk add --no-cache git
 COPY package.json package-lock.json ./
-COPY packages/framework/package.json ./packages/framework/
 RUN npm ci --no-audit --no-fund
 COPY tsconfig.json ./
-COPY packages/framework/tsconfig.json ./packages/framework/
-COPY packages/framework/src ./packages/framework/src
 COPY src ./src
 RUN npm run build
 
@@ -34,8 +32,6 @@ RUN apk add --no-cache su-exec \
 COPY package.json ./
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/packages/framework/package.json ./packages/framework/
-COPY --from=builder /app/packages/framework/dist ./packages/framework/dist
 # The website renders /changelog and /dashboard/changelog from these files at runtime.
 COPY CHANGELOG.md DASHBOARD_CHANGELOG.md ./
 COPY docker/entrypoint.sh /usr/local/bin/aegis-entrypoint

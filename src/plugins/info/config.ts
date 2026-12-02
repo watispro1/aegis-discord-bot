@@ -1,4 +1,4 @@
-import { field } from "@aegis/framework";
+import { field } from "mythicalpluginmk3";
 
 /**
  * Per-server settings for the info plugin. The default keeps the old

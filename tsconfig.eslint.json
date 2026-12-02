@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "rootDir": ".", "noEmit": true },
-  "include": ["src/**/*", "scripts/**/*", "tests/**/*", "packages/framework/src/**/*", "packages/framework/test/**/*"]
+  "include": ["src/**/*", "scripts/**/*", "tests/**/*"]
 }

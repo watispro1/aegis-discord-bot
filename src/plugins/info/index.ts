@@ -1,4 +1,4 @@
-import { definePlugin } from "@aegis/framework";
+import { definePlugin } from "mythicalpluginmk3";
 import { infoConfig } from "./config";
 import { pingCommand, pingRefresh } from "./ping";
 import { channelOverwrites, channelinfoCommand } from "./channelinfo";

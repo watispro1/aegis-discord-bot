@@ -1,7 +1,11 @@
 name: CI
 
+# Pull requests run through pull_request, so a push runs CI only on main.
+# Running both on every branch push doubled the Actions minutes, which count
+# against the monthly allowance once the repository is private.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:

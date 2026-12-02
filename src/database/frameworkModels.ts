@@ -1,5 +1,5 @@
 /**
- * Per-server settings for plugins built on @aegis/framework: one document per
+ * Per-server settings for plugins built on MythicalPluginMk3: one document per
  * server and plugin, `{ guildId, plugin, values }`. Listed in the guild data
  * registry, so it is deleted with the rest of a server's data.
  */
