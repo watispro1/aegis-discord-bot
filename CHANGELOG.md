@@ -41,8 +41,11 @@ starts. No new bot permissions. Dashboard stays at 2.2.0.
   minute to 30 days, and wins over the preset `duration`.
 
 ### Changed
-- The economy is in open beta and on by default. A server that never chose
-  gets it switched on; a server that turned it off keeps it off. Every
+- The economy is in open beta and on by default. Before, "off" was the
+  default and was saved along with any other economy setting, so every server
+  starts the beta with it on; from now on, turning it off with
+  `/economy toggle` or the dashboard is remembered as the server's choice
+  (`staffTurnedOff`). Every
   economy command and subcommand description starts with "[Beta]", economy
   result embeds carry an "Economy Beta" footer, `/help` lists the category as
   Economy (Beta) with a note, and the docs and features page explain the

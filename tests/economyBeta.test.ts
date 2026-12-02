@@ -58,14 +58,22 @@ test("beta is visible in /help, the features page and the dashboard sidebar", ()
   assert.equal(item.tag, "Beta");
 });
 
-test("economy is on by default; a server that turned it off stays off", async () => {
+test("economy is on by default; only a staff opt-out keeps it off", async () => {
   assert.equal(DEFAULT_ECONOMY_CONFIG.enabled, true);
   assert.equal(normalizeEconomyConfig({}).enabled, true);
-  assert.equal(normalizeEconomyConfig({ enabled: false }).enabled, false);
+  // Before the beta, "off" was the default and was saved with any other setting.
+  assert.equal(normalizeEconomyConfig({ enabled: false, currencyName: "gems" }).enabled, true);
+  assert.equal(normalizeEconomyConfig({ enabled: false, staffTurnedOff: true }).enabled, false);
+  assert.equal(normalizeEconomyConfig({ enabled: true, staffTurnedOff: true }).enabled, true);
   const { service } = setup();
   assert.equal((await service.config(G)).enabled, true);
-  await service.updateConfig(G, { enabled: false });
-  assert.equal((await service.config(G)).enabled, false);
+  const off = await service.updateConfig(G, { enabled: false });
+  assert.ok(off.ok && off.value.staffTurnedOff);
+  assert.equal(normalizeEconomyConfig(JSON.parse(JSON.stringify(off.ok ? off.value : {}))).enabled, false, "the saved opt-out survives a reload");
+  const on = await service.updateConfig(G, { enabled: true });
+  assert.ok(on.ok && !on.value.staffTurnedOff);
+  const tuned = await service.updateConfig(G, { dailyAmount: 150 });
+  assert.ok(tuned.ok && tuned.value.enabled && !tuned.value.staffTurnedOff, "other settings leave the switch alone");
 });
 
 test("store refuses negative, fractional, NaN and oversized amounts", async () => {

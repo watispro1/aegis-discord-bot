@@ -11,6 +11,12 @@ export const STREAK_BONUS_CAP = 7;
 
 export interface EconomyConfig {
   enabled: boolean;
+  /**
+   * Set when a server manager turns the economy off (and cleared when they turn
+   * it on). Before the open beta "off" was the default and was saved alongside
+   * any other change, so only an off with this flag counts as a real opt-out.
+   */
+  staffTurnedOff: boolean;
   currencyName: string;
   currencyEmoji: string;
   dailyAmount: number;
@@ -76,6 +82,7 @@ export interface EconomyConfig {
 export const DEFAULT_ECONOMY_CONFIG: Readonly<EconomyConfig> = Object.freeze({
   // On by default while the economy is in open beta; a server that turned it off keeps it off.
   enabled: true,
+  staffTurnedOff: false,
   currencyName: "coins",
   currencyEmoji: "🪙",
   dailyAmount: 100,
@@ -222,7 +229,9 @@ export function intIn(value: unknown, [min, max]: readonly [number, number]): nu
 export function normalizeEconomyConfig(raw: unknown): EconomyConfig {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const out: EconomyConfig = { ...DEFAULT_ECONOMY_CONFIG };
-  if (typeof r.enabled === "boolean") out.enabled = r.enabled;
+  out.staffTurnedOff = r.staffTurnedOff === true;
+  // A saved "off" from before the beta was just the old default; only a staff opt-out keeps it off.
+  if (r.enabled === false && out.staffTurnedOff) out.enabled = false;
   if (typeof r.crimeEnabled === "boolean") out.crimeEnabled = r.crimeEnabled;
   out.gamblingEnabled = r.gamblingEnabled === true;
   out.robEnabled = r.robEnabled === true;
@@ -237,7 +246,7 @@ export function normalizeEconomyConfig(raw: unknown): EconomyConfig {
 }
 
 export type EconomySettingsInput =
-  Partial<Record<Exclude<keyof EconomyConfig, EconomyBooleanKey>, string | number | null | undefined>> &
+  Partial<Record<Exclude<keyof EconomyConfig, EconomyBooleanKey | "staffTurnedOff">, string | number | null | undefined>> &
   Partial<Record<EconomyBooleanKey, boolean>>;
 
 /**
@@ -249,6 +258,7 @@ export function applyEconomySettings(base: EconomyConfig, input: EconomySettings
   const errors: Partial<Record<keyof EconomyConfig, string>> = {};
   const next: EconomyConfig = { ...base };
   for (const key of ECONOMY_BOOLEAN_KEYS) if (typeof input[key] === "boolean") next[key] = input[key] as boolean;
+  if (typeof input.enabled === "boolean") next.staffTurnedOff = !input.enabled;
   if (input.currencyName !== undefined && input.currencyName !== null) {
     const name = String(input.currencyName).trim();
     if (!CURRENCY_NAME.test(name)) errors.currencyName = "Currency name: 1–24 letters, numbers, spaces, - or '.";
