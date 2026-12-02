@@ -158,7 +158,7 @@ test("a subcommand Discord still shows but the plugin dropped gets a clear reply
 test("/help sees a plugin command's level and cooldown, not the executor's empty ones", () => {
   assert.equal(commands.get("ping")?.displayCooldownMs, 1500);
   assert.equal(commands.get("channelinfo")?.displayCooldownMs, 2000);
-  assert.equal(commands.get("ping")?.visibleTo, undefined, "everyone-level commands need no extra check");
+  assert.equal("visibleTo" in (commands.get("ping") ?? {}), false, "everyone-level commands need no extra check");
 
   const run = () => Promise.resolve();
   const staff = definePlugin({
