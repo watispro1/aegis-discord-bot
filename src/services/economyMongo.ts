@@ -6,7 +6,7 @@
  */
 import { TtlCache } from "../utils/ttlCache";
 import { MAX_BALANCE, MAX_SHOP_ITEMS, MAX_SHOP_ITEMS_ANY, itemNameKey, normalizeEconomyConfig, type EconomyConfig, type ShopItem } from "./economyLogic";
-import { TRANSACTION_TYPES, leaderboardScore, withBounds, type Account, type AccountUpdate, type EconomyStore, type InventoryRow, type LeaderboardRow, type LeaderboardSort, type Transaction, type TransactionFilter, type TransactionType } from "./economyStore";
+import { TRANSACTION_TYPES, leaderboardScore, safeIncrements, validAmount, withBounds, type Account, type AccountUpdate, type EconomyStore, type InventoryRow, type LeaderboardRow, type LeaderboardSort, type Transaction, type TransactionFilter, type TransactionType } from "./economyStore";
 import { isItemEffect } from "./economyProgress";
 
 type Doc = Record<string, unknown>;
@@ -166,6 +166,7 @@ export function mongoEconomyStore(models: EconomyModels = defaultModels()): Econ
       }
     },
     async credit(guildId, userId, amount, swap) {
+      if (!validAmount(amount)) return null;
       const filter: Doc = { guildId, userId, balance: { $lte: MAX_BALANCE - amount } };
       const update: Doc = { $inc: { balance: amount } };
       if (swap) {
@@ -176,10 +177,12 @@ export function mongoEconomyStore(models: EconomyModels = defaultModels()): Econ
       return d ? toAccount(d, guildId, userId) : null;
     },
     async debit(guildId, userId, amount) {
+      if (!validAmount(amount)) return null;
       const d = await models.account.findOneAndUpdate({ guildId, userId, balance: { $gte: amount } }, { $inc: { balance: -amount } }, AFTER).lean();
       return d ? toAccount(d, guildId, userId) : null;
     },
     async apply(guildId, userId, raw) {
+      if (!safeIncrements(raw)) return null;
       const update = withBounds(raw);
       const change = accountChange(update);
       if (!change.$inc && !change.$set) return null;

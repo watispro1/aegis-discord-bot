@@ -62,7 +62,7 @@ export function economyDefaultsTable(): string {
 }
 
 export function economyDocsSection(): string {
-  return `${docHeading("economy", "Economy", 3)}
+  return `${docHeading("economy", "Economy (Beta)", 3)}
       ${cmdBlock(`/economy toggle enabled:true
 /economy config currency_name:gems currency_emoji:💎 daily_amount:150 weekly_amount:500
 /economy risk gambling:true max_bet:1000 daily_loss_cap:5000
@@ -80,6 +80,7 @@ export function economyDocsSection(): string {
 /interest
 /rob user:@Member
 /transactions
+/profile
 /leaderboard sort:Wallet
 /shop add name:VIP pass price:5000 role:@VIP role_hours:168 use_to_grant:true per_user_limit:1
 /shop buy item:(pick from the list)
@@ -89,7 +90,8 @@ export function economyDocsSection(): string {
 /inventory
 /economy stats
 /economy give user:@Member amount:500 reason:Event winner`)}
-      <p>The economy is per server and <strong>off until a server manager turns it on</strong> with <code>/economy toggle</code> or on the dashboard's Economy page. <code>/daily</code> pays once per cooldown (24 hours by default) with a streak bonus; claiming again within two cooldowns keeps the streak, and the bonus grows for 7 days by default. <code>/weekly</code> pays once every 7 days. <code>/work</code> pays a random amount once an hour, and <code>/crime</code> pays more but fails half the time by default, with a fine that is never more than your wallet holds. Cooldowns are stored in the database, so a restart never resets them, and <code>/balance</code> shows when each one is ready.</p>
+      <p><strong>The economy is in open beta.</strong> It is free for every server and <strong>on by default</strong>, so any member can try it; a server manager can turn it off with <code>/economy toggle</code> or on the dashboard's Economy page, and a server that turned it off stays off. Please report bugs in the support server. Every economy command is marked [Beta] in Discord.</p>
+      <p>The economy is per server. <code>/daily</code> pays once per cooldown (24 hours by default) with a streak bonus; claiming again within two cooldowns keeps the streak, and the bonus grows for 7 days by default. <code>/weekly</code> pays once every 7 days. <code>/work</code> pays a random amount once an hour, and <code>/crime</code> pays more but fails half the time by default, with a fine that is never more than your wallet holds. Cooldowns are stored in the database, so a restart never resets them, and <code>/balance</code> shows when each one is ready.</p>
       <p>Coins sit in a <strong>wallet</strong> or a <strong>bank</strong>: <code>/deposit</code> and <code>/withdraw</code> take a number, <code>all</code> or <code>half</code>, and bank coins are safe from crime fines. The leaderboard ranks by wallet plus bank, or by wallet or bank alone. <code>/pay</code> refuses yourself and bots, asks you to confirm large amounts, needs the sender to have been in the server for 24 hours by default, and has a daily sending limit and an optional tax (removed from circulation). Every transfer is in the transaction log.</p>
       <p><strong>Work levels.</strong> Every paid <code>/work</code> earns 1 XP. Levels run from 1 to 10 (5, 15, 30, 50 … 225 XP) and each level above 1 adds 5% to /work pay by default. <code>/balance</code> shows your level and any <strong>badges</strong> you've earned (saving milestones, daily streaks, work levels, a full bank, a collection of items); badges are computed from your stats and pay nothing, so there is nothing to farm.</p>
       <p><strong>Bank interest.</strong> <code>/interest</code> pays 0.5% of your bank once every 24 hours by default, capped at 250 coins per claim and by the bank limit. Nothing builds up while you don't claim, so moving coins into the bank just before a claim earns no more than keeping them there.</p>

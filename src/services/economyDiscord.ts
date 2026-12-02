@@ -22,7 +22,7 @@ import { scheduleTempRoleRemoval } from "./tempRole";
 export const NO_PINGS = { parse: [] as never[] };
 
 export const ECONOMY_OFF =
-  "💤 The economy is switched off in this server. A server manager can turn it on with `/economy toggle` or on the dashboard's Economy page.";
+  "💤 A server manager switched the economy (Beta) off in this server. They can turn it back on with `/economy toggle` or on the dashboard's Economy page.";
 
 /** The server's economy settings when the economy is on; otherwise replies (ephemeral) and returns null. */
 export async function economyGate(interaction: ChatInputCommandInteraction): Promise<EconomyConfig | null> {

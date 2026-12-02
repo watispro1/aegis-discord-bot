@@ -8,6 +8,7 @@ import { EmbedBuilder, MessageFlags, type APIEmbedField, type ChatInputCommandIn
 import { formatCoins, type EconomyConfig } from "../../../services/economyLogic";
 import { NO_PINGS } from "../../../services/economyDiscord";
 import { COLORS, footer } from "../../../utils/embedStyle";
+import { betaFooterNote } from "../../../services/economyBeta";
 
 export type Tone = keyof typeof COLORS;
 
@@ -71,7 +72,8 @@ export function economyEmbed(cfg: EconomyConfig, r: ResultEmbed): EmbedBuilder {
   if (r.description) embed.setDescription(r.description);
   const fields = [...(r.balance ? balanceFields(cfg, r.balance) : []), ...(r.fields ?? [])];
   if (fields.length) embed.addFields(fields.slice(0, 25));
-  if (r.footer !== undefined) embed.setFooter(footer(r.footer));
+  // Every result carries the beta note, under the command's own footer when it has one.
+  embed.setFooter(footer(r.footer ? `${r.footer}\n${betaFooterNote()}` : betaFooterNote()));
   return embed;
 }
 

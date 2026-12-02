@@ -6,6 +6,7 @@ import { economyGate, NO_PINGS } from "../../services/economyDiscord";
 import { formatCoins, relativeTimestamp } from "../../services/economyLogic";
 import { WORK_MAX_LEVEL, pickJob, workTitle, xpForLevel } from "../../services/economyProgress";
 import { economyEmbed, waitText } from "./lib/ui";
+import { markBeta } from "./lib/beta";
 
 /** "Level 3 · Regular · 18/30 XP" (or "max level"). */
 export function levelLine(level: number, xp: number): string {
@@ -14,10 +15,10 @@ export function levelLine(level: number, xp: number): string {
 }
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("work")
     .setDescription("Do a quick job for coins. Each job earns XP, and higher work levels pay more.")
-    .setContexts(InteractionContextType.Guild),
+    .setContexts(InteractionContextType.Guild)),
   category: "economy",
   guildOnly: true,
   async execute(interaction: ChatInputCommandInteraction) {

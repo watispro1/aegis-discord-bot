@@ -12,6 +12,8 @@ import type { EconomyStats, TransactionType } from "../../services/economyStore"
 import { TX_NAMES } from "./transactions";
 import { withMemberLock } from "./lib/memberLock";
 import { STILL_RUNNING } from "./lib/ui";
+import { betaFooterNote } from "../../services/economyBeta";
+import { markBeta } from "./lib/beta";
 
 type OptionRow = [option: string, key: keyof typeof ECONOMY_LIMITS, description: string];
 
@@ -61,7 +63,7 @@ export function configEmbed(cfg: EconomyConfig): EmbedBuilder {
   const streak = cfg.dailyStreakBonus > 0 && cfg.dailyStreakCapDays > 0 ? `, +${n(cfg.dailyStreakBonus)}/streak day up to ${cfg.dailyStreakCapDays} days` : "";
   return new EmbedBuilder()
     .setColor(cfg.enabled ? COLORS.ok : COLORS.muted)
-    .setTitle(`💰 Economy: ${cfg.enabled ? "on" : "off"}`)
+    .setTitle(`💰 Economy (Beta): ${cfg.enabled ? "on" : "off"}`)
     .addFields(
       { name: "Currency", value: `${cfg.currencyEmoji} ${cfg.currencyName}`, inline: true },
       { name: "Daily", value: `${formatCoins(cfg, cfg.dailyAmount)} every ${cfg.dailyCooldownHours}h${streak}`, inline: true },
@@ -81,7 +83,7 @@ export function configEmbed(cfg: EconomyConfig): EmbedBuilder {
       { name: "Rob", value: cfg.robEnabled ? `${cfg.robSuccessPercent}% · up to ${cfg.robMaxStealPercent}% (max ${n(cfg.robMaxSteal)}) · fine ${cfg.robFinePercent}% · every ${cfg.robCooldownMinutes} min` : "off", inline: true },
       { name: "Gambling", value: cfg.gamblingEnabled ? `bets ${n(cfg.gambleMinBet)}–${n(cfg.gambleMaxBet)} · loss cap ${cfg.gambleDailyLossCap > 0 ? `${n(cfg.gambleDailyLossCap)}/day` : "none"} · ${cfg.gambleCooldownSeconds}s apart` : "off", inline: true },
     )
-    .setFooter(footer("Change with /economy config and /economy risk, or on the dashboard's Economy page"));
+    .setFooter(footer(`Change with /economy config and /economy risk, or on the dashboard's Economy page\n${betaFooterNote()}`));
 }
 
 /** /economy stats: totals for this server only, and what happened in the last week. */
@@ -119,12 +121,12 @@ function readOptions(interaction: ChatInputCommandInteraction, rows: OptionRow[]
 }
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("economy")
     .setDescription("Set up this server's economy (Manage Server).")
     .setContexts(InteractionContextType.Guild)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addSubcommand(s => s.setName("toggle").setDescription("Turn the economy on or off (off by default).")
+    .addSubcommand(s => s.setName("toggle").setDescription("Turn the economy on or off (on by default during the beta).")
       .addBooleanOption(o => o.setName("enabled").setDescription("On or off (default: flip)")))
     .addSubcommand(s => {
       s.setName("config").setDescription("Show or change economy settings. Run with no options to see them.")
@@ -156,7 +158,7 @@ export const command: Command = {
       .addStringOption(o => o.setName("reason").setDescription("Why (shown in the mod log)").setMaxLength(200)))
     .addSubcommand(s => s.setName("reset").setDescription("Set a member's wallet and bank to 0 (logged to the mod log).")
       .addUserOption(o => o.setName("user").setDescription("Member whose wallet and bank to clear").setRequired(true))
-      .addStringOption(o => o.setName("reason").setDescription("Why (shown in the mod log)").setMaxLength(200))),
+      .addStringOption(o => o.setName("reason").setDescription("Why (shown in the mod log)").setMaxLength(200)))),
   category: "economy",
   guildOnly: true,
   userPermissions: [PermissionFlagsBits.ManageGuild],
@@ -229,6 +231,7 @@ export const command: Command = {
     if (!r.ok) {
       return say(r.reason === "insufficient"
         ? `❌ ${user} only has ${formatCoins(cfg, r.balance)}. Take less, or use \`/economy reset\`.`
+        : r.reason === "invalid" ? `❌ The amount must be a whole number from 1 to ${formatCoins(cfg, MAX_BALANCE)}.`
         : `❌ That would put ${user} over the ${formatCoins(cfg, MAX_BALANCE)} limit.`);
     }
     await postAdjustLog(interaction.client, { guildId, userId: user.id, actorId: interaction.user.id, action, amount: action === "reset" ? r.previous : amount, balance: r.balance, reason }, interaction.user.tag, "command");

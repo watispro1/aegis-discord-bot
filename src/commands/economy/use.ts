@@ -11,6 +11,7 @@ import type { InventoryRow } from "../../services/economyStore";
 import { rankChoices } from "../../utils/autocomplete";
 import { withMemberLock } from "./lib/memberLock";
 import { STILL_RUNNING } from "./lib/ui";
+import { markBeta } from "./lib/beta";
 
 /** What using an item does, for its autocomplete label. Pure, for tests. */
 export function useChoiceLabel(row: InventoryRow, item: ShopItem | undefined): string {
@@ -28,11 +29,11 @@ export function isUsable(item: ShopItem | undefined): boolean {
 }
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("use")
     .setDescription("Use an item from your inventory, such as a role pass, rob shield or work boost.")
     .setContexts(InteractionContextType.Guild)
-    .addStringOption(o => o.setName("item").setMaxLength(100).setDescription("Item to use; the list shows only items that do something").setRequired(true).setAutocomplete(true)),
+    .addStringOption(o => o.setName("item").setMaxLength(100).setDescription("Item to use; the list shows only items that do something").setRequired(true).setAutocomplete(true))),
   category: "economy",
   guildOnly: true,
   cooldownMs: 3000,

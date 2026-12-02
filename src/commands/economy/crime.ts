@@ -5,6 +5,7 @@ import { economy } from "../../services/economyService";
 import { economyGate, NO_PINGS } from "../../services/economyDiscord";
 import { formatCoins, relativeTimestamp, type EconomyConfig } from "../../services/economyLogic";
 import { economyEmbed, waitText } from "./lib/ui";
+import { markBeta } from "./lib/beta";
 
 const HEISTS = [
   "swiped the last slice of the mods' pizza", "sold fake Nitro to a bot", "pickpocketed a lurker", "smuggled emojis into the server",
@@ -29,10 +30,10 @@ export function crimeFields(cfg: EconomyConfig, now: number) {
 }
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("crime")
     .setDescription("Risk it for more coins than /work. Get caught and you pay a fine from your wallet.")
-    .setContexts(InteractionContextType.Guild),
+    .setContexts(InteractionContextType.Guild)),
   category: "economy",
   guildOnly: true,
   async execute(interaction: ChatInputCommandInteraction) {

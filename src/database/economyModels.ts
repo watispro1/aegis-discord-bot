@@ -5,7 +5,7 @@ import { TRANSACTION_TTL_DAYS } from "../services/economyLogic";
 
 const EconomyConfigSchema = new mongoose.Schema({
   guildId: { type: String, required: true, unique: true },
-  enabled: { type: Boolean, default: false },
+  enabled: { type: Boolean, default: true },
   currencyName: { type: String, maxlength: 24 },
   currencyEmoji: { type: String, maxlength: 64 },
   dailyAmount: Number,

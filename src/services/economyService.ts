@@ -36,7 +36,8 @@ export type AdjustAction = "give" | "take" | "reset";
 export type AdjustOutcome =
   | { ok: true; balance: number; previous: number }
   | { ok: false; reason: "insufficient"; balance: number }
-  | { ok: false; reason: "cap"; balance: number };
+  | { ok: false; reason: "cap"; balance: number }
+  | { ok: false; reason: "invalid"; balance: number };
 
 export interface AdjustEvent { guildId: string; userId: string; actorId: string; action: AdjustAction; amount: number; balance: number; reason: string | null }
 
@@ -191,6 +192,7 @@ export class EconomyService {
   /** Staff give/take (wallet) and reset (wallet and bank). Recorded in the transaction log with who did it and why. */
   async adjust(guildId: string, userId: string, action: AdjustAction, amount: number, actorId: string, reason: string | null): Promise<AdjustOutcome> {
     const before = await this.store.account(guildId, userId);
+    if (action !== "reset" && !(Number.isSafeInteger(amount) && amount >= 1 && amount <= MAX_BALANCE)) return { ok: false, reason: "invalid", balance: before.balance };
     let previous = before.balance;
     let balance: number;
     if (action === "reset") {

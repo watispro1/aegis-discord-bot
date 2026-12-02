@@ -8,6 +8,7 @@ import type { Command, ContextMenu } from "../types/discord";
 import { DEFAULT_COOLDOWN_MS, formatPermissions as formatPermissionNames } from "../commands/executor";
 import { COMMAND_CATEGORIES } from "../commands/loader";
 import { DOC_ANCHORS, docsUrl } from "../config/links";
+import { ECONOMY_BETA_LABEL } from "./economyBeta";
 
 export function subcommandNames(cmd: Command): string[] {
   const json = cmd.data.toJSON() as { options?: Array<{ type: number; name: string; options?: Array<{ type: number; name: string }> }> };
@@ -36,10 +37,15 @@ export const CATEGORY_ICONS: Record<string, string> = {
   developer: "🔧",
 };
 
+/** Release-stage tags shown after a category name in /help. */
+export const CATEGORY_TAGS: Record<string, string> = {
+  economy: ECONOMY_BETA_LABEL,
+};
+
 export const CATEGORIES: Record<string, string> = Object.fromEntries(
   COMMAND_CATEGORIES.map((cat) => [
     cat,
-    `${CATEGORY_ICONS[cat] ?? "•"} ${cat[0].toUpperCase()}${cat.slice(1)}`,
+    `${CATEGORY_ICONS[cat] ?? "•"} ${cat[0].toUpperCase()}${cat.slice(1)}${CATEGORY_TAGS[cat] ? ` (${CATEGORY_TAGS[cat]})` : ""}`,
   ]),
 );
 

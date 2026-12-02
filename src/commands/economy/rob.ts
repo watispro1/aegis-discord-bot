@@ -7,6 +7,7 @@ import { payTenureRefusal } from "../../services/economyRules";
 import { withMemberLock } from "./lib/memberLock";
 import { STILL_RUNNING, economyEmbed, waitText } from "./lib/ui";
 import type { RobRefusal } from "../../services/economyProgress";
+import { markBeta } from "./lib/beta";
 
 export function robRefusalText(cfg: EconomyConfig, refusal: RobRefusal): string {
   switch (refusal.reason) {
@@ -22,11 +23,11 @@ export function robRefusalText(cfg: EconomyConfig, refusal: RobRefusal): string 
 }
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("rob")
-    .setDescription("Try to take coins from another member's wallet, if this server allows it. Get caught and pay a fine.")
+    .setDescription("Take coins from a member's wallet (if this server allows it). Get caught and pay a fine.")
     .setContexts(InteractionContextType.Guild)
-    .addUserOption(o => o.setName("user").setDescription("Who to rob (their bank is safe; only their wallet is at risk)").setRequired(true)),
+    .addUserOption(o => o.setName("user").setDescription("Who to rob (their bank is safe; only their wallet is at risk)").setRequired(true))),
   category: "economy",
   guildOnly: true,
   cooldownMs: 3000,

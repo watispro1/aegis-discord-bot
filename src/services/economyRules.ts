@@ -44,9 +44,14 @@ export function parseAmountOrAll(raw: string): number | "all" | "half" | null {
 
 export type BankPlan = { ok: true; amount: number } | { ok: false; reason: "empty" | "insufficient" | "bank_full" | "wallet_full" | "invalid" };
 
+/** A positive whole number of coins no larger than the balance cap. */
+function wholeCoins(n: number): boolean {
+  return Number.isSafeInteger(n) && n >= 1 && n <= MAX_BALANCE;
+}
+
 /** How much a deposit moves: never more than the wallet holds or the bank has room for. */
 export function planDeposit(request: number | "all" | "half" | null, wallet: number, bank: number, bankCap: number): BankPlan {
-  if (request === null) return { ok: false, reason: "invalid" };
+  if (request === null || (typeof request === "number" && !wholeCoins(request))) return { ok: false, reason: "invalid" };
   const room = bankCap > 0 ? Math.max(0, bankCap - bank) : MAX_BALANCE - bank;
   if (request === "all" || request === "half") {
     if (wallet <= 0) return { ok: false, reason: "empty" };
@@ -61,7 +66,7 @@ export function planDeposit(request: number | "all" | "half" | null, wallet: num
 
 /** How much a withdrawal moves: never more than the bank holds or the wallet can take. */
 export function planWithdraw(request: number | "all" | "half" | null, wallet: number, bank: number): BankPlan {
-  if (request === null) return { ok: false, reason: "invalid" };
+  if (request === null || (typeof request === "number" && !wholeCoins(request))) return { ok: false, reason: "invalid" };
   const room = MAX_BALANCE - wallet;
   if (request === "all" || request === "half") {
     if (bank <= 0) return { ok: false, reason: "empty" };

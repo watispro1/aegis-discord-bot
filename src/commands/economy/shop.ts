@@ -14,6 +14,7 @@ import { MAX_TRADE_QUANTITY, buyItemAutocomplete, buyPlanned, planBuy, quantityA
 import { withMemberLock } from "./lib/memberLock";
 import { STILL_RUNNING, sayPrivately } from "./lib/ui";
 import { editConflict } from "./lib/shopEdit";
+import { markBeta } from "./lib/beta";
 
 export { roleSummary } from "../../services/economyShopView";
 
@@ -50,7 +51,7 @@ async function sendTrade(interaction: ChatInputCommandInteraction, r: TradeReply
 }
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("shop")
     .setDescription("Browse, buy and sell shop items with coins. Staff can add, edit and remove items.")
     .setContexts(InteractionContextType.Guild)
@@ -96,7 +97,7 @@ export const command: Command = {
       .addIntegerOption(o => o.setName("boost_percent").setDescription("New work boost percent").setMinValue(1).setMaxValue(EFFECT_LIMITS.maxPercent)))
     .addSubcommand(s => s.setName("sell").setDescription("Sell items from your inventory back to the shop at a reduced rate.")
       .addStringOption(o => o.setName("item").setMaxLength(100).setDescription("Item to sell, from your inventory").setRequired(true).setAutocomplete(true))
-      .addIntegerOption(o => o.setName("quantity").setDescription(`How many to sell (default 1, up to ${MAX_TRADE_QUANTITY})`).setMinValue(1).setMaxValue(MAX_TRADE_QUANTITY).setAutocomplete(true))),
+      .addIntegerOption(o => o.setName("quantity").setDescription(`How many to sell (default 1, up to ${MAX_TRADE_QUANTITY})`).setMinValue(1).setMaxValue(MAX_TRADE_QUANTITY).setAutocomplete(true)))),
   category: "economy",
   guildOnly: true,
   // Used by subcommands, buttons or background work; requested on the invite, checked where used.

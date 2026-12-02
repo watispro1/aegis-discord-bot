@@ -74,7 +74,8 @@ export interface EconomyConfig {
 }
 
 export const DEFAULT_ECONOMY_CONFIG: Readonly<EconomyConfig> = Object.freeze({
-  enabled: false,
+  // On by default while the economy is in open beta; a server that turned it off keeps it off.
+  enabled: true,
   currencyName: "coins",
   currencyEmoji: "🪙",
   dailyAmount: 100,
@@ -221,7 +222,7 @@ export function intIn(value: unknown, [min, max]: readonly [number, number]): nu
 export function normalizeEconomyConfig(raw: unknown): EconomyConfig {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const out: EconomyConfig = { ...DEFAULT_ECONOMY_CONFIG };
-  out.enabled = r.enabled === true;
+  if (typeof r.enabled === "boolean") out.enabled = r.enabled;
   if (typeof r.crimeEnabled === "boolean") out.crimeEnabled = r.crimeEnabled;
   out.gamblingEnabled = r.gamblingEnabled === true;
   out.robEnabled = r.robEnabled === true;

@@ -6,6 +6,7 @@ import { formatCoins, type EconomyConfig } from "../../services/economyLogic";
 import type { LeaderboardRank, LeaderboardRow, LeaderboardSort } from "../../services/economyStore";
 import { runPager } from "../../services/economyPager";
 import { COLORS, footer } from "../../utils/embedStyle";
+import { markBeta } from "./lib/beta";
 
 export const LEADERBOARD_PAGE_SIZE = 10;
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -35,13 +36,13 @@ export function viewerRankText(cfg: EconomyConfig, mine: LeaderboardRank | null)
 const SORT_LABEL: Record<LeaderboardSort, string> = { total: "wallet + bank", wallet: "wallet", bank: "bank" };
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("leaderboard")
     .setDescription("The richest members in this server's economy, by wallet + bank, wallet or bank.")
     .setContexts(InteractionContextType.Guild)
     .addIntegerOption(o => o.setName("page").setDescription("Page to open (default 1)").setMinValue(1).setMaxValue(1000))
     .addStringOption(o => o.setName("sort").setDescription("Rank by (default: wallet + bank)")
-      .addChoices({ name: "Wallet + bank", value: "total" }, { name: "Wallet", value: "wallet" }, { name: "Bank", value: "bank" })),
+      .addChoices({ name: "Wallet + bank", value: "total" }, { name: "Wallet", value: "wallet" }, { name: "Bank", value: "bank" }))),
   category: "economy",
   guildOnly: true,
   async execute(interaction: ChatInputCommandInteraction) {
