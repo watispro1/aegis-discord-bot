@@ -9,6 +9,7 @@ out="${1:-$root/aegis-upload.zip}"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 
+rm -rf dist
 npm run build
 git archive --format=tar HEAD | tar -x -C "$stage"
 cp -R dist "$stage/dist"
