@@ -18,6 +18,7 @@ import { DigestRunModel, ModmailSnippetModel, ModmailThreadModel } from "../../d
 import { PremiumEntitlementModel } from "../../database/premiumModels";
 import { GuildPurgeModel } from "../../database/guildPurgeModels";
 import { DiscordAutomodStateModel } from "../../database/discordAutomodModels";
+import { FrameworkConfigModel } from "../../database/frameworkModels";
 import { IncidentModel } from "../incidentStore";
 import { MemberFlowModel } from "../memberFlow";
 import { TRANSACTION_TTL_DAYS } from "../economyLogic";
@@ -68,6 +69,7 @@ export const MONGO_GUILD_STORES: readonly MongoGuildStore[] = [
   { model: "LegacyPluginSettings", label: "old feature settings" },
   { model: "StarboardConfig", label: "starboard settings" },
   { model: "EconomyConfig", label: "economy settings" },
+  { model: "FrameworkConfig", label: "plugin settings" },
   { model: "AutoResponder", label: "auto-responders" },
   { model: "RolePanel", label: "role panels" },
   { model: "ModmailSnippet", label: "ModMail snippets" },
@@ -124,6 +126,7 @@ export const MEMORY_GUILD_STORES = [
   { name: "starboardCache", label: "cached starboard settings", when: "after" },
   { name: "trustCache", label: "cached Trust Scores", when: "after" },
   { name: "watchlistCache", label: "cached watchlist", when: "after" },
+  { name: "frameworkCache", label: "cached plugin settings and permission overrides", when: "after" },
 ] as const;
 
 export type MemoryStoreName = (typeof MEMORY_GUILD_STORES)[number]["name"];
@@ -151,6 +154,7 @@ const MODELS: Readonly<Record<string, unknown>> = {
   EconomyTransaction: EconomyTransactionModel, EconomyShopItem: ShopItemModel, EconomyInventory: InventoryModel,
   MemberFlow: MemberFlowModel, DashboardAudit: DashboardAuditModel, DigestRun: DigestRunModel, JoinWelcome: JoinWelcomeModel,
   PremiumEntitlement: PremiumEntitlementModel, GuildPurge: GuildPurgeModel, DiscordAutomodState: DiscordAutomodStateModel,
+  FrameworkConfig: FrameworkConfigModel,
 };
 
 /** The real Mongoose model for a registry entry. */

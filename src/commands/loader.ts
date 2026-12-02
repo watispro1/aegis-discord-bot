@@ -3,6 +3,8 @@ import path from "node:path";
 
 import type { Command } from "../types/discord";
 import { logger } from "../utils/logger";
+import { aegisFramework } from "../framework/aegis";
+import { frameworkCommands } from "../framework/bridge";
 
 export const COMMAND_CATEGORIES = [
   "general",
@@ -87,6 +89,14 @@ export async function loadCommands(): Promise<void> {
         logger.error(`Failed to load ${category}/${file}:`, error);
       }
     }
+  }
+
+  // Plugin commands come last; a name clash with a command file is a startup error, not a skipped command.
+  for (const command of frameworkCommands(aegisFramework, COMMAND_CATEGORIES)) {
+    const name = command.data.name;
+    if (seenCommandNames.has(name)) throw new Error(`/${name} is defined both in src/commands and by a framework plugin`);
+    seenCommandNames.add(name);
+    commands.set(name, command);
   }
 
   logger.info(`Loaded ${commands.size} commands.`);

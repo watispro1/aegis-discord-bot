@@ -35,6 +35,16 @@ cp .env.example .env   # only needed to run the bot; see the README for each var
 npm run dev
 ```
 
+## The plugin framework
+
+New features are built as plugins on
+[MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3), an
+MIT-licensed framework in its own repository that Aegis installs from a git
+tag (`mythicalpluginmk3` in `package.json`). Aegis's plugins are in
+`src/plugins/`, and `src/framework/` connects them to the rest of the bot.
+Changes to the framework itself go to its repository: release a new tag
+there, then bump the tag here.
+
 ## Branches and pull requests
 
 1. Branch from an up-to-date `main`, with a short descriptive name such as

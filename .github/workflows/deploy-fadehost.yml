@@ -3,6 +3,8 @@ name: Deploy to FadeHost
 # FadeHost's free plan cannot run tsc, so the app deploys from the
 # fadehost-deploy branch: main plus a prebuilt dist/. FadeHost redeploys on
 # every push to that branch (build command `echo prebuilt`, start `npm start`).
+# The plugin framework (mythicalpluginmk3) is a git dependency whose tag
+# already carries its compiled dist, so the host's npm install needs no build.
 
 on:
   push:

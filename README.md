@@ -22,13 +22,14 @@ review cases and change settings in a web dashboard.
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
 | Current version | bot 3.16.1, dashboard 2.2.0 |
 
-> **Self-hosting and the source.** The source code is public so it can be read
-> and reviewed. It is not open source: copying, modifying, redistributing or
-> running your own copy, public or private, needs written permission from the
-> maintainer (see [Licence](#licence), the [`LICENSE`](./LICENSE) file and
+> **Self-hosting and the source.** Aegis is closed source. Copying, modifying, redistributing
+> or running your own copy, public or private, needs written permission from
+> the maintainer (see [Licence](#licence), the [`LICENSE`](./LICENSE) file and
 > section "Source code and licence" of the
 > [Terms](https://aegis-d7af.fadehost.app/terms#source)). Using the bot in your server
-> does not give you any rights to the code, name or branding.
+> does not give you any rights to the code, name or branding. Want to build a
+> bot like it? The plugin framework Aegis runs on is open source (MIT) as
+> [MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3).
 
 ## Contents
 
@@ -185,11 +186,11 @@ its role Manage Server, or open the invite again to grant it. The full table is 
 
 ## Running it yourself
 
-The source is public so it can be read and reviewed, but it is **not open
-source** (see [Licence](#licence)). Running your own copy, public or private,
-needs written permission from the maintainer; ask in the
-[support server](https://discord.gg/kyRXD5S89N) or open an issue. With
-permission, you need:
+Aegis is **not open source** (see [Licence](#licence)). Running your own copy,
+public or private, needs written permission from the maintainer; ask in the
+[support server](https://discord.gg/kyRXD5S89N). To build your own bot
+instead, start from [MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3),
+the MIT-licensed framework Aegis's plugins use. With permission, you need:
 
 - Node.js 22 or newer (`engines` in `package.json`; CI and the Docker image use 22).
 - A MongoDB database (Atlas or local).
@@ -336,12 +337,15 @@ by Express, with no framework and no build step for the front end.
 
 Proprietary, all rights reserved. The full text is in [`LICENSE`](./LICENSE),
 and `package.json` says `"license": "UNLICENSED"`, npm's marker for code that
-is not offered under any licence. The source is public so it can be read and
-reviewed, but copying, modifying, redistributing or running your own copy,
-public or private, needs written permission from the maintainer, as section
-"Source code and licence" of the [Terms](https://aegis-d7af.fadehost.app/terms#source)
-says. Ask in the [support server](https://discord.gg/kyRXD5S89N) or open an
-issue.
+is not offered under any licence. The source is private; copying, modifying,
+redistributing or running your own copy, public or private, needs written
+permission from the maintainer, as section "Source code and licence" of the
+[Terms](https://aegis-d7af.fadehost.app/terms#source) says. Ask in the
+[support server](https://discord.gg/kyRXD5S89N).
+
+The plugin framework is the exception: it lives in its own repository,
+[MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3), under the
+MIT licence, and Aegis installs it as a dependency.
 
 Versions before 3.13.0 were published under the MIT licence; from 3.13.0 the
 proprietary licence applies.

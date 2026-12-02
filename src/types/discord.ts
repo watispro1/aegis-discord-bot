@@ -43,6 +43,12 @@ export interface Command {
   cooldownMs?: number;
   /** Disable the 2.5s auto-deferral guard (required for commands that open a modal). */
   noAutoDefer?: boolean;
+  /** Framework plugin commands apply their own cooldown; this is what /help and the docs show for it. */
+  displayCooldownMs?: number;
+  /** Framework plugin commands: who may run it, as /help shows it, e.g. "Moderator level". */
+  accessText?: string;
+  /** Framework plugin commands: whether /help lists it for a member with these permissions. */
+  visibleTo?(memberPermissions: bigint | null, inGuild: boolean): boolean;
   /** Execute the command interaction. */
   execute(interaction: ChatInputCommandInteraction): Promise<void | InteractionResponse<boolean>>;
   /** Optional slash-command autocomplete handler. */

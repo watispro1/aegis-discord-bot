@@ -213,3 +213,21 @@ test("purge helpers drop only the target server's queued work", async () => {
   assert.equal(mirror.mirrorQueueStats().pending, 1);
   mirror.resetMirrorQueue();
 });
+
+test("the purge resets the plugin framework's settings through its write queue", async () => {
+  const { aegisFramework } = await import("../src/framework/aegis");
+  const { defaultPurgeDeps } = await import("../src/services/guildData/purge");
+  const config = aegisFramework.config;
+  const original = config.reset.bind(config);
+  const resets: string[] = [];
+  config.reset = (guildId: string, plugin?: string) => {
+    resets.push(`${guildId}:${plugin ?? "*"}`);
+    return Promise.resolve(0);
+  };
+  try {
+    assert.equal(await defaultPurgeDeps().memory.frameworkCache(A), 0);
+    assert.deepEqual(resets, [`${A}:*`], "every plugin's settings and the permission overrides for that server");
+  } finally {
+    config.reset = original;
+  }
+});

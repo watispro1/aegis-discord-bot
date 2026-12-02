@@ -21,6 +21,7 @@ import { clearTrustCache } from "../trustService";
 import { syncActiveWatches } from "../watchlistCache";
 import { cancelTask } from "../schedulerRunner";
 import { cancelGiveawayTimer } from "../giveawayService";
+import { aegisFramework } from "../../framework/aegis";
 import {
   AEGIS_GUILD_COLLECTIONS, MEMORY_GUILD_STORES, MONGO_GUILD_STORES, mongoModel,
   type GuildModel, type MemoryStoreName, type MongoGuildStore,
@@ -88,6 +89,8 @@ export function defaultPurgeDeps(): PurgeDeps {
       starboardCache: (g) => { forgetStarboardConfig(g); return 0; },
       trustCache: (g) => { clearTrustCache(g); return 0; },
       watchlistCache: async () => { await syncActiveWatches(); return 0; },
+      // Through the framework's write queue: waits for a settings save already on its way, then clears the cache.
+      frameworkCache: (g) => aegisFramework.config.reset(g),
     },
   };
 }

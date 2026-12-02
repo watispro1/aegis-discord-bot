@@ -46,6 +46,7 @@ function visibleCommands(interaction: Invoker): Command[] {
     } catch {
       userPermissions = undefined;
     }
+    if (cmd.visibleTo && !cmd.visibleTo(memberPermissions, inGuild)) return false;
     return canUseCommand(
       {
         guildOnly: cmd.guildOnly,
@@ -263,7 +264,7 @@ export const command: Command = {
           { name: "📁 Category", value: categoryFieldLabel(category), inline: true },
           { name: "👤 Required User Permissions", value: userPerms, inline: true },
           { name: "🤖 Required Bot Permissions", value: botPerms, inline: true },
-          { name: "⏱️ Cooldown", value: formatCooldown(foundCmd.cooldownMs), inline: true },
+          { name: "⏱️ Cooldown", value: formatCooldown(foundCmd.displayCooldownMs ?? foundCmd.cooldownMs), inline: true },
           { name: "⚙️ Options", value: optionsList, inline: false },
           { name: "🔀 Subcommands", value: subcommandsList, inline: false },
           { name: "💡 Usage Example", value: `\`${usageExample(shownName, (json.options ?? []) as Parameters<typeof usageExample>[1])}\``, inline: false },

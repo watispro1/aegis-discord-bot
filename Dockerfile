@@ -1,12 +1,15 @@
 # ── Production dependencies only ────────────────────────────────────────────
 FROM node:22-alpine AS deps
 WORKDIR /app
+# git fetches the plugin framework (mythicalpluginmk3), a dependency pinned to a GitHub tag.
+RUN apk add --no-cache git
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
 # ── Compile TypeScript (needs devDependencies) ──────────────────────────────
 FROM node:22-alpine AS builder
 WORKDIR /app
+RUN apk add --no-cache git
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY tsconfig.json ./

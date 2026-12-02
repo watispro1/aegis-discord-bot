@@ -20,6 +20,7 @@ import { stopLowTrustSync } from "./services/lowTrustSync";
 import { stopWatchlistSync } from "./services/watchlistCache";
 import { stopIncidentService } from "./services/incidentDiscord";
 import { createFatalHandler, effectiveExitCode } from "./utils/fatal";
+import { aegisFramework, startFramework } from "./framework/aegis";
 
 // Set by main() once the environment has been validated.
 let TOKEN = "";
@@ -115,6 +116,7 @@ async function main(): Promise<void> {
       logger.debug("Automatic guild commands cleanup failed:", err);
     }
 
+    await startFramework(c).catch(err => logger.error("Framework plugins failed to start:", err));
     await initScheduler(c).catch(err => logger.error("Scheduler init error:", err));
     const { initGiveawayScheduler } = await import("./commands/community/giveaway");
     await initGiveawayScheduler(c).catch(err => logger.error("Giveaway scheduler init error:", err));
@@ -137,6 +139,7 @@ async function main(): Promise<void> {
     steps: [
       { name: "scheduler", run: () => shutdownScheduler() },
       { name: "retention sweep", run: () => stopRetentionSweep() },
+      { name: "framework plugins", run: () => aegisFramework.unload() },
       { name: "giveaway timers", run: () => shutdownGiveawayTimers() },
       { name: "low-trust sync", run: () => stopLowTrustSync() },
       { name: "watchlist sync", run: () => stopWatchlistSync() },
