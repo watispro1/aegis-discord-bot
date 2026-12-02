@@ -1,0 +1,86 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.TRUST_PAGE_DEFAULT = void 0;
+exports.trustTone = trustTone;
+exports.trustPill = trustPill;
+exports.parseTrustMemberQuery = parseTrustMemberQuery;
+exports.trustMemberList = trustMemberList;
+/** The Trust page's member list: one page of Discord's member list at a time, scored. */
+const pages_1 = require("../../pages");
+const extras_1 = require("../extras");
+const layout_1 = require("./layout");
+const moduleKit_1 = require("./moduleKit");
+/** Pill tone for a Trust Score: green when trusted, red when high risk. */
+function trustTone(score) {
+    return score >= 60 ? "ok" : score >= 40 ? "info" : score >= 20 ? "warn" : "bad";
+}
+/** A score shown as a coloured pill with its band, e.g. "72 · Established". */
+function trustPill(score, bandLabel) {
+    return (0, moduleKit_1.pill)(`${score} · ${bandLabel}`, trustTone(score));
+}
+const SNOWFLAKE = /^\d{17,20}$/;
+exports.TRUST_PAGE_DEFAULT = 50;
+/** Query string → member list query. Anything malformed falls back to the first page. */
+function parseTrustMemberQuery(query) {
+    const pick = (key) => {
+        const raw = query?.[key];
+        const value = Array.isArray(raw) ? raw[0] : raw;
+        return typeof value === "string" ? value.trim() : "";
+    };
+    const after = pick("after");
+    const per = Number(pick("per"));
+    return {
+        after: SNOWFLAKE.test(after) ? after : null,
+        per: extras_1.TRUST_PAGE_SIZES.includes(per) ? per : exports.TRUST_PAGE_DEFAULT,
+        lowOnly: pick("low") === "1",
+    };
+}
+function href(base, q) {
+    const params = new URLSearchParams();
+    if (q.lowOnly)
+        params.set("low", "1");
+    if (q.per && q.per !== exports.TRUST_PAGE_DEFAULT)
+        params.set("per", String(q.per));
+    if (q.after)
+        params.set("after", q.after);
+    const s = params.toString();
+    return `${base}${s ? `?${s}` : ""}#trust-members-h`;
+}
+function trustMemberList(ctx, base, q, page) {
+    const g = (0, pages_1.escapeHtml)(ctx.guild.id);
+    const tabs = `<nav class="tabs" aria-label="Which members">
+    <a href="${(0, pages_1.escapeHtml)(href(base, { per: q.per }))}"${q.lowOnly ? "" : ' aria-current="page"'}>Everyone</a>
+    <a href="${(0, pages_1.escapeHtml)(href(base, { per: q.per, lowOnly: true }))}"${q.lowOnly ? ' aria-current="page"' : ""}>Below the threshold</a>
+  </nav>`;
+    const sizes = extras_1.TRUST_PAGE_SIZES.map(n => n === q.per
+        ? `<strong aria-current="true">${n}</strong>`
+        : `<a href="${(0, pages_1.escapeHtml)(href(base, { per: n, lowOnly: q.lowOnly }))}">${n}</a>`).join(" · ");
+    if (!page) {
+        return `${tabs}<p class="callout warn">Aegis couldn't load the member list just now. Reload the page in a minute.</p>`;
+    }
+    const rows = page.rows.map(m => `<tr${(0, moduleKit_1.rowAttrs)(m.bandLabel, { score: m.score, name: m.name.toLowerCase() })}>
+      <td data-label="Member"><a href="/dashboard/${g}/members/${(0, pages_1.escapeHtml)(m.userId)}">${(0, pages_1.escapeHtml)(m.name)}</a> ${(0, layout_1.copyId)(m.userId, "Copy user ID")}</td>
+      <td data-label="Score">${m.score}${m.low ? ' <span class="tag warn">low</span>' : ""}</td>
+      <td data-label="Band">${(0, moduleKit_1.pill)(m.bandLabel, trustTone(m.score))}</td>
+    </tr>`).join("");
+    const bands = [...(0, moduleKit_1.countBy)(page.rows, m => m.bandLabel)].map(([value, count]) => ({ value, label: value, count }));
+    const table = page.rows.length
+        ? `${(0, moduleKit_1.listTools)("trust-member-table", {
+            search: "Filter this page by name or ID",
+            chips: bands.length > 1 ? bands : undefined,
+            chipLabel: "Band",
+            sorts: [{ value: "score:asc", label: "Lowest score first" }, { value: "score:desc", label: "Highest score first" }, { value: "name:asc", label: "Name A–Z" }],
+        })}<div class="table-wrap"><table class="case-table trust-member-table" id="trust-member-table"${(0, moduleKit_1.pagedTable)(25)}><caption class="visually-hidden">Members and their Trust Scores</caption>
+      <thead><tr><th scope="col">Member</th><th scope="col">Score</th><th scope="col">Band</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>${(0, moduleKit_1.listFoot)("trust-member-table", "Nobody on this page matches. Clear the search or pick another band.")}`
+        : q.lowOnly && page.scanned
+            ? (0, layout_1.emptyState)("Nobody on this page is below the threshold.", page.next ? "Try the next page." : "That was the last page.")
+            : (0, layout_1.emptyState)("No members to show.", q.after ? "That was the last page." : "Aegis sees no members in this server yet.");
+    const nav = [
+        q.after ? `<a class="btn sm ghost" href="${(0, pages_1.escapeHtml)(href(base, { per: q.per, lowOnly: q.lowOnly }))}">First page</a>` : "",
+        page.next ? `<a class="btn sm" href="${(0, pages_1.escapeHtml)(href(base, { per: q.per, lowOnly: q.lowOnly, after: page.next }))}" rel="next">Next page</a>` : "",
+    ].filter(Boolean).join(" ");
+    return `${tabs}
+    ${table}
+    <div class="btn-row">${nav}<span class="faint">${page.scanned.toLocaleString("en-US")} member${page.scanned === 1 ? "" : "s"} on this page, in Discord's order. Per page: ${sizes}</span></div>`;
+}

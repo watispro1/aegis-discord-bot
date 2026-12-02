@@ -1,0 +1,221 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.command = exports.WATCHLIST_LIST_MAX = void 0;
+const collectorGuard_1 = require("../../utils/collectorGuard");
+const logger_1 = require("../../utils/logger");
+const discord_js_1 = require("discord.js");
+const mongo_1 = require("../../database/mongo");
+const safeText_1 = require("../../utils/safeText");
+const watchlistService_1 = require("../../services/watchlistService");
+/** Most watches /watchlist list shows; the rest are counted. */
+exports.WATCHLIST_LIST_MAX = 25;
+// Helpers
+function makeCode(targetId) {
+    return `WL-${targetId.slice(-4).toUpperCase()}`;
+}
+exports.command = {
+    data: new discord_js_1.SlashCommandBuilder()
+        .setName("watchlist")
+        .setDescription("Ghost-watch a member: receive instant private DM alerts on their server activity.")
+        .addSubcommand(sub => sub.setName("add")
+        .setDescription("Add a member to your personal ghost-watch list")
+        .addUserOption(o => o.setName("user").setDescription("Member to watch").setRequired(true))
+        .addStringOption(o => o.setName("reason").setDescription("Internal reason for the watch (not shown to the member)").setMaxLength(256))
+        .addStringOption(o => o.setName("duration").setDescription("Watch duration: 1h · 6h · 24h · 7d · permanent (default: 24h)")
+        .addChoices({ name: "⏱️ 1 Hour", value: "1h" }, { name: "⏱️ 6 Hours", value: "6h" }, { name: "📅 24 Hours", value: "24h" }, { name: "📅 7 Days", value: "7d" }, { name: "♾️ Permanent", value: "permanent" }))
+        .addStringOption(o => o.setName("events")
+        .setDescription("Which events trigger an alert (default: all)")
+        .addChoices({ name: "🗒️ All Events", value: "all" }, { name: "💬 Messages Only", value: "messages" }, { name: "🚪 Join / Leave Only", value: "presence" }, { name: "🔧 Role Changes Only", value: "roles" }, { name: "🎙️ Voice Joins Only", value: "voice" }, { name: "☀️ First Message Only", value: "first_message" }, { name: "☀️🎙️ First Message of the Day + Voice Joins", value: "daily" }))
+        .addChannelOption(o => o.setName("alert_channel")
+        .setDescription("Also post alerts to this staff channel (default: DM only)")
+        .addChannelTypes(discord_js_1.ChannelType.GuildText)))
+        .addSubcommand(sub => sub.setName("remove")
+        .setDescription("Remove a member from your ghost-watch list")
+        .addUserOption(o => o.setName("user").setDescription("Member to unwatch").setRequired(true)))
+        .addSubcommand(sub => sub.setName("list")
+        .setDescription("Show all members currently on your ghost-watch list"))
+        .addSubcommand(sub => sub.setName("info")
+        .setDescription("View watch details and alert history for a specific member")
+        .addUserOption(o => o.setName("user").setDescription("Member to inspect").setRequired(true)))
+        .setDefaultMemberPermissions(discord_js_1.PermissionFlagsBits.ModerateMembers),
+    guildOnly: true,
+    userPermissions: [discord_js_1.PermissionFlagsBits.ModerateMembers],
+    execute: async (interaction) => {
+        const sub = interaction.options.getSubcommand();
+        const guildId = interaction.guildId;
+        const modId = interaction.user.id;
+        // Add
+        if (sub === "add") {
+            const target = interaction.options.getUser("user", true);
+            const reason = interaction.options.getString("reason") ?? "No reason provided.";
+            const duration = interaction.options.getString("duration") ?? "24h";
+            const eventSet = interaction.options.getString("events") ?? "all";
+            const alertChannel = interaction.options.getChannel("alert_channel");
+            if (target.id === modId) {
+                await interaction.reply({ content: "❌ You cannot watch yourself.", flags: discord_js_1.MessageFlags.Ephemeral });
+                return;
+            }
+            if (target.bot) {
+                await interaction.reply({ content: "❌ You cannot watch a bot.", flags: discord_js_1.MessageFlags.Ephemeral });
+                return;
+            }
+            if (target.id === interaction.guild?.ownerId) {
+                await interaction.reply({ content: "❌ You cannot watch the server owner.", flags: discord_js_1.MessageFlags.Ephemeral });
+                return;
+            }
+            const durationMap = {
+                "1h": 1 * 60 * 60 * 1000,
+                "6h": 6 * 60 * 60 * 1000,
+                "24h": 24 * 60 * 60 * 1000,
+                "7d": 7 * 24 * 60 * 60 * 1000,
+            };
+            const expiresAt = duration === "permanent" ? null : new Date(Date.now() + durationMap[duration]);
+            const events = (0, watchlistService_1.resolveWatchEvents)(eventSet);
+            // The alert channel must be one the bot can post in and the moderator can see.
+            let alertChannelId = null;
+            if (alertChannel) {
+                const resolved = interaction.guild?.channels.cache.get(alertChannel.id);
+                const me = interaction.guild?.members.me;
+                const canPost = resolved && me && resolved.permissionsFor(me)?.has(["ViewChannel", "SendMessages", "EmbedLinks"]);
+                const modCanSee = resolved && interaction.member && resolved.permissionsFor(interaction.user.id)?.has("ViewChannel");
+                if (!canPost || !modCanSee) {
+                    await interaction.reply({ content: `❌ I can't post alerts in <#${alertChannel.id}> (or you can't see it). Pick a staff channel where I can send embeds.`, flags: discord_js_1.MessageFlags.Ephemeral });
+                    return;
+                }
+                alertChannelId = alertChannel.id;
+            }
+            await interaction.deferReply({ flags: discord_js_1.MessageFlags.Ephemeral });
+            try {
+                await mongo_1.WatchlistEntryModel.findOneAndUpdate({ guildId, targetId: target.id, moderatorId: modId }, {
+                    $set: {
+                        reason,
+                        expiresAt,
+                        events,
+                        alertCount: 0,
+                        alertChannelId,
+                        createdAt: new Date(),
+                    },
+                }, { upsert: true, returnDocument: "after" });
+                (0, watchlistService_1.updateWatchCache)(guildId, target.id, modId, events, expiresAt, alertChannelId);
+                const expiryText = expiresAt
+                    ? `<t:${Math.floor(expiresAt.getTime() / 1000)}:R>`
+                    : "**Permanent**";
+                const embed = new discord_js_1.EmbedBuilder()
+                    .setColor(0x5865F2)
+                    .setTitle("🕵️ Ghost Watch — Active")
+                    .setThumbnail(target.displayAvatarURL())
+                    .setDescription(`**${target.tag}** is now under silent surveillance.\n` +
+                    `You will receive a **private DM** for every monitored event${alertChannelId ? `, also posted in <#${alertChannelId}>` : ""} — the member will not be notified.`)
+                    .addFields({ name: "👤 Target", value: `${target.tag} (<@${target.id}>)`, inline: true }, { name: "⏰ Expires", value: expiryText, inline: true }, { name: "🎯 Events", value: events.map(e => `\`${e}\``).join(", "), inline: false }, ...(alertChannelId ? [{ name: "📣 Alert Channel", value: `<#${alertChannelId}>`, inline: true }] : []), { name: "📝 Reason", value: reason, inline: false })
+                    .setFooter({ text: `Watching as ${interaction.user.tag} • Watch ID: ${makeCode(target.id)}` })
+                    .setTimestamp();
+                await interaction.editReply({ embeds: [embed] });
+            }
+            catch (err) {
+                logger_1.logger.error("Watchlist add failed", err);
+                await interaction.editReply("❌ Failed to add watch entry. Please try again.");
+            }
+        }
+        // Remove
+        else if (sub === "remove") {
+            const target = interaction.options.getUser("user", true);
+            await interaction.deferReply({ flags: discord_js_1.MessageFlags.Ephemeral });
+            const deleted = await mongo_1.WatchlistEntryModel.findOneAndDelete({ guildId, targetId: target.id, moderatorId: modId });
+            if (!deleted) {
+                await interaction.editReply(`❌ **${target.tag}** is not on your watch list.`);
+                return;
+            }
+            (0, watchlistService_1.removeWatchFromCache)(guildId, target.id, modId);
+            await interaction.editReply({
+                embeds: [
+                    new discord_js_1.EmbedBuilder()
+                        .setColor(0x57F287)
+                        .setTitle("✅ Ghost Watch — Removed")
+                        .setDescription(`**${target.tag}** has been removed from your watch list. Alerts will stop immediately.`)
+                        .addFields({ name: "📊 Total Alerts Fired", value: `${deleted.alertCount}`, inline: true })
+                        .setTimestamp(),
+                ],
+            });
+        }
+        // List
+        else if (sub === "list") {
+            await interaction.deferReply({ flags: discord_js_1.MessageFlags.Ephemeral });
+            const entries = await mongo_1.WatchlistEntryModel.find({ guildId, moderatorId: modId }).sort({ createdAt: -1 });
+            if (entries.length === 0) {
+                await interaction.editReply("🔍 Your ghost-watch list is empty. Use `/watchlist add` to start monitoring a member.");
+                return;
+            }
+            // Discord caps an embed description at 4096 characters, so show only the
+            // newest WATCHLIST_LIST_MAX.
+            const shown = entries.slice(0, exports.WATCHLIST_LIST_MAX);
+            const lines = await Promise.all(shown.map(async (e, idx) => {
+                let tag = `<@${e.targetId}>`;
+                try {
+                    const u = await interaction.client.users.fetch(e.targetId);
+                    tag = `${u.tag} (<@${e.targetId}>)`;
+                }
+                catch { /* user left Discord */ }
+                const expires = e.expiresAt ? `<t:${Math.floor(new Date(e.expiresAt).getTime() / 1000)}:R>` : "Permanent";
+                return `**${idx + 1}.** ${tag} — 🔔 ${e.alertCount} alerts — expires ${expires}`;
+            }));
+            const embed = new discord_js_1.EmbedBuilder()
+                .setColor(0x5865F2)
+                .setTitle(`🕵️ Your Ghost-Watch List — ${entries.length} member(s)`)
+                .setDescription((0, safeText_1.fitLines)(lines, entries.length))
+                .setFooter({ text: "Alerts go to your DMs (and the watch's alert channel, if set). Members are never notified." })
+                .setTimestamp();
+            await interaction.editReply({ embeds: [embed] });
+        }
+        // Info
+        else if (sub === "info") {
+            const target = interaction.options.getUser("user", true);
+            await interaction.deferReply({ flags: discord_js_1.MessageFlags.Ephemeral });
+            const entry = await mongo_1.WatchlistEntryModel.findOne({ guildId, targetId: target.id, moderatorId: modId });
+            if (!entry) {
+                await interaction.editReply(`❌ **${target.tag}** is not on your watch list.`);
+                return;
+            }
+            const expires = entry.expiresAt
+                ? `<t:${Math.floor(new Date(entry.expiresAt).getTime() / 1000)}:R>`
+                : "**Permanent**";
+            const embed = new discord_js_1.EmbedBuilder()
+                .setColor(0x5865F2)
+                .setTitle(`🕵️ Watch Details — ${target.tag}`)
+                .setThumbnail(target.displayAvatarURL())
+                .addFields({ name: "👤 Target", value: `${target.tag} (<@${target.id}>)`, inline: true }, { name: "⏰ Expires", value: expires, inline: true }, { name: "🔔 Alerts Fired", value: `${entry.alertCount}`, inline: true }, { name: "🎯 Monitored Events", value: entry.events.map((e) => `\`${e}\``).join(", "), inline: false }, { name: "📝 Reason", value: entry.reason ?? "No reason provided.", inline: false }, ...(entry.alertChannelId ? [{ name: "📣 Alert Channel", value: `<#${entry.alertChannelId}>`, inline: true }] : []), { name: "📅 Watch Started", value: `<t:${Math.floor(new Date(entry.createdAt).getTime() / 1000)}:R>`, inline: true }, { name: "🆔 Watch ID", value: `\`${makeCode(target.id)}\``, inline: true })
+                .setFooter({ text: `Watching as ${interaction.user.tag}` })
+                .setTimestamp();
+            const row = new discord_js_1.ActionRowBuilder().addComponents(new discord_js_1.ButtonBuilder()
+                .setCustomId(`wl_remove_${target.id}`)
+                .setLabel("Remove Watch")
+                .setStyle(discord_js_1.ButtonStyle.Danger)
+                .setEmoji("🗑️"));
+            const sent = await interaction.editReply({ embeds: [embed], components: [row] });
+            const collector = sent.createMessageComponentCollector({
+                componentType: discord_js_1.ComponentType.Button,
+                time: 30_000,
+                filter: (i) => i.user.id === modId,
+            });
+            collector.on("collect", (i) => (0, collectorGuard_1.guardCollect)("watchlist", i, async () => {
+                if (i.customId === `wl_remove_${target.id}`) {
+                    await mongo_1.WatchlistEntryModel.deleteOne({ guildId, targetId: target.id, moderatorId: modId });
+                    (0, watchlistService_1.removeWatchFromCache)(guildId, target.id, modId);
+                    await i.update({
+                        embeds: [
+                            new discord_js_1.EmbedBuilder()
+                                .setColor(0x57F287)
+                                .setTitle("✅ Watch Removed")
+                                .setDescription(`**${target.tag}** has been removed from your watch list.`)
+                                .setTimestamp(),
+                        ],
+                        components: [],
+                    });
+                }
+            }));
+            collector.on("end", () => {
+                interaction.editReply({ components: [] }).catch(() => null);
+            });
+        }
+    },
+};
+exports.default = exports.command;

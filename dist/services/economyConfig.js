@@ -1,0 +1,221 @@
+"use strict";
+/**
+ * Per-server economy settings: the shape, the defaults, the bounds of every
+ * number, and the two ways settings come in (stored documents, normalized
+ * leniently; edits from /economy or the dashboard, validated strictly).
+ */
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ECONOMY_LABELS = exports.ECONOMY_BOOLEAN_KEYS = exports.ECONOMY_NUMBER_KEYS = exports.ECONOMY_LIMITS = exports.DEFAULT_ECONOMY_CONFIG = exports.STREAK_BONUS_CAP = exports.MAX_BALANCE = void 0;
+exports.validCurrencyEmoji = validCurrencyEmoji;
+exports.intIn = intIn;
+exports.normalizeEconomyConfig = normalizeEconomyConfig;
+exports.applyEconomySettings = applyEconomySettings;
+/** Highest balance anyone can hold (wallet and bank each). Integer coins only. */
+exports.MAX_BALANCE = 1_000_000_000_000;
+/** Default number of streak days that add a bonus; a longer streak keeps that bonus. */
+exports.STREAK_BONUS_CAP = 7;
+exports.DEFAULT_ECONOMY_CONFIG = Object.freeze({
+    // On by default while the economy is in open beta; a server that turned it off keeps it off.
+    enabled: true,
+    staffTurnedOff: false,
+    currencyName: "coins",
+    currencyEmoji: "🪙",
+    dailyAmount: 100,
+    dailyStreakBonus: 10,
+    dailyStreakCapDays: exports.STREAK_BONUS_CAP,
+    dailyCooldownHours: 24,
+    weeklyAmount: 500,
+    workMin: 20,
+    workMax: 80,
+    workCooldownMinutes: 60,
+    bankCap: 0,
+    payConfirmThreshold: 1000,
+    payMinMemberHours: 24,
+    payDailyLimit: 10_000,
+    payTaxPercent: 0,
+    shopSellPercent: 50,
+    crimeEnabled: true,
+    crimeSuccessPercent: 50,
+    crimeMin: 50,
+    crimeMax: 250,
+    crimeFine: 100,
+    crimeCooldownMinutes: 120,
+    gamblingEnabled: false,
+    gambleMinBet: 10,
+    gambleMaxBet: 1000,
+    gambleDailyLossCap: 5000,
+    gambleCooldownSeconds: 10,
+    workLevelBonusPercent: 5,
+    bankInterestBps: 50,
+    bankInterestMaxDaily: 250,
+    robEnabled: false,
+    robSuccessPercent: 40,
+    robMaxStealPercent: 20,
+    robMaxSteal: 1000,
+    robFinePercent: 20,
+    robMinWallet: 250,
+    robMinTargetWallet: 500,
+    robCooldownMinutes: 240,
+    robProtectMinutes: 360,
+});
+/** Inclusive limits for each number setting. */
+exports.ECONOMY_LIMITS = {
+    dailyAmount: [1, 1_000_000],
+    dailyStreakBonus: [0, 100_000],
+    dailyStreakCapDays: [0, 365],
+    dailyCooldownHours: [1, 168],
+    weeklyAmount: [0, 10_000_000],
+    workMin: [1, 1_000_000],
+    workMax: [1, 1_000_000],
+    workCooldownMinutes: [1, 1440],
+    bankCap: [0, exports.MAX_BALANCE],
+    payConfirmThreshold: [0, exports.MAX_BALANCE],
+    payMinMemberHours: [0, 720],
+    payDailyLimit: [0, exports.MAX_BALANCE],
+    payTaxPercent: [0, 50],
+    shopSellPercent: [0, 90],
+    crimeSuccessPercent: [5, 95],
+    crimeMin: [1, 1_000_000],
+    crimeMax: [1, 1_000_000],
+    crimeFine: [0, 1_000_000],
+    crimeCooldownMinutes: [5, 1440],
+    gambleMinBet: [1, 1_000_000],
+    gambleMaxBet: [1, 10_000_000],
+    gambleDailyLossCap: [0, exports.MAX_BALANCE],
+    gambleCooldownSeconds: [0, 3600],
+    workLevelBonusPercent: [0, 20],
+    bankInterestBps: [0, 500],
+    bankInterestMaxDaily: [0, 1_000_000],
+    robSuccessPercent: [5, 90],
+    robMaxStealPercent: [1, 50],
+    robMaxSteal: [1, 1_000_000],
+    robFinePercent: [0, 100],
+    robMinWallet: [1, 1_000_000],
+    robMinTargetWallet: [1, 1_000_000],
+    robCooldownMinutes: [10, 10_080],
+    robProtectMinutes: [0, 10_080],
+};
+exports.ECONOMY_NUMBER_KEYS = Object.keys(exports.ECONOMY_LIMITS);
+exports.ECONOMY_BOOLEAN_KEYS = ["enabled", "crimeEnabled", "gamblingEnabled", "robEnabled"];
+exports.ECONOMY_LABELS = {
+    dailyAmount: "Daily amount",
+    dailyStreakBonus: "Streak bonus",
+    dailyStreakCapDays: "Streak bonus days",
+    dailyCooldownHours: "Daily cooldown (hours)",
+    weeklyAmount: "Weekly amount",
+    workMin: "Work minimum",
+    workMax: "Work maximum",
+    workCooldownMinutes: "Work cooldown (minutes)",
+    bankCap: "Bank limit",
+    payConfirmThreshold: "Pay confirmation threshold",
+    payMinMemberHours: "Hours in the server before paying",
+    payDailyLimit: "Daily sending limit",
+    payTaxPercent: "Pay tax (%)",
+    shopSellPercent: "Sell-back rate (%)",
+    crimeSuccessPercent: "Crime success chance (%)",
+    crimeMin: "Crime minimum",
+    crimeMax: "Crime maximum",
+    crimeFine: "Crime fine",
+    crimeCooldownMinutes: "Crime cooldown (minutes)",
+    gambleMinBet: "Minimum bet",
+    gambleMaxBet: "Maximum bet",
+    gambleDailyLossCap: "Daily loss limit",
+    gambleCooldownSeconds: "Gamble cooldown (seconds)",
+    workLevelBonusPercent: "Work level bonus (%)",
+    bankInterestBps: "Bank interest (basis points a day)",
+    bankInterestMaxDaily: "Most interest per claim",
+    robSuccessPercent: "Rob success chance (%)",
+    robMaxStealPercent: "Rob takes at most (% of wallet)",
+    robMaxSteal: "Rob takes at most (coins)",
+    robFinePercent: "Rob fine (% of robber's wallet)",
+    robMinWallet: "Wallet needed to rob",
+    robMinTargetWallet: "Target wallet needed",
+    robCooldownMinutes: "Rob cooldown (minutes)",
+    robProtectMinutes: "Rob protection (minutes)",
+};
+/** Pairs where the second value must be at least the first. */
+const MIN_MAX_PAIRS = [
+    ["workMin", "workMax", "Work maximum must be at least the work minimum."],
+    ["crimeMin", "crimeMax", "Crime maximum must be at least the crime minimum."],
+    ["gambleMinBet", "gambleMaxBet", "Maximum bet must be at least the minimum bet."],
+];
+const CUSTOM_EMOJI = /^<a?:\w{2,32}:\d{17,20}>$/;
+const CURRENCY_NAME = /^[\p{L}\p{N}][\p{L}\p{N} '\-]{0,23}$/u;
+function validCurrencyEmoji(value) {
+    if (CUSTOM_EMOJI.test(value))
+        return true;
+    // A short Unicode emoji or symbol: no mentions, markdown, links or spaces.
+    return value.length >= 1 && value.length <= 16 && !/[\s<>@#*_`~|:\\/]/.test(value) && !/[a-z0-9]/i.test(value);
+}
+function intIn(value, [min, max]) {
+    const n = typeof value === "number" ? value : typeof value === "string" && /^\s*-?\d+\s*$/.test(value) ? Number(value) : NaN;
+    return Number.isSafeInteger(n) && n >= min && n <= max ? n : null;
+}
+/** Stored settings (any shape) as a complete, valid config. Bad values fall back to defaults. */
+function normalizeEconomyConfig(raw) {
+    const r = (raw && typeof raw === "object" ? raw : {});
+    const out = { ...exports.DEFAULT_ECONOMY_CONFIG };
+    out.staffTurnedOff = r.staffTurnedOff === true;
+    // A saved "off" from before the beta was just the old default; only a staff opt-out keeps it off.
+    if (r.enabled === false && out.staffTurnedOff)
+        out.enabled = false;
+    if (typeof r.crimeEnabled === "boolean")
+        out.crimeEnabled = r.crimeEnabled;
+    out.gamblingEnabled = r.gamblingEnabled === true;
+    out.robEnabled = r.robEnabled === true;
+    if (typeof r.currencyName === "string" && CURRENCY_NAME.test(r.currencyName.trim()))
+        out.currencyName = r.currencyName.trim();
+    if (typeof r.currencyEmoji === "string" && validCurrencyEmoji(r.currencyEmoji.trim()))
+        out.currencyEmoji = r.currencyEmoji.trim();
+    for (const key of exports.ECONOMY_NUMBER_KEYS) {
+        const n = intIn(r[key], exports.ECONOMY_LIMITS[key]);
+        if (n !== null)
+            out[key] = n;
+    }
+    for (const [lo, hi] of MIN_MAX_PAIRS)
+        if (out[hi] < out[lo])
+            out[hi] = Math.min(out[lo], exports.ECONOMY_LIMITS[hi][1]);
+    return out;
+}
+/**
+ * Apply a change to the settings. Every field is optional (missing keeps the
+ * current value); every given field must be valid, or nothing is applied.
+ */
+function applyEconomySettings(base, input) {
+    const errors = {};
+    const next = { ...base };
+    for (const key of exports.ECONOMY_BOOLEAN_KEYS)
+        if (typeof input[key] === "boolean")
+            next[key] = input[key];
+    if (typeof input.enabled === "boolean")
+        next.staffTurnedOff = !input.enabled;
+    if (input.currencyName !== undefined && input.currencyName !== null) {
+        const name = String(input.currencyName).trim();
+        if (!CURRENCY_NAME.test(name))
+            errors.currencyName = "Currency name: 1–24 letters, numbers, spaces, - or '.";
+        else
+            next.currencyName = name;
+    }
+    if (input.currencyEmoji !== undefined && input.currencyEmoji !== null) {
+        const emoji = String(input.currencyEmoji).trim();
+        if (!validCurrencyEmoji(emoji))
+            errors.currencyEmoji = "Currency emoji: one emoji, or a custom emoji like <:coin:123456789012345678>.";
+        else
+            next.currencyEmoji = emoji;
+    }
+    for (const key of exports.ECONOMY_NUMBER_KEYS) {
+        const raw = input[key];
+        if (raw === undefined || raw === null || raw === "")
+            continue;
+        const n = intIn(raw, exports.ECONOMY_LIMITS[key]);
+        if (n === null)
+            errors[key] = `${exports.ECONOMY_LABELS[key]} must be a whole number from ${exports.ECONOMY_LIMITS[key][0].toLocaleString("en-US")} to ${exports.ECONOMY_LIMITS[key][1].toLocaleString("en-US")}.`;
+        else
+            next[key] = n;
+    }
+    for (const [lo, hi, message] of MIN_MAX_PAIRS) {
+        if (!errors[lo] && !errors[hi] && next[hi] < next[lo])
+            errors[hi] = message;
+    }
+    return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value: next };
+}
