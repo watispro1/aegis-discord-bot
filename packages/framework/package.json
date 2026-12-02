@@ -1,0 +1,26 @@
+{
+  "name": "@aegis/framework",
+  "version": "0.1.0",
+  "description": "A plugin framework for discord.js bots: plugins, per-guild config, permission levels, cooldowns and versioned component routing.",
+  "license": "MIT",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "FRAMEWORK_CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "peerDependencies": {
+    "discord.js": "^14.20.0"
+  }
+}

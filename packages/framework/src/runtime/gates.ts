@@ -1,0 +1,106 @@
+/**
+ * The checks every command and component goes through before its handler:
+ * guild-only, permission level, Premium, button owner, then cooldown. The
+ * first failing check answers the member privately and stops the run.
+ */
+import { cooldownKey, normalizeCooldown, type CooldownInput, type CooldownTracker } from "../cooldowns";
+import { memberLevel, requiredLevel, NO_OVERRIDES, PERMISSIONS_STORE_KEY, permissionOverrideSchema, type Level, type PermissionOverrides } from "../permissions";
+import { defaultsOf, type ConfigSchema } from "../config/schema";
+import type { ResolvedConfig } from "../config/resolve";
+import type { ConfigService } from "../storage/configService";
+import { safeReply, type Repliable } from "../reply";
+import type { Plugin } from "../types";
+import type { ResolvedOptions } from "./options";
+import { snapshotMember, type InteractionFacts } from "./member";
+
+export interface GateRuntime {
+  readonly options: ResolvedOptions;
+  readonly config: ConfigService;
+  readonly cooldowns: CooldownTracker;
+}
+
+export interface GateInput {
+  readonly interaction: InteractionFacts & Repliable;
+  readonly plugin: Plugin;
+  /** Used for level overrides and the cooldown key: "ping", "tags add" or "plugin/handler". */
+  readonly path: string;
+  /** How the member sees it named in replies: "/ping". */
+  readonly label: string;
+  readonly level?: Level;
+  readonly cooldown?: CooldownInput;
+  readonly premiumOnly?: boolean;
+  readonly guildOnly?: boolean;
+  /** The only user allowed to use it, when set. */
+  readonly ownerId?: string | null;
+}
+
+export interface GatePass {
+  readonly config: ResolvedConfig<ConfigSchema>;
+  readonly level: number;
+  /** Gives the cooldown slot back (call when the handler fails). */
+  release(): void;
+}
+
+async function readOrDefault<T>(rt: GateRuntime, what: string, read: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    if (rt.options.onConfigReadError === "throw") throw error;
+    rt.options.logger.warn(`Could not read ${what}; using defaults.`, error);
+    return fallback;
+  }
+}
+
+export async function passGates(rt: GateRuntime, input: GateInput): Promise<GatePass | null> {
+  const { interaction, plugin } = input;
+  const messages = rt.options.messages;
+  const guildId = interaction.guildId;
+
+  if (input.guildOnly && !guildId) {
+    await safeReply(interaction, messages.guildOnly());
+    return null;
+  }
+
+  const schema = plugin.definition.config ?? {};
+  const [config, overrides] = await Promise.all([
+    readOrDefault(rt, `config for plugin ${plugin.name}`, () => rt.config.get(guildId, plugin.name, schema), { values: defaultsOf(schema), issues: [] }),
+    guildId
+      ? readOrDefault<PermissionOverrides>(
+          rt,
+          "permission overrides",
+          async () => (await rt.config.get(guildId, PERMISSIONS_STORE_KEY, permissionOverrideSchema)).values,
+          NO_OVERRIDES,
+        )
+      : Promise.resolve(NO_OVERRIDES),
+  ]);
+
+  const level = memberLevel(snapshotMember(interaction), overrides, rt.options.levelRules, rt.options.botOwnerIds);
+  const needed = requiredLevel(input.path, input.level, overrides);
+  if (level < needed) {
+    await safeReply(interaction, messages.missingLevel(needed, level));
+    return null;
+  }
+
+  if (input.premiumOnly) {
+    const premium = guildId && rt.options.premium ? await rt.options.premium.isPremium(guildId) : false;
+    if (!premium) {
+      await safeReply(interaction, messages.premiumOnly(rt.options.branding.name));
+      return null;
+    }
+  }
+
+  if (input.ownerId && input.ownerId !== interaction.user.id) {
+    await safeReply(interaction, messages.notYours(input.label));
+    return null;
+  }
+
+  const cooldown = normalizeCooldown(input.cooldown, rt.options.defaultCooldownMs);
+  const key = cooldownKey(input.path, cooldown.scope, { userId: interaction.user.id, guildId, channelId: interaction.channelId });
+  const wait = rt.cooldowns.reserve(key, cooldown.ms);
+  if (wait !== null) {
+    await safeReply(interaction, messages.cooldown(input.label, wait));
+    return null;
+  }
+
+  return { config, level, release: () => rt.cooldowns.release(key) };
+}
