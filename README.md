@@ -123,8 +123,7 @@ until staff turn them on with `/economy risk`: `/gamble` (coinflip, dice,
 slots, with fixed house edges, bet limits and a daily loss cap) and `/rob`
 (wallet only, cooldowns, minimum wallets, protection after a robbery, fines
 removed from circulation). `/balance` shows levels and badges, `/profile` a
-weekly summary, `/transactions`
-shows your own history privately, and `/leaderboard` never pings. Staff tune it
+weekly summary, `/transactions` shows your own history privately, and `/leaderboard` never pings. Staff tune it
 with `/economy config` and `/economy risk`, see `/economy stats`, adjust
 balances with `/economy give|take|reset` (posted to the mod log) and manage
 everything on the dashboard's Economy page. Cooldowns are stored in MongoDB and
