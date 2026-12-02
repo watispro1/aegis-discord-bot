@@ -95,7 +95,7 @@ test("security: data handling, CSP, secrets and reporting match the code", () =>
   assert.equal(h["X-Frame-Options"], "DENY");
   assert.match(h["Strict-Transport-Security"], /max-age=63072000/, "two years, as the page says");
   assert.ok(html.includes("FadeHost panel") && html.includes("environment variables"));
-  assert.ok(html.includes("Report a vulnerability") && html.includes("/issues") && html.includes("https://discord.gg/kyRXD5S89N"), "reporting routes");
+  assert.ok(html.includes("Report a vulnerability") && !html.includes("/issues") && html.includes("https://discord.gg/kyRXD5S89N"), "reporting routes");
   assert.ok(renderSecurity({ ...cfg, supportUrl: "https://discord.gg/custom" }).includes("https://discord.gg/custom"), "configured support server wins");
   assert.ok(renderPrivacy(cfg).includes('<a href="/security">security page</a>'), "privacy links security");
 });
@@ -123,15 +123,15 @@ test("FAQ: role order, hidden channels, registration delays, no Administrator an
   assert.ok(renderWhy(cfg).includes('id="permissions"'), "FAQ deep link target exists");
 });
 
-test("footer and docs: support server, public GitHub repo and a visible changelog feed", () => {
+test("footer and docs: support server, framework repo and a visible changelog feed", () => {
   const shell = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "", version: "1" });
   assert.match(shell, /<a href="https:\/\/discord\.gg\/kyRXD5S89N" rel="noopener noreferrer">Support server<\/a>/, "default support server");
-  assert.ok(shell.includes('href="https://github.com/watispro1/aegis-discord-bot"'));
+  assert.ok(shell.includes('href="https://github.com/watispro1/MythicalPluginMk3"') && !shell.includes("aegis-discord-bot"), "no links to the private repo");
   assert.ok(shell.includes('<a href="/changelog.xml">Get updates by RSS</a>'));
   const custom = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "https://discord.gg/other", version: "1" });
   assert.ok(custom.includes('href="https://discord.gg/other"') && !custom.includes("kyRXD5S89N"), "SUPPORT_SERVER_URL wins");
   const docs = renderDocs(cfg);
-  for (const href of ["https://discord.gg/kyRXD5S89N", "https://github.com/watispro1/aegis-discord-bot", "/changelog.xml"]) assert.ok(docs.includes(`href="${href}"`), href);
+  for (const href of ["https://discord.gg/kyRXD5S89N", "https://github.com/watispro1/MythicalPluginMk3", "/changelog.xml"]) assert.ok(docs.includes(`href="${href}"`), href);
   assert.ok(renderChangelog(cfg).includes("Get updates in a feed reader (RSS)"));
 });
 

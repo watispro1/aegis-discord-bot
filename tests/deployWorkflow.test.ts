@@ -1,19 +1,22 @@
-/** The deploy workflow builds dist/ and pushes it to the branch FadeHost runs from. */
+/** The repository is private, so FadeHost runs uploaded code; the workflow only builds the zip. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-test("Deploy to FadeHost: builds on main and force-pushes dist to fadehost-deploy with the default token", () => {
+test("FadeHost upload bundle: on demand only, read-only token, builds the zip as an artifact", () => {
   const yml = fs.readFileSync(".github/workflows/deploy-fadehost.yml", "utf8");
-  assert.match(yml, /^name: Deploy to FadeHost$/m);
-  assert.match(yml, /push:\n\s+branches: \[main\]/);
-  assert.match(yml, /workflow_dispatch:/);
-  assert.match(yml, /permissions:\n\s+contents: write/);
-  assert.match(yml, /- run: npm ci\n[\s\S]*- run: npm run build/);
-  assert.match(yml, /git add -f dist/);
-  assert.doesNotMatch(yml, /packages\//, "the framework is a dependency now, not a workspace package");
-  assert.match(yml, /git push --force origin fadehost-deploy/);
-  assert.doesNotMatch(yml, /secrets\./, "only the default GITHUB_TOKEN is used");
+  assert.match(yml, /^name: FadeHost upload bundle$/m);
+  assert.match(yml, /on:\n\s+workflow_dispatch:/);
+  assert.doesNotMatch(yml, /push:/, "pushes do not deploy or build a bundle");
+  assert.match(yml, /permissions:\n\s+contents: read/);
+  assert.match(yml, /- run: npm ci\n[\s\S]*fadehost-bundle\.sh/);
+  assert.match(yml, /upload-artifact/);
+  assert.doesNotMatch(yml, /fadehost-deploy|git push/);
+  assert.doesNotMatch(yml, /secrets\./, "no secrets needed");
+  const script = fs.readFileSync("scripts/fadehost-bundle.sh", "utf8");
+  assert.match(script, /npm run build/);
+  assert.match(script, /git archive/);
+  assert.match(script, /5000/);
 });
 
 test("no workflow deploys to Fly.io any more; CI still runs the checks", () => {

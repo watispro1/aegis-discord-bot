@@ -62,6 +62,12 @@ starts. No new bot permissions. Dashboard stays at 2.2.0.
   the open-source part, published as MythicalPluginMk3 under MIT.
 - CI runs on pull requests and on pushes to main, not on every branch push
   twice.
+- The repository is private now. The site footer, docs, terms, 404 page,
+  roadmap and changelog link the support server or MythicalPluginMk3 instead of
+  GitHub issues and the source. Security reports go to support server staff,
+  and security.txt points there. FadeHost runs uploaded code: the on-demand
+  "FadeHost upload bundle" workflow and `scripts/fadehost-bundle.sh` build the
+  zip, and the `fadehost-deploy` branch is no longer used.
 
 ### Fixed
 - The economy store refuses negative, fractional, non-numeric and oversized amounts

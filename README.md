@@ -261,10 +261,10 @@ degraded. Its data directory is `AEGIS_DB_PATH` (default `./data/aegis-db`); see
 ## Deploying to FadeHost
 
 Aegis runs on FadeHost's free plan at https://aegis-d7af.fadehost.app. FadeHost
-deploys the `fadehost-deploy` branch, which is `main` plus a prebuilt `dist/`
-(build command `echo prebuilt`, start command `npm start`, `PORT=8080`, AegisDB
-in `/data/aegis-db`). The "Deploy to FadeHost" workflow rebuilds that branch on
-every push to `main`; run it from the Actions tab to redeploy by hand. `fly.toml`
+runs uploaded code: the zip from `scripts/fadehost-bundle.sh`, which is the
+tracked files plus a prebuilt `dist/` (build command `echo prebuilt`, start
+command `npm start`, `PORT=8080`, AegisDB in `/data/aegis-db`). Pushes do not
+deploy; upload the zip and press Deploy on FadeHost. `fly.toml`
 is no longer used.
 
 [`DEPLOYMENT.md`](./DEPLOYMENT.md) (including the Web dashboard section),

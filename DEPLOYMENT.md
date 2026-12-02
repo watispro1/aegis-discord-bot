@@ -11,7 +11,7 @@ A step-by-step guide for deploying Aegis to production on FadeHost with MongoDB 
 ## Prerequisites
 
 - [ ] Node.js 22+ installed locally
-- [ ] A [FadeHost](https://fadehost.com) account with the GitHub repository connected
+- [ ] A [FadeHost](https://fadehost.com) account
 - [ ] A [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster created (M0 free tier is fine)
 - [ ] A Discord application created at [discord.com/developers](https://discord.com/developers/applications)
 
@@ -74,12 +74,14 @@ in the repository is no longer used; it stays for reference only.
 
 ### 4a. The app (first time only)
 
-Create a bot or app on FadeHost from this repository with:
+Create a bot or app on FadeHost with "Upload your code" as its source. The
+repository is private, and FadeHost's free plan only clones public
+repositories, so the app runs uploaded code:
 
 - Plan: free (256 MB of memory, a quarter of a CPU, 3 GB under `/data`)
-- Branch: `fadehost-deploy`. It is `main` plus a prebuilt `dist/`, because
-  building with `tsc` on the host is too heavy for the free plan. The "Deploy
-  to FadeHost" workflow keeps it up to date (see "Automatic deploys from GitHub").
+- Code: the zip from `scripts/fadehost-bundle.sh`, which is the tracked files
+  plus a prebuilt `dist/`, because building with `tsc` on the host is too heavy
+  for the free plan.
 - Build command: `echo prebuilt`
 - Start command: `npm start`
 - A web address, which is `https://aegis-d7af.fadehost.app`. On the free plan
@@ -116,9 +118,15 @@ DISCORD_CLEAR_GUILD_IDS="guild-id-1,guild-id-2"
 
 ### 4c. Deploy
 
-Push to `main`. The workflow rebuilds `fadehost-deploy`, and FadeHost deploys
-every push to that branch. To deploy by hand, run the workflow from the Actions
-tab (it has a manual trigger).
+Pushes do not deploy. From an up-to-date `main`:
+
+1. Run `scripts/fadehost-bundle.sh` (it builds, then writes `aegis-upload.zip`),
+   or run the "FadeHost upload bundle" workflow from the Actions tab and
+   download its artifact.
+2. On FadeHost, open the app's Files tab, go to Your code, and drop the zip
+   there. It unpacks itself. A version can hold 5,000 files and 250 MB.
+3. Press Deploy. Each deploy uses one of the free plan's 3 a day. The deploy
+   history keeps the last 20 versions for roll back.
 
 ### 4d. Verify deployment
 
@@ -472,16 +480,14 @@ Test webhooks locally with the Stripe CLI: `stripe listen --forward-to localhost
 Every push runs the CI checks (version lockstep check, lint, typecheck, tests
 with a coverage summary, and the web smoke test).
 
-Every push to `main` also runs the "Deploy to FadeHost" workflow
-(`.github/workflows/deploy-fadehost.yml`): `npm ci`, `npm run build`, then it
-commits `dist/` (force-added, since it is ignored on `main`) on top of `main`
-and force-pushes the result to the `fadehost-deploy` branch. FadeHost deploys
-every push to that branch. The workflow uses the default `GITHUB_TOKEN` with
-`contents: write`, so there is no secret to set up. It does not wait for CI;
-keep `main` protected so only reviewed, passing pull requests reach it.
+Nothing deploys automatically. The "FadeHost upload bundle" workflow
+(`.github/workflows/deploy-fadehost.yml`) runs only on demand: `npm ci`, then
+`scripts/fadehost-bundle.sh`, and it saves `aegis-upload.zip` as an artifact
+for 14 days. Upload that zip as described in "4c. Deploy". The old
+`fadehost-deploy` branch is no longer used.
 
-To redeploy without a code change, run "Deploy to FadeHost" from the Actions
-tab. The old Fly.io deploy job and its `FLY_API_TOKEN` secret are no longer used.
+To restart without a code change, press Restart on the app's page on FadeHost;
+it does not use a deploy. The old Fly.io deploy job and its `FLY_API_TOKEN` secret are no longer used.
 
 Slash commands are registered on every boot (`registerCommands()` in `src/main.ts`),
 so a deploy also syncs them. In global mode Discord can take up to an hour to show changes;

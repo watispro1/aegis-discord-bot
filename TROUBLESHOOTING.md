@@ -193,10 +193,9 @@ for Create Private Threads, Send Messages in Threads and Manage Threads.
 
 ### The deploy did not pick up a change
 
-FadeHost deploys the `fadehost-deploy` branch, not `main`. Check that the
-"Deploy to FadeHost" workflow ran on your push to `main` and succeeded; run it
-again from the Actions tab if needed. A failing `npm run build` stops it before
-anything is pushed.
+FadeHost runs uploaded code, so a push changes nothing there. Build a new zip
+with `scripts/fadehost-bundle.sh`, drop it on Files > Your code, and press
+Deploy. The Files tab shows a strip when uploaded changes are not deployed yet.
 
 ### Bot repeatedly restarts on FadeHost
 

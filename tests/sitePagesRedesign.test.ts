@@ -144,7 +144,7 @@ test("docs: sticky TOC with a filter, start-here links that resolve, readable st
   assert.match(html, /<div class="code-block"><pre class="block"><code>\/logging channel/);
   assert.match(html, /class="copy-btn code-copy" type="button" data-js-only data-copy="\/logging channel channel:#mod-log/);
   assert.ok(!/<pre class="block"><code><a class="cmd-link"/.test(html), "command blocks are not turned into links");
-  assert.ok(html.includes("/issues/new?title=Docs%3A%20"), "feedback link");
+  assert.ok(/doc-feedback[\s\S]*support server/.test(html), "feedback goes to the support server");
   assert.ok(clientScript.includes("toc-filter") && clientScript.includes("docs-toc-list"), "TOC filter script");
   assert.ok(/\.docs-prose \{[^}]*line-height: 1\.72/.test(styles), "docs typography");
 });

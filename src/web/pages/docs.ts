@@ -1,4 +1,4 @@
-import { REPO_URL, SUPPORT_SERVER_INVITE } from "../layout";
+import { FRAMEWORK_URL, REPO_URL, SUPPORT_SERVER_INVITE } from "../layout";
 import { faqs } from "../content";
 import { type SiteConfig, breadcrumb, cmdBlock, escapeHtml, faqBlock, fmtNum, page, safeUrl, statStrip } from "./shared";
 import { icon, iconSprite, type IconId } from "./icons";
@@ -252,18 +252,18 @@ export function renderDocs(cfg: SiteConfig): string {
       <p>Presets (Casual Server, Standard Community, Gaming Hub, Strict Security) apply a bundle of automod and escalation settings in one go. Run <code>/preset view</code> to see what one changes before applying it; applying needs Administrator. Most settings can also be changed on the dashboard's Settings page.</p>
 
       ${docHeading("self-hosting", "Self-hosting")}
-      <p>The source is on <a href="${REPO_URL}">GitHub</a>. It is readable, but it is not open source: the licence is proprietary and all rights are reserved, so running your own copy, public or private, needs written permission from the maintainer (see the <a href="/terms#source">terms</a>). If you have the go-ahead, this is what it takes.</p>
+      <p>The source code is private and is not open source: the licence is proprietary and all rights are reserved, so running your own copy needs written permission and access from the maintainer (see the <a href="/terms#source">terms</a>). If you want to build a bot of your own like Aegis, start from <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3</a>, the MIT-licensed plugin framework Aegis runs on. If you have been given access to Aegis itself, this is what it takes.</p>
       <ul>
         <li>Node.js 22 or newer (CI and the Docker image use 22) and a MongoDB database. Despite the old AegisDeno name, it does not run on Deno.</li>
         <li>A Discord application with a bot user. Copy its token and application ID, and turn on the Server Members, Message Content and Presence intents under <strong>Bot</strong> in the Developer Portal; the bot asks for all three when it connects.</li>
       </ul>
-      ${cmdBlock(`git clone ${REPO_URL}.git
+      ${cmdBlock(`git clone ${REPO_URL}.git   # needs access from the maintainer
 cd aegis-discord-bot
 npm ci
 cp .env.example .env    # set DISCORD_TOKEN, DISCORD_APPLICATION_ID, MONGO_URI
 npm run dev             # or: npm run build && npm start`)}
       <p>Slash commands are registered every time the bot starts. Set <code>DISCORD_TEST_GUILD_ID</code> to register them to one server while testing, and <code>DISCORD_OWNER_ID</code> to your own user ID for the developer commands. The website is served by the same process on <code>PORT</code> (3000 by default). Set <code>SITE_URL</code> to the public address so canonical links, social previews and the sitemap are correct.</p>
-      <p>The web dashboard stays off until <code>DISCORD_CLIENT_SECRET</code> and <code>DASHBOARD_SESSION_SECRET</code> are both set; <code>DASHBOARD_REDIRECT_URI</code> must match a redirect added under OAuth2 in the Developer Portal. <code>DEPLOYMENT.md</code> in the repository covers deploying to FadeHost, and <a href="${REPO_URL}/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">CONTRIBUTING.md</a> covers the tests and the pull request rules.</p>
+      <p>The web dashboard stays off until <code>DISCORD_CLIENT_SECRET</code> and <code>DASHBOARD_SESSION_SECRET</code> are both set; <code>DASHBOARD_REDIRECT_URI</code> must match a redirect added under OAuth2 in the Developer Portal. <code>DEPLOYMENT.md</code> in the repository covers deploying to FadeHost, and <code>CONTRIBUTING.md</code> covers the tests and the pull request rules.</p>
 
       ${docHeading("data", "Data and storage")}
       <p>Settings, cases, warnings, tickets, appeals and the other records Aegis needs are stored in MongoDB, keyed by server ID. Warnings, cases and staff notes are deleted automatically after one year, and the dashboard's Activity log after 180 days. Economy transactions are deleted after 90 days; balances, shop items and inventories stay until staff reset or remove them. Log entries and ticket transcripts are posted to your channels rather than kept in the database. Removing Aegis does not delete a server's records on its own. The <a href="/privacy#stored">privacy policy</a> lists every kind of record and how long it is kept.</p>
@@ -281,7 +281,7 @@ npm run dev             # or: npm run build && npm start`)}
         <li><a href="/troubleshooting#cat-automation">Reminders and welcome messages</a>.</li>
         <li><a href="/troubleshooting#cat-hosting">Self-hosting</a>.</li>
       </ul>
-      <p>Still stuck? Run <code>/diagnostics</code> and include its output when you ask in the <a href="${safeUrl(cfg.supportUrl || SUPPORT_SERVER_INVITE)}" rel="noopener noreferrer">support server</a> or <a href="${REPO_URL}/issues" rel="noopener noreferrer">open an issue on GitHub</a>.</p>
+      <p>Still stuck? Run <code>/diagnostics</code> and include its output when you ask in the <a href="${safeUrl(cfg.supportUrl || SUPPORT_SERVER_INVITE)}" rel="noopener noreferrer">support server</a>.</p>
       ${needHelp(cfg)}
 
       <nav class="doc-pager" data-doc-pager aria-label="Previous and next section">
@@ -289,7 +289,7 @@ npm run dev             # or: npm run build && npm start`)}
         <a class="doc-pager-link next" data-doc-next hidden><span class="doc-pager-label">Next section</span><strong></strong></a>
       </nav>
       <aside class="doc-feedback" aria-label="Feedback">
-        <p><strong>Something wrong or missing?</strong> These docs live in the repository next to the code. <a href="${REPO_URL}/issues/new?title=${encodeURIComponent("Docs: ")}" rel="noopener noreferrer">Open an issue</a> and say which section.</p>
+        <p><strong>Something wrong or missing?</strong> Tell us in the <a href="${safeUrl(cfg.supportUrl || SUPPORT_SERVER_INVITE)}" rel="noopener noreferrer">support server</a> and say which section.</p>
       </aside>
     </article>`);
 
@@ -347,7 +347,7 @@ npm run dev             # or: npm run build && npm start`)}
         <li><a href="/changelog">Changelog</a></li>
         <li><a href="/changelog.xml">Changelog feed (Atom/RSS)</a></li>
         <li><a href="${safeUrl(cfg.supportUrl || SUPPORT_SERVER_INVITE)}" rel="noopener noreferrer">Support server</a></li>
-        <li><a href="${REPO_URL}" rel="noopener noreferrer">Source on GitHub</a></li>
+        <li><a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3 framework</a></li>
       </ul>
       <a class="cl-top" href="#main">Back to top &uarr;</a>
     </aside>

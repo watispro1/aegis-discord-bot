@@ -3,7 +3,7 @@
  * These are plans, not promises; nothing here has a date. When an item ships
  * it moves to CHANGELOG.md and comes off this list.
  */
-import { REPO_URL } from "../layout";
+import { SUPPORT_SERVER_INVITE } from "../layout";
 import { type IconId } from "./featuresData";
 import { icon, iconSprite } from "./icons";
 import { type SiteConfig, breadcrumb, endNote, escapeHtml as esc, page } from "./shared";
@@ -96,7 +96,7 @@ export function renderRoadmap(cfg: SiteConfig, premiumOnSale = false): string {
   </div>
   <nav class="f-nav" aria-label="Roadmap areas"><ul>${roadmap.map(g => `<li><a href="#${g.id}">${esc(g.title)}</a></li>`).join("")}</ul></nav>
   ${groups}
-  ${endNote(cfg, `Have an idea or a request? Ask in the support server or open an <a href="${REPO_URL}/issues" rel="noopener noreferrer">issue on GitHub</a>. To hear when something ships, follow the <a href="/changelog.xml">changelog feed</a>.`)}
+  ${endNote(cfg, `Have an idea or a request? Ask in the <a href="${SUPPORT_SERVER_INVITE}" rel="noopener noreferrer">support server</a>. To hear when something ships, follow the <a href="/changelog.xml">changelog feed</a>.`)}
 </div>`;
   return page(cfg, {
     title: "What's next | Aegis",

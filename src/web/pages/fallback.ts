@@ -1,6 +1,6 @@
 /** 404 page and legacy route aliases. (The 404 suggestion logic lives in ../notFound.ts.) */
 import { getCommand } from "../catalog";
-import { REPO_URL } from "../layout";
+import { SUPPORT_SERVER_INVITE } from "../layout";
 import { icon, iconSprite, type IconId } from "./icons";
 import { type SiteConfig, endNote, escapeHtml, page, safeUrl } from "./shared";
 import { renderFeatures } from "./home";
@@ -46,7 +46,7 @@ export function renderNotFound(
       <p class="eyebrow">Error 404</p>
       <h1>We can’t find that page.</h1>
       ${path ? `<p class="nf-path">Nothing lives at <code class="inline">${escapeHtml(path)}</code>.</p>` : ""}
-      <p class="lead">It may have moved, or the link has a typo. Try one of the pages below. If a link on this site sent you here, please <a href="${REPO_URL}/issues" rel="noopener noreferrer">report it on GitHub</a>.</p>
+      <p class="lead">It may have moved, or the link has a typo. Try one of the pages below. If a link on this site sent you here, please <a href="${SUPPORT_SERVER_INVITE}" rel="noopener noreferrer">tell us in the support server</a>.</p>
     </div>
   </header>
 

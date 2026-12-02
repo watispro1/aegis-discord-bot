@@ -419,7 +419,7 @@ New to Aegis? Add it from https://aegis-d7af.fadehost.app/invite, apply a preset
 
 `#links-and-faq`
 ```text
-Official Aegis links. Website: https://aegis-d7af.fadehost.app/ - Invite: https://aegis-d7af.fadehost.app/invite - Dashboard: https://aegis-d7af.fadehost.app/dashboard - Docs: https://aegis-d7af.fadehost.app/docs - Status: https://aegis-d7af.fadehost.app/status - Source: https://github.com/watispro1/aegis-discord-bot - Support server: https://discord.gg/kyRXD5S89N. Any other site claiming to be Aegis is fake.
+Official Aegis links. Website: https://aegis-d7af.fadehost.app/ - Invite: https://aegis-d7af.fadehost.app/invite - Dashboard: https://aegis-d7af.fadehost.app/dashboard - Docs: https://aegis-d7af.fadehost.app/docs - Status: https://aegis-d7af.fadehost.app/status - Framework (MIT): https://github.com/watispro1/MythicalPluginMk3 - Support server: https://discord.gg/kyRXD5S89N. Any other site claiming to be Aegis is fake.
 ```
 
 #### `changelog`
@@ -607,7 +607,7 @@ One post per problem. Include what you were trying to do, the exact command you 
 
 `#bug-reports`
 ```text
-One post per bug. Include the Aegis version from /about, the exact command or page, what you expected, what happened, and any error text with IDs and tokens removed. Security problems: https://aegis-d7af.fadehost.app/security instead. GitHub issues: https://github.com/watispro1/aegis-discord-bot
+One post per bug. Include the Aegis version from /about, the exact command or page, what you expected, what happened, and any error text with IDs and tokens removed. Security problems: https://aegis-d7af.fadehost.app/security instead.
 ```
 
 | Role | Allow | Deny |
@@ -1050,8 +1050,7 @@ one-hour timeout and 5 mean a ban; warnings expire as set by
 3. **Public question:** a post in `#setup-help`.
 4. **Private question:** a ticket in `#open-a-ticket`, or DM Aegis to open
    ModMail.
-5. **Bugs:** a post in `#bug-reports` with the version from `/about`, or a
-   GitHub issue at https://github.com/watispro1/aegis-discord-bot/issues.
+5. **Bugs:** a post in `#bug-reports` with the version from `/about`.
 6. **Security problems:** never in public. Follow
    https://aegis-d7af.fadehost.app/security.
 
@@ -1160,7 +1159,7 @@ exist means doing it twice.
 | Dashboard changelog | https://aegis-d7af.fadehost.app/dashboard/changelog |
 | Security reports | https://aegis-d7af.fadehost.app/security |
 | Terms and privacy | https://aegis-d7af.fadehost.app/terms and https://aegis-d7af.fadehost.app/privacy |
-| Source (proprietary, all rights reserved) | https://github.com/watispro1/aegis-discord-bot |
+| Plugin framework (MIT, open source) | https://github.com/watispro1/MythicalPluginMk3 |
 
 The old `aegisdeno.fly.dev` address, the old `watispro1/aegisdeno` GitHub path
 and the old `discord.gg/HwTbCYC4PM` invite are retired. Treat any other site

@@ -221,7 +221,7 @@ test("server.md section 5: topics name only real commands and real Aegis links",
     known.add(cmd.name);
     for (const sub of cmd.subcommands ?? []) known.add(`${cmd.name} ${sub.name}`);
   }
-  const allowedLinks = /^https:\/\/(aegis-d7af\.fadehost\.app\/(|status|features|commands|docs|dashboard|dashboard\/changelog|changelog|invite|security|terms|privacy)|github\.com\/watispro1\/aegis-discord-bot|discord\.gg\/kyRXD5S89N)$/;
+  const allowedLinks = /^https:\/\/(aegis-d7af\.fadehost\.app\/(|status|features|commands|docs|dashboard|dashboard\/changelog|changelog|invite|security|terms|privacy)|github\.com\/watispro1\/MythicalPluginMk3|discord\.gg\/kyRXD5S89N)$/;
   for (const { channel, topic } of topicBlocks()) {
     for (const m of topic.matchAll(/(?:^|[\s(])\/([a-z]+)(?: ([a-z]+))?/g)) {
       if (topic.slice(Math.max(0, m.index! - 30), m.index! + 1).includes("http")) continue;
