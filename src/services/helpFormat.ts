@@ -84,6 +84,7 @@ export function categoryDocsUrl(category: string | null | undefined): string {
 
 /** Short access label for a command, or null when everyone can run it. */
 export function accessLabel(cmd: Command): string | null {
+  if (cmd.accessText) return cmd.accessText;
   if (cmd.userPermissions?.length) return formatPermissions(cmd.userPermissions);
   const json = cmd.data.toJSON() as { default_member_permissions?: string | null };
   const declared = json.default_member_permissions;

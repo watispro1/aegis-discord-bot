@@ -51,6 +51,21 @@ async function readOrDefault<T>(rt: GateRuntime, what: string, read: () => Promi
   }
 }
 
+/**
+ * A guild's permission overrides, or null when they can't be read. Overrides
+ * can restrict as well as grant, so a failed read never falls back to "no
+ * overrides" (that could let a member past a restriction); the run stops.
+ */
+async function readOverrides(rt: GateRuntime, guildId: string | null): Promise<PermissionOverrides | null> {
+  if (!guildId) return NO_OVERRIDES;
+  try {
+    return (await rt.config.get(guildId, PERMISSIONS_STORE_KEY, permissionOverrideSchema)).values;
+  } catch (error) {
+    rt.options.logger.warn(`Could not read permission overrides for guild ${guildId}; refusing the run.`, error);
+    return null;
+  }
+}
+
 export async function passGates(rt: GateRuntime, input: GateInput): Promise<GatePass | null> {
   const { interaction, plugin } = input;
   const messages = rt.options.messages;
@@ -64,15 +79,12 @@ export async function passGates(rt: GateRuntime, input: GateInput): Promise<Gate
   const schema = plugin.definition.config ?? {};
   const [config, overrides] = await Promise.all([
     readOrDefault(rt, `config for plugin ${plugin.name}`, () => rt.config.get(guildId, plugin.name, schema), { values: defaultsOf(schema), issues: [] }),
-    guildId
-      ? readOrDefault<PermissionOverrides>(
-          rt,
-          "permission overrides",
-          async () => (await rt.config.get(guildId, PERMISSIONS_STORE_KEY, permissionOverrideSchema)).values,
-          NO_OVERRIDES,
-        )
-      : Promise.resolve(NO_OVERRIDES),
+    readOverrides(rt, guildId),
   ]);
+  if (!overrides) {
+    await safeReply(interaction, messages.permissionsUnavailable());
+    return null;
+  }
 
   const level = memberLevel(snapshotMember(interaction), overrides, rt.options.levelRules, rt.options.botOwnerIds);
   const needed = requiredLevel(input.path, input.level, overrides);

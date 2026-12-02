@@ -200,9 +200,11 @@ once. When several processes share a database, call
 `framework.config.invalidate(guildId)` after another process changes a
 guild's config, or lower the TTL.
 
-`onConfigReadError` decides what happens when the store is down during an
-interaction: `"throw"` (default) fails it; `"defaults"` runs the plugin with
-default config and logs a warning.
+`onConfigReadError` decides what happens when a plugin's config can't be read
+during an interaction: `"throw"` (default) fails it; `"defaults"` runs the
+plugin with default config and logs a warning. Permission overrides never fall
+back, because they can restrict as well as grant: when they can't be read the
+run is refused with the `permissionsUnavailable` message.
 
 ## Permissions
 
@@ -257,6 +259,8 @@ with its own interaction handler calls:
   errors itself with an error id (`messages.failed`) and calls `onError`.
 - `commandBuilder(name)` / `commandPayloads()`: the slash-command data, for a
   bot that registers commands itself.
+- `declaredLevel(name)` / `levelFromPermissions(bits)`: for a help page that
+  lists only what a member can run (without the guild's overrides).
 
 This is how Aegis runs it: `src/framework/bridge.ts` turns each plugin command
 into one of Aegis's own commands and adds one route for the `aegis:` prefix,

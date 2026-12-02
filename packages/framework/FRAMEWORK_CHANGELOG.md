@@ -30,5 +30,8 @@ semver (anything before 1.0.0 may change its API in a minor release).
 - `safeReply` that never throws and never pings.
 - Slash-command payloads and `registerCommands` for global or per-guild
   registration.
+- Permission overrides that can't be read refuse the run instead of being
+  treated as "no overrides".
+- `declaredLevel` and `levelFromPermissions` for help pages.
 - Fork options: branding, customId prefix, owner ids, Premium hooks,
   replaceable member-facing messages, logger and error hook.

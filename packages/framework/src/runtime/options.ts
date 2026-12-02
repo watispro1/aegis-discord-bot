@@ -9,6 +9,8 @@ import { isValidPrefix } from "../customId";
 export interface Messages {
   guildOnly(): string;
   missingLevel(required: number, current: number): string;
+  /** Permission overrides couldn't be read, so the run was refused rather than guessed. */
+  permissionsUnavailable(): string;
   premiumOnly(botName: string): string;
   cooldown(label: string, waitSeconds: number): string;
   notYours(label: string): string;
@@ -19,6 +21,7 @@ export interface Messages {
 export const DEFAULT_MESSAGES: Messages = {
   guildOnly: () => "This command only works in a server.",
   missingLevel: (required, current) => `You need ${describeLevel(required)} to use this; you have ${describeLevel(current)}.`,
+  permissionsUnavailable: () => "I can't check this server's permission settings right now, so I didn't run that. Try again in a moment.",
   premiumOnly: (botName) => `This needs ${botName} Premium in this server.`,
   cooldown: (label, wait) => `Please wait ${wait}s before using ${label} again.`,
   notYours: (label) => `These buttons belong to whoever ran ${label}. Run it yourself to get your own.`,
@@ -35,9 +38,10 @@ export interface FrameworkOptions {
   readonly customIdPrefix?: string;
   readonly configCacheTtlMs?: number;
   /**
-   * What to do when the store can't be read during an interaction: "defaults"
-   * runs the plugin with default config and logs a warning; "throw" (the
-   * default) fails the interaction.
+   * What to do when a plugin's config can't be read during an interaction:
+   * "defaults" runs the plugin with default config and logs a warning; "throw"
+   * (the default) fails the interaction. Permission overrides never fall back:
+   * when they can't be read the run is refused with `permissionsUnavailable`.
    */
   readonly onConfigReadError?: "throw" | "defaults";
   /** Cooldown for commands and components that don't set one. Default 0 (none). */

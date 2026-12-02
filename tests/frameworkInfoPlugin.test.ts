@@ -8,7 +8,7 @@ import { MemoryConfigStore, createFramework, definePlugin, type Framework } from
 import { commands, loadCommands, COMMAND_CATEGORIES } from "../src/commands/loader";
 import { componentRouter } from "../src/bot/interactions";
 import { aegisFramework } from "../src/framework/aegis";
-import { UNKNOWN_SUBCOMMAND, frameworkCommands } from "../src/framework/bridge";
+import { UNKNOWN_SUBCOMMAND, frameworkCommands, levelText } from "../src/framework/bridge";
 import { infoPlugin } from "../src/plugins/info";
 import { notYoursMessage } from "../src/commands/shared/componentOwner";
 import { EXPIRED_COMPONENT_MESSAGE } from "../src/bot/interactions/expired";
@@ -153,4 +153,28 @@ test("a subcommand Discord still shows but the plugin dropped gets a clear reply
   };
   await legacy?.execute(i as never);
   assert.deepEqual(replies, [UNKNOWN_SUBCOMMAND]);
+});
+
+test("/help sees a plugin command's level and cooldown, not the executor's empty ones", () => {
+  assert.equal(commands.get("ping")?.displayCooldownMs, 1500);
+  assert.equal(commands.get("channelinfo")?.displayCooldownMs, 2000);
+  assert.equal(commands.get("ping")?.visibleTo, undefined, "everyone-level commands need no extra check");
+
+  const run = () => Promise.resolve();
+  const staff = definePlugin({
+    name: "staff",
+    commands: [
+      { name: "audit", description: "Audit", level: "admin", run },
+      { name: "notes", description: "Notes", level: "admin", subcommands: [{ name: "add", description: "Add", run }, { name: "list", description: "List", level: "moderator", run }] },
+    ],
+  });
+  const fw = createFramework({ branding: { name: "Fork" }, store: new MemoryConfigStore(), plugins: [staff] });
+  const [audit, notes] = frameworkCommands(fw, COMMAND_CATEGORIES);
+  assert.equal(audit?.accessText, "Admin level");
+  assert.equal(audit?.visibleTo?.(0n, true), false);
+  assert.equal(audit?.visibleTo?.(1n << 5n, true), true, "Manage Server is admin");
+  assert.equal(audit?.visibleTo?.(1n << 5n, false), false);
+  assert.equal(notes?.accessText, "Moderator level", "the lowest subcommand level decides who sees it");
+  assert.equal(notes?.visibleTo?.(1n << 2n, true), true);
+  assert.equal(levelText(42), "Level 42");
 });

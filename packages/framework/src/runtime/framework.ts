@@ -2,7 +2,7 @@ import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, Clie
 import { encodeCustomId, parseCustomId } from "../customId";
 import { CooldownTracker } from "../cooldowns";
 import { FrameworkError, LifecycleError } from "../errors";
-import { PERMISSIONS_STORE_KEY, permissionOverrideSchema, type PermissionOverrides } from "../permissions";
+import { PERMISSIONS_STORE_KEY, levelValue, memberLevel, permissionOverrideSchema, type PermissionOverrides } from "../permissions";
 import { PluginRegistry } from "../registry";
 import { buildCommand } from "../registration";
 import { safeReply, type Repliable } from "../reply";
@@ -39,6 +39,20 @@ export class Framework implements GateRuntime {
   /** Registration payloads for every plugin command. */
   commandPayloads(): ReturnType<SlashCommandBuilder["toJSON"]>[] {
     return this.registry.allCommands().map((e) => buildCommand(e.command).toJSON());
+  }
+
+  /** The lowest level any part of a command needs, before guild overrides. For help pages that list what a member can run. */
+  declaredLevel(name: string): number {
+    const entry = this.registry.command(name);
+    if (!entry) throw new FrameworkError("unknown_command", `No plugin defines /${name}`);
+    const own = levelValue(entry.command.level);
+    const subs = entry.command.subcommands ?? [];
+    return subs.length ? Math.min(...subs.map((s) => levelValue(s.level ?? entry.command.level))) : own;
+  }
+
+  /** A member's level from Discord permissions alone (no overrides, not the guild owner). */
+  levelFromPermissions(permissions: bigint | null): number {
+    return memberLevel({ userId: "", roleIds: [], permissions, isGuildOwner: false }, undefined, this.options.levelRules);
   }
 
   ownsCustomId(customId: string): boolean {

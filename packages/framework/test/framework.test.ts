@@ -155,13 +155,31 @@ test("handleCommand answers an unexpected error with an error id and reports it"
   assert.ok(lines.some((l) => l.level === "error" && l.message.includes("ERR1")));
 });
 
-test("a config read failure fails the run by default, or falls back to defaults when asked", async () => {
-  const broken = { load: () => Promise.reject(new Error("db down")), save: () => Promise.resolve(), remove: () => Promise.resolve(0) };
-  await assert.rejects(setup({ store: broken }).fw.runCommand(fakeCommand("hello")), /db down/);
-  const lenient = setup({ store: broken, onConfigReadError: "defaults" });
+test("a plugin config read failure fails the run by default, or falls back to defaults when asked", async () => {
+  const memory = new MemoryConfigStore();
+  const pluginDown = {
+    load: (g: string, p: string) => (p === "greet" ? Promise.reject(new Error("db down")) : memory.load(g, p)),
+    save: () => Promise.resolve(),
+    remove: () => Promise.resolve(0),
+  };
+  await assert.rejects(setup({ store: pluginDown }).fw.runCommand(fakeCommand("hello")), /db down/);
+  const lenient = setup({ store: pluginDown, onConfigReadError: "defaults" });
   await lenient.fw.runCommand(fakeCommand("hello"));
   assert.deepEqual(lenient.calls, ["hello:hello:0"]);
   assert.ok(lenient.lines.some((l) => l.level === "warn" && l.message.includes("using defaults")));
+});
+
+test("permission overrides that can't be read refuse the run, even with the defaults fallback on", async () => {
+  const broken = { load: () => Promise.reject(new Error("db down")), save: () => Promise.resolve(), remove: () => Promise.resolve(0) };
+  const { fw, calls, lines } = setup({ store: broken, onConfigReadError: "defaults" });
+  const i = fakeCommand("hello");
+  assert.equal(await fw.runCommand(i), true);
+  assert.deepEqual(calls, []);
+  assert.match(i.sent[0]?.content ?? "", /can't check this server's permission settings/);
+  assert.ok(lines.some((l) => l.level === "warn" && l.message.includes("refusing the run")));
+  const dm = setup({ store: broken, onConfigReadError: "defaults" });
+  await dm.fw.runCommand(fakeCommand("hello", null, { guildId: null }));
+  assert.deepEqual(dm.calls, ["hello:hello:0"], "DMs have no overrides to read");
 });
 
 test("messages can be replaced, e.g. by a fork in another language", async () => {
@@ -235,4 +253,14 @@ test("lifecycle contexts read and write the plugin's config", async () => {
   });
   await createFramework({ branding: { name: "T" }, store: new MemoryConfigStore(), plugins: [plugin] }).load();
   assert.equal(seen, "b");
+});
+
+test("declared levels and permission-only levels for help pages", () => {
+  const { fw } = setup();
+  assert.equal(fw.declaredLevel("hello"), 0);
+  assert.equal(fw.declaredLevel("admin"), 0, "the peek subcommand is open to everyone");
+  assert.throws(() => fw.declaredLevel("nope"), /No plugin defines \/nope/);
+  assert.equal(fw.levelFromPermissions(null), 0);
+  assert.equal(fw.levelFromPermissions(1n << 13n), 50);
+  assert.equal(fw.levelFromPermissions(1n << 3n), 100);
 });

@@ -262,7 +262,7 @@ export function buildCatalog(): CommandInfo[] {
       enforcedPermissions: enforcedLabels(cmd.userPermissions),
       botPermissions: enforcedLabels(cmd.botPermissions),
       featurePermissions: enforcedLabels(cmd.featurePermissions).filter(p => !enforcedLabels(cmd.botPermissions).includes(p)),
-      cooldownSeconds: Math.max(0, (cmd.cooldownMs ?? DEFAULT_COOLDOWN_MS) / 1000),
+      cooldownSeconds: Math.max(0, (cmd.displayCooldownMs ?? cmd.cooldownMs ?? DEFAULT_COOLDOWN_MS) / 1000),
       subcommands,
       options,
     });
