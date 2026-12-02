@@ -174,6 +174,7 @@ export const CURATED_EXAMPLES: Record<string, string[]> = {
     "/economy reset user:@member reason:Alt account",
   ],
   balance: ["/balance", "/balance user:@member"],
+  profile: ["/profile", "/profile user:@member", "/profile private:true"],
   daily: ["/daily"],
   weekly: ["/weekly"],
   work: ["/work"],
