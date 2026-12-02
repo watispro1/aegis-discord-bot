@@ -134,6 +134,7 @@ export const CURATED_EXAMPLES: Record<string, string[]> = {
   ],
   poll: [
     "/poll question:Next game night? option1:Friday option2:Saturday duration:24 Hours (1 Day) multiselect:true",
+    "/poll question:Pick the event theme option1:Space option2:Pirates custom_duration:2d 12h",
   ],
   suggest: ["/suggest setup channel:#suggestions", "/suggest approve id:5d0c8a1e-7b3f-4c2e-9a61-2f4b8e9d1c70 reason:Doing it"],
   welcome: ["/welcome channel channel:#welcome", "/welcome message", "/welcome preview", "/welcome test type:Goodbye"],

@@ -19,8 +19,8 @@ page.
 - Premium has its own page with an Alpha tag, a "Set up Premium" checklist and a link to request alpha access.
 - Premium servers get higher caps on the Automod, Cases and ModMail pages, listed on the Premium page.
 - Missing permissions are named one by one, with a link that reopens the invite for this server.
-- Six stat cards replace ten, and case tables become readable cards on phones.
-- Settings pages have short descriptions, slow pages show a skeleton, focus rings are clearer, and the Saved toast goes once you use the page.
+- Six stat cards replace ten, case tables become cards on phones, settings pages have short descriptions, and slow pages show a skeleton.
+- The Economy page and its sidebar link are marked Beta: the economy is on by default and open to every server while it is tested.
 
 Dashboard 2.2.0. Released alongside bot version 3.16.0, a moderation,
 dashboard and quality-of-life update. No new OAuth scopes and no new
@@ -93,6 +93,8 @@ scripts or styles and no Stripe.js, the setup progress bar is a native
 
 - The automod form's body limit is 1 MB (was 512 KB), enough for the Premium
   word list in multi-byte text. The CSV export bucket comment says 10,000.
+- The Economy sidebar link carries a Beta tag, and the Economy page opens
+  with the open-beta note: free, on by default, and where to report bugs.
 
 ### Fixed
 - The Premium setup checklist marks "Request alpha access" or "Subscribe" done
@@ -128,6 +130,8 @@ scripts or styles and no Stripe.js, the setup progress bar is a native
 - Settings import kept every blocked word and allowed domain or invite in the
   file, so an export from a Premium server lifted a free server past its caps.
   Imported lists are cut to this server's caps and the import says so.
+- Adjusting a balance with an amount that isn't a whole number of coins
+  returns a clear form error (400) instead of a generic one.
 
 ## [2.1.2] - 2026-11-29
 
