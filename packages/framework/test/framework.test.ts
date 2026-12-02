@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import type { Client } from "discord.js";
 import { DefinitionError, LifecycleError, MemoryConfigStore, createFramework, defineCommand, definePlugin, field, type FrameworkOptions } from "../src";
-import { GUILD, OTHER, ROLE, USER, fakeCommand, fakeComponent, recordingLogger } from "./fakes";
+import { GUILD, OTHER, ROLE, USER, fakeAutocomplete, fakeCommand, fakeComponent, recordingLogger } from "./fakes";
 
 const config = { greeting: field.string("hello", { maxLength: 20 }), loud: field.boolean(false) };
 
@@ -283,10 +283,59 @@ test("autocomplete gets default config when the read fails and the fallback is o
       autocomplete: (_i, ctx) => { seen = ctx.config.word; return Promise.resolve(); },
     }],
   });
-  const broken = { load: () => Promise.reject(new Error("db down")), save: () => Promise.resolve(), remove: () => Promise.resolve(0) };
+  // Only the plugin's own config fails; the permission overrides still load.
+  const broken = {
+    load: (_g: string, p: string) => (p === "auto" ? Promise.reject(new Error("db down")) : Promise.resolve(null)),
+    save: () => Promise.resolve(),
+    remove: () => Promise.resolve(0),
+  };
   const lenient = createFramework({ branding: { name: "T" }, store: broken, plugins: [plugin], onConfigReadError: "defaults" });
-  assert.equal(await lenient.autocomplete({ commandName: "pick", guildId: GUILD } as never), true);
+  assert.equal(await lenient.autocomplete(fakeAutocomplete("pick")), true);
   assert.equal(seen, "dflt");
   const strict = createFramework({ branding: { name: "T" }, store: broken, plugins: [plugin] });
-  await assert.rejects(strict.autocomplete({ commandName: "pick", guildId: GUILD } as never), /db down/);
+  await assert.rejects(strict.autocomplete(fakeAutocomplete("pick")), /db down/);
+});
+
+test("autocomplete gives no choices to members below the command's level", async () => {
+  const asked: string[] = [];
+  const plugin = definePlugin({
+    name: "secret",
+    commands: [{
+      name: "vault", description: "Vault", level: "admin", run: () => Promise.resolve(),
+      autocomplete: async (i) => { asked.push(i.user.id); await i.respond([{ name: "hidden", value: "hidden" }]); },
+    }, {
+      name: "notes", description: "Notes",
+      subcommands: [{ name: "read", description: "Read", run: () => Promise.resolve() }, { name: "wipe", description: "Wipe", level: "moderator", run: () => Promise.resolve() }],
+      autocomplete: async (i) => { asked.push(i.options.getSubcommand(false) ?? ""); await i.respond([]); },
+    }],
+  });
+  const store = new MemoryConfigStore();
+  const fw = createFramework({ branding: { name: "T" }, store, plugins: [plugin] });
+
+  const member = fakeAutocomplete("vault");
+  assert.equal(await fw.autocomplete(member), true);
+  assert.deepEqual(member.choices, [[]], "answered with an empty list");
+  assert.deepEqual(asked, [], "the plugin's callback never ran");
+
+  const admin = fakeAutocomplete("vault", null, { permissions: 1n << 3n });
+  await fw.autocomplete(admin);
+  assert.deepEqual(admin.choices, [[{ name: "hidden", value: "hidden" }]]);
+
+  await fw.autocomplete(fakeAutocomplete("notes", "wipe"));
+  await fw.autocomplete(fakeAutocomplete("notes", "read"));
+  assert.deepEqual(asked, [USER, "read"], "the subcommand's own level applies");
+
+  await fw.setPermissionOverrides(GUILD, { users: { [USER]: 100 } });
+  await fw.autocomplete(fakeAutocomplete("vault"));
+  assert.deepEqual(asked, [USER, "read", USER], "a user override lifts the member's level");
+
+  const down = createFramework({
+    branding: { name: "T" },
+    store: { load: () => Promise.reject(new Error("db down")), save: () => Promise.resolve(), remove: () => Promise.resolve(0) },
+    plugins: [plugin],
+    onConfigReadError: "defaults",
+  });
+  const unreadable = fakeAutocomplete("vault", null, { permissions: 1n << 3n });
+  await down.autocomplete(unreadable);
+  assert.deepEqual(unreadable.choices, [[]], "unreadable overrides fail closed");
 });

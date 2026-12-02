@@ -126,6 +126,7 @@ export const MEMORY_GUILD_STORES = [
   { name: "starboardCache", label: "cached starboard settings", when: "after" },
   { name: "trustCache", label: "cached Trust Scores", when: "after" },
   { name: "watchlistCache", label: "cached watchlist", when: "after" },
+  { name: "frameworkCache", label: "cached plugin settings and permission overrides", when: "after" },
 ] as const;
 
 export type MemoryStoreName = (typeof MEMORY_GUILD_STORES)[number]["name"];

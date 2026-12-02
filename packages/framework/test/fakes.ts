@@ -1,5 +1,5 @@
 /** Stand-ins for discord.js interactions: just the fields the framework reads, plus a record of replies. */
-import type { ChatInputCommandInteraction } from "discord.js";
+import type { AutocompleteInteraction, ChatInputCommandInteraction } from "discord.js";
 import type { ComponentInteraction } from "../src/types";
 
 export const GUILD = "100000000000000001";
@@ -78,6 +78,22 @@ export function fakeCommand(commandName: string, subcommand: string | null = nul
 
 export function fakeComponent(customId: string, o: FakeOptions = {}): FakeComponent {
   return Object.assign(base(o), { customId }) as unknown as FakeComponent;
+}
+
+export type FakeAutocomplete = AutocompleteInteraction & { choices: unknown[][] };
+
+/** An autocomplete request; `choices` records every respond() call. */
+export function fakeAutocomplete(commandName: string, subcommand: string | null = null, o: FakeOptions = {}): FakeAutocomplete {
+  const choices: unknown[][] = [];
+  return Object.assign(base(o), {
+    commandName,
+    choices,
+    options: { getSubcommand: () => subcommand },
+    respond(list: unknown[]) {
+      choices.push(list);
+      return Promise.resolve();
+    },
+  }) as unknown as FakeAutocomplete;
 }
 
 /** A logger that keeps what it was given, so tests can assert nothing was swallowed. */

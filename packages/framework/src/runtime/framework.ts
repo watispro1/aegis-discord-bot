@@ -9,7 +9,7 @@ import { safeReply, type Repliable } from "../reply";
 import { ConfigService } from "../storage/configService";
 import { defaultsOf, type ConfigSchema } from "../config/schema";
 import type { CommandContext, ComponentContext, ComponentInteraction, EventContext, LifecycleContext, Plugin, PremiumAccess } from "../types";
-import { passGates, readOrDefault, type GatePass, type GateRuntime } from "./gates";
+import { levelAllows, passGates, readOrDefault, type GatePass, type GateRuntime } from "./gates";
 import { resolveOptions, type FrameworkOptions, type ResolvedOptions } from "./options";
 
 type Listener = { event: keyof ClientEvents; fn: (...args: unknown[]) => void };
@@ -156,15 +156,28 @@ export class Framework implements GateRuntime {
     return this.answerFailures(interaction, interaction.customId, () => this.runComponent(interaction));
   }
 
+  /**
+   * Answer an autocomplete request for a plugin command. Members below the
+   * command's level (overrides included) get no choices, since Discord
+   * doesn't know about framework levels and the choices may be restricted.
+   */
   async autocomplete(interaction: AutocompleteInteraction): Promise<boolean> {
     const entry = this.registry.command(interaction.commandName);
-    if (!entry?.command.autocomplete) return false;
+    const complete = entry?.command.autocomplete;
+    if (!entry || !complete) return false;
+    const resolved = this.registry.resolve(interaction.commandName, interaction.options.getSubcommand(false));
+    const level = resolved?.subcommand?.level ?? entry.command.level;
+    const allowed = resolved !== null && (await levelAllows(this, interaction, resolved.path, level));
+    if (!allowed) {
+      await interaction.respond([]).catch((error: unknown) => this.options.logger.debug("Autocomplete answer failed:", error));
+      return true;
+    }
     const schema = entry.plugin.definition.config ?? {};
     const config = await readOrDefault(this, `config for plugin ${entry.plugin.name}`, () => this.config.get(interaction.guildId, entry.plugin.name, schema), {
       values: defaultsOf(schema),
       issues: [],
     });
-    await entry.command.autocomplete(interaction, { config: config.values });
+    await complete.call(entry.command, interaction, { config: config.values });
     return true;
   }
 

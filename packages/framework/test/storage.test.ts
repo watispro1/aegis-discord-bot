@@ -177,6 +177,63 @@ test("reset removes stored config and clears the cache", async () => {
   assert.equal((await service.get(GUILD, "info", schema)).values.enabled, false);
 });
 
+test("a reset waits for a save already on its way, so the save can't bring the config back", async () => {
+  const store = new MemoryConfigStore();
+  let release: () => void = () => undefined;
+  const slowSave = {
+    load: (g: string, p: string) => store.load(g, p),
+    save: async (g: string, p: string, v: Readonly<Record<string, unknown>>) => {
+      await new Promise<void>((resolve) => (release = resolve));
+      await store.save(g, p, v);
+    },
+    remove: (g: string, p?: string) => store.remove(g, p),
+  };
+  const service = new ConfigService(slowSave);
+  for (const plugin of ["info", undefined]) {
+    const write = service.set(GUILD, "info", schema, { enabled: true });
+    await new Promise((r) => setImmediate(r));
+    const reset = service.reset(GUILD, plugin);
+    release();
+    await write;
+    assert.equal(await reset, 1, "the reset ran after the save and removed it");
+    assert.equal(await store.load(GUILD, "info"), null);
+    assert.equal((await service.get(GUILD, "info", schema)).values.enabled, false);
+  }
+});
+
+test("invalidate detaches a read in flight so it can't cache what it loaded", async () => {
+  const store = new MemoryConfigStore();
+  await store.save(GUILD, "info", { limit: 2 });
+  let release: () => void = () => undefined;
+  let gate: Promise<void> | null = new Promise<void>((resolve) => (release = resolve));
+  const slow = {
+    load: async (g: string, p: string) => {
+      const value = await store.load(g, p);
+      const wait = gate;
+      gate = null;
+      if (wait) await wait;
+      return value;
+    },
+    save: (g: string, p: string, v: Readonly<Record<string, unknown>>) => store.save(g, p, v),
+    remove: (g: string, p?: string) => store.remove(g, p),
+  };
+  const service = new ConfigService(slow);
+  for (const clear of [() => service.invalidate(GUILD, "info"), () => service.invalidate(GUILD), () => service.invalidate()]) {
+    gate = new Promise<void>((resolve) => (release = resolve));
+    const before = (await store.load(GUILD, "info"))?.limit as number;
+    service.invalidate();
+    const staleRead = service.get(GUILD, "info", schema);
+    await new Promise((r) => setImmediate(r));
+    // Another process changes the stored value, and this one is told to forget its copy.
+    await store.save(GUILD, "info", { limit: before + 1 });
+    clear();
+    assert.equal((await service.get(GUILD, "info", schema)).values.limit, before + 1, "a new read doesn't share the old one");
+    release();
+    assert.equal((await staleRead).values.limit, before);
+    assert.equal((await service.get(GUILD, "info", schema)).values.limit, before + 1, "the old read did not refill the cache");
+  }
+});
+
 test("store errors reach the caller instead of being swallowed", async () => {
   const broken = { load: () => Promise.reject(new Error("db down")), save: () => Promise.resolve(), remove: () => Promise.resolve(0) };
   await assert.rejects(new ConfigService(broken).get(GUILD, "info", schema), /db down/);

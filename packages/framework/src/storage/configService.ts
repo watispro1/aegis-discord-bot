@@ -20,6 +20,10 @@ interface CacheEntry {
  * Per-guild config reads and writes with a small TTL cache. Concurrent reads
  * of the same key share one store call, and every write clears the key, so a
  * guild sees its own change at once.
+ *
+ * A read only caches its result while it is still the key's current read.
+ * Writes, resets and invalidate() detach reads in flight, so a slow read can
+ * never put an older value back.
  */
 export class ConfigService {
   private readonly cache = new Map<string, CacheEntry>();
@@ -27,9 +31,11 @@ export class ConfigService {
   private readonly ttlMs: number;
   private readonly maxEntries: number;
   private readonly now: () => number;
-  /** Bumped per key on every write, so a read that started before the write doesn't cache the old value. */
-  private readonly generation = new Map<string, number>();
-  /** Writes per key run one after another, so two updates in this process can't overwrite each other. */
+  /**
+   * Writes and resets for one guild run one after another, so two updates in
+   * this process can't overwrite each other and a reset can't be undone by a
+   * save that was already on its way.
+   */
   private readonly writes = new Map<string, Promise<unknown>>();
 
   constructor(private readonly store: ConfigStore, options: ConfigServiceOptions = {}) {
@@ -51,38 +57,44 @@ export class ConfigService {
   async set<S extends ConfigSchema>(guildId: string, plugin: string, schema: S, patch: Readonly<Record<string, unknown>>): Promise<ConfigOf<S>> {
     const checked = checkPatch(schema, patch);
     if (checked.issues.length) throw new ConfigValidationError(plugin, checked.issues);
-    return this.serialize(`${guildId}:${plugin}`, async () => {
+    return this.serialize(guildId, async () => {
       const current = resolveConfig(schema, await this.load(guildId, plugin)).values;
       const next = { ...current, ...checked.values } as Record<string, unknown>;
-      this.bump(guildId, plugin);
+      this.invalidate(guildId, plugin);
       await this.store.save(guildId, plugin, next);
-      // Bump again: a read that started while the save was in flight may have loaded the old value.
-      this.bump(guildId, plugin);
+      // Again after the save: a read that started while it was in flight may have loaded the old value.
       this.invalidate(guildId, plugin);
       return Object.freeze(next) as ConfigOf<S>;
     });
   }
 
-  /** Drop stored config (one plugin or all) and its cache entries. */
+  /**
+   * Drop stored config (one plugin or all) and its cache entries. Waits for
+   * any save already queued for the guild, so that save can't bring the
+   * config back afterwards.
+   */
   async reset(guildId: string, plugin?: string): Promise<number> {
-    this.bumpGuild(guildId, plugin);
-    const removed = await this.store.remove(guildId, plugin);
-    this.bumpGuild(guildId, plugin);
-    this.invalidate(guildId, plugin);
-    return removed;
+    return this.serialize(guildId, async () => {
+      this.invalidate(guildId, plugin);
+      const removed = await this.store.remove(guildId, plugin);
+      this.invalidate(guildId, plugin);
+      return removed;
+    });
   }
 
-  /** Forget cached config, e.g. after another process changed it. */
+  /**
+   * Forget cached config, e.g. after another process changed it. Reads still
+   * in flight are detached: they finish for whoever is already waiting on
+   * them, but they don't fill the cache and later reads start fresh.
+   */
   invalidate(guildId?: string, plugin?: string): void {
-    if (guildId === undefined) {
-      this.cache.clear();
-      return;
-    }
-    if (plugin !== undefined) {
-      this.cache.delete(`${guildId}:${plugin}`);
-      return;
-    }
-    for (const key of [...this.cache.keys()]) if (key.startsWith(`${guildId}:`)) this.cache.delete(key);
+    const matches = (key: string): boolean => {
+      if (guildId === undefined) return true;
+      if (plugin !== undefined) return key === `${guildId}:${plugin}`;
+      return key.startsWith(`${guildId}:`);
+    };
+    for (const key of [...this.cache.keys()]) if (matches(key)) this.cache.delete(key);
+    for (const key of [...this.inFlight.keys()]) if (matches(key)) this.inFlight.delete(key);
   }
 
   get cacheSize(): number {
@@ -100,21 +112,6 @@ export class ConfigService {
     return run;
   }
 
-  private bumpGuild(guildId: string, plugin?: string): void {
-    if (plugin) {
-      this.bump(guildId, plugin);
-      return;
-    }
-    for (const key of [...this.cache.keys(), ...this.inFlight.keys()]) {
-      if (key.startsWith(`${guildId}:`)) this.generation.set(key, (this.generation.get(key) ?? 0) + 1);
-    }
-  }
-
-  private bump(guildId: string, plugin: string): void {
-    const key = `${guildId}:${plugin}`;
-    this.generation.set(key, (this.generation.get(key) ?? 0) + 1);
-  }
-
   private async raw(guildId: string, plugin: string): Promise<StoredConfig | null> {
     const key = `${guildId}:${plugin}`;
     const hit = this.cache.get(key);
@@ -123,13 +120,14 @@ export class ConfigService {
     const pending = this.inFlight.get(key);
     if (pending) return pending;
 
-    const startedAt = this.generation.get(key) ?? 0;
-    const request = this.load(guildId, plugin)
+    const request: Promise<StoredConfig | null> = this.load(guildId, plugin)
       .then((stored) => {
-        if (this.ttlMs > 0 && (this.generation.get(key) ?? 0) === startedAt) this.remember(key, stored);
+        if (this.ttlMs > 0 && this.inFlight.get(key) === request) this.remember(key, stored);
         return stored;
       })
-      .finally(() => this.inFlight.delete(key));
+      .finally(() => {
+        if (this.inFlight.get(key) === request) this.inFlight.delete(key);
+      });
     this.inFlight.set(key, request);
     return request;
   }

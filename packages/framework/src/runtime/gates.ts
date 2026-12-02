@@ -66,6 +66,17 @@ async function readOverrides(rt: GateRuntime, guildId: string | null): Promise<P
   }
 }
 
+/**
+ * The level check on its own, without a reply: for autocomplete, which can't
+ * answer with a message. Fails closed when the overrides can't be read.
+ */
+export async function levelAllows(rt: GateRuntime, interaction: InteractionFacts, path: string, declared: Level | undefined): Promise<boolean> {
+  const overrides = await readOverrides(rt, interaction.guildId);
+  if (!overrides) return false;
+  const level = memberLevel(snapshotMember(interaction), overrides, rt.options.levelRules, rt.options.botOwnerIds);
+  return level >= requiredLevel(path, declared, overrides);
+}
+
 export async function passGates(rt: GateRuntime, input: GateInput): Promise<GatePass | null> {
   const { interaction, plugin } = input;
   const messages = rt.options.messages;
