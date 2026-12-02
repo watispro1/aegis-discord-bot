@@ -21,10 +21,15 @@ export interface MongoConfigCollection {
   deleteMany(filter: ConfigDocFilter): PromiseLike<{ deletedCount?: number }>;
 }
 
-function assertSafeValues(values: StoredConfig, path = "values"): void {
-  for (const [key, value] of Object.entries(values)) {
+function assertSafeValue(value: unknown, path: string): void {
+  if (Array.isArray(value)) {
+    value.forEach((entry, index) => assertSafeValue(entry, `${path}[${index}]`));
+    return;
+  }
+  if (!value || typeof value !== "object") return;
+  for (const [key, entry] of Object.entries(value)) {
     if (isUnsafeKey(key)) throw new TypeError(`Refusing to store unsafe key "${key}" in ${path}`);
-    if (value && typeof value === "object" && !Array.isArray(value)) assertSafeValues(value as StoredConfig, `${path}.${key}`);
+    assertSafeValue(entry, `${path}.${key}`);
   }
 }
 
@@ -43,7 +48,7 @@ export class MongoConfigStore implements ConfigStore {
 
   async save(guildId: string, plugin: string, values: StoredConfig): Promise<void> {
     assertStoreKey(guildId, plugin);
-    assertSafeValues(values);
+    assertSafeValue(values, "values");
     await this.collection.updateOne({ guildId, plugin }, { $set: { values, updatedAt: new Date() } }, { upsert: true });
   }
 

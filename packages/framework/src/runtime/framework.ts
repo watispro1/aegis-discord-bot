@@ -153,6 +153,7 @@ export class Framework implements GateRuntime {
 
   /** Listen on a client: plugin events always, and interactions too unless the host routes them itself. */
   attach(client: Client, options: { interactions?: boolean } = {}): void {
+    if (this.listeners.length) throw new FrameworkError("already_attached", "attach() was already called; call unload() first");
     this.client = client;
     for (const plugin of this.registry.plugins) {
       for (const [event, handler] of Object.entries(plugin.definition.events ?? {})) {

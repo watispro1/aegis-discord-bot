@@ -5,10 +5,12 @@
  * all see it), and the framework's customIds get one route in the component
  * router.
  */
-import type { Framework } from "@aegis/framework";
+import { safeReply, type Framework } from "@aegis/framework";
 import type { PermissionResolvable } from "discord.js";
 import type { Command } from "../types/discord";
 import type { ComponentRoute } from "../bot/interactions/router";
+
+export const UNKNOWN_SUBCOMMAND = "❌ That option isn't available any more. Discord may still be loading the updated command list; try again in a minute.";
 
 /** Plugin commands as loader commands. Throws when a plugin names a /help category Aegis doesn't have. */
 export function frameworkCommands(framework: Framework, categories: readonly string[]): Command[] {
@@ -26,7 +28,8 @@ export function frameworkCommands(framework: Framework, categories: readonly str
       cooldownMs: 0,
       noAutoDefer: command.meta?.noAutoDefer === true,
       async execute(interaction) {
-        await framework.runCommand(interaction);
+        // False means Discord sent a subcommand the plugin no longer has (registration is behind the code).
+        if (!(await framework.runCommand(interaction))) await safeReply(interaction, UNKNOWN_SUBCOMMAND);
       },
     };
     if (command.autocomplete) {

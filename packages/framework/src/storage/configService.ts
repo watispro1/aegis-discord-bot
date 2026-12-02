@@ -29,6 +29,8 @@ export class ConfigService {
   private readonly now: () => number;
   /** Bumped per key on every write, so a read that started before the write doesn't cache the old value. */
   private readonly generation = new Map<string, number>();
+  /** Writes per key run one after another, so two updates in this process can't overwrite each other. */
+  private readonly writes = new Map<string, Promise<unknown>>();
 
   constructor(private readonly store: ConfigStore, options: ConfigServiceOptions = {}) {
     this.ttlMs = Math.max(0, options.ttlMs ?? 60_000);
@@ -49,12 +51,14 @@ export class ConfigService {
   async set<S extends ConfigSchema>(guildId: string, plugin: string, schema: S, patch: Readonly<Record<string, unknown>>): Promise<ConfigOf<S>> {
     const checked = checkPatch(schema, patch);
     if (checked.issues.length) throw new ConfigValidationError(plugin, checked.issues);
-    const current = resolveConfig(schema, await this.load(guildId, plugin)).values;
-    const next = { ...current, ...checked.values } as Record<string, unknown>;
-    this.bump(guildId, plugin);
-    await this.store.save(guildId, plugin, next);
-    this.invalidate(guildId, plugin);
-    return Object.freeze(next) as ConfigOf<S>;
+    return this.serialize(`${guildId}:${plugin}`, async () => {
+      const current = resolveConfig(schema, await this.load(guildId, plugin)).values;
+      const next = { ...current, ...checked.values } as Record<string, unknown>;
+      this.bump(guildId, plugin);
+      await this.store.save(guildId, plugin, next);
+      this.invalidate(guildId, plugin);
+      return Object.freeze(next) as ConfigOf<S>;
+    });
   }
 
   /** Drop stored config (one plugin or all) and its cache entries. */
@@ -85,6 +89,17 @@ export class ConfigService {
 
   get cacheSize(): number {
     return this.cache.size;
+  }
+
+  private serialize<T>(key: string, write: () => Promise<T>): Promise<T> {
+    const previous = this.writes.get(key) ?? Promise.resolve();
+    const run = previous.catch(() => undefined).then(write);
+    const settled = run.catch(() => undefined);
+    this.writes.set(key, settled);
+    void settled.then(() => {
+      if (this.writes.get(key) === settled) this.writes.delete(key);
+    });
+    return run;
   }
 
   private bump(guildId: string, plugin: string): void {

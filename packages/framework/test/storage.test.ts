@@ -67,6 +67,7 @@ test("Mongo store refuses operator or dotted keys anywhere in the values", async
   const store = new MongoConfigStore(fakeCollection().collection);
   await assert.rejects(store.save(GUILD, "info", { $where: "1" }), /unsafe key/);
   await assert.rejects(store.save(GUILD, "info", { roles: { "a.b": 1 } }), /unsafe key/);
+  await assert.rejects(store.save(GUILD, "info", { rules: [{ ok: 1 }, { $gt: "" }] }), /unsafe key "\$gt" in values.rules\[1\]/);
 });
 
 test("Mongo store treats a non-object values field as unset", async () => {
@@ -134,6 +135,16 @@ test("a read that started before a write does not cache the old value", async ()
   release();
   assert.equal((await staleRead).values.limit, 2, "the read already in flight returns what it read");
   assert.equal((await service.get(GUILD, "info", schema)).values.limit, 4, "but it was not cached over the write");
+});
+
+test("two updates at once in one process both land", async () => {
+  const store = new MemoryConfigStore();
+  const service = new ConfigService(store);
+  await Promise.all([service.set(GUILD, "info", schema, { enabled: true }), service.set(GUILD, "info", schema, { limit: 8 })]);
+  assert.deepEqual(await store.load(GUILD, "info"), { enabled: true, limit: 8 });
+  await assert.rejects(service.set(GUILD, "info", schema, { limit: 99 }));
+  await service.set(GUILD, "info", schema, { limit: 2 });
+  assert.equal((await service.get(GUILD, "info", schema)).values.limit, 2, "a rejected update doesn't block the next one");
 });
 
 test("reset removes stored config and clears the cache", async () => {

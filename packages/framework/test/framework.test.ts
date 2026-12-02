@@ -201,6 +201,7 @@ test("plugin events are attached, errors are logged with the plugin name, and un
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(seen, ["g1"]);
   assert.ok(lines.some((l) => l.level === "error" && l.message.includes("Plugin watch failed handling guildDelete")));
+  assert.throws(() => fw.attach(client), /already called/);
   await fw.unload();
   client.emit("guildCreate", { id: "g2" } as never);
   await new Promise((r) => setImmediate(r));

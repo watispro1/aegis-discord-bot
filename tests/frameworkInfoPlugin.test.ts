@@ -8,7 +8,7 @@ import { MemoryConfigStore, createFramework, definePlugin, type Framework } from
 import { commands, loadCommands, COMMAND_CATEGORIES } from "../src/commands/loader";
 import { componentRouter } from "../src/bot/interactions";
 import { aegisFramework } from "../src/framework/aegis";
-import { frameworkCommands } from "../src/framework/bridge";
+import { UNKNOWN_SUBCOMMAND, frameworkCommands } from "../src/framework/bridge";
 import { infoPlugin } from "../src/plugins/info";
 import { notYoursMessage } from "../src/commands/shared/componentOwner";
 import { EXPIRED_COMPONENT_MESSAGE } from "../src/bot/interactions/expired";
@@ -140,4 +140,17 @@ test("the bridge refuses a plugin command in a category /help doesn't have", () 
   const odd = definePlugin({ name: "odd", meta: { category: "games" }, commands: [{ name: "dice", description: "Roll", run: () => Promise.resolve() }] });
   const fw = createFramework({ branding: { name: "Fork" }, store: new MemoryConfigStore(), plugins: [odd] });
   assert.throws(() => frameworkCommands(fw, COMMAND_CATEGORIES), /category "games"/);
+});
+
+test("a subcommand Discord still shows but the plugin dropped gets a clear reply, not silence", async () => {
+  const tools = definePlugin({ name: "tools", commands: [{ name: "tool", description: "Tools", subcommands: [{ name: "a", description: "A", run: () => Promise.resolve() }] }] });
+  const fw = createFramework({ branding: { name: "Fork" }, store: new MemoryConfigStore(), plugins: [tools] });
+  const [legacy] = frameworkCommands(fw, COMMAND_CATEGORIES);
+  const replies: string[] = [];
+  const i = {
+    commandName: "tool", options: { getSubcommand: () => "gone" }, user: { id: USER }, guildId: GUILD, replied: false, deferred: false,
+    reply: (p: { content: string }) => { replies.push(p.content); return Promise.resolve(); },
+  };
+  await legacy?.execute(i as never);
+  assert.deepEqual(replies, [UNKNOWN_SUBCOMMAND]);
 });
