@@ -51,7 +51,7 @@ starts. No new bot permissions. Dashboard stays at 2.2.0.
 - `/escalation` failures say what to check next and clear any open prompt.
 
 ### Fixed
-- The economy store refuses negative, fractional, NaN and oversized amounts
+- The economy store refuses negative, fractional, non-numeric and oversized amounts
   in every credit, debit and update, and `/pay`, staff give/take, deposit and
   withdraw refuse them before touching a balance, so no caller can mint
   coins by passing a negative amount. Paying yourself is refused by the

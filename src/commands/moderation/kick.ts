@@ -214,7 +214,8 @@ export const command: Command = {
             notice = await target.user.send({ embeds: [dmEmbed] }).catch(softFail(`Kick notice DM to ${target.id}`, "debug"));
           }
 
-          const dm = dmOutcome(silent, notice !== null);
+          const delivered = notice !== null;
+          const dm = dmOutcome(silent, delivered);
           await actAfterNotice(notice, () => fresh.kick(auditReason(`${finalReason} | Kicked by ${interaction.user.tag}`)));
 
           const caseId = await addModerationCase({
