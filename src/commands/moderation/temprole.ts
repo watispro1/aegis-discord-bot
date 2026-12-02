@@ -13,7 +13,7 @@ import { logger } from "../../utils/logger";
 import { auditReason } from "../../utils/safeText";
 import { formatDurationLong } from "../../utils/duration";
 import { buildDurationSuggestions, handleReasonAutocomplete } from "../../utils/moderationPresets";
-import { memberTopRolePosition } from "../../permissions/hierarchy";
+import { memberTopRolePosition, outranks } from "../../permissions/hierarchy";
 import { sendGuildLog } from "../../services/logging";
 import { addModerationCase } from "../../services/moderationCases";
 import { modLogRow } from "../../services/modLogLinks";
@@ -80,6 +80,20 @@ async function roleCheck(interaction: ChatInputCommandInteraction, role: Role): 
   });
 }
 
+/** Moderators can time-limit roles on themselves or on members they outrank, never on the owner or anyone at or above them. */
+export function tempRoleTargetProblem(input: { ownerId: string; actorId: string; targetId: string; actorTopPosition: number; targetTopPosition: number }): string | null {
+  if (input.actorId === input.targetId || outranks(input)) return null;
+  return input.ownerId === input.targetId
+    ? "❌ You can't change the server owner's roles with `/temprole`."
+    : "❌ You can't use `/temprole` on someone whose highest role is equal to or above yours.";
+}
+
+async function rankProblem(interaction: ChatInputCommandInteraction, targetId: string, targetTopPosition: number): Promise<string | null> {
+  const guild = interaction.guild!;
+  const actorTopPosition = (await memberTopRolePosition(guild, interaction.user.id)) ?? 0;
+  return tempRoleTargetProblem({ ownerId: guild.ownerId, actorId: interaction.user.id, targetId, actorTopPosition, targetTopPosition });
+}
+
 async function runAdd(interaction: ChatInputCommandInteraction) {
   const guild = interaction.guild!;
   const user = interaction.options.getUser("user", true);
@@ -93,6 +107,8 @@ async function runAdd(interaction: ChatInputCommandInteraction) {
 
   const member = await guild.members.fetch(user.id).catch(() => null);
   if (!member) return interaction.reply({ content: "❌ That user isn't in this server.", flags: MessageFlags.Ephemeral });
+  const outranked = await rankProblem(interaction, user.id, member.roles.highest.position);
+  if (outranked) return interaction.reply({ content: outranked, flags: MessageFlags.Ephemeral });
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const now = Date.now();
@@ -172,8 +188,10 @@ async function runRemove(interaction: ChatInputCommandInteraction) {
   if (block) return interaction.reply({ content: block, flags: MessageFlags.Ephemeral });
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-  const cleared = await clearTempRole(guild.id, user.id, role.id);
   const member = await guild.members.fetch(user.id).catch(() => null);
+  const outranked = member ? await rankProblem(interaction, user.id, member.roles.highest.position) : null;
+  if (outranked) return interaction.editReply(outranked);
+  const cleared = await clearTempRole(guild.id, user.id, role.id);
   const hadRole = Boolean(member?.roles.cache.has(role.id));
   if (!cleared && !hadRole) return interaction.editReply(`ℹ️ ${user.tag} doesn't have ${role} and has no timer for it.`);
   if (!cleared) return interaction.editReply(`ℹ️ ${user.tag} has ${role}, but not as a temporary role. Remove it with Discord's role menu if you meant to.`);

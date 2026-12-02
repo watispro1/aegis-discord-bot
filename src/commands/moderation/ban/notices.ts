@@ -4,7 +4,7 @@
  * Split from ban.ts to keep it under the 400-line limit.
  */
 import { COLORS, noticeFooter } from "../../../utils/embedStyle";
-import { EmbedBuilder, type Guild, type User } from "discord.js";
+import { EmbedBuilder, type Guild, type Message, type User } from "discord.js";
 import { BanAppealModel } from "../../../database/mongo";
 import { logger } from "../../../utils/logger";
 import { softFail } from "../../../utils/softFail";
@@ -27,8 +27,9 @@ export function banNoticeEmbed(guildName: string, reason: string, temp: { label:
   return embed;
 }
 
-export async function sendBanNotice(target: User, embed: EmbedBuilder): Promise<boolean> {
-  return (await target.send({ embeds: [embed] }).catch(softFail(`Ban notice DM to ${target.id}`, "debug"))) !== null;
+/** DM the ban notice; the sent message (so it can be withdrawn if the ban fails), or null when DMs are closed. */
+export async function sendBanNotice(target: User, embed: EmbedBuilder): Promise<Message | null> {
+  return target.send({ embeds: [embed] }).catch(softFail(`Ban notice DM to ${target.id}`, "debug"));
 }
 
 /**

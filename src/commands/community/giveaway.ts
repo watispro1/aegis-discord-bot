@@ -18,7 +18,7 @@ import { sendGuildLog } from "../../services/logging";
 import { GiveawayModel } from "../../database/mongo";
 import { parseFriendlyDuration } from "../../utils/duration";
 import { truncate } from "../../utils/safeText";
-import { bonusLines, giveawayPickerFilter, requirementLines } from "../../services/giveawayEntry";
+import { bonusLines, giveawayPickerFilter, giveawayRoleProblem, requirementLines } from "../../services/giveawayEntry";
 import { buildDurationSuggestions } from "../../utils/moderationPresets";
 import { replyPagedList } from "../../utils/listPager";
 import { markMessageDeletedByBot } from "../../services/deletedMessages";
@@ -196,9 +196,8 @@ export const command: Command = {
       if (bonusEntriesRaw && !bonusRole) {
         return interaction.reply({ content: "❌ `bonus_entries` needs a `bonus_role` to give the extra entries to.", flags: MessageFlags.Ephemeral });
       }
-      if (bonusRole && bonusRole.id === guildId) {
-        return interaction.reply({ content: "❌ Everyone has @everyone, so it can't be a bonus role. Pick a role only some members have.", flags: MessageFlags.Ephemeral });
-      }
+      const roleProblem = giveawayRoleProblem(guildId, reqRole?.id ?? null, bonusRole?.id ?? null);
+      if (roleProblem) return interaction.reply({ content: `❌ ${roleProblem}`, flags: MessageFlags.Ephemeral });
       const bonus = { bonusRoleId: bonusRole?.id ?? null, bonusEntries: bonusRole ? (bonusEntriesRaw ?? 2) : 1 };
       const extraLines = bonusLines({ boosterMultiplier: boosterMult, ...bonus });
 

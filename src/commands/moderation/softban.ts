@@ -20,7 +20,8 @@ import { isBotHierarchyValid, isRoleHierarchyValid } from "../../permissions/hie
 import { sendGuildLog } from "../../services/logging";
 import { addModerationCase } from "../../services/moderationCases";
 import { caseActionsRow, modLogRow } from "../../services/modLogLinks";
-import { dmOutcome, dmSentLabel, dmSentText } from "../../services/dmNotice";
+import { actAfterNotice, dmOutcome, dmSentLabel, dmSentText } from "../../services/dmNotice";
+import type { Message } from "discord.js";
 import { SOFTBAN_DEFAULT_DAYS, SOFTBAN_MAX_DAYS, SOFTBAN_MIN_DAYS, softbanBanReason, softbanBlock, softbanDeleteSeconds, softbanRecheckBlock, softbanUnbanReason, lookupBanStatus } from "./softban/logic";
 
 export const command: Command = {
@@ -121,6 +122,7 @@ export const command: Command = {
 
       const member = await guild.members.fetch(target.id).catch(() => null);
       let delivered = false;
+      let notice: Message | null = null;
       if (!silent && member) {
         const dmEmbed = new EmbedBuilder()
           .setColor(COLORS.caution)
@@ -129,12 +131,13 @@ export const command: Command = {
           .addFields({ name: "📝 Reason", value: reason })
           .setFooter(noticeFooter())
           .setTimestamp();
-        delivered = (await target.send({ embeds: [dmEmbed] }).catch(softFail(`Softban notice DM to ${target.id}`, "debug"))) !== null;
+        notice = await target.send({ embeds: [dmEmbed] }).catch(softFail(`Softban notice DM to ${target.id}`, "debug"));
+        delivered = notice !== null;
       }
       const dm = dmOutcome(silent, delivered);
 
       try {
-        await guild.members.ban(target.id, { reason: softbanBanReason(reason, interaction.user.tag), deleteMessageSeconds: deleteSeconds });
+        await actAfterNotice(notice, () => guild.members.ban(target.id, { reason: softbanBanReason(reason, interaction.user.tag), deleteMessageSeconds: deleteSeconds }));
       } catch (err) {
         logger.error(`Softban: could not ban ${target.id} in ${guildId}`, err);
         await i.editReply({ content: "❌ Failed to softban the user. Check my permissions and role hierarchy.", embeds: [], components: [] }).catch(() => null);

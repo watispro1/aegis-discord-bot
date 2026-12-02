@@ -42,6 +42,17 @@ export const CATEGORY_TAGS: Record<string, string> = {
   economy: ECONOMY_BETA_LABEL,
 };
 
+/** A short line shown with a category in /help, for areas that need one. */
+export const CATEGORY_NOTES: Record<string, string> = {
+  economy: "Open beta: on by default and free for everyone. Report bugs in the support server",
+};
+
+/** "ECONOMY (BETA)" for the command manual's category field. */
+export function categoryFieldLabel(category: string): string {
+  const tag = CATEGORY_TAGS[category];
+  return `${category.toUpperCase()}${tag ? ` (${tag.toUpperCase()})` : ""}`;
+}
+
 export const CATEGORIES: Record<string, string> = Object.fromEntries(
   COMMAND_CATEGORIES.map((cat) => [
     cat,

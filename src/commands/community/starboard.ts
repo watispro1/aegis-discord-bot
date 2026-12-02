@@ -19,7 +19,7 @@ import {
 import { hiddenChannelMessage, isObfuscatedChannel } from "../../utils/channels";
 import { runStarboardTop } from "../shared/starboardTop";
 import { checkReactionEmoji } from "../shared/inputChecks";
-import { applyIgnoreChange, clippedMentions, ignoreChangeMessage, starboardListLine, starEmojiChoices } from "../shared/starboardSettings";
+import { applyIgnoreChange, clippedMentions, ignoreRoleProblem, ignoreChangeMessage, starboardListLine, starEmojiChoices } from "../shared/starboardSettings";
 import { replyPagedList } from "../../utils/listPager";
 import { footer } from "../../utils/embedStyle";
 
@@ -302,6 +302,11 @@ export const command: Command = {
         return;
       }
 
+      const roleProblem = ignoreRoleProblem(guildId, role?.id ?? null, action);
+      if (roleProblem) {
+        await interaction.reply({ content: roleProblem, flags: MessageFlags.Ephemeral });
+        return;
+      }
       const config = await getStarboardConfig(guildId);
       const change = applyIgnoreChange(config, action, { channelId: channel?.id, roleId: role?.id });
       if (change.changed.length) await updateStarboardConfig(guildId, { ignoredChannels: change.ignoredChannels, ignoredRoles: change.ignoredRoles });

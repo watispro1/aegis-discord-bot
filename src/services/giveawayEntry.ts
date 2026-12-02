@@ -123,3 +123,15 @@ export function giveawayPickerFilter(guildId: string, subcommand: string | null)
     ? { guildId, ended: true, cancelled: { $ne: true } }
     : { guildId, ended: false };
 }
+
+/**
+ * Why the required or bonus role can't be used, or null. @everyone as the
+ * required role says nothing, and as the bonus role gives everyone the same
+ * odds; the same role for both gives every entrant the bonus.
+ */
+export function giveawayRoleProblem(guildId: string, requiredRoleId: string | null, bonusRoleId: string | null): string | null {
+  if (requiredRoleId === guildId) return "Everyone has @everyone, so it can't be the required role. Leave `required_role` empty to let anyone enter.";
+  if (bonusRoleId === guildId) return "Everyone has @everyone, so it can't be a bonus role. Pick a role only some members have.";
+  if (requiredRoleId && requiredRoleId === bonusRoleId) return "The bonus role is the same as the required role, so every entrant would get the bonus. Pick a different `bonus_role`.";
+  return null;
+}
