@@ -10,6 +10,8 @@ import { nextDailyAmount, rankLine, streakLine } from "../../services/economySta
 import { COLORS, footer } from "../../utils/embedStyle";
 import { readyText } from "./lib/ui";
 import type { EconomyConfig } from "../../services/economyLogic";
+import { markBeta } from "./lib/beta";
+import { betaFooterNote } from "../../services/economyBeta";
 
 /** The footer tip on your own balance: what the bank protects in this server. */
 export function bankTip(cfg: Pick<EconomyConfig, "robEnabled" | "crimeEnabled">): string {
@@ -18,11 +20,11 @@ export function bankTip(cfg: Pick<EconomyConfig, "robEnabled" | "crimeEnabled">)
 }
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("balance")
     .setDescription("Show your wallet, bank, rank and cooldowns (or another member's coins).")
     .setContexts(InteractionContextType.Guild)
-    .addUserOption(o => o.setName("user").setDescription("Whose balance to show (default: you)")),
+    .addUserOption(o => o.setName("user").setDescription("Whose balance to show (default: you)"))),
   category: "economy",
   guildOnly: true,
   async execute(interaction: ChatInputCommandInteraction) {
@@ -50,7 +52,7 @@ export const command: Command = {
         `**Work:** ${levelLine(level, acct.workXp)}`,
         badges.length ? `**Badges:** ${badges.map(b => `${b.emoji} ${b.name}`).join(" · ")}` : null,
       ].filter(Boolean).join("\n"))
-      .setFooter(footer(self ? bankTip(cfg) : null));
+      .setFooter(footer(self ? `${bankTip(cfg)}\n${betaFooterNote()}` : betaFooterNote()));
     let effects: string[] = [];
     if (self) {
       const d = dailyClaim(acct.lastDaily, acct.dailyStreak, now, cfg);

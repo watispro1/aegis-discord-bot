@@ -13,6 +13,28 @@ import { isSendableChannel } from "../../utils/channels";
 import { registerPoll, renderPollComponents, renderPollEmbed } from "../../services/polls";
 import { logger } from "../../utils/logger";
 import { checkLink } from "../shared/inputChecks";
+import { formatDurationLong, parseFriendlyDuration } from "../../utils/duration";
+
+export const POLL_CUSTOM_MIN_SECONDS = 60;
+export const POLL_CUSTOM_MAX_SECONDS = 30 * 86_400;
+
+/**
+ * How long the poll runs, in seconds (0 = until ended by hand). A custom
+ * length ("90m", "2d 12h") wins over the preset; the preset defaults to 1 hour.
+ */
+export function pollDuration(preset: string | null, custom: string | null): { ok: true; seconds: number } | { ok: false; error: string } {
+  const typed = custom?.trim();
+  if (typed) {
+    const seconds = parseFriendlyDuration(typed);
+    if (seconds === null) return { ok: false, error: `\`${typed.slice(0, 40)}\` isn't a length I understand. Try 90m, 6h or 2d 12h.` };
+    if (seconds < POLL_CUSTOM_MIN_SECONDS || seconds > POLL_CUSTOM_MAX_SECONDS) {
+      return { ok: false, error: `A poll can run from 1 minute to 30 days; ${formatDurationLong(seconds)} is outside that.` };
+    }
+    return { ok: true, seconds };
+  }
+  const n = Number.parseInt(preset ?? "3600", 10);
+  return { ok: true, seconds: Number.isSafeInteger(n) && n >= 0 ? n : 3600 };
+}
 
 /** Options as typed (option1…option10) → the poll's options, or why they can't make a poll. Pure. */
 export function pollOptionsProblem(raw: ReadonlyArray<string | null | undefined>): { ok: true; options: string[] } | { ok: false; error: string } {
@@ -69,6 +91,9 @@ export const command: Command = {
     )
     .addStringOption(opt =>
       opt.setName("image_url").setDescription("Optional image link (https://…) shown on the poll").setMaxLength(512).setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName("custom_duration").setDescription("Any length instead of a preset, e.g. 90m or 2d 12h (1 minute to 30 days)").setMaxLength(64).setRequired(false)
     ),
 
   guildOnly: true,
@@ -76,7 +101,9 @@ export const command: Command = {
 
   execute: async (interaction: ChatInputCommandInteraction) => {
     const question    = interaction.options.getString("question", true).trim();
-    const durationSec = parseInt(interaction.options.getString("duration") ?? "3600", 10);
+    const length = pollDuration(interaction.options.getString("duration"), interaction.options.getString("custom_duration"));
+    if (!length.ok) return interaction.reply({ content: `❌ ${length.error}`, flags: MessageFlags.Ephemeral });
+    const durationSec = length.seconds;
     const multiselect = interaction.options.getBoolean("multiselect") ?? false;
     const anonymous   = interaction.options.getBoolean("anonymous") ?? false;
     if (!question) {

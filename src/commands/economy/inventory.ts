@@ -2,13 +2,14 @@ import { SlashCommandBuilder, InteractionContextType, MessageFlags, type ChatInp
 import type { Command } from "../../types/discord";
 import { economyGate } from "../../services/economyDiscord";
 import { runInventory } from "../../services/economyInventoryView";
+import { markBeta } from "./lib/beta";
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("inventory")
-    .setDescription("Shop items you (or another member) own and what they sell for. Use or sell them from the menus.")
+    .setDescription("Items you (or another member) own and what they sell for. Use or sell them from the menus.")
     .setContexts(InteractionContextType.Guild)
-    .addUserOption(o => o.setName("user").setDescription("Whose inventory to show (default: you)")),
+    .addUserOption(o => o.setName("user").setDescription("Whose inventory to show (default: you)"))),
   category: "economy",
   guildOnly: true,
   async execute(interaction: ChatInputCommandInteraction) {

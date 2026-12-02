@@ -26,7 +26,8 @@ import { hierarchyRefusalText } from "../../permissions/hierarchyExplain";
 import { addModerationCase } from "../../services/moderationCases";
 import { caseActionsRow, modLogRow } from "../../services/modLogLinks";
 import { softFail } from "../../utils/softFail";
-import { dmOutcome, dmSentLabel, dmSentText } from "../../services/dmNotice";
+import { actAfterNotice, dmOutcome, dmSentLabel, dmSentText } from "../../services/dmNotice";
+import type { Message } from "discord.js";
 import { replyEphemeralPrompt } from "./lib/prompt";
 
 export const command: Command = {
@@ -199,7 +200,7 @@ export const command: Command = {
           }
 
           // DM before kicking so message can still be delivered
-          let delivered = false;
+          let notice: Message | null = null;
           if (!silent) {
             const dmEmbed = new EmbedBuilder()
               .setColor(COLORS.caution)
@@ -210,11 +211,12 @@ export const command: Command = {
               )
               .setFooter(noticeFooter())
               .setTimestamp();
-            delivered = (await target.user.send({ embeds: [dmEmbed] }).catch(softFail(`Kick notice DM to ${target.id}`, "debug"))) !== null;
+            notice = await target.user.send({ embeds: [dmEmbed] }).catch(softFail(`Kick notice DM to ${target.id}`, "debug"));
           }
 
+          const delivered = notice !== null;
           const dm = dmOutcome(silent, delivered);
-          await fresh.kick(auditReason(`${finalReason} | Kicked by ${interaction.user.tag}`));
+          await actAfterNotice(notice, () => fresh.kick(auditReason(`${finalReason} | Kicked by ${interaction.user.tag}`)));
 
           const caseId = await addModerationCase({
             guildId,

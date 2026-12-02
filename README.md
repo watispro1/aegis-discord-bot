@@ -111,7 +111,8 @@ overview, top offenders, moderator activity and automod hits. `/modstats` and
 `/activitysummary` give simpler counts, and `/digest setup` posts a weekly staff
 digest.
 
-**Economy (opt-in).** Off until a server manager runs `/economy toggle`.
+**Economy (Beta).** In open beta: free for every server and on by default
+(a server manager can turn it off with `/economy toggle`).
 Members earn coins with `/daily` (streak bonus), `/weekly`, `/work` (10 work
 levels, each adding pay), `/crime` and daily bank `/interest` (capped), keep
 them in a wallet or a bank (`/deposit`, `/withdraw`), send them with `/pay`
@@ -121,8 +122,8 @@ used with `/use`: rob shields and timed work boosts. Optional extras, each off
 until staff turn them on with `/economy risk`: `/gamble` (coinflip, dice,
 slots, with fixed house edges, bet limits and a daily loss cap) and `/rob`
 (wallet only, cooldowns, minimum wallets, protection after a robbery, fines
-removed from circulation). `/balance` shows levels and badges, `/transactions`
-shows your own history privately, and `/leaderboard` never pings. Staff tune it
+removed from circulation). `/balance` shows levels and badges, `/profile` a
+weekly summary, `/transactions` shows your own history privately, and `/leaderboard` never pings. Staff tune it
 with `/economy config` and `/economy risk`, see `/economy stats`, adjust
 balances with `/economy give|take|reset` (posted to the mod log) and manage
 everything on the dashboard's Economy page. Cooldowns are stored in MongoDB and

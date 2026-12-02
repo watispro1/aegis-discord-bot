@@ -8,14 +8,15 @@ import { requestConfirmation } from "../../utils/confirmation";
 import { integerAmountChoices } from "./lib/amounts";
 import { withMemberLock } from "./lib/memberLock";
 import { STILL_RUNNING, economyEmbed, waitText } from "./lib/ui";
+import { markBeta } from "./lib/beta";
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("pay")
     .setDescription("Send coins from your wallet to another member (this server's daily limit and tax may apply).")
     .setContexts(InteractionContextType.Guild)
     .addUserOption(o => o.setName("user").setDescription("Who to pay").setRequired(true))
-    .addIntegerOption(o => o.setName("amount").setDescription("How many coins; suggestions show all, half and a quarter of your wallet").setRequired(true).setMinValue(1).setMaxValue(MAX_BALANCE).setAutocomplete(true)),
+    .addIntegerOption(o => o.setName("amount").setDescription("How many coins; suggestions show all, half and a quarter of your wallet").setRequired(true).setMinValue(1).setMaxValue(MAX_BALANCE).setAutocomplete(true))),
   category: "economy",
   guildOnly: true,
   cooldownMs: 3000,
@@ -64,6 +65,7 @@ export const command: Command = {
         : r.reason === "limit"
           ? `❌ That's over today's sending limit of ${formatCoins(cfg, cfg.payDailyLimit)}. ${r.room > 0 ? `You can send ${formatCoins(cfg, r.room)} more today.` : "You've used it all today."} It resets ${waitText(r.resetsAt)}.`
           : r.reason === "busy" ? "❌ Your balance changed while that was running. Run it again."
+          : r.reason === "invalid" ? "❌ You can only send a whole number of coins to someone else."
           : `❌ ${to.username}'s balance is at the maximum, so nothing was sent.`);
     }
     const taxed = r.tax > 0 ? ` (${formatCoins(cfg, r.tax)} tax, ${formatCoins(cfg, r.sent)} received)` : "";

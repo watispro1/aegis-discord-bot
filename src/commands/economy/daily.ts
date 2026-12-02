@@ -6,6 +6,7 @@ import { formatCoins, relativeTimestamp, type EconomyConfig } from "../../servic
 import { economyEmbed, waitText } from "./lib/ui";
 import { nextDailyAmount, streakDeadline } from "../../services/economyStatus";
 import type { Account } from "../../services/economyStore";
+import { markBeta } from "./lib/beta";
 
 /** " Your 🔥 4-day streak is safe until <t:…:R>; next claim pays 🪙 150 coins." */
 function streakHint(acct: Account, cfg: EconomyConfig): string {
@@ -16,10 +17,10 @@ function streakHint(acct: Account, cfg: EconomyConfig): string {
 }
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("daily")
     .setDescription("Claim your daily coins. Claim again before the streak runs out for a growing bonus.")
-    .setContexts(InteractionContextType.Guild),
+    .setContexts(InteractionContextType.Guild)),
   category: "economy",
   guildOnly: true,
   async execute(interaction: ChatInputCommandInteraction) {

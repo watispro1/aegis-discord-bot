@@ -32,7 +32,7 @@ import type { AutocompleteInteraction } from "discord.js";
 import { parseBanDuration, TEMP_BAN_PRESETS } from "./ban/logic";
 import { appealFieldText, banNoticeEmbed, issueAppealCode, sendBanNotice } from "./ban/notices";
 import { replyEphemeralPrompt } from "./lib/prompt";
-import { dmOutcome, dmSentLabel } from "../../services/dmNotice";
+import { actAfterNotice, dmOutcome, dmSentLabel } from "../../services/dmNotice";
 export { parseBanDuration } from "./ban/logic";
 
 export const command: Command = {
@@ -216,17 +216,17 @@ export const command: Command = {
         // second appeal code, so banOnce checks and bans under one lock.
         const banned = await banOnce(guild, target.id, async () => {
           // DM the user before banning (so the message can still be delivered).
-          let delivered = false;
+          let notice: Awaited<ReturnType<typeof sendBanNotice>> = null;
           if (!silent && member) {
             const temp = durationSeconds ? { label: durationLabel, endsAtMs: Date.now() + durationSeconds * 1000 } : null;
-            delivered = await sendBanNotice(target, banNoticeEmbed(guild.name, reason, temp));
+            notice = await sendBanNotice(target, banNoticeEmbed(guild.name, reason, temp));
           }
-          await guild.members.ban(target.id, {
+          await actAfterNotice(notice, () => guild.members.ban(target.id, {
             // Discord rejects audit-log reasons over 512 characters.
             reason: auditReason(`${banRef ? `${tempBanMarker(banRef)} ${durationLabel}: ` : ""}${reason} | Banned by ${interaction.user.tag}`),
             deleteMessageSeconds: deleteDays * 86400,
-          });
-          return delivered;
+          }));
+          return notice !== null;
         });
         if (!banned.ok) {
           await i.editReply({ content: `ℹ️ ${target.tag} was banned by someone else while you were confirming. Nothing more was done.`, embeds: [], components: [] }).catch(() => null);

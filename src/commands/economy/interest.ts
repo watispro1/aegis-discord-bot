@@ -5,6 +5,7 @@ import { economyGate, NO_PINGS } from "../../services/economyDiscord";
 import { formatCoins, type EconomyConfig } from "../../services/economyLogic";
 import { INTEREST_COOLDOWN_MS } from "../../services/economyProgress";
 import { economyEmbed, waitText } from "./lib/ui";
+import { markBeta } from "./lib/beta";
 
 /** "1.5%": the daily rate from basis points. */
 export function interestRate(cfg: Pick<EconomyConfig, "bankInterestBps">): string {
@@ -12,10 +13,10 @@ export function interestRate(cfg: Pick<EconomyConfig, "bankInterestBps">): strin
 }
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("interest")
-    .setDescription("Collect today's interest on the coins in your bank (once a day, if this server pays interest).")
-    .setContexts(InteractionContextType.Guild),
+    .setDescription("Collect today's interest on your bank (once a day, if this server pays interest).")
+    .setContexts(InteractionContextType.Guild)),
   category: "economy",
   guildOnly: true,
   cooldownMs: 3000,

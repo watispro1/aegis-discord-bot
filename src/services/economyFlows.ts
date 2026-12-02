@@ -154,8 +154,12 @@ export async function gamble(ctx: FlowContext, cfg: EconomyConfig, guildId: stri
     let after: Account = placed;
     if (result.payout > 0) {
       // Winnings go to the wallet; if coins that arrived meanwhile filled it, they go to the bank instead of vanishing.
-      const settled = await ctx.store.apply(guildId, userId, { inc: { balance: result.payout, gambleLoss: -result.payout } })
-        ?? await ctx.store.apply(guildId, userId, { inc: { bank: result.payout, gambleLoss: -result.payout } });
+      // Winnings only offset the loss of the day the bet was placed on; once another bet has started a new UTC
+      // day they are paid without touching that day's counter, so a late win can't buy extra room tomorrow.
+      const settle = async (field: "balance" | "bank") =>
+        await ctx.store.apply(guildId, userId, { inc: { [field]: result.payout, gambleLoss: -result.payout }, guard: { dayIs: { gambleDay: day } } })
+        ?? await ctx.store.apply(guildId, userId, { inc: { [field]: result.payout }, guard: { dayIsNot: { gambleDay: day } } });
+      const settled = await settle("balance") ?? await settle("bank");
       if (settled) after = settled;
       else logger.error(`Economy: could not pay out ${result.payout} to ${userId} in ${guildId} after a ${game.game} bet`);
     }
@@ -167,6 +171,7 @@ export async function gamble(ctx: FlowContext, cfg: EconomyConfig, guildId: stri
 
 export type PayOutcome =
   | { ok: true; from: Account; to: Account; sent: number; tax: number }
+  | { ok: false; reason: "invalid" }
   | { ok: false; reason: "insufficient"; balance: number }
   | { ok: false; reason: "limit"; room: number; resetsAt: number }
   | { ok: false; reason: "recipient_full" }
@@ -178,6 +183,8 @@ export type PayOutcome =
  * if the recipient is full. Tax is removed from circulation.
  */
 export async function pay(ctx: FlowContext, cfg: EconomyConfig, guildId: string, fromId: string, toId: string, amount: number): Promise<PayOutcome> {
+  // The command checks these too; the service refuses them on its own so no caller can mint coins with a negative amount.
+  if (fromId === toId || !Number.isSafeInteger(amount) || amount < 1 || amount > MAX_BALANCE) return { ok: false, reason: "invalid" };
   await ctx.store.ensureAccount(guildId, fromId);
   const tax = payTax(amount, cfg.payTaxPercent);
   const net = amount - tax;

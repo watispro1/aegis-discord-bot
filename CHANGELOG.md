@@ -15,14 +15,64 @@ separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 
 ### In short
 
-- A small security and reliability patch. Nothing changes in how you use Aegis.
-- The lint tooling no longer pulls in a version of cross-spawn with a known command injection flaw.
-- Each time Aegis starts, its console now says whether the release notes were posted or were already up.
+- The economy is in open beta: free for every server, on by default, and marked [Beta] in Discord, /help, the dashboard and the features page.
+- New `/profile` shows a member's net worth, rank, work level, streak, badges and, for yourself, the last 7 days.
+- `/leaderboard` now says how far you are from the next place up.
+- Economy amounts are checked again inside the database layer, and a late gambling win no longer frees up the next day's loss limit.
+- `/poll` takes any length from 1 minute to 30 days with `custom_duration`.
+- If a kick, ban or softban fails after the member was told by DM, the DM is taken back.
+- Safer role checks in `/giveaway`, `/starboard ignore` and `/temprole`, and clearer `/help` and `/escalation` messages.
+- Security and logging fixes: patched ws and lint tooling, and every boot logs the release check.
 
-No slash command definitions changed, so no re-deploy of commands is needed,
-and no new bot permissions. Dashboard stays at 2.2.0.
+Slash command definitions changed (economy descriptions, the new `/profile`
+command and `/poll custom_duration`); Aegis registers them again when it
+starts. No new bot permissions. Dashboard stays at 2.2.0.
+
+### Added
+- `/profile [user] [private]` (economy, Beta): net worth and rank, wallet and
+  bank, work level with the XP left to the next level, daily streak, badges
+  earned and the next one to aim for, and items owned. On your own profile it
+  adds the last 7 days: earned, spent, net, the top three sources of income
+  and your gambling record. Other members' weekly history stays private, as
+  with `/transactions`.
+- `/leaderboard` footer shows the gap to the next place ("1,200 behind #3"
+  or "Tied with #2").
+- `/poll custom_duration:` accepts lengths like `90m` or `2d 12h`, from 1
+  minute to 30 days, and wins over the preset `duration`.
+
+### Changed
+- The economy is in open beta and on by default. Before, "off" was the
+  default and was saved along with any other economy setting, so every server
+  starts the beta with it on; from now on, turning it off with
+  `/economy toggle` or the dashboard is remembered as the server's choice
+  (`staffTurnedOff`). Every
+  economy command and subcommand description starts with "[Beta]", economy
+  result embeds carry an "Economy Beta" footer, `/help` lists the category as
+  Economy (Beta) with a note, and the docs and features page explain the
+  beta. Gambling and `/rob` stay off until a server manager turns them on.
+- `/help command:` shows a category's release stage ("ECONOMY (BETA)").
+- `/escalation` failures say what to check next and clear any open prompt.
 
 ### Fixed
+- The economy store refuses negative, fractional, non-numeric and oversized amounts
+  in every credit, debit and update, and `/pay`, staff give/take, deposit and
+  withdraw refuse them before touching a balance, so no caller can mint
+  coins by passing a negative amount. Paying yourself is refused by the
+  service as well as the command.
+- A gambling win settled after another bet had started a new UTC day lowered
+  the new day's loss counter, giving extra room under the daily loss limit.
+  Winnings now only offset the loss of the day the bet was placed on.
+- `/kick`, `/ban` and `/softban` DM the member before acting; if Discord then
+  refused the action, the member had still been told. The DM is now deleted
+  when the action fails.
+- `/giveaway start` accepted @everyone as the required role, and the same
+  role as both required and bonus role. Both are refused with an explanation.
+- `/starboard ignore` could add @everyone, which kept every message off the
+  starboard. It is refused (removing it still works).
+- `/temprole add` and `remove` only checked the role against the moderator,
+  not the member: a moderator could put a timed role on someone above them or
+  on the server owner. The member must now be below the moderator (yourself
+  is fine).
 - The release announcer logs "already posted" and "busy" results at info
   instead of debug, so every boot's console shows that the release check ran
   (`resultLogLevel` in `src/services/releaseAnnounce/discord.ts`, tested in
@@ -33,6 +83,9 @@ and no new bot permissions. Dashboard stays at 2.2.0.
   fixes the critical Dependabot alert for command injection on Windows when
   spawning batch files (cross-spawn below 7.1.0). It is lint tooling only and
   never ships with the bot. `npm audit` is clean for the root and `tools/lint`.
+- `package-lock.json` moves ws (used by discord.js for the gateway) from
+  8.22.x to 8.23.1, fixing a high-severity memory exhaustion issue from
+  unbounded automatic pong replies (GHSA-37g9-w4hg-h9qr).
 
 ## [3.16.0] - 2026-11-30
 

@@ -159,7 +159,10 @@ export const command: Command = {
       }
     } catch (err) {
       logger.error(`Failed /escalation ${sub} for guild ${guildId}:`, err);
-      await interaction.editReply("❌ Something went wrong. Please try again.");
+      const content = "❌ Couldn't read or save the escalation settings. Run `/escalation status` to see what is saved now, then try again.";
+      await (interaction.deferred || interaction.replied
+        ? interaction.editReply({ content, components: [] })
+        : interaction.reply({ content, flags: MessageFlags.Ephemeral })).catch(() => null);
     }
   },
 };

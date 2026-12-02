@@ -48,7 +48,7 @@ const profile = (id: string, over: Partial<MemberProfile> = {}): MemberProfile =
   joinedAt: new Date(), createdAt: new Date(), timeoutUntil: null, topRolePosition: 1, roles: [],
   botCan: { timeout: true, kick: true, ban: true }, ...over,
 });
-const eco = memoryEconomy({ config: { enabled: false } });
+const eco = memoryEconomy({ config: { enabled: false, staffTurnedOff: true } });
 const extras = memoryDashboardExtras({ economy: eco.service, members: [profile(MEMBER), profile(BOT_USER, { bot: true })] });
 const audit = memoryAuditStore();
 const data = { loadSettings: async () => ({}) } as unknown as DashboardData;

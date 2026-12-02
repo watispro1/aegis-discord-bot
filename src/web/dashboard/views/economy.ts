@@ -11,6 +11,7 @@ import { type GuildContext, copyId, csrfField, emptyState, notice, person, relTi
 import { Form, type FormState, type Values } from "./form";
 import { actionButton, errorSummary, modulePage, pagerNav } from "./parts";
 import { helpPanel, listFoot, listTools, pagedTable, pill, rowAttrs, sectionJump, summaryStrip } from "./moduleKit";
+import { betaNotice } from "../../../services/economyBeta";
 
 export const ECONOMY_LEADERBOARD_PAGE = 25;
 export const ECONOMY_TX_LIMIT = 25;
@@ -162,7 +163,7 @@ export function renderEconomy(cfg: SiteConfig, ctx: GuildContext, d: EconomyPage
   return modulePage(cfg, ctx, {
     active: "economy",
     title: "Economy",
-    lead: "Opt-in server coins: <code class=\"inline\">/daily</code>, <code class=\"inline\">/weekly</code>, <code class=\"inline\">/work</code>, <code class=\"inline\">/crime</code>, a bank, <code class=\"inline\">/pay</code>, optional gambling, a shop and a leaderboard. Same as <code class=\"inline\">/economy</code> and <code class=\"inline\">/shop</code>.",
+    lead: "<span class=\"theme-beta\" data-economy-beta>Beta</span> Open beta, free for every server and on by default. Server coins: <code class=\"inline\">/daily</code>, <code class=\"inline\">/weekly</code>, <code class=\"inline\">/work</code>, <code class=\"inline\">/crime</code>, a bank, <code class=\"inline\">/pay</code>, optional gambling, a shop and a leaderboard. Same as <code class=\"inline\">/economy</code> and <code class=\"inline\">/shop</code>.",
     path: base,
     body: `${notice(d.noticeCode)}
   ${summaryStrip([
@@ -175,6 +176,7 @@ export function renderEconomy(cfg: SiteConfig, ctx: GuildContext, d: EconomyPage
   ${sectionJump([["eco-cfg-h", "Settings"], ["eco-shop-h", "Shop"], ["eco-lb-h", "Leaderboard"], ["eco-adj-h", "Adjust a balance"], ["eco-tx-h", "Transactions"]])}
   <section class="panel-card" aria-labelledby="eco-switch-h"><h2 id="eco-switch-h">Economy is ${c.enabled ? "on" : "off"}</h2>
     <p class="faint">${c.enabled ? "Members can use the economy commands." : "Members can't use the economy commands. Balances and the shop are kept while it's off."}</p>
+    <p class="faint" data-economy-beta-note>${esc(betaNotice())}</p>
     ${actionButton(`${base}/toggle`, ctx.viewer.csrf, c.enabled ? "Turn the economy off" : "Turn the economy on", { ghost: false, danger: c.enabled, fields: { enabled: c.enabled ? "off" : "on" }, ...(c.enabled ? { confirm: "Turn the economy off? Members won't be able to use it until you turn it back on. Nothing is deleted." } : {}) })}
   </section>
   ${settingsSection(ctx, base, settings, ps?.form === "settings" ? ps.state.errors : {})}

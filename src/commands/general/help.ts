@@ -24,7 +24,7 @@ import { contextMenus } from "../contextMenus";
 import { isPremiumQuick } from "../../services/premium";
 import { PREMIUM_BADGE } from "../../config/premium";
 import {
-  APPS_PAGE, CATEGORIES, CATEGORY_ICONS, accessLabel, appsSectionText, categoryDocsUrl, formatCooldown, formatPermissions, subcommandNames, truncate,
+  APPS_PAGE, CATEGORIES, CATEGORY_ICONS, CATEGORY_NOTES, accessLabel, categoryFieldLabel, appsSectionText, categoryDocsUrl, formatCooldown, formatPermissions, subcommandNames, truncate,
 } from "../../services/helpFormat";
 import { HELP_NAV_IDS, helpCategoryPages, helpNavRow, helpPageOrder, neighbourLabels, stepHelpPage, usageExample } from "../shared/helpNav";
 
@@ -132,7 +132,7 @@ function createHub(interaction: ChatInputCommandInteraction, allCmds: Command[],
       .setColor(COLORS.brand)
       .setTitle(`${label} Commands (${count})`)
       .setDescription(pages[shown] || "No commands you can use in this category.")
-      .setFooter(footer(`${pages.length > 1 ? `Page ${shown + 1}/${pages.length} · ` : ""}${tip}`))
+      .setFooter(footer(`${CATEGORY_NOTES[category] ? `${CATEGORY_NOTES[category]}\n` : ""}${pages.length > 1 ? `Page ${shown + 1}/${pages.length} · ` : ""}${tip}`))
       .setTimestamp() };
   };
 
@@ -260,7 +260,7 @@ export const command: Command = {
         .setTitle(`${categoryIcon} Command: /${json.name}`)
         .setDescription(json.description || "No description available.")
         .addFields(
-          { name: "📁 Category", value: category.toUpperCase(), inline: true },
+          { name: "📁 Category", value: categoryFieldLabel(category), inline: true },
           { name: "👤 Required User Permissions", value: userPerms, inline: true },
           { name: "🤖 Required Bot Permissions", value: botPerms, inline: true },
           { name: "⏱️ Cooldown", value: formatCooldown(foundCmd.cooldownMs), inline: true },

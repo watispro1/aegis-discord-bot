@@ -179,6 +179,16 @@ export function guardsHold(a: Account, guard: AccountUpdate["guard"] = {}): bool
 }
 
 /** An update can never leave a number field negative or above MAX_BALANCE. */
+/** A whole number of coins that a single credit or debit may move: 1 to MAX_BALANCE. */
+export function validAmount(amount: unknown): amount is number {
+  return typeof amount === "number" && Number.isSafeInteger(amount) && amount >= 1 && amount <= MAX_BALANCE;
+}
+
+/** Every increment is a safe integer within ±MAX_BALANCE (NaN, fractions and huge values are refused). */
+export function safeIncrements(update: AccountUpdate): boolean {
+  return Object.values(update.inc ?? {}).every(by => typeof by === "number" && Number.isSafeInteger(by) && Math.abs(by) <= MAX_BALANCE);
+}
+
 export function withBounds(update: AccountUpdate): AccountUpdate {
   const guard = { ...update.guard, atLeast: { ...update.guard?.atLeast }, atMost: { ...update.guard?.atMost } };
   for (const [f, by] of Object.entries(update.inc ?? {}) as Array<[AccountNumberField, number]>) {
@@ -223,7 +233,7 @@ export function memoryEconomyStore(seed: { config?: Partial<EconomyConfig>; now?
     async ensureAccount(guildId, userId) { if (!accounts.has(key(guildId, userId))) accounts.set(key(guildId, userId), zero(guildId, userId)); },
     async credit(guildId, userId, amount, swap) {
       const a = accounts.get(key(guildId, userId));
-      if (!a || a.balance > MAX_BALANCE - amount) return null;
+      if (!a || !validAmount(amount) || a.balance > MAX_BALANCE - amount) return null;
       if (swap && !sameTime(a[swap.field], swap.expected)) return null;
       a.balance += amount;
       if (swap) Object.assign(a, swap.set);
@@ -231,14 +241,14 @@ export function memoryEconomyStore(seed: { config?: Partial<EconomyConfig>; now?
     },
     async debit(guildId, userId, amount) {
       const a = accounts.get(key(guildId, userId));
-      if (!a || a.balance < amount) return null;
+      if (!a || !validAmount(amount) || a.balance < amount) return null;
       a.balance -= amount;
       return copy(a);
     },
     async apply(guildId, userId, raw) {
       const a = accounts.get(key(guildId, userId));
       const update = withBounds(raw);
-      if (!a || !guardsHold(a, update.guard)) return null;
+      if (!a || !safeIncrements(raw) || !guardsHold(a, update.guard)) return null;
       for (const [f, by] of Object.entries(update.inc ?? {}) as Array<[AccountNumberField, number]>) a[f] = (a[f] ?? 0) + by;
       Object.assign(a, update.set ?? {});
       return copy(a);

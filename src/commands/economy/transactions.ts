@@ -14,6 +14,7 @@ import {
   type HistoryGroup, type HistoryPeriod, type HistorySummary,
 } from "../../services/economyHistory";
 import { HISTORY_BROWSE_MAX } from "../../services/economyService";
+import { markBeta } from "./lib/beta";
 
 /** "Earned +1,200 · Spent −300 · Net +900": the summary line for the loaded period. */
 export function summaryText(cfg: EconomyConfig, s: HistorySummary): string {
@@ -38,7 +39,7 @@ export function transactionLine(cfg: EconomyConfig, t: Transaction): string {
 }
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("transactions")
     .setDescription("Your recent coin history in this server (staff can check a member's).")
     .setContexts(InteractionContextType.Guild)
@@ -46,7 +47,7 @@ export const command: Command = {
     .addStringOption(o => o.setName("type").setDescription("Only one kind of transaction (default: everything)")
       .addChoices(...(Object.keys(HISTORY_GROUPS) as HistoryGroup[]).map(v => ({ name: HISTORY_GROUPS[v].label, value: v }))))
     .addStringOption(o => o.setName("period").setDescription("How far back (default: everything kept, 90 days)")
-      .addChoices(...(Object.keys(HISTORY_PERIODS) as HistoryPeriod[]).map(v => ({ name: HISTORY_PERIODS[v].label, value: v })))),
+      .addChoices(...(Object.keys(HISTORY_PERIODS) as HistoryPeriod[]).map(v => ({ name: HISTORY_PERIODS[v].label, value: v }))))),
   category: "economy",
   guildOnly: true,
   cooldownMs: 3000,

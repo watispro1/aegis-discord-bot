@@ -19,3 +19,17 @@ export function dmSentText(outcome: DmOutcome): string {
   if (outcome === "silent") return "No (silent)";
   return "No (DMs closed or blocked)";
 }
+
+/**
+ * Run a moderation action that was announced by DM first (so the DM can still
+ * reach the member). If the action fails, the DM is deleted, so nobody is told
+ * they were kicked or banned when they weren't. The error is rethrown.
+ */
+export async function actAfterNotice<T>(notice: { delete(): Promise<unknown> } | null, action: () => Promise<T>): Promise<T> {
+  try {
+    return await action();
+  } catch (err) {
+    await notice?.delete().catch(() => null);
+    throw err;
+  }
+}

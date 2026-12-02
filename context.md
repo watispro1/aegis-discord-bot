@@ -24,7 +24,7 @@ Commands live under `src/commands/` and are grouped by category:
 - `community` — community interaction commands
 - `automation` — scheduled and automated tasks
 - `autoresponder` — keyword auto-responses
-- `economy` — the opt-in server economy
+- `economy` — the server economy (open beta, on by default)
 - `roles` — role panels
 - `tickets` — the ticket system
 - `verification` — member verification

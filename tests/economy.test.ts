@@ -16,12 +16,14 @@ const on: EconomyConfig = { ...DEFAULT_ECONOMY_CONFIG, enabled: true };
 
 /* Settings */
 
-test("economy config: off by default, normalizes junk, keeps workMax ≥ workMin", () => {
+test("economy config: on by default (open beta), normalizes junk, keeps workMax ≥ workMin", () => {
   const c = normalizeEconomyConfig(undefined);
-  assert.equal(c.enabled, false);
+  assert.equal(c.enabled, true, "the beta is on wherever nobody chose otherwise");
+  assert.equal(normalizeEconomyConfig({ enabled: false }).enabled, true, "an off saved as the old default turns on");
+  assert.equal(normalizeEconomyConfig({ enabled: false, staffTurnedOff: true }).enabled, false, "a server whose staff turned it off stays off");
   assert.equal(c.dailyAmount, 100);
   const junk = normalizeEconomyConfig({ enabled: "yes", dailyAmount: -5, currencyEmoji: "@everyone", currencyName: "<b>", workMin: 50, workMax: 10, dailyCooldownHours: 1.5 });
-  assert.equal(junk.enabled, false, "only literal true turns it on");
+  assert.equal(junk.enabled, true, "a non-boolean is ignored and the default applies");
   assert.equal(junk.dailyAmount, 100);
   assert.equal(junk.currencyEmoji, "🪙");
   assert.equal(junk.currencyName, "coins");

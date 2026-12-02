@@ -11,7 +11,7 @@ const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).
 const botRelease = (v: string) => bot.find((r) => r.version === v)!;
 const dashRelease = (v: string) => dash.find((r) => r.version === v)!;
 
-test("3.16.1: newest bot release, a security patch on 3.16.0 with the dashboard unchanged", () => {
+test("3.16.1: newest bot release, the economy beta and command upgrades on 3.16.0 with the dashboard unchanged", () => {
   const r = bot[0];
   assert.equal(r.version, "3.16.1");
   assert.equal(r.date, "2026-12-01");
@@ -20,8 +20,8 @@ test("3.16.1: newest bot release, a security patch on 3.16.0 with the dashboard 
   assert.ok(r.summary.length >= 2 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
-  for (const needle of ["cross-spawn", "7.1.2", "2.2.0", "resultLogLevel"]) assert.ok(text.includes(needle), `3.16.1 mentions ${needle}`);
-  assert.deepEqual(r.sections.map((s) => s.title), ["Fixed", "Security"]);
+  for (const needle of ["cross-spawn", "7.1.2", "2.2.0", "resultLogLevel", "open beta", "/profile", "custom_duration"]) assert.ok(text.includes(needle), `3.16.1 mentions ${needle}`);
+  assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed", "Security"]);
 });
 
 test("3.16.0: one step up from 3.15.x, In short covers the whole update", () => {

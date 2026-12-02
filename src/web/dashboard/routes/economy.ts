@@ -140,7 +140,8 @@ export function registerEconomyRoutes(router: Router, k: RouteKit): void {
       if (!r.ok) {
         return again({ amount: r.reason === "insufficient"
           ? `They only have ${formatCoins(config, r.balance)}. Nothing was changed.`
-          : `That would put them over the maximum balance. Nothing was changed.` }, 409);
+          : r.reason === "invalid" ? "Enter a whole number of coins. Nothing was changed."
+          : `That would put them over the maximum balance. Nothing was changed.` }, r.reason === "invalid" ? 400 : 409);
       }
       await logAudit(ctx, `economy.${action}`, userId, `${action}${action === "reset" ? ` (was ${r.previous})` : ` ${amount}`} → ${r.balance}${reason ? `: ${reason.slice(0, 120)}` : ""}`);
       back(res, ctx, "economy-adjusted", "#eco-tx-h");

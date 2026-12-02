@@ -14,6 +14,7 @@ import { requestConfirmation } from "../../utils/confirmation";
 import { integerAmountChoices } from "./lib/amounts";
 import { withMemberLock } from "./lib/memberLock";
 import { STILL_RUNNING, balanceFields, waitText } from "./lib/ui";
+import { markBeta } from "./lib/beta";
 
 const BET_MAX = 10_000_000;
 const x = (tenths: number) => `${(tenths / 10).toLocaleString("en-US")}×`;
@@ -45,7 +46,7 @@ export function betRefusalText(cfg: EconomyConfig, refusal: BetRefusal, resetsAt
 }
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("gamble")
     .setDescription("Bet coins on a coinflip, dice or the slots (if this server allows it).")
     .setContexts(InteractionContextType.Guild)
@@ -58,7 +59,7 @@ export const command: Command = {
     .addSubcommand(s => s.setName("dice").setDescription(`Pick a face from 1 to 6. The right face pays ${DICE_RETURN_PERCENT / 100}× your bet.`)
       .addIntegerOption(o => o.setName("bet").setDescription("Coins to bet from your wallet; suggestions show all, half and the limits").setRequired(true).setMinValue(1).setMaxValue(BET_MAX).setAutocomplete(true))
       .addIntegerOption(o => o.setName("face").setDescription("The face you think it lands on").setRequired(true).setMinValue(1).setMaxValue(6)))
-    .addSubcommand(s => s.setName("info").setDescription("Payouts, bet limits and how much you can still lose today.")),
+    .addSubcommand(s => s.setName("info").setDescription("Payouts, bet limits and how much you can still lose today."))),
   category: "economy",
   guildOnly: true,
   cooldownMs: 2000,

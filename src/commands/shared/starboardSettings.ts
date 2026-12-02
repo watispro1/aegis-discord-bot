@@ -89,3 +89,9 @@ export function starboardListLine(
   const board = e.starboardChannelId && e.starboardMessageId ? ` · [starboard post](https://discord.com/channels/${guildId}/${e.starboardChannelId}/${e.starboardMessageId})` : "";
   return `**${index + 1}.** ${e.starCount} ${emoji} · <#${e.sourceChannelId}>${e.authorId ? ` · <@${e.authorId}>` : ""} · <t:${ts}:R>\n${source}${board}`;
 }
+
+/** Ignoring @everyone would keep every message off the starboard; removing it from the list is always fine. */
+export function ignoreRoleProblem(guildId: string, roleId: string | null, action: "add" | "remove"): string | null {
+  if (action !== "add" || roleId !== guildId) return null;
+  return "❌ Ignoring @everyone would keep every message off the starboard. Pick a specific role, or turn the starboard off with `/starboard toggle`.";
+}

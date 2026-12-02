@@ -5,12 +5,13 @@ import { economyGate, NO_PINGS } from "../../services/economyDiscord";
 import { formatCoins, relativeTimestamp } from "../../services/economyLogic";
 import { WEEKLY_COOLDOWN_MS } from "../../services/economyRules";
 import { economyEmbed, waitText } from "./lib/ui";
+import { markBeta } from "./lib/beta";
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("weekly")
     .setDescription("Claim your weekly coins, once every 7 days (if this server pays a weekly reward).")
-    .setContexts(InteractionContextType.Guild),
+    .setContexts(InteractionContextType.Guild)),
   category: "economy",
   guildOnly: true,
   async execute(interaction: ChatInputCommandInteraction) {

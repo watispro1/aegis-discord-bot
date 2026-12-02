@@ -6,6 +6,9 @@ import { formatCoins, type EconomyConfig } from "../../services/economyLogic";
 import type { LeaderboardRank, LeaderboardRow, LeaderboardSort } from "../../services/economyStore";
 import { runPager } from "../../services/economyPager";
 import { COLORS, footer } from "../../utils/embedStyle";
+import { markBeta } from "./lib/beta";
+import { gapToNext } from "../../services/economyProfile";
+import { betaFooterNote } from "../../services/economyBeta";
 
 export const LEADERBOARD_PAGE_SIZE = 10;
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -15,7 +18,7 @@ export function leaderboardLines(rows: LeaderboardRow[], offset: number, cfg: Ec
   return rows.map((r, i) => {
     const rank = offset + i + 1;
     const badge = MEDALS[rank - 1] ?? `**${rank}.**`;
-    const value = sort === "wallet" ? r.balance : sort === "bank" ? r.bank : r.total;
+    const value = sortValue(r, sort);
     return `${badge} <@${r.userId}> · ${formatCoins(cfg, value)}${r.userId === viewerId ? " ← you" : ""}`;
   });
 }
@@ -32,16 +35,26 @@ export function viewerRankText(cfg: EconomyConfig, mine: LeaderboardRank | null)
   return `You: #${mine.rank.toLocaleString("en-US")} of ${mine.total.toLocaleString("en-US")} · ${formatCoins(cfg, mine.value)}${pct}`;
 }
 
+/** "1,200 behind #3" for the viewer's footer; null when the row above can't be read. */
+async function placeAbove(guildId: string, mine: LeaderboardRank, sort: LeaderboardSort): Promise<string | null> {
+  const above = await economy().store.leaderboard(guildId, mine.rank - 2, 1, sort).then(r => r.rows[0] ?? null).catch(() => null);
+  return gapToNext(mine.rank, mine.value, above ? sortValue(above, sort) : null);
+}
+
+export function sortValue(row: LeaderboardRow, sort: LeaderboardSort): number {
+  return sort === "wallet" ? row.balance : sort === "bank" ? row.bank : row.total;
+}
+
 const SORT_LABEL: Record<LeaderboardSort, string> = { total: "wallet + bank", wallet: "wallet", bank: "bank" };
 
 export const command: Command = {
-  data: new SlashCommandBuilder()
+  data: markBeta(new SlashCommandBuilder()
     .setName("leaderboard")
     .setDescription("The richest members in this server's economy, by wallet + bank, wallet or bank.")
     .setContexts(InteractionContextType.Guild)
     .addIntegerOption(o => o.setName("page").setDescription("Page to open (default 1)").setMinValue(1).setMaxValue(1000))
     .addStringOption(o => o.setName("sort").setDescription("Rank by (default: wallet + bank)")
-      .addChoices({ name: "Wallet + bank", value: "total" }, { name: "Wallet", value: "wallet" }, { name: "Bank", value: "bank" })),
+      .addChoices({ name: "Wallet + bank", value: "total" }, { name: "Wallet", value: "wallet" }, { name: "Bank", value: "bank" }))),
   category: "economy",
   guildOnly: true,
   async execute(interaction: ChatInputCommandInteraction) {
@@ -54,6 +67,7 @@ export const command: Command = {
     let total = 0;
     // Rank is read once per render (it can change while the board is open).
     let mine: LeaderboardRank | null = null;
+    let gap: string | null = null;
 
     await runPager(interaction, {
       prefix: "lb",
@@ -64,6 +78,7 @@ export const command: Command = {
         const [board, rank] = await Promise.all([economy().leaderboard(guildId, 1, 1, sort), economy().rank(guildId, viewerId, sort)]);
         total = board.total;
         mine = rank;
+        gap = rank && rank.rank > 1 ? await placeAbove(guildId, rank, sort) : null;
         return total;
       },
       myPage: async () => (mine ? pageOfRank(mine.rank) : null),
@@ -73,7 +88,7 @@ export const command: Command = {
           .setColor(COLORS.brand)
           .setTitle(`🏆 ${interaction.guild?.name ?? "Server"} leaderboard`)
           .setDescription(rows.length ? leaderboardLines(rows, info.start, cfg, viewerId, sort).join("\n") : "Nobody has any coins yet. Start with `/daily`.")
-          .setFooter(footer(`${viewerRankText(cfg, mine)}\nBy ${SORT_LABEL[sort]} · Page ${info.page + 1} of ${info.totalPages} · ${total.toLocaleString("en-US")} member${total === 1 ? "" : "s"}`));
+          .setFooter(footer(`${viewerRankText(cfg, mine)}${gap ? ` · ${gap}` : ""}\nBy ${SORT_LABEL[sort]} · Page ${info.page + 1} of ${info.totalPages} · ${total.toLocaleString("en-US")} member${total === 1 ? "" : "s"}\n${betaFooterNote()}`));
         return { embed };
       },
     });

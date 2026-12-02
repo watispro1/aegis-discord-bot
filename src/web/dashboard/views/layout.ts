@@ -8,6 +8,7 @@ import { NOTICES } from "./notices";
 import { isDiscordCdnUrl } from "../cdn";
 import { PREMIUM_ALPHA_LABEL, isPremiumAlpha, premiumDashboardEnabled } from "../../../config/premiumAlpha";
 import { PREMIUM_BADGE } from "../../../config/premium";
+import { ECONOMY_BETA_LABEL } from "../../../services/economyBeta";
 
 export interface Viewer {
   userId: string;
@@ -49,7 +50,7 @@ export type GuildSection =
   | "autoresponders" | "automations" | "announce"
   | "activity" | "incident" | "trust" | "members" | "analytics" | "tools" | "modmail" | "digest" | "economy" | "premium";
 
-interface NavItem { key: GuildSection; label: string; href: string; icon: string }
+interface NavItem { key: GuildSection; label: string; href: string; icon: string; tag?: string }
 
 /**
  * The sidebar, grouped by the job people come to do: Overview, Moderation,
@@ -88,7 +89,7 @@ export const MODULE_NAV: ReadonlyArray<{ group: string; items: ReadonlyArray<Nav
     { key: "giveaways", label: "Giveaways", href: "/giveaways", icon: "✦" },
     { key: "polls", label: "Polls", href: "/polls", icon: "▮" },
     { key: "starboard", label: "Starboard", href: "/settings/starboard", icon: "★" },
-    { key: "economy", label: "Economy", href: "/economy", icon: "¤" },
+    { key: "economy", label: "Economy", href: "/economy", icon: "¤", tag: ECONOMY_BETA_LABEL },
   ] },
   { group: "Settings", items: [
     { key: "settings", label: "All settings", href: "/settings", icon: "⚙" },
@@ -162,7 +163,7 @@ function sidebar(ctx: GuildContext, active: GuildSection): string {
     return `<li class="nav-group"><details class="nav-group-details" open data-nav-group="${esc(grp.group)}"${hasActive ? ' data-active-group=""' : ""}>
       <summary class="nav-group-title"><span>${esc(grp.group)}${tag}</span><span class="nav-caret" aria-hidden="true">▾</span></summary>
       <ul class="nav-group-items">
-        ${grp.items.map(i => `<li data-nav-item><a class="side-link" data-nav-key="${esc(i.key)}" title="${esc(i.label)}" href="${base}${i.href}"${i.key === active ? ' aria-current="page"' : ""}><span class="side-icon" aria-hidden="true">${icon(i.key)}</span>${esc(i.label)}</a></li>`).join("")}
+        ${grp.items.map(i => `<li data-nav-item><a class="side-link" data-nav-key="${esc(i.key)}" title="${esc(i.label)}" href="${base}${i.href}"${i.key === active ? ' aria-current="page"' : ""}><span class="side-icon" aria-hidden="true">${icon(i.key)}</span>${esc(i.label)}${i.tag ? ` <span class="theme-beta" data-nav-tag>${esc(i.tag)}</span>` : ""}</a></li>`).join("")}
       </ul>
     </details></li>`;
   }).join("");
