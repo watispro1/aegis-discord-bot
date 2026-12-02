@@ -4,18 +4,26 @@
   "description": "Aegis - Discord moderation bot",
   "main": "dist/main.js",
   "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "test": "npm run test:unit && npm run build && npx tsx scripts/smoke-web.ts",
-    "test:unit": "tsx --test tests/*.test.ts",
-    "test:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && tsx --test --experimental-test-coverage --test-coverage-exclude='tests/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.ts && tsx scripts/coverage-summary.ts",
+    "pretest:unit": "npm run build:framework",
+    "test:unit": "tsx --test tests/*.test.ts packages/framework/test/*.test.ts",
+    "pretest:coverage": "npm run build:framework",
+    "test:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && tsx --test --experimental-test-coverage --test-coverage-exclude='tests/**' --test-coverage-exclude='packages/framework/test/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.ts packages/framework/test/*.test.ts && tsx scripts/coverage-summary.ts",
     "dev": "tsx src/main.ts",
+    "build:framework": "tsc -p packages/framework/tsconfig.json",
+    "prebuild": "npm run build:framework",
     "build": "tsc",
     "start": "node dist/main.js",
     "preview:site": "tsx scripts/preview-site.ts",
-    "typecheck": "tsc --noEmit",
+    "pretypecheck": "npm run build:framework",
+    "typecheck": "tsc --noEmit && tsc -p packages/framework/tsconfig.test.json",
     "check": "npm run typecheck",
     "check:versions": "tsx scripts/check-versions.ts",
     "lint:install": "npm ci --prefix tools/lint --no-audit --no-fund",
@@ -29,6 +37,7 @@
   "license": "UNLICENSED",
   "type": "commonjs",
   "dependencies": {
+    "@aegis/framework": "0.1.0",
     "discord.js": "^14.28.1",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",

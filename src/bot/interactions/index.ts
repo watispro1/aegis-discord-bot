@@ -5,9 +5,12 @@ import { roleRoutes } from "./roles";
 import { verificationRoutes } from "./verification";
 import { reminderRoutes } from "./reminders";
 import { modmailRoutes } from "./modmail";
+import { aegisFramework } from "../../framework/aegis";
+import { frameworkRoute } from "../../framework/bridge";
 
 /** Every persistent component route, in match order. */
 export const componentRoutes: readonly ComponentRoute[] = [
+  frameworkRoute(aegisFramework),
   ...communityRoutes,
   ...ticketRoutes,
   ...roleRoutes,

@@ -22,7 +22,7 @@ import { pollOptionsProblem } from "../src/commands/community/poll";
 import { GIVEAWAY_BOUNDS, GIVEAWAY_DURATION_PRESETS, giveawayListLine } from "../src/commands/community/giveaway";
 import { timeframeFromButton, timeframeLabel } from "../src/commands/community/activitysummary";
 import { dashboardButtonNeedsStaff } from "../src/commands/general/dashboard";
-import { overwriteLine } from "../src/commands/general/channelinfo";
+import { overwriteLine } from "../src/plugins/info/channelinfo";
 import { aboutView } from "../src/commands/general/about";
 import { expiredAvatarRow } from "../src/commands/general/avatar";
 import { parseFriendlyDuration } from "../src/utils/duration";
