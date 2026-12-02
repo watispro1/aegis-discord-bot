@@ -6,7 +6,7 @@
 import type { Issue } from "./errors";
 import { isPlugin, type CommandDefinition, type ComponentDefinition, type Plugin, type SubcommandDefinition } from "./types";
 import { CUSTOM_ID_MAX } from "./customId";
-import { levelValue, LEVELS } from "./permissions";
+import { LEVELS } from "./permissions";
 import type { CooldownInput } from "./cooldowns";
 
 /** Discord's rule for command and option names, restricted to lowercase. */

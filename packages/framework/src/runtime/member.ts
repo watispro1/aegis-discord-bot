@@ -13,10 +13,10 @@ export interface InteractionFacts {
 
 function roleIdsOf(member: unknown): string[] {
   if (!member || typeof member !== "object" || !("roles" in member)) return [];
-  const roles = (member as { roles: unknown }).roles;
+  const roles: unknown = member.roles;
   if (Array.isArray(roles)) return roles.filter((r): r is string => typeof r === "string");
   if (roles && typeof roles === "object" && "cache" in roles) {
-    const cache = (roles as { cache: unknown }).cache;
+    const cache: unknown = roles.cache;
     if (cache instanceof Map) return [...(cache as Map<string, unknown>).keys()];
   }
   return [];

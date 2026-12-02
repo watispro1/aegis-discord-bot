@@ -11,6 +11,7 @@ test("Deploy to FadeHost: builds on main and force-pushes dist to fadehost-deplo
   assert.match(yml, /permissions:\n\s+contents: write/);
   assert.match(yml, /- run: npm ci\n[\s\S]*- run: npm run build/);
   assert.match(yml, /git add -f dist/);
+  assert.match(yml, /git add -f dist packages\/framework\/dist/, "the framework workspace package ships its build too");
   assert.match(yml, /git push --force origin fadehost-deploy/);
   assert.doesNotMatch(yml, /secrets\./, "only the default GITHUB_TOKEN is used");
 });

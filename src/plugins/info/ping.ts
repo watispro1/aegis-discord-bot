@@ -49,7 +49,7 @@ export function healthTier(ping: number): { label: string; emoji: string; color:
 
 /** Bounded at 2 s, so a stalled database can't leave the command hanging. */
 async function measureDb(): Promise<string> {
-  if (mongoose.connection.readyState !== 1) return "Disconnected";
+  if (mongoose.connection.readyState !== mongoose.ConnectionStates.connected) return "Disconnected";
   const ms = await databaseLatency();
   return ms === null ? "Timed out" : `${ms}ms`;
 }

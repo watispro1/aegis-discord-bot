@@ -1,0 +1,143 @@
+/**
+ * The info plugin (/ping, /channelinfo) on @aegis/framework, and the bridge
+ * that runs plugins next to the commands in src/commands.
+ */
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
+import { MemoryConfigStore, createFramework, definePlugin, type Framework } from "@aegis/framework";
+import { commands, loadCommands, COMMAND_CATEGORIES } from "../src/commands/loader";
+import { componentRouter } from "../src/bot/interactions";
+import { aegisFramework } from "../src/framework/aegis";
+import { frameworkCommands } from "../src/framework/bridge";
+import { infoPlugin } from "../src/plugins/info";
+import { notYoursMessage } from "../src/commands/shared/componentOwner";
+import { EXPIRED_COMPONENT_MESSAGE } from "../src/bot/interactions/expired";
+
+const GUILD = "100000000000000001";
+const USER = "200000000000000002";
+const OTHER = "200000000000000003";
+const CHANNEL = "300000000000000004";
+
+before(async () => { await loadCommands(); });
+
+function testFramework(): Framework {
+  return createFramework({ branding: { name: "Aegis" }, customIdPrefix: "aegis", store: new MemoryConfigStore(), plugins: [infoPlugin], defaultCooldownMs: 1500 });
+}
+
+type Payload = { content?: string | null; flags?: number; components?: Array<{ toJSON(): { components: Array<{ custom_id?: string; url?: string }> } }> };
+
+function fakeClient() {
+  return { uptime: 65_000, ws: { ping: 42 }, guilds: { cache: { size: 3 } }, user: { displayAvatarURL: () => "https://cdn.discordapp.com/a.png" } };
+}
+
+function pingInteraction(userId = USER, privateOption: boolean | null = null) {
+  const sent: Payload[] = [];
+  const edits: Payload[] = [];
+  const i = {
+    commandName: "ping", user: { id: userId }, guildId: GUILD, channelId: CHANNEL, memberPermissions: { bitfield: 0n }, member: { roles: [] }, guild: { ownerId: OTHER },
+    createdTimestamp: 1_000, client: fakeClient(), replied: false, deferred: false,
+    options: { getSubcommand: () => null, getBoolean: () => privateOption },
+    reply(p: Payload) { sent.push(p); i.replied = true; return Promise.resolve({ resource: { message: { createdTimestamp: 1_050 } } }); },
+    editReply(p: Payload) { edits.push(p); return Promise.resolve(); },
+    followUp(p: Payload) { sent.push(p); return Promise.resolve(); },
+  };
+  return { i, sent, edits };
+}
+
+function buttonIds(p: Payload | undefined): string[] {
+  return (p?.components ?? []).flatMap((row) => row.toJSON().components.map((c) => c.custom_id ?? `link:${c.url ?? ""}`));
+}
+
+test("/ping and /channelinfo come from the plugin: same options, General category, framework cooldowns", () => {
+  for (const name of ["ping", "channelinfo"]) {
+    const cmd = commands.get(name);
+    assert.ok(cmd, `/${name} is loaded`);
+    assert.equal(cmd.category, "general");
+    assert.equal(cmd.cooldownMs, 0, "the executor's cooldown is off; the framework applies it");
+    const options = (cmd.data.toJSON() as { options?: Array<{ name: string; required?: boolean }> }).options ?? [];
+    assert.ok(options.every((o) => !o.required), `/${name} has no required options`);
+  }
+  assert.deepEqual(commands.get("ping")?.botPermissions, ["EmbedLinks"]);
+  assert.equal(commands.get("channelinfo")?.guildOnly, true);
+  assert.deepEqual((commands.get("channelinfo")?.data.toJSON() as { contexts?: number[] }).contexts, [0]);
+});
+
+test("the Aegis framework instance uses the aegis prefix and its own messages", () => {
+  assert.equal(aegisFramework.options.customIdPrefix, "aegis");
+  assert.equal(aegisFramework.options.branding.name, "Aegis");
+  assert.equal(aegisFramework.options.messages.staleComponent(), EXPIRED_COMPONENT_MESSAGE);
+  assert.equal(aegisFramework.options.messages.notYours("/ping"), notYoursMessage("ping"));
+  assert.match(aegisFramework.options.messages.cooldown("/ping", 2), /Please wait \*\*2s\*\* before using `\/ping` again/);
+});
+
+test("framework customIds go to the framework route first; older ids keep their routes", () => {
+  assert.equal(componentRouter.find(`aegis:info:ping-refresh:v1:${USER}`)?.route.name, "framework");
+  assert.equal(componentRouter.find("aegis:anything")?.route.name, "framework");
+  assert.notEqual(componentRouter.find("verify_start")?.route.name, "framework");
+  assert.notEqual(componentRouter.find("poll_end")?.route.name, "framework");
+  assert.equal(componentRouter.find("ping_refresh"), null, "the old collector id is left to the expired-button reply");
+});
+
+test("/ping replies, then edits in the telemetry embed with an owner-bound Refresh button", async () => {
+  const fw = testFramework();
+  const { i, sent, edits } = pingInteraction();
+  assert.equal(await fw.runCommand(i as never), true);
+  assert.equal(sent[0]?.content, "🏓 Pinging gateway and database...");
+  assert.equal(sent[0]?.flags, undefined, "public by default, as before");
+  const ids = buttonIds(edits[0]);
+  assert.equal(ids[0], `aegis:info:ping-refresh:v1:${USER}`);
+  assert.ok(ids.some((id) => id.startsWith("link:") && id.includes("/status")));
+});
+
+test("/ping honours the private option and the server's privateByDefault setting", async () => {
+  const fw = testFramework();
+  const chosen = pingInteraction(USER, true);
+  await fw.runCommand(chosen.i as never);
+  assert.equal(chosen.sent[0]?.flags, 64);
+
+  await fw.setPluginConfig("info", GUILD, { privateByDefault: true });
+  const byDefault = pingInteraction(OTHER);
+  await fw.runCommand(byDefault.i as never);
+  assert.equal(byDefault.sent[0]?.flags, 64);
+  const overridden = pingInteraction("200000000000000009", false);
+  await fw.runCommand(overridden.i as never);
+  assert.equal(overridden.sent[0]?.flags, undefined, "an explicit private:false still wins");
+});
+
+test("Refresh pressed by someone else gets the usual not-yours note and changes nothing", async () => {
+  const fw = createFramework({
+    branding: { name: "Aegis" }, customIdPrefix: "aegis", store: new MemoryConfigStore(), plugins: [infoPlugin],
+    messages: { notYours: (label) => notYoursMessage(label.replace(/^\//, "")) },
+  });
+  const replies: string[] = [];
+  const press = {
+    customId: fw.customId("info", "ping-refresh", USER), user: { id: OTHER }, guildId: GUILD, channelId: CHANNEL,
+    memberPermissions: { bitfield: 0n }, member: { roles: [] }, replied: false, deferred: false,
+    isButton: () => true, deferUpdate: () => assert.fail("must not refresh someone else's reply"),
+    reply: (p: { content: string }) => { replies.push(p.content); return Promise.resolve(); },
+  };
+  await fw.runComponent(press as never);
+  assert.deepEqual(replies, [notYoursMessage("ping")]);
+});
+
+test("the Overwrites button checks the channel still exists and that the presser can see it", async () => {
+  const fw = testFramework();
+  const replies: string[] = [];
+  const hidden = { id: CHANNEL, name: "staff", permissionsFor: () => ({ has: () => false }), permissionOverwrites: { cache: new Map() } };
+  const press = (channels: Map<string, unknown>, userId: string) => ({
+    customId: fw.customId("info", "channel-overwrites", CHANNEL), user: { id: userId }, guildId: GUILD, channelId: CHANNEL,
+    memberPermissions: { bitfield: 0n }, member: { roles: [] }, replied: false, deferred: false, isButton: () => true,
+    guild: { id: GUILD, ownerId: OTHER, roles: { cache: new Map() }, channels: { cache: channels, fetch: () => Promise.reject(new Error("Unknown Channel")) } },
+    reply: (p: { content: string }) => { replies.push(p.content); return Promise.resolve(); },
+  });
+  await fw.runComponent(press(new Map(), USER) as never);
+  await fw.runComponent(press(new Map([[CHANNEL, hidden]]), OTHER) as never);
+  await fw.runComponent(press(new Map([[CHANNEL, hidden]]), OTHER) as never);
+  assert.deepEqual(replies, ["❌ That channel no longer exists.", "❌ You can't see that channel.", "Please wait 2s before using /channelinfo again."]);
+});
+
+test("the bridge refuses a plugin command in a category /help doesn't have", () => {
+  const odd = definePlugin({ name: "odd", meta: { category: "games" }, commands: [{ name: "dice", description: "Roll", run: () => Promise.resolve() }] });
+  const fw = createFramework({ branding: { name: "Fork" }, store: new MemoryConfigStore(), plugins: [odd] });
+  assert.throws(() => frameworkCommands(fw, COMMAND_CATEGORIES), /category "games"/);
+});

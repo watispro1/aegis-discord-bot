@@ -9,6 +9,10 @@ const config = { greeting: field.string("hello", { maxLength: 20 }), loud: field
 
 function setup(extra: Partial<FrameworkOptions> = {}) {
   const calls: string[] = [];
+  const note = (call: string) => () => {
+    calls.push(call);
+    return Promise.resolve();
+  };
   const store = new MemoryConfigStore();
   const hello = defineCommand<typeof config>({
     name: "hello",
@@ -30,13 +34,13 @@ function setup(extra: Partial<FrameworkOptions> = {}) {
         description: "Admin tools",
         level: "admin",
         subcommands: [
-          { name: "reset", description: "Reset", run: async () => void calls.push("reset") },
-          { name: "peek", description: "Peek", level: "everyone", run: async () => void calls.push("peek") },
+          { name: "reset", description: "Reset", run: note("reset") },
+          { name: "peek", description: "Peek", level: "everyone", run: note("peek") },
           { name: "boom", description: "Fails", run: () => Promise.reject(new Error("kaboom")) },
         ],
       },
-      { name: "vip", description: "Premium only", premiumOnly: true, run: async () => void calls.push("vip") },
-      { name: "dm", description: "Guild only", guildOnly: true, run: async () => void calls.push("dm") },
+      { name: "vip", description: "Premium only", premiumOnly: true, run: note("vip") },
+      { name: "dm", description: "Guild only", guildOnly: true, run: note("dm") },
     ],
     components: [
       {
@@ -45,8 +49,9 @@ function setup(extra: Partial<FrameworkOptions> = {}) {
         accepts: [1],
         ownerArg: 0,
         label: "/hello",
-        async run(ctx) {
+        run(ctx) {
           calls.push(`again:v${ctx.version}:${ctx.args.join(",")}:${String(ctx.config.loud)}`);
+          return Promise.resolve();
         },
       },
     ],

@@ -7,7 +7,7 @@ import { PluginRegistry } from "../registry";
 import { buildCommand } from "../registration";
 import { safeReply, type Repliable } from "../reply";
 import { ConfigService } from "../storage/configService";
-import type { ConfigOf, ConfigSchema } from "../config/schema";
+import type { ConfigSchema } from "../config/schema";
 import type { CommandContext, ComponentContext, ComponentInteraction, EventContext, LifecycleContext, Plugin, PremiumAccess } from "../types";
 import { passGates, type GatePass, type GateRuntime } from "./gates";
 import { resolveOptions, type FrameworkOptions, type ResolvedOptions } from "./options";
@@ -249,7 +249,7 @@ export class Framework implements GateRuntime {
       branding: this.options.branding,
       log: this.options.logger,
       config: async (guildId) => (await this.config.get(guildId, plugin.name, schema)).values,
-      setConfig: (guildId, patch) => this.config.set(guildId, plugin.name, schema, patch) as Promise<ConfigOf<ConfigSchema>>,
+      setConfig: (guildId, patch) => this.config.set(guildId, plugin.name, schema, patch),
     };
   }
 
