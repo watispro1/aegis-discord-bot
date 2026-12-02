@@ -7,9 +7,9 @@ import { PluginRegistry } from "../registry";
 import { buildCommand } from "../registration";
 import { safeReply, type Repliable } from "../reply";
 import { ConfigService } from "../storage/configService";
-import type { ConfigSchema } from "../config/schema";
+import { defaultsOf, type ConfigSchema } from "../config/schema";
 import type { CommandContext, ComponentContext, ComponentInteraction, EventContext, LifecycleContext, Plugin, PremiumAccess } from "../types";
-import { passGates, type GatePass, type GateRuntime } from "./gates";
+import { passGates, readOrDefault, type GatePass, type GateRuntime } from "./gates";
 import { resolveOptions, type FrameworkOptions, type ResolvedOptions } from "./options";
 
 type Listener = { event: keyof ClientEvents; fn: (...args: unknown[]) => void };
@@ -160,7 +160,10 @@ export class Framework implements GateRuntime {
     const entry = this.registry.command(interaction.commandName);
     if (!entry?.command.autocomplete) return false;
     const schema = entry.plugin.definition.config ?? {};
-    const config = await this.config.get(interaction.guildId, entry.plugin.name, schema);
+    const config = await readOrDefault(this, `config for plugin ${entry.plugin.name}`, () => this.config.get(interaction.guildId, entry.plugin.name, schema), {
+      values: defaultsOf(schema),
+      issues: [],
+    });
     await entry.command.autocomplete(interaction, { config: config.values });
     return true;
   }

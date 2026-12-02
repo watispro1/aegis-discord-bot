@@ -56,6 +56,8 @@ export class ConfigService {
       const next = { ...current, ...checked.values } as Record<string, unknown>;
       this.bump(guildId, plugin);
       await this.store.save(guildId, plugin, next);
+      // Bump again: a read that started while the save was in flight may have loaded the old value.
+      this.bump(guildId, plugin);
       this.invalidate(guildId, plugin);
       return Object.freeze(next) as ConfigOf<S>;
     });
@@ -63,13 +65,9 @@ export class ConfigService {
 
   /** Drop stored config (one plugin or all) and its cache entries. */
   async reset(guildId: string, plugin?: string): Promise<number> {
-    if (plugin) this.bump(guildId, plugin);
-    else {
-      for (const key of [...this.cache.keys(), ...this.inFlight.keys()]) {
-        if (key.startsWith(`${guildId}:`)) this.generation.set(key, (this.generation.get(key) ?? 0) + 1);
-      }
-    }
+    this.bumpGuild(guildId, plugin);
     const removed = await this.store.remove(guildId, plugin);
+    this.bumpGuild(guildId, plugin);
     this.invalidate(guildId, plugin);
     return removed;
   }
@@ -100,6 +98,16 @@ export class ConfigService {
       if (this.writes.get(key) === settled) this.writes.delete(key);
     });
     return run;
+  }
+
+  private bumpGuild(guildId: string, plugin?: string): void {
+    if (plugin) {
+      this.bump(guildId, plugin);
+      return;
+    }
+    for (const key of [...this.cache.keys(), ...this.inFlight.keys()]) {
+      if (key.startsWith(`${guildId}:`)) this.generation.set(key, (this.generation.get(key) ?? 0) + 1);
+    }
   }
 
   private bump(guildId: string, plugin: string): void {

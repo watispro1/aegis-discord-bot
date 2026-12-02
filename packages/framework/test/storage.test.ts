@@ -147,6 +147,27 @@ test("two updates at once in one process both land", async () => {
   assert.equal((await service.get(GUILD, "info", schema)).values.limit, 2, "a rejected update doesn't block the next one");
 });
 
+test("a read that starts while a write is being saved is not cached over the write", async () => {
+  const store = new MemoryConfigStore();
+  await store.save(GUILD, "info", { limit: 2 });
+  let release: () => void = () => undefined;
+  const slowSave = {
+    load: (g: string, p: string) => store.load(g, p),
+    save: async (g: string, p: string, v: Readonly<Record<string, unknown>>) => {
+      await new Promise<void>((resolve) => (release = resolve));
+      await store.save(g, p, v);
+    },
+    remove: (g: string, p?: string) => store.remove(g, p),
+  };
+  const service = new ConfigService(slowSave);
+  const write = service.set(GUILD, "info", schema, { limit: 6 });
+  await new Promise((r) => setImmediate(r));
+  assert.equal((await service.get(GUILD, "info", schema)).values.limit, 2, "the write hasn't landed yet");
+  release();
+  await write;
+  assert.equal((await service.get(GUILD, "info", schema)).values.limit, 6);
+});
+
 test("reset removes stored config and clears the cache", async () => {
   const store = new MemoryConfigStore();
   const service = new ConfigService(store);

@@ -68,11 +68,20 @@ async function findChannel(guild: Guild, id: string): Promise<GuildBasedChannel 
   return guild.channels.cache.get(id) ?? (await guild.channels.fetch(id).catch(() => null));
 }
 
-/** False when the member can't see the channel; members get no details about channels hidden from them. */
-function memberCanView(channel: GuildBasedChannel, userId: string): boolean {
-  if (!("permissionsFor" in channel)) return true;
-  const perms = channel.permissionsFor(userId);
-  return !perms || perms.has("ViewChannel");
+/**
+ * True only when the member can be shown to have View Channel there. When
+ * their permissions can't be worked out (member not cached and not
+ * fetchable), the answer is no: members get no details about channels that
+ * might be hidden from them.
+ */
+export async function memberCanView(channel: GuildBasedChannel, guild: Guild, userId: string): Promise<boolean> {
+  if (!("permissionsFor" in channel)) return false;
+  let perms = channel.permissionsFor(userId);
+  if (!perms) {
+    const member = await guild.members.fetch(userId).catch(() => null);
+    perms = member ? channel.permissionsFor(member) : null;
+  }
+  return Boolean(perms?.has("ViewChannel"));
 }
 
 function overwritesOf(channel: GuildBasedChannel) {
@@ -97,7 +106,7 @@ export const channelinfoCommand = defineCommand<InfoConfig>({
       await interaction.reply({ content: "❌ I couldn't find that channel in this server. Pick one from the list, or run this inside the channel.", flags: MessageFlags.Ephemeral });
       return;
     }
-    if (interaction.memberPermissions && !memberCanView(channel, interaction.user.id)) {
+    if (!(await memberCanView(channel, guild, interaction.user.id))) {
       await interaction.reply({ content: "❌ You can't see that channel.", flags: MessageFlags.Ephemeral });
       return;
     }
@@ -161,7 +170,7 @@ export const channelOverwrites = defineComponent<InfoConfig>({
       return;
     }
     // Anyone can press a button on a public reply, so check the presser can see the channel too.
-    if (!memberCanView(channel, i.user.id)) {
+    if (!(await memberCanView(channel, i.guild, i.user.id))) {
       await ctx.replyPrivately("❌ You can't see that channel.");
       return;
     }

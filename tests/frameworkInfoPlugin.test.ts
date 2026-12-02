@@ -127,13 +127,24 @@ test("the Overwrites button checks the channel still exists and that the presser
   const press = (channels: Map<string, unknown>, userId: string) => ({
     customId: fw.customId("info", "channel-overwrites", CHANNEL), user: { id: userId }, guildId: GUILD, channelId: CHANNEL,
     memberPermissions: { bitfield: 0n }, member: { roles: [] }, replied: false, deferred: false, isButton: () => true,
-    guild: { id: GUILD, ownerId: OTHER, roles: { cache: new Map() }, channels: { cache: channels, fetch: () => Promise.reject(new Error("Unknown Channel")) } },
+    guild: {
+      id: GUILD, ownerId: OTHER, roles: { cache: new Map() },
+      channels: { cache: channels, fetch: () => Promise.reject(new Error("Unknown Channel")) },
+      members: { fetch: () => Promise.reject(new Error("Unknown Member")) },
+    },
     reply: (p: { content: string }) => { replies.push(p.content); return Promise.resolve(); },
   });
   await fw.runComponent(press(new Map(), USER) as never);
   await fw.runComponent(press(new Map([[CHANNEL, hidden]]), OTHER) as never);
   await fw.runComponent(press(new Map([[CHANNEL, hidden]]), OTHER) as never);
-  assert.deepEqual(replies, ["❌ That channel no longer exists.", "❌ You can't see that channel.", "Please wait 2s before using /channelinfo again."]);
+  const unknown = { ...hidden, permissionsFor: () => null };
+  await fw.runComponent(press(new Map([[CHANNEL, unknown]]), "200000000000000077") as never);
+  assert.deepEqual(replies, [
+    "❌ That channel no longer exists.",
+    "❌ You can't see that channel.",
+    "Please wait 2s before using /channelinfo again.",
+    "❌ You can't see that channel.",
+  ], "unknown permissions count as hidden");
 });
 
 test("the bridge refuses a plugin command in a category /help doesn't have", () => {

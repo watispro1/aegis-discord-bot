@@ -41,7 +41,7 @@ export interface GatePass {
   release(): void;
 }
 
-async function readOrDefault<T>(rt: GateRuntime, what: string, read: () => Promise<T>, fallback: T): Promise<T> {
+export async function readOrDefault<T>(rt: GateRuntime, what: string, read: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await read();
   } catch (error) {
@@ -101,7 +101,8 @@ export async function passGates(rt: GateRuntime, input: GateInput): Promise<Gate
     }
   }
 
-  if (input.ownerId && input.ownerId !== interaction.user.id) {
+  // An owner-only component whose id lost its owner argument ("") belongs to nobody, so it is refused too.
+  if (input.ownerId !== undefined && input.ownerId !== null && input.ownerId !== interaction.user.id) {
     await safeReply(interaction, messages.notYours(input.label));
     return null;
   }

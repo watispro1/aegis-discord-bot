@@ -264,3 +264,29 @@ test("declared levels and permission-only levels for help pages", () => {
   assert.equal(fw.levelFromPermissions(1n << 13n), 50);
   assert.equal(fw.levelFromPermissions(1n << 3n), 100);
 });
+
+test("an owner-only component whose id lost its owner argument is refused", async () => {
+  const { fw, calls } = setup();
+  const i = fakeComponent("testbot:greet:again:v2");
+  await fw.runComponent(i);
+  assert.deepEqual(calls, []);
+  assert.match(i.sent[0]?.content ?? "", /belong to whoever ran/);
+});
+
+test("autocomplete gets default config when the read fails and the fallback is on", async () => {
+  let seen = "";
+  const plugin = definePlugin({
+    name: "auto",
+    config: { word: field.string("dflt") },
+    commands: [{
+      name: "pick", description: "Pick", run: () => Promise.resolve(),
+      autocomplete: (_i, ctx) => { seen = ctx.config.word; return Promise.resolve(); },
+    }],
+  });
+  const broken = { load: () => Promise.reject(new Error("db down")), save: () => Promise.resolve(), remove: () => Promise.resolve(0) };
+  const lenient = createFramework({ branding: { name: "T" }, store: broken, plugins: [plugin], onConfigReadError: "defaults" });
+  assert.equal(await lenient.autocomplete({ commandName: "pick", guildId: GUILD } as never), true);
+  assert.equal(seen, "dflt");
+  const strict = createFramework({ branding: { name: "T" }, store: broken, plugins: [plugin] });
+  await assert.rejects(strict.autocomplete({ commandName: "pick", guildId: GUILD } as never), /db down/);
+});
