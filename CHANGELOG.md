@@ -52,6 +52,11 @@ starts. No new bot permissions. Dashboard stays at 2.2.0.
   beta. Gambling and `/rob` stay off until a server manager turns them on.
 - `/help command:` shows a category's release stage ("ECONOMY (BETA)").
 - `/escalation` failures say what to check next and clear any open prompt.
+- `/ping` and `/channelinfo` run on the new in-repo plugin framework
+  (`packages/framework`, `src/plugins/info`). Their Refresh and Overwrites
+  buttons are versioned and keep working after a restart instead of expiring
+  a minute or two after the last press; Overwrites now also checks that the person pressing it
+  can see the channel.
 
 ### Fixed
 - The economy store refuses negative, fractional, non-numeric and oversized amounts

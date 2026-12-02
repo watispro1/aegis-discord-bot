@@ -35,6 +35,15 @@ cp .env.example .env   # only needed to run the bot; see the README for each var
 npm run dev
 ```
 
+## The plugin framework
+
+`packages/framework` holds `@aegis/framework`, the plugin framework new
+features are built on (see its [README](./packages/framework/README.md)).
+Aegis's plugins are in `src/plugins/`, and `src/framework/` connects them to
+the rest of the bot. The framework has its own
+[contributing notes](./packages/framework/CONTRIBUTING.md) and, unlike the rest
+of the repository, is MIT-licensed.
+
 ## Branches and pull requests
 
 1. Branch from an up-to-date `main`, with a short descriptive name such as

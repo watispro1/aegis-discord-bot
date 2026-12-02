@@ -15,6 +15,7 @@ import type { ConfigOf, ConfigSchema } from "./config/schema";
 import type { Issue } from "./errors";
 import type { CooldownInput } from "./cooldowns";
 import type { Level } from "./permissions";
+import { FRAMEWORK_NAME } from "./meta";
 
 export type ComponentInteraction = ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction;
 
@@ -159,7 +160,7 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
   onUnload?(ctx: LifecycleContext<S>): Promise<void> | void;
 }
 
-const PLUGIN = Symbol.for("aegis-framework.plugin");
+const PLUGIN = Symbol.for(`${FRAMEWORK_NAME}/plugin`);
 
 /** A checked-in plugin definition, with its schema type erased so plugins of any schema can share a registry. */
 export interface Plugin {
