@@ -35,8 +35,11 @@ export interface LayoutOptions {
   app?: boolean;
 }
 
-/** Public source repository. */
+/** Private source repository. Only maintainers can open it, so public pages do not link to it. */
 export const REPO_URL = "https://github.com/watispro1/aegis-discord-bot";
+
+/** The open-source (MIT) plugin framework Aegis is built on. */
+export const FRAMEWORK_URL = "https://github.com/watispro1/MythicalPluginMk3";
 
 /** Public support server, used when SUPPORT_SERVER_URL is not set. */
 export const SUPPORT_SERVER_INVITE = "https://discord.gg/kyRXD5S89N";
@@ -185,7 +188,7 @@ export function layout(o: LayoutOptions): string {
           <li><a href="/troubleshooting">Fix a problem</a></li>
           <li><a href="/status">Is Aegis working?</a></li>
           <li><a href="${supportUrl}" rel="noopener noreferrer">Support server</a></li>
-          <li><a href="${REPO_URL}/issues" rel="noopener noreferrer">Report a bug</a></li>
+          <li><a href="${supportUrl}" rel="noopener noreferrer">Report a bug</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -206,7 +209,7 @@ export function layout(o: LayoutOptions): string {
       <div>&copy; ${year} Aegis. Not made by or connected to Discord Inc.</div>
       <nav aria-label="Footer">
         <a class="back-to-top" href="#main">Back to top ↑</a>
-        <a href="${REPO_URL}" rel="noopener noreferrer">Source on GitHub</a>
+        <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">Framework on GitHub</a>
         <a href="/api/stats">API</a>
       </nav>
     </div>

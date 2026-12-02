@@ -4,7 +4,7 @@
  * Every claim is checked against the code by tests/siteContentPages.test.ts
  * (CSP directives, header values, cookie flags, redacted secret names).
  */
-import { REPO_URL, SUPPORT_SERVER_INVITE } from "../layout";
+import { SUPPORT_SERVER_INVITE } from "../layout";
 import { CONTENT_SECURITY_POLICY } from "../securityHeaders";
 import { SECRET_ENV_KEYS } from "../../utils/logger";
 import { DASHBOARD_VERSION } from "../../version";
@@ -30,13 +30,13 @@ export function renderSecurity(cfg: SiteConfig): string {
   ${breadcrumb("Security")}
   <div class="page-head sec-head">
         <h1>Security</h1>
-    <p class="lead">How Aegis keeps your data safe, and how to tell us privately if you find a security problem. The full policy is <a href="${REPO_URL}/blob/main/SECURITY.md" rel="noopener noreferrer">SECURITY.md</a> in the repository.</p>
+    <p class="lead">How Aegis keeps your data safe, and how to tell us privately if you find a security problem.</p>
     <div class="btn-row"><a class="btn" href="#report">Report a vulnerability</a><a class="btn ghost" href="#data">How data is handled</a></div>
   </div>
   <section class="at-a-glance sec-glance" aria-labelledby="glance-title">
     <h2 id="glance-title">At a glance</h2>
     <ul class="sec-glance-list">
-      <li>Report vulnerabilities privately through GitHub's <strong>Report a vulnerability</strong> button, not in public.</li>
+      <li>Report vulnerabilities privately through the support server staff, not in public.</li>
       <li>A strict content security policy: no inline scripts or styles, no framing, and no third-party scripts on any page.</li>
       <li>Dashboard session IDs are stored only as hashes; Discord access tokens never reach your browser.</li>
       <li>Secrets live in environment variables (the host's environment settings in production), never in the code, and are redacted from logs.</li>
@@ -62,11 +62,11 @@ export function renderSecurity(cfg: SiteConfig): string {
       <h2 id="report">Reporting a vulnerability</h2>
       <p>Please report it privately, not in a public issue, Discord message or pull request.</p>
       <ol class="sec-steps">
-        <li>Open the repository's <a href="${REPO_URL}/security" rel="noopener noreferrer">Security tab</a> on GitHub.</li>
-        <li>Choose <strong>Report a vulnerability</strong>. This opens a private advisory that only the maintainers can see.</li>
-        <li>Describe the problem, the steps to reproduce it, the version (shown in the site footer and in <code class="inline">/about</code>) and what an attacker could do with it.</li>
+        <li>Join the <a href="${support}" rel="noopener noreferrer">support server</a> and message a member of the staff team. Say only that you have a security report and would like a private way to send it.</li>
+        <li>A maintainer will reply privately. Only the maintainer and staff in that conversation can read it.</li>
+        <li>Then describe the problem, the steps to reproduce it, the version (shown in the site footer and in <code class="inline">/about</code>) and what an attacker could do with it.</li>
       </ol>
-      <p>If the Report a vulnerability button is not available, open a <a href="${REPO_URL}/issues" rel="noopener noreferrer">GitHub issue</a> that says only that you have a security report and would like a private way to send it, or ask for a private channel in the <a href="${support}" rel="noopener noreferrer">support server</a>. Do not include any details in public.</p>
+      <p>Do not post any details in a public channel.</p>
       </section>
 
       <h2 id="data">How data is handled</h2>
@@ -93,7 +93,7 @@ export function renderSecurity(cfg: SiteConfig): string {
       <ul>
         <li>The Aegis bot and its slash commands.</li>
         <li>This website, its API under <code class="inline">/api</code>, and the dashboard under <code class="inline">/dashboard</code>.</li>
-        <li>The source code in the <a href="${REPO_URL}" rel="noopener noreferrer">repository</a>.</li>
+        <li>The Aegis source code.</li>
       </ul>
       <p>Discord itself, FadeHost and MongoDB are out of scope; report problems with them to those companies. Please do not run denial-of-service tests, spam servers, or access or change data that is not yours. Use your own test server.</p>
 
@@ -101,7 +101,7 @@ export function renderSecurity(cfg: SiteConfig): string {
       <p>Only the latest release gets security fixes: bot ${escapeHtml(cfg.version)} and dashboard ${escapeHtml(DASHBOARD_VERSION)} at the moment. Older versions are not patched.</p>
 
       <h2 id="response">What happens next</h2>
-      <p>The maintainer will acknowledge your report, look into it, and keep you updated in the advisory. Aegis is maintained in spare time, so there are no guaranteed response times. Fixes ship through the normal <a href="/changelog">changelog</a>, and you will be credited in the advisory if you would like to be.</p>
+      <p>The maintainer will acknowledge your report, look into it, and keep you updated in that private conversation. Aegis is maintained in spare time, so there are no guaranteed response times. Fixes ship through the normal <a href="/changelog">changelog</a>, and you will be credited in the changelog if you would like to be.</p>
       <p>Machine-readable contact details are at <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
     </div>
   </div>

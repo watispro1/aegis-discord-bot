@@ -1,5 +1,4 @@
 import { siteBaseUrl } from "../../config/links";
-import { REPO_URL } from "../layout";
 import {
   getChangelog,
   getDashboardChangelog,
@@ -157,13 +156,12 @@ function renderLog(cfg: SiteConfig, product: Product): string {
         previous: log.releases.slice(index + 1).find(x => x.date)?.version ?? null,
         open: index < OPEN_RELEASES,
       })).join("\n      ")
-    : `<p class="empty-state"><strong>The changelog file could not be read.</strong> It lives in the repository as <a href="${REPO_URL}/blob/main/${info.file}">${info.file}</a>.</p>`;
+    : `<p class="empty-state"><strong>The changelog file could not be read.</strong> Please try again later.</p>`;
 
   const feeds = [
     product === "bot" ? `<a href="/roadmap">What's coming next</a>` : "",
     product === "bot" ? `<a href="/changelog.xml">Get updates in a feed reader (RSS)</a>` : "",
     `<a href="/changelog.json">JSON</a>`,
-    `<a href="${REPO_URL}/blob/main/${info.file}">Full file on GitHub</a>`,
   ].filter(Boolean).join(`<span class="sep" aria-hidden="true">·</span>`);
 
   const nav = versionNav(log);

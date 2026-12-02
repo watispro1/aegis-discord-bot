@@ -53,7 +53,7 @@ test("404 page renders suggestions escaped, a command search form and no canonic
 test("security.txt has RFC 9116 Contact and a future Expires", () => {
   const now = Date.UTC(2026, 9, 30);
   const txt = securityTxt("https://aegis.example", now);
-  assert.match(txt, /^Contact: https:\/\/github\.com\/watispro1\/aegis-discord-bot\/security\/advisories\/new$/m);
+  assert.match(txt, /^Contact: https:\/\/discord\.gg\/kyRXD5S89N$/m);
   const expires = txt.match(/^Expires: (.+)$/m);
   assert.ok(expires);
   const when = Date.parse(expires[1]);
@@ -63,12 +63,12 @@ test("security.txt has RFC 9116 Contact and a future Expires", () => {
 });
 
 test("terms and privacy share the last-updated date and table of contents", () => {
-  assert.equal(LEGAL_LAST_UPDATED, "November 30, 2026");
+  assert.equal(LEGAL_LAST_UPDATED, "December 2, 2026");
   for (const html of [renderTerms(cfg), renderPrivacy(cfg)]) {
-    assert.ok(html.includes(`Last updated: <time datetime="2026-11-30">November 30, 2026</time>`));
+    assert.ok(html.includes(`Last updated: <time datetime="2026-12-02">December 2, 2026</time>`));
     assert.ok(html.includes('class="toc"') && html.includes('class="toc-mobile"'));
     assert.ok(html.includes('id="contact"'));
-    assert.ok(html.includes("/issues"), "GitHub issues as a contact route");
+    assert.ok(!html.includes("/issues") && html.includes("support server"), "support server, not GitHub issues, as a contact route");
     assert.ok(html.includes('href="/security"'));
     assert.ok(!html.includes("aegis-d7af.fadehost.app\">") && !html.includes("support@aegis-d7af.fadehost.app"), "no invented inbox");
     assert.ok(!html.includes("mailto:"), "no email link unless CONTACT_EMAIL is set");
@@ -97,9 +97,9 @@ test("security page names the supported versions and private reporting", () => {
   assert.ok(html.includes("/.well-known/security.txt"));
 });
 
-test("footer links legal pages, security, the source and the release notes", () => {
+test("footer links legal pages, security, the framework and the release notes", () => {
   const html = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "", version: "9.9.9" });
-  for (const href of ["/terms", "/privacy", "/security", "https://github.com/watispro1/aegis-discord-bot", "https://github.com/watispro1/aegis-discord-bot/issues", "/changelog#v9.9.9", "/dashboard/changelog"]) {
+  for (const href of ["/terms", "/privacy", "/security", "https://github.com/watispro1/MythicalPluginMk3", "https://discord.gg/kyRXD5S89N", "/changelog#v9.9.9", "/dashboard/changelog"]) {
     assert.ok(html.includes(`href="${href}"`), href);
   }
 });
