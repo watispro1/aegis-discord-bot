@@ -75,10 +75,35 @@ export function needsPayConfirmation(amount: number, cfg: EconomyConfig): boolea
 
 /* Shop */
 
+export const ITEM_RARITIES = ["common", "uncommon", "rare", "epic", "legendary"] as const;
+export type ItemRarity = typeof ITEM_RARITIES[number];
+
+export const RARITY_INFO: Record<ItemRarity, { emoji: string; label: string; globalUnitValue: number }> = {
+  common: { emoji: "⚪", label: "Common", globalUnitValue: 100 },
+  uncommon: { emoji: "🟢", label: "Uncommon", globalUnitValue: 500 },
+  rare: { emoji: "🔵", label: "Rare", globalUnitValue: 2_500 },
+  epic: { emoji: "🟣", label: "Epic", globalUnitValue: 10_000 },
+  legendary: { emoji: "🟡", label: "Legendary", globalUnitValue: 50_000 },
+};
+
+export function isItemRarity(v: unknown): v is ItemRarity {
+  return typeof v === "string" && (ITEM_RARITIES as readonly string[]).includes(v);
+}
+
+export function normalizeRarity(v: unknown): ItemRarity {
+  return isItemRarity(v) ? v : "common";
+}
+
+export function rarityBadge(rarity: unknown): string {
+  const r = RARITY_INFO[normalizeRarity(rarity)];
+  return `${r.emoji} ${r.label}`;
+}
+
 export interface ShopItemInput {
   name: string;
   description: string;
   price: number;
+  rarity?: ItemRarity;
   roleId: string | null;
   /** null = unlimited. */
   stock: number | null;
@@ -107,7 +132,7 @@ const SNOWFLAKE = /^\d{17,20}$/;
 
 /** Validate a shop item; returns the cleaned item or field errors. */
 export function validateShopItem(raw: {
-  name?: unknown; description?: unknown; price?: unknown; roleId?: unknown; stock?: unknown;
+  name?: unknown; description?: unknown; price?: unknown; rarity?: unknown; roleId?: unknown; stock?: unknown;
   perUserLimit?: unknown; roleDurationHours?: unknown; useToGrant?: unknown;
   effect?: unknown; effectHours?: unknown; effectPercent?: unknown;
 }):
@@ -154,11 +179,16 @@ export function validateShopItem(raw: {
       else effectPercent = pct;
     }
   }
+  let rarity: ItemRarity = "common";
+  if (raw.rarity !== undefined && raw.rarity !== null && raw.rarity !== "") {
+    if (!isItemRarity(raw.rarity)) errors.rarity = "Rarity must be common, uncommon, rare, epic, or legendary.";
+    else rarity = raw.rarity;
+  }
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
     value: {
-      name, description, price: price as number, roleId, stock, perUserLimit: perUserLimit ?? null, roleDurationHours: roleDurationHours ?? null, useToGrant,
+      name, description, price: price as number, rarity, roleId, stock, perUserLimit: perUserLimit ?? null, roleDurationHours: roleDurationHours ?? null, useToGrant,
       effect, effectHours, effectPercent,
     },
   };

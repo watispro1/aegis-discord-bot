@@ -17,6 +17,7 @@ export const ECONOMY_DOC_ROWS: Array<[EconomyNumberKey, string, string]> = [
   ["bankCap", "Bank limit", "Most coins one member can keep in the bank (0 = no limit)."],
   ["payConfirmThreshold", "Pay confirmation", "/pay asks to confirm at or above this (0 = never)."],
   ["payMinMemberHours", "Hours before paying", "Time in the server before a member can send coins."],
+  ["payMinAccountDays", "Account age before paying (days)", "Minimum Discord account age to use /pay (0 = off)."],
   ["payDailyLimit", "Daily sending limit", "Per member, resets 00:00 UTC (0 = no limit)."],
   ["payTaxPercent", "Pay tax (%)", "Removed from each payment."],
   ["shopSellPercent", "Sell-back rate (%)", "What /shop sell pays, as a share of the price (0 = off)."],

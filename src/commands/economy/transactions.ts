@@ -14,6 +14,7 @@ import {
   type HistoryGroup, type HistoryPeriod, type HistorySummary,
 } from "../../services/economyHistory";
 import { HISTORY_BROWSE_MAX } from "../../services/economyService";
+import { premiumLimit } from "../../services/premium";
 import { markBeta } from "./lib/beta";
 
 /** "Earned +1,200 · Spent −300 · Net +900": the summary line for the loaded period. */
@@ -27,6 +28,7 @@ export const TX_NAMES: Record<TransactionType, string> = {
   withdraw: "👛 Withdrawal", gamble: "🎰 Gamble", pay_in: "📥 Received", pay_out: "📤 Sent", buy: "🛍️ Bought", sell: "💱 Sold",
   use: "✨ Used", refund: "↩️ Refund", admin_give: "➕ Staff gave", admin_take: "➖ Staff took", admin_reset: "♻️ Staff reset",
   rob: "🦹 Robbed someone", robbed: "💸 Was robbed", rob_fine: "🚓 Rob fine", interest: "💹 Interest",
+  quest: "📜 Daily quest", trade_in: "🤝 Trade received", trade_out: "🤝 Trade sent",
 };
 
 /** One history line. Other members are shown as mentions, which never ping (allowedMentions is empty). */
@@ -66,9 +68,10 @@ export const command: Command = {
     const group: HistoryGroup = isHistoryGroup(typeRaw) ? typeRaw : "all";
     const period: HistoryPeriod = isHistoryPeriod(periodRaw) ? periodRaw : "all";
     const types = HISTORY_GROUPS[group].types;
-    const rows = await economy().browseHistory(interaction.guildId!, user.id, { types: types ?? undefined, since: periodSince(period, Date.now()) });
+    const historyMax = await premiumLimit(interaction.guildId!, "transactionHistory").catch(() => HISTORY_BROWSE_MAX);
+    const rows = await economy().browseHistory(interaction.guildId!, user.id, { types: types ?? undefined, since: periodSince(period, Date.now()) }, historyMax);
     const summary = summarizeHistory(rows);
-    const capped = rows.length >= HISTORY_BROWSE_MAX;
+    const capped = rows.length >= historyMax;
     const scope = [group === "all" ? null : HISTORY_GROUPS[group].label, HISTORY_PERIODS[period].label].filter(Boolean).join(" · ");
     await runPager(interaction, {
       prefix: "tx",
@@ -84,7 +87,7 @@ export const command: Command = {
           .setDescription(page.length
             ? truncate(`${summaryText(cfg, summary)}\n\n${page.map(t => transactionLine(cfg, t)).join("\n")}`, 4000)
             : group === "all" && period === "all" ? "No transactions yet." : "No transactions match that filter. Try a longer period or another type.")
-          .setFooter(footer(`${scope} · ${rows.length.toLocaleString("en-US")}${capped ? "+" : ""} transaction${rows.length === 1 ? "" : "s"}${capped ? ` (summary covers the newest ${HISTORY_BROWSE_MAX})` : ""}\nPage ${info.page + 1} of ${info.totalPages} · Newest first · bank moves aren't counted as earned or spent`));
+          .setFooter(footer(`${scope} · ${rows.length.toLocaleString("en-US")}${capped ? "+" : ""} transaction${rows.length === 1 ? "" : "s"}${capped ? ` (summary covers the newest ${historyMax.toLocaleString("en-US")})` : ""}\nPage ${info.page + 1} of ${info.totalPages} · Newest first · bank moves aren't counted as earned or spent`));
         return { embed };
       },
     });

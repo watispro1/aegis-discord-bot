@@ -13,8 +13,66 @@ export const dashboardQolScript = String.raw`
     var btn = e.target && e.target.closest ? e.target.closest('button[data-copy]') : null;
     if (!btn) return;
     var text = btn.getAttribute('data-copy') || '';
-    var done = function () { var old = btn.textContent; btn.textContent = '✓'; btn.setAttribute('aria-label', 'Copied'); setTimeout(function () { btn.textContent = old; }, 1200); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+    var done = function () {
+      var old = btn.textContent;
+      var oldAria = btn.getAttribute('aria-label');
+      btn.textContent = '✓';
+      btn.setAttribute('aria-label', 'Copied');
+      setTimeout(function () {
+        btn.textContent = old;
+        if (oldAria !== null) btn.setAttribute('aria-label', oldAria);
+        else btn.removeAttribute('aria-label');
+      }, 1200);
+    };
+    var fallback = function () {
+      try {
+        var ta = doc.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        doc.body.appendChild(ta);
+        ta.select();
+        doc.execCommand('copy');
+        doc.body.removeChild(ta);
+        done();
+      } catch (err) {}
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  /* Field validation shown as you leave each field (blur / focusout) */
+  function validateField(field) {
+    if (!field || !field.willValidate || typeof field.checkValidity !== 'function') return;
+    var form = field.form;
+    if (!form || form.getAttribute('method') !== 'post') return;
+    var wrap = field.closest ? (field.closest('.field') || field.parentNode) : field.parentNode;
+    if (!wrap) return;
+    var errEl = wrap.querySelector('[data-live-error="' + (field.name || field.id || 'field') + '"]');
+    if (field.checkValidity()) {
+      field.removeAttribute('aria-invalid');
+      if (errEl && errEl.parentNode) errEl.parentNode.removeChild(errEl);
+      return;
+    }
+    field.setAttribute('aria-invalid', 'true');
+    if (!errEl) {
+      errEl = doc.createElement('p');
+      errEl.className = 'field-error';
+      errEl.setAttribute('role', 'alert');
+      errEl.setAttribute('data-live-error', field.name || field.id || 'field');
+      wrap.appendChild(errEl);
+    }
+    errEl.textContent = field.validationMessage || 'Please check this field.';
+  }
+  doc.addEventListener('focusout', function (e) { validateField(e.target); });
+  doc.addEventListener('input', function (e) {
+    if (e.target && e.target.getAttribute && e.target.getAttribute('aria-invalid') === 'true') {
+      validateField(e.target);
+    }
   });
 
   /* Relative times: same wording as relTime() on the server, refreshed each minute. */

@@ -9,8 +9,8 @@ export const HISTORY_PAGE_SIZE = 10;
 export type HistoryGroup = "all" | "earnings" | "transfers" | "gambling" | "shop" | "bank" | "crime" | "staff";
 export const HISTORY_GROUPS: Record<HistoryGroup, { label: string; types: readonly TransactionType[] | null }> = {
   all: { label: "Everything", types: null },
-  earnings: { label: "Daily, weekly, work and interest", types: ["daily", "weekly", "work", "interest"] },
-  transfers: { label: "Payments sent and received", types: ["pay_in", "pay_out"] },
+  earnings: { label: "Daily, weekly, work, quests and interest", types: ["daily", "weekly", "work", "interest", "quest"] },
+  transfers: { label: "Payments and trades sent and received", types: ["pay_in", "pay_out", "trade_in", "trade_out"] },
   gambling: { label: "Gambling", types: ["gamble"] },
   shop: { label: "Shop: bought, sold, used, refunds", types: ["buy", "sell", "use", "refund"] },
   bank: { label: "Bank deposits and withdrawals", types: ["deposit", "withdraw"] },

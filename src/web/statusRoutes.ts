@@ -25,6 +25,7 @@ export function registerStatusRoutes(app: Express, o: { online: () => boolean; s
       online: online(),
       ping: stats.ping,
       guilds: stats.guilds,
+      users: stats.users,
       shards: Number((client?.ws as { shards?: { size?: number } } | undefined)?.shards?.size ?? 1) || 1,
       memoryRss: process.memoryUsage().rss,
       version: SITE_VERSION,

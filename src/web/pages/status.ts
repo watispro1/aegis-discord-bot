@@ -236,6 +236,7 @@ export function renderStatus(cfg: SiteConfig, s: StatusPayload): string {
       ${metric("uptime", "Uptime", fmtUptime(m.uptimeSeconds * 1000), "since the last restart")}
       ${metric("ping", "WebSocket ping", `${m.pingMs} ms`, "gateway heartbeat")}
       ${metric("guilds", "Servers", m.guilds.toLocaleString("en-US"), "Aegis is in")}
+      ${metric("users", "Members", m.users.toLocaleString("en-US"), "across those servers")}
       ${metric("shards", "Shards", String(m.shards), "gateway connections")}
       ${metric("memory", "Memory", `${m.memoryMb} MB`, "resident set")}
       ${metric("version", "Version", `v${escapeHtml(m.version)}`, `<a href="/changelog">changelog</a>`)}

@@ -2,6 +2,7 @@ import { siteBaseUrl } from "../../config/links";
 import {
   getChangelog,
   getDashboardChangelog,
+  getFrameworkChangelog,
   releaseCounts,
   sectionKind,
   type ChangeKind,
@@ -9,9 +10,10 @@ import {
   type ChangelogRelease,
 } from "../changelog";
 import { DASHBOARD_VERSION } from "../../version";
-import { type SiteConfig, endNote, escapeHtml, jsonLd, page, safeUrl } from "./shared";
+import { FRAMEWORK_URL } from "../layout";
+import { type SiteConfig, breadcrumb, endNote, escapeHtml, jsonLd, page } from "./shared";
 
-/* Changelog: /changelog (bot, CHANGELOG.md) and /dashboard/changelog (DASHBOARD_CHANGELOG.md) */
+/* Changelog: /changelog (bot), /dashboard/changelog, and /changelog/framework */
 
 /**
  * Releases whose technical details start expanded. Every release shows its
@@ -27,7 +29,7 @@ function plural(n: number, word: string): string {
   return `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 }
 
-type Product = "bot" | "dashboard";
+type Product = "bot" | "dashboard" | "framework";
 
 interface ProductInfo {
   product: Product;
@@ -35,6 +37,7 @@ interface ProductInfo {
   file: string;
   heading: string;
   lead: string;
+  crumb: string;
 }
 
 function productInfo(product: Product): ProductInfo {
@@ -45,6 +48,17 @@ function productInfo(product: Product): ProductInfo {
       file: "DASHBOARD_CHANGELOG.md",
       heading: "What's new in the dashboard",
       lead: "Every dashboard update, newest first. Each one lists what you will notice. Open “Technical details” if you want the full list.",
+      crumb: "Dashboard updates",
+    };
+  }
+  if (product === "framework") {
+    return {
+      product,
+      path: "/changelog/framework",
+      file: "FRAMEWORK_CHANGELOG.md",
+      heading: "What's new in MythicalPluginMk3",
+      lead: "Updates to the open-source plugin framework Aegis runs on, newest first.",
+      crumb: "Framework updates",
     };
   }
   return {
@@ -53,17 +67,19 @@ function productInfo(product: Product): ProductInfo {
     file: "CHANGELOG.md",
     heading: "What's new in Aegis",
     lead: "Every bot update, newest first. Each one lists what you will notice. Open “Technical details” if you want the full list.",
+    crumb: "Changelog",
   };
 }
 
-/** Bot / Dashboard switch. Plain links, so it works without JavaScript. */
-function productSwitch(current: Product, bot: Changelog, dash: Changelog): string {
+/** Bot / Dashboard / Framework switch. Plain links, so it works without JavaScript. */
+function productSwitch(current: Product, bot: Changelog, dash: Changelog, fw: Changelog): string {
   const latest = (log: Changelog) => log.releases.find(r => r.date)?.version;
   const tab = (p: Product, label: string, href: string, version: string | undefined) =>
     `<a class="cl-product-tab" href="${href}"${p === current ? ` aria-current="page"` : ""}>${label}${version ? ` <span class="cl-product-v">v${escapeHtml(version)}</span>` : ""}</a>`;
   return `<nav class="cl-product" aria-label="Which changelog">
       ${tab("bot", "Bot", "/changelog", latest(bot))}
       ${tab("dashboard", "Dashboard", "/dashboard/changelog", latest(dash) ?? DASHBOARD_VERSION)}
+      ${tab("framework", "Framework", "/changelog/framework", latest(fw))}
     </nav>`;
 }
 
@@ -147,7 +163,8 @@ function renderLog(cfg: SiteConfig, product: Product): string {
   const info = productInfo(product);
   const bot = getChangelog();
   const dash = getDashboardChangelog();
-  const log = product === "bot" ? bot : dash;
+  const fw = getFrameworkChangelog();
+  const log = product === "bot" ? bot : product === "dashboard" ? dash : fw;
   const latestIndex = log.releases.findIndex(r => r.date);
 
   const releases = log.releases.length
@@ -161,23 +178,27 @@ function renderLog(cfg: SiteConfig, product: Product): string {
   const feeds = [
     product === "bot" ? `<a href="/roadmap">What's coming next</a>` : "",
     product === "bot" ? `<a href="/changelog.xml">Get updates in a feed reader (RSS)</a>` : "",
+    product === "framework" ? `<a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3 on GitHub</a>` : "",
     `<a href="/changelog.json">JSON</a>`,
   ].filter(Boolean).join(`<span class="sep" aria-hidden="true">·</span>`);
 
   const nav = versionNav(log);
   const footer = product === "bot"
     ? endNote(cfg, `Aegis is on version ${escapeHtml(cfg.version)}.`)
-    : `<div class="end-note"><p>The dashboard is on version ${escapeHtml(DASHBOARD_VERSION)}.</p><div class="btn-row"><a class="btn" href="/dashboard">Open dashboard</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`;
+    : product === "dashboard"
+      ? `<div class="end-note"><p>The dashboard is on version ${escapeHtml(DASHBOARD_VERSION)}.</p><div class="btn-row"><a class="btn" href="/dashboard">Open dashboard</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`
+      : `<div class="end-note"><p>MythicalPluginMk3 is open-source under the MIT license.</p><div class="btn-row"><a class="btn" href="${FRAMEWORK_URL}" rel="noopener noreferrer">View on GitHub</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`;
 
   return `
 <div class="wrap cl-page" data-cl-page>
+  ${breadcrumb(info.crumb)}
   <div class="page-head cl-head">
     <div class="cl-head-text">
       <h1>${info.heading}</h1>
       <p class="lead">${info.lead}</p>
       <p class="cl-feeds">${feeds}</p>
     </div>
-    ${productSwitch(product, bot, dash)}
+    ${productSwitch(product, bot, dash, fw)}
   </div>
   ${log.releases.length ? toolbar(log) : ""}
 
@@ -230,5 +251,15 @@ export function renderDashboardChangelog(cfg: SiteConfig): string {
     description: "What's new in the Aegis web dashboard: every update, newest first, in plain words.",
     path: "/dashboard/changelog",
     body: renderLog(cfg, "dashboard"),
+  });
+}
+
+/** /changelog/framework: rendered from FRAMEWORK_CHANGELOG.md (MythicalPluginMk3). */
+export function renderFrameworkChangelog(cfg: SiteConfig): string {
+  return page(cfg, {
+    title: "Framework changelog | Aegis",
+    description: "What's new in MythicalPluginMk3, the open-source plugin framework Aegis runs on.",
+    path: "/changelog/framework",
+    body: renderLog(cfg, "framework"),
   });
 }

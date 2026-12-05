@@ -11,6 +11,34 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.0.0] - 2026-12-04
+
+### In short
+
+- New `/quests` gives 3 daily economy quests (5 with Aegis Premium), verified from your transaction log so they can't be farmed.
+- New `/trade` lets two members swap coins and shop items atomically with both-sides confirmation.
+- Shop items now have rarity tiers (Common to Legendary), plus 3 new economy badges and a 7-day account-age rule on `/pay`.
+- `/leaderboard` adds `work_xp`, `streak`, Premium `gambling` and `messages` boards, and an opted-in Global board (rebuilt every 15 min).
+- Premium economy perks are enforced: up to 25% daily bonus, 5 daily quests, 2 extra leaderboard categories, and 1,000-entry transaction history.
+- Duration autocomplete added to `/automation`, `/poll`, and `/incident`, and MythicalPluginMk3 updated to `v0.2.0`.
+
+Slash command definitions changed (83 commands total, adding `/quests`, `/trade`, and updated `/leaderboard`, `/shop`, `/pay`, `/automation`, `/poll`, and `/incident` options). Dashboard bumped to 2.3.0.
+
+### Added
+- `/quests` (economy, Beta): daily economy quests evaluated from today's UTC transaction log (`src/services/economyQuests.ts`), capped at 3 free / 5 Premium, with atomic claim and cap protection.
+- `/trade` (economy, Beta): player-to-player coin and item swaps (`src/services/economyTrade.ts`) with deterministic member-ordered locking, dual confirmation buttons, and full rollback on failure.
+- Item rarity (`common` → `legendary`) on `/shop add` and `/shop edit`, shown in shop listings and backed by locked global net-worth unit values (`RARITY_INFO`).
+- Three new economy badges (`quest_master`, `trader`, `legendary_owner`) in `src/services/economyProgress.ts`.
+- Extended `/leaderboard`: `category` (`total`, `wallet`, `bank`, `work_xp`, `streak`, Premium-only `gambling` and `messages`), `scope` (`server` or opted-in `global` rebuilt every 15 minutes), and `hide_from_global` (`globalOptOut`).
+- Anti-alt `/pay` Discord account-age gate (`payMinAccountDays`, default 7 days).
+- Duration autocomplete (`buildDurationSuggestions`) on `/automation` (`in`, `interval`), `/poll` (`custom_duration`), and `/incident` (`duration`).
+- Public `/changelog/framework` page and `scripts/sync-framework-changelog.ts` syncing `FRAMEWORK_CHANGELOG.md`.
+
+### Changed
+- Upgraded `mythicalpluginmk3` dependency to `github:watispro1/MythicalPluginMk3#v0.2.0`.
+- Enforced Premium economy perks: +25% `/daily` bonus (`dailyBonusPercent`), 5 daily quests, 1,000-entry `/transactions` history, and 2 extra `/leaderboard` boards.
+- Public site navigation updated with top-level Pricing, Help/Updates/More dropdowns, 8/12px corners matching the dashboard, cross-fade theme switching, Mode/Style theme picker + footer row, and `Members` metric on `/status`.
+
 ## [3.16.1] - 2026-12-01
 
 ### In short

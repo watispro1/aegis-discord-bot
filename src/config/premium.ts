@@ -26,6 +26,9 @@ export const PREMIUM_LIMITS = {
   caseHistory: { free: 100, premium: 250, label: "Cases per member in /case user" },
   caseExport: { free: 5_000, premium: 10_000, label: "Cases per CSV export" },
   modmailTranscriptDays: { free: 90, premium: 180, label: "Days a closed ModMail transcript is kept" },
+  dailyQuests: { free: 3, premium: 5, label: "Daily economy quests in /quests" },
+  transactionHistory: { free: 250, premium: 1_000, label: "Transactions loaded in /transactions" },
+  dailyBonusPercent: { free: 0, premium: 25, label: "Extra /daily coins bonus (%)" },
 } as const;
 
 export type PremiumLimitKey = keyof typeof PREMIUM_LIMITS;
@@ -52,6 +55,7 @@ export function premiumBenefitLines(): string[] {
   const caps = Object.values(PREMIUM_LIMITS).map(l => `${l.label}: ${num(l.premium)} instead of ${num(l.free)}`);
   return [
     ...caps,
+    "Two extra /leaderboard categories (gambling and messages)",
     "A Premium badge for your server in /help and on the dashboard",
     "Manage or cancel any time from the Subscriptions section of your Discord settings",
     "Supports Aegis's hosting and development",

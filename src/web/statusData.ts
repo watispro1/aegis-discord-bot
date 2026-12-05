@@ -14,6 +14,7 @@ export interface StatusInput {
   online: boolean;
   ping: number;
   guilds: number;
+  users?: number;
   shards: number;
   memoryRss: number;
   version: string;
@@ -40,7 +41,7 @@ export interface StatusPayload {
   headline: string;
   updatedAt: string;
   components: StatusComponent[];
-  metrics: { uptimeSeconds: number; pingMs: number; guilds: number; shards: number; memoryMb: number; version: string; lastDeploy: string; commands: number };
+  metrics: { uptimeSeconds: number; pingMs: number; guilds: number; users: number; shards: number; memoryMb: number; version: string; lastDeploy: string; commands: number };
   history: { day: HistoryWindow; week: HistoryWindow };
   /**
    * When the oldest recorded heartbeat sample was taken (ISO), or null when
@@ -167,6 +168,7 @@ export function buildStatusPayload(input: StatusInput & { aegisDbHealthy?: boole
       uptimeSeconds: Math.max(0, Math.floor((input.nowMs - input.startedAt) / 1000)),
       pingMs: Math.max(0, Math.round(input.ping)),
       guilds: input.guilds,
+      users: Math.max(0, input.users ?? 0),
       shards: Math.max(1, input.shards),
       memoryMb: Math.round(input.memoryRss / 1048576),
       version: input.version,

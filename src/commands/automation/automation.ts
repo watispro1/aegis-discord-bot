@@ -7,6 +7,7 @@ import { Command } from "../../types/discord";
 import { createTask, getTasksForGuild, deleteTask, AUTOMATION_TASK_TYPES } from "../../services/scheduler";
 import { scheduleTask, cancelTask, getActiveTaskIds } from "../../services/schedulerRunner";
 import { parseFriendlyDuration, formatDurationLong } from "../../utils/duration";
+import { buildDurationSuggestions } from "../../utils/moderationPresets";
 import { memberPermsIn, postRefusal } from "../../utils/channelAccess";
 import { requestConfirmation } from "../../utils/confirmation";
 import { replyPagedList } from "../../utils/listPager";
@@ -44,6 +45,14 @@ export function taskLine(
 }
 
 const DURATION_HELP = "Use a duration from 1 second to 28 days, such as `10m`, `2h`, `1h30m` or `1d`.";
+const DELAY_PRESETS = [
+  { name: "10 minutes", value: "10m" },
+  { name: "30 minutes", value: "30m" },
+  { name: "1 hour", value: "1h" },
+  { name: "6 hours", value: "6h" },
+  { name: "1 day", value: "1d" },
+  { name: "7 days", value: "7d" },
+] as const;
 
 export const command: Command = {
   data: new SlashCommandBuilder()
@@ -53,14 +62,14 @@ export const command: Command = {
       sub
         .setName("remind")
         .setDescription("Get a reminder in this channel after a delay.")
-        .addStringOption(opt => opt.setName("in").setDescription("When, e.g. 10m, 2h, 1h30m or 1d (up to 28 days)").setRequired(true).setMaxLength(64))
+        .addStringOption(opt => opt.setName("in").setDescription("When, e.g. 10m, 2h, 1h30m or 1d (up to 28 days)").setRequired(true).setMaxLength(64).setAutocomplete(true))
         .addStringOption(opt => opt.setName("message").setDescription("What to remind you about").setRequired(true).setMaxLength(1000))
     )
     .addSubcommand(sub =>
       sub
         .setName("message")
         .setDescription("Post a message in a channel later (Manage Server).")
-        .addStringOption(opt => opt.setName("in").setDescription("Delay up to 28 days, e.g. 10m, 2h, 1h30m, 1d").setRequired(true).setMaxLength(64))
+        .addStringOption(opt => opt.setName("in").setDescription("Delay up to 28 days, e.g. 10m, 2h, 1h30m, 1d").setRequired(true).setMaxLength(64).setAutocomplete(true))
         .addChannelOption(opt => opt.setName("channel").setDescription("Text channel that will receive the message").addChannelTypes(ChannelType.GuildText).setRequired(true))
         .addStringOption(opt => opt.setName("message").setDescription("Message to post").setRequired(true).setMaxLength(1000))
     )
@@ -80,7 +89,7 @@ export const command: Command = {
       sub
         .setName("repeat")
         .setDescription("Post a message in a channel over and over (Manage Server).")
-        .addStringOption(opt => opt.setName("interval").setDescription("How often, 1 minute to 28 days, e.g. 30m, 6h, 1d").setRequired(true).setMaxLength(64))
+        .addStringOption(opt => opt.setName("interval").setDescription("How often, 1 minute to 28 days, e.g. 30m, 6h, 1d").setRequired(true).setMaxLength(64).setAutocomplete(true))
         .addChannelOption(opt => opt.setName("channel").setDescription("Text channel that will receive the message").addChannelTypes(ChannelType.GuildText).setRequired(true))
         .addStringOption(opt => opt.setName("message").setDescription("Message to post").setRequired(true).setMaxLength(1000))
     ),
@@ -90,6 +99,14 @@ export const command: Command = {
   /** Suggests tasks the member may cancel: their own, or all of the server's with Manage Server. */
   autocomplete: async (interaction: AutocompleteInteraction) => {
     const focused = interaction.options.getFocused(true);
+    if (focused.name === "in") {
+      await interaction.respond(buildDurationSuggestions(String(focused.value ?? ""), DELAY_PRESETS, { minSeconds: 1, maxSeconds: MAX_DELAY_MS / 1000 })).catch(() => null);
+      return;
+    }
+    if (focused.name === "interval") {
+      await interaction.respond(buildDurationSuggestions(String(focused.value ?? ""), DELAY_PRESETS, { minSeconds: MIN_REPEAT_MS / 1000, maxSeconds: MAX_DELAY_MS / 1000 })).catch(() => null);
+      return;
+    }
     if (focused.name !== "id" || !interaction.guildId) { await interaction.respond([]).catch(() => null); return; }
     const canManageServer = interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) ?? false;
     const tasks = await getTasksForGuild(interaction.guildId, canManageServer ? undefined : interaction.user.id, AUTOMATION_TASK_TYPES).catch(() => []);

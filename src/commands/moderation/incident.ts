@@ -6,10 +6,12 @@
  */
 import {
   ChannelType, EmbedBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder,
+  type AutocompleteInteraction,
   type ChatInputCommandInteraction,
 } from "discord.js";
 import type { Command } from "../../types/discord";
 import { parseFriendlyDuration } from "../../utils/duration";
+import { buildDurationSuggestions } from "../../utils/moderationPresets";
 import { isObfuscatedChannel, hiddenChannelMessage } from "../../utils/channels";
 import { getGuildConfig, updateGuildConfig } from "../../services/configuration";
 import { incidentService } from "../../services/incidentDiscord";
@@ -68,7 +70,7 @@ export const command: Command = {
     .setDMPermission(false)
     .addSubcommand(sub => sub.setName("start").setDescription("Start Incident Mode (slowmode, lock, join gate, paused invites).")
       .addStringOption(o => o.setName("reason").setDescription("Why (shown in the mod log and report)").setMaxLength(300))
-      .addStringOption(o => o.setName("duration").setDescription("Auto-ends after this long, up to 24h (default: server setting, 1h)").setMaxLength(16))
+      .addStringOption(o => o.setName("duration").setDescription("Auto-ends after this long, up to 24h (default: server setting, 1h)").setMaxLength(16).setAutocomplete(true))
       .addIntegerOption(o => o.setName("slowmode").setDescription("Slowmode seconds for public channels (0 = leave slowmode alone)").setMinValue(0).setMaxValue(MAX_SLOWMODE_SECONDS))
       .addStringOption(o => o.setName("lock").setDescription("Stop @everyone sending messages").addChoices(
         { name: "Don't lock", value: "none" },
@@ -95,6 +97,20 @@ export const command: Command = {
   // Used by subcommands, buttons or background work; requested on the invite, checked where used.
   featurePermissions: [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageRoles, PermissionFlagsBits.ModerateMembers, PermissionFlagsBits.KickMembers, PermissionFlagsBits.ManageGuild],
   cooldownMs: 3000,
+
+  async autocomplete(interaction: AutocompleteInteraction) {
+    const focused = interaction.options.getFocused(true);
+    if (focused.name !== "duration") { await interaction.respond([]); return; }
+    const presets = [
+      { name: "30 minutes", value: "30m" },
+      { name: "1 hour (default)", value: "1h" },
+      { name: "2 hours", value: "2h" },
+      { name: "6 hours", value: "6h" },
+      { name: "12 hours", value: "12h" },
+      { name: "24 hours", value: "24h" },
+    ];
+    await interaction.respond(buildDurationSuggestions(String(focused.value ?? ""), presets, { minSeconds: 60, maxSeconds: 24 * 3600 }));
+  },
 
   async execute(interaction: ChatInputCommandInteraction) {
     if (!interaction.inCachedGuild()) {

@@ -16,7 +16,7 @@ before(async () => {
 
 test("economy commands load in their own category, guild-only", () => {
   assert.ok((COMMAND_CATEGORIES as readonly string[]).includes("economy"));
-  for (const name of ["balance", "daily", "work", "pay", "leaderboard", "shop", "inventory", "economy", "weekly", "deposit", "withdraw", "crime", "gamble", "use", "rob", "interest", "transactions", "profile"]) {
+  for (const name of ["balance", "daily", "work", "pay", "leaderboard", "shop", "inventory", "economy", "weekly", "deposit", "withdraw", "crime", "gamble", "use", "rob", "interest", "transactions", "profile", "quests", "trade"]) {
     const cmd = commands.get(name);
     assert.ok(cmd, name);
     assert.equal(cmd!.category, "economy", name);
@@ -24,7 +24,7 @@ test("economy commands load in their own category, guild-only", () => {
     assert.deepEqual(json(name).contexts, [0], `${name} is offered in servers only`);
   }
   const group = groupByCategory(buildCatalog()).find(g => g.category === "economy");
-  assert.ok(group && group.label === "Economy (Beta)" && group.commands.length === 18);
+  assert.ok(group && group.label === "Economy (Beta)" && group.commands.length === 20);
 });
 
 test("/economy is Manage Server; /shop staff subcommands are checked inside; shop items autocomplete", () => {

@@ -1,6 +1,6 @@
 {
   "name": "aegisdeno",
-  "version": "3.16.1",
+  "version": "4.0.0",
   "description": "Aegis - Discord moderation bot",
   "main": "dist/main.js",
   "private": true,
@@ -33,7 +33,7 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "mongoose": "^9.13.1",
-    "mythicalpluginmk3": "github:watispro1/MythicalPluginMk3#v0.1.0"
+    "mythicalpluginmk3": "github:watispro1/MythicalPluginMk3#v0.2.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

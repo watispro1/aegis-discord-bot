@@ -49,12 +49,14 @@ export function settingsSection(ctx: GuildContext, base: string, settings: Form,
       )}
       ${pair(
         num(f, "payMinMemberHours", "Hours in the server before paying", "Stops new or throwaway accounts sending coins straight away."),
-        num(f, "payDailyLimit", "Daily sending limit per member", "Resets at 00:00 UTC. 0 = no limit."),
+        num(f, "payMinAccountDays", "Discord account age before paying (days)", "Minimum Discord account age to send coins with /pay (0 = off)."),
       )}
       ${pair(
+        num(f, "payDailyLimit", "Daily sending limit per member", "Resets at 00:00 UTC. 0 = no limit."),
         num(f, "payTaxPercent", "Pay tax (%)", "Removed from each payment; the recipient gets the rest."),
-        num(f, "shopSellPercent", "Sell-back rate (%)", "What /shop sell pays, as a share of the current price. 0 turns selling off."),
       )}
+      ${num(f, "shopSellPercent", "Sell-back rate (%)", "What /shop sell pays, as a share of the current price. 0 turns selling off.")}
+      ${f.checkbox("globalLeaderboardOptIn", "Opt in to Global Leaderboard", "Include this server's members in the global /leaderboard (rebuilt every 15 minutes; members can opt out individually).")}
       ${pair(
         num(f, "bankInterestBps", "Bank interest (basis points a day)", "100 = 1% of the bank, claimed with /interest once a day. Nothing builds up while unclaimed. 0 turns it off."),
         num(f, "bankInterestMaxDaily", "Most interest per claim", "0 = no cap besides the bank limit."),

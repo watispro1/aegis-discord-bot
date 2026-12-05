@@ -7,6 +7,7 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  type AutocompleteInteraction,
 } from "discord.js";
 import { Command } from "../../types/discord";
 import { isSendableChannel } from "../../utils/channels";
@@ -14,6 +15,15 @@ import { registerPoll, renderPollComponents, renderPollEmbed } from "../../servi
 import { logger } from "../../utils/logger";
 import { checkLink } from "../shared/inputChecks";
 import { formatDurationLong, parseFriendlyDuration } from "../../utils/duration";
+import { buildDurationSuggestions } from "../../utils/moderationPresets";
+
+const POLL_DURATION_PRESETS = [
+  { name: "15 minutes", value: "15m" },
+  { name: "1 hour", value: "1h" },
+  { name: "6 hours", value: "6h" },
+  { name: "1 day", value: "1d" },
+  { name: "7 days", value: "7d" },
+] as const;
 
 export const POLL_CUSTOM_MIN_SECONDS = 60;
 export const POLL_CUSTOM_MAX_SECONDS = 30 * 86_400;
@@ -93,11 +103,17 @@ export const command: Command = {
       opt.setName("image_url").setDescription("Optional image link (https://…) shown on the poll").setMaxLength(512).setRequired(false)
     )
     .addStringOption(opt =>
-      opt.setName("custom_duration").setDescription("Any length instead of a preset, e.g. 90m or 2d 12h (1 minute to 30 days)").setMaxLength(64).setRequired(false)
+      opt.setName("custom_duration").setDescription("Any length instead of a preset, e.g. 90m or 2d 12h (1 minute to 30 days)").setMaxLength(64).setRequired(false).setAutocomplete(true)
     ),
 
   guildOnly: true,
   botPermissions: [PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks],
+
+  async autocomplete(interaction: AutocompleteInteraction) {
+    const focused = interaction.options.getFocused(true);
+    if (focused.name !== "custom_duration") { await interaction.respond([]); return; }
+    await interaction.respond(buildDurationSuggestions(String(focused.value ?? ""), POLL_DURATION_PRESETS, { minSeconds: POLL_CUSTOM_MIN_SECONDS, maxSeconds: POLL_CUSTOM_MAX_SECONDS }));
+  },
 
   execute: async (interaction: ChatInputCommandInteraction) => {
     const question    = interaction.options.getString("question", true).trim();

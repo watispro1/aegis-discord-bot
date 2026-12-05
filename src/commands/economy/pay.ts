@@ -3,7 +3,7 @@ import type { Command } from "../../types/discord";
 import { economy } from "../../services/economyService";
 import { economyGate } from "../../services/economyDiscord";
 import { MAX_BALANCE, formatCoins, needsPayConfirmation, payRefusal } from "../../services/economyLogic";
-import { payRoomToday, payTax, payTenureRefusal, utcDay } from "../../services/economyRules";
+import { payAccountAgeRefusal, payRoomToday, payTax, payTenureRefusal, utcDay } from "../../services/economyRules";
 import { requestConfirmation } from "../../utils/confirmation";
 import { integerAmountChoices } from "./lib/amounts";
 import { withMemberLock } from "./lib/memberLock";
@@ -34,7 +34,11 @@ export const command: Command = {
     if (!recipient) {
       return interaction.reply({ content: "❌ They aren't in this server.", flags: MessageFlags.Ephemeral });
     }
-    // New members can't send coins right away, so throwaway accounts can't farm /daily for a main.
+    // Anti-alt: require Discord account age + server tenure before sending coins.
+    const accountAge = payAccountAgeRefusal(interaction.user.createdTimestamp, Date.now(), cfg.payMinAccountDays);
+    if (accountAge) {
+      return interaction.reply({ content: `❌ Your Discord account must be at least ${cfg.payMinAccountDays} day(s) old to send coins. You can pay ${waitText(accountAge.readyAt)}.`, flags: MessageFlags.Ephemeral });
+    }
     const sender = await interaction.guild!.members.fetch(interaction.user.id).catch(() => null);
     const tenure = payTenureRefusal(sender?.joinedTimestamp ?? null, Date.now(), cfg.payMinMemberHours);
     if (tenure) {

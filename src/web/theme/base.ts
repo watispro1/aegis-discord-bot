@@ -42,8 +42,8 @@ export const cssBase = String.raw`
   --sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --r: 4px;
-  --r-lg: 6px;
+  --r: 8px;
+  --r-lg: 12px;
   --wrap: 1120px;
   --nav-h: 56px;
   color-scheme: light;
@@ -215,5 +215,24 @@ html { scrollbar-color: var(--scroll-thumb) var(--bg); }
 .tag.danger { color: var(--danger); border-color: currentColor; }
 
 [data-theme="dark"] .live-pill { background: var(--surface); }
+
+html.theme-switching,
+html.theme-switching body,
+html.theme-switching .nav,
+html.theme-switching .surface,
+html.theme-switching .panel-card,
+html.theme-switching .card,
+html.theme-switching .btn {
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching,
+  html.theme-switching body,
+  html.theme-switching .nav,
+  html.theme-switching .surface,
+  html.theme-switching .panel-card,
+  html.theme-switching .card,
+  html.theme-switching .btn { transition: none; }
+}
 
 `;

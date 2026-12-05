@@ -175,6 +175,13 @@ export function payTenureRefusal(joinedAtMs: number | null, now: number, minHour
   return now < readyAt ? { readyAt } : null;
 }
 
+/** Anti-alt rule: refusal when the sender's Discord account is newer than `minDays` days. */
+export function payAccountAgeRefusal(createdAtMs: number | null | undefined, now: number, minDays: number): { readyAt: number } | null {
+  if (minDays <= 0 || !createdAtMs) return null;
+  const readyAt = createdAtMs + minDays * 86_400_000;
+  return now < readyAt ? { readyAt } : null;
+}
+
 /** Tax taken from a payment (rounded down); the recipient gets amount − tax. */
 export function payTax(amount: number, taxPercent: number): number {
   return taxPercent > 0 ? Math.floor((amount * taxPercent) / 100) : 0;

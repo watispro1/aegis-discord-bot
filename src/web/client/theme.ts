@@ -35,8 +35,12 @@ export const jsTheme = String.raw`
     }
   }
 
+  var switchTimer = 0;
   function applyTheme(theme) {
     if (!Object.prototype.hasOwnProperty.call(THEME_LABELS, theme)) return;
+    root.classList.add('theme-switching');
+    clearTimeout(switchTimer);
+    switchTimer = setTimeout(function () { root.classList.remove('theme-switching'); }, 260);
     try { localStorage.setItem(STORAGE_KEY, theme); } catch (e) {}
     syncTheme();
   }

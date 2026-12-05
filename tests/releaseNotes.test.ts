@@ -11,12 +11,20 @@ const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).
 const botRelease = (v: string) => bot.find((r) => r.version === v)!;
 const dashRelease = (v: string) => dash.find((r) => r.version === v)!;
 
-test("3.16.1: newest bot release, the economy beta and command upgrades on 3.16.0 with the dashboard unchanged", () => {
+test("4.0.0: newest bot release, economy 4.0, duration autocomplete, and MythicalPluginMk3 v0.2.0", () => {
   const r = bot[0];
+  assert.equal(r.version, "4.0.0");
+  assert.equal(r.date, "2026-12-04");
+  assert.equal(VERSION, "4.0.0");
+  assert.equal(bot[1].version, "3.16.1");
+  assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
+  for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
+});
+
+test("3.16.1: previous bot release, the economy beta and command upgrades on 3.16.0 with the dashboard unchanged", () => {
+  const r = botRelease("3.16.1");
   assert.equal(r.version, "3.16.1");
   assert.equal(r.date, "2026-12-01");
-  assert.equal(VERSION, "3.16.1");
-  assert.equal(bot[1].version, "3.16.0");
   assert.ok(r.summary.length >= 2 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
@@ -28,7 +36,8 @@ test("3.16.0: one step up from 3.15.x, In short covers the whole update", () => 
   const r = botRelease("3.16.0");
   assert.equal(r.version, "3.16.0");
   assert.equal(r.date, "2026-11-30");
-  assert.ok(bot[2].version.startsWith("3.15."), "the release before it is 3.15.x");
+  const idx = bot.findIndex((b) => b.version === "3.16.0");
+  assert.ok(bot[idx + 1]?.version.startsWith("3.15."), "the release before it is 3.15.x");
   assert.equal(bot.filter((b) => b.version === "3.17.0").length, 0, "no separate 3.17.0");
   const notes = r.notes.join(" ");
   assert.ok(notes.includes("2.2.0"), "names the dashboard release");
@@ -47,13 +56,22 @@ test("3.16.0: one step up from 3.15.x, In short covers the whole update", () => 
   assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed"]);
 });
 
-test("dashboard 2.2.0: newest dashboard release, AutoMod card, Premium Alpha and the revamp", () => {
+test("dashboard 2.3.0: newest dashboard release", () => {
   const d0 = dash[0];
+  assert.equal(d0.version, "2.3.0");
+  assert.equal(d0.date, "2026-12-04");
+  assert.equal(DASHBOARD_VERSION, "2.3.0");
+  assert.equal(dash[1].version, "2.2.0");
+  assert.ok(d0.summary.length >= 3 && d0.summary.length <= 8);
+  for (const line of d0.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
+});
+
+test("dashboard 2.2.0: AutoMod card, Premium Alpha and the revamp", () => {
+  const d0 = dashRelease("2.2.0");
   assert.equal(d0.version, "2.2.0");
   assert.equal(d0.date, "2026-11-30");
-  assert.equal(DASHBOARD_VERSION, "2.2.0");
-  assert.ok(dash[1].version.startsWith("2.1."), "the release before it is 2.1.x");
-  assert.equal(dash.filter((d) => d.version === "2.3.0").length, 0, "no separate 2.3.0");
+  const idx = dash.findIndex((d) => d.version === "2.2.0");
+  assert.ok(dash[idx + 1]?.version.startsWith("2.1."), "the release before it is 2.1.x");
   assert.ok(d0.notes.join(" ").includes("3.16.0"), "names the bot release");
   assert.ok(d0.summary.length >= 3 && d0.summary.length <= 8);
   for (const line of d0.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);

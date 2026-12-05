@@ -19,6 +19,7 @@ import {
   renderTroubleshooting,
   renderChangelog,
   renderDashboardChangelog,
+  renderFrameworkChangelog,
   renderStatus,
   renderTerms,
   renderPrivacy,
@@ -134,6 +135,7 @@ const ROUTES: RouteDef[] = [
   { path: "/docs", render: c => renderDocs(c), priority: "0.8" },
   { path: "/troubleshooting", render: c => renderTroubleshooting(c), priority: "0.7" },
   { path: "/changelog", render: c => renderChangelog(c), priority: "0.6" },
+  { path: "/changelog/framework", render: c => renderFrameworkChangelog(c), priority: "0.4" },
   { path: "/roadmap", render: c => renderRoadmap(c, discordPremiumOffer() !== null), priority: "0.5" },
   // Public and static, so it is served (and indexed) even when the dashboard is off.
   // Registered before the /dashboard router, which would otherwise treat it as a server ID.
@@ -155,6 +157,7 @@ const SUGGESTABLE = [
   { href: "/docs", label: "Docs" },
   { href: "/troubleshooting", label: "Troubleshooting" },
   { href: "/changelog", label: "Changelog" },
+  { href: "/changelog/framework", label: "Framework changelog" },
   { href: "/roadmap", label: "What's next" },
   { href: "/status", label: "Status" },
   { href: "/pricing", label: "Pricing" },

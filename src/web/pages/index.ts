@@ -10,7 +10,7 @@ export { commandAnchor, renderCommands } from "./commands";
 export { type DocSection, DOC_GROUPS, docAnchors, SUBCOMMAND_CHECKS } from "./docsData";
 export { renderDocs } from "./docs";
 export { renderTroubleshooting } from "./troubleshooting";
-export { renderChangelog, renderDashboardChangelog } from "./changelog";
+export { renderChangelog, renderDashboardChangelog, renderFrameworkChangelog } from "./changelog";
 export { renderStatus } from "./status";
 export { LEGAL_LAST_UPDATED, renderTerms, renderPrivacy, renderSecurity } from "./legal";
 export { renderNotFound, renderPlayground } from "./fallback";

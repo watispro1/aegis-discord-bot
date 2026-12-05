@@ -161,6 +161,7 @@ export const statusScript = String.raw`
     text(q('[data-status-metric="uptime"]'), uptime(m.uptimeSeconds));
     text(q('[data-status-metric="ping"]'), m.pingMs + ' ms');
     text(q('[data-status-metric="guilds"]'), Number(m.guilds).toLocaleString('en-US'));
+    text(q('[data-status-metric="users"]'), Number(m.users || 0).toLocaleString('en-US'));
     text(q('[data-status-metric="shards"]'), String(m.shards));
     text(q('[data-status-metric="memory"]'), m.memoryMb + ' MB');
     text(q('[data-status-metric="commands"]'), String(m.commands));

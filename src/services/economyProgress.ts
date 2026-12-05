@@ -203,9 +203,21 @@ export const BADGES: Array<Badge & { earned: (s: BadgeStats) => boolean }> = [
   { id: "worker_max", emoji: "🏅", name: "Legend", hint: `Reach work level ${WORK_MAX_LEVEL}`, earned: s => s.workLevel >= WORK_MAX_LEVEL },
   { id: "banker", emoji: "🏦", name: "Banker", hint: "Keep 10,000 coins in the bank", earned: s => s.bank >= 10_000 },
   { id: "collector", emoji: "🎒", name: "Collector", hint: "Own 5 different shop items", earned: s => s.distinctItems >= 5 },
+  { id: "quest_master", emoji: "📜", name: "Quest Seeker", hint: "Complete 5 daily quests", earned: s => (s.questsCompleted ?? 0) >= 5 },
+  { id: "trader", emoji: "🤝", name: "Merchant", hint: "Complete a player trade", earned: s => (s.tradesCompleted ?? 0) >= 1 },
+  { id: "legendary_owner", emoji: "💎", name: "Mythic Collector", hint: "Own a Legendary shop item", earned: s => Boolean(s.hasLegendary) },
 ];
 
-export interface BadgeStats { total: number; bank: number; streak: number; workLevel: number; distinctItems: number }
+export interface BadgeStats {
+  total: number;
+  bank: number;
+  streak: number;
+  workLevel: number;
+  distinctItems: number;
+  questsCompleted?: number;
+  tradesCompleted?: number;
+  hasLegendary?: boolean;
+}
 
 export function earnedBadges(stats: BadgeStats): Badge[] {
   return BADGES.filter(b => b.earned(stats)).map(({ earned: _earned, ...b }) => b);

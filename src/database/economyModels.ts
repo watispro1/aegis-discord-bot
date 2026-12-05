@@ -20,6 +20,8 @@ const EconomyConfigSchema = new mongoose.Schema({
   bankCap: Number,
   payConfirmThreshold: Number,
   payMinMemberHours: Number,
+  payMinAccountDays: Number,
+  globalLeaderboardOptIn: Boolean,
   payDailyLimit: Number,
   payTaxPercent: Number,
   shopSellPercent: Number,
@@ -72,6 +74,11 @@ const EconomyAccountSchema = new mongoose.Schema({
   lastRob: { type: Date, default: null },
   lastRobbed: { type: Date, default: null },
   lastInterest: { type: Date, default: null },
+  questDay: { type: String, default: null },
+  questClaims: { type: [String], default: [] },
+  questsCompleted: { type: Number, default: 0 },
+  tradesCompleted: { type: Number, default: 0 },
+  globalOptOut: { type: Boolean, default: false },
 });
 EconomyAccountSchema.index({ guildId: 1, userId: 1 }, { unique: true });
 EconomyAccountSchema.index({ guildId: 1, balance: -1, userId: 1 });
@@ -100,6 +107,7 @@ const ShopItemSchema = new mongoose.Schema({
   nameKey: { type: String, required: true },
   description: { type: String, default: "", maxlength: 200 },
   price: { type: Number, required: true, min: 1 },
+  rarity: { type: String, default: "common", enum: ["common", "uncommon", "rare", "epic", "legendary"] },
   roleId: { type: String, default: null },
   stock: { type: Number, default: null },
   perUserLimit: { type: Number, default: null },

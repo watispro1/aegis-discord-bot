@@ -29,14 +29,18 @@ export const jsCore = String.raw`
     { name: 'Features', detail: 'What each part of the bot does', href: '/features' },
     { name: 'Why Aegis', detail: 'Reversible actions, explainable scores, no Administrator', href: '/why' },
     { name: 'Commands', detail: 'Every slash command with its options', href: '/commands' },
+    { name: 'Pricing', detail: 'Free core features and Aegis Premium details', href: '/pricing' },
     { name: 'Docs', detail: 'Setup, configuration and permissions', href: '/docs' },
     { name: 'Dashboard', detail: 'Log in with Discord to manage cases and settings', href: '/dashboard' },
     { name: 'Troubleshooting', detail: 'Missing permissions, missing commands and other fixes', href: '/troubleshooting' },
     { name: 'Changelog', detail: 'Release history', href: '/changelog' },
+    { name: 'Dashboard updates', detail: 'What changed in the web dashboard', href: '/dashboard/changelog' },
+    { name: 'Framework updates', detail: 'MythicalPluginMk3 release history', href: '/changelog/framework' },
     { name: 'What\'s next', detail: 'Roadmap: planned work, not promises', href: '/roadmap' },
     { name: 'Status', detail: 'Gateway latency and uptime', href: '/status' },
     { name: 'Privacy', detail: 'What is stored and for how long', href: '/privacy' },
     { name: 'Terms', detail: 'Terms of service', href: '/terms' },
+    { name: 'Refunds', detail: 'Refund policy for Premium subscriptions', href: '/refunds' },
     { name: 'Security', detail: 'Report a vulnerability', href: '/security' }
   ];
 
@@ -318,6 +322,24 @@ export const jsCore = String.raw`
       }
     });
   }
+
+  /* Nav dropdowns: close on outside click or Escape */
+  document.addEventListener('click', function (e) {
+    var inside = e.target.closest && e.target.closest('.nav-dropdown');
+    var open = document.querySelectorAll('.nav-dropdown[open]');
+    for (var i = 0; i < open.length; i++) {
+      if (open[i] !== inside) open[i].removeAttribute('open');
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var open = document.querySelector('.nav-dropdown[open]');
+    if (open) {
+      open.removeAttribute('open');
+      var s = open.querySelector('summary');
+      if (s) s.focus();
+    }
+  });
 
   /* Toasts */
   function showToast(msg) {

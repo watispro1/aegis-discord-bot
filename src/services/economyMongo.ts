@@ -5,7 +5,7 @@
  * commands racing on one account cannot both pass.
  */
 import { TtlCache } from "../utils/ttlCache";
-import { MAX_BALANCE, MAX_SHOP_ITEMS, MAX_SHOP_ITEMS_ANY, itemNameKey, normalizeEconomyConfig, type EconomyConfig, type ShopItem } from "./economyLogic";
+import { MAX_BALANCE, MAX_SHOP_ITEMS, MAX_SHOP_ITEMS_ANY, itemNameKey, normalizeEconomyConfig, normalizeRarity, type EconomyConfig, type ShopItem } from "./economyLogic";
 import { TRANSACTION_TYPES, leaderboardScore, safeIncrements, validAmount, withBounds, type Account, type AccountUpdate, type EconomyStore, type InventoryRow, type LeaderboardRow, type LeaderboardSort, type Transaction, type TransactionFilter, type TransactionType } from "./economyStore";
 import { isItemEffect } from "./economyProgress";
 
@@ -57,6 +57,11 @@ function toAccount(d: Doc, guildId: string, userId: string): Account {
     gambleDay: day(d.gambleDay), gambleLoss: Number(d.gambleLoss ?? 0), payDay: day(d.payDay), payTotal: Number(d.payTotal ?? 0),
     workXp: Number(d.workXp ?? 0), workBoostPercent: Number(d.workBoostPercent ?? 0), workBoostUntil: date(d.workBoostUntil),
     shieldUntil: date(d.shieldUntil), lastRob: date(d.lastRob), lastRobbed: date(d.lastRobbed), lastInterest: date(d.lastInterest),
+    questDay: day(d.questDay),
+    questClaims: Array.isArray(d.questClaims) ? d.questClaims.map(String) : [],
+    questsCompleted: Number(d.questsCompleted ?? 0),
+    tradesCompleted: Number(d.tradesCompleted ?? 0),
+    globalOptOut: d.globalOptOut === true,
   };
 }
 
@@ -89,7 +94,8 @@ const TOTAL_EXPR = { $add: [{ $ifNull: ["$balance", 0] }, { $ifNull: ["$bank", 0
 /** Accounts that appear on the leaderboard for a sort (zero scores are hidden). */
 export function boardFilter(guildId: string, sort: LeaderboardSort): Doc {
   if (sort === "total") return { guildId, $or: [{ balance: { $gt: 0 } }, { bank: { $gt: 0 } }] };
-  return { guildId, [sort === "bank" ? "bank" : "balance"]: { $gt: 0 } };
+  const f = sort === "bank" ? "bank" : sort === "work_xp" ? "workXp" : sort === "streak" ? "dailyStreak" : "balance";
+  return { guildId, [f]: { $gt: 0 } };
 }
 
 /** Accounts ranked above a member: a higher score, or the same score and a smaller user ID (the leaderboard's tie-break). */
@@ -100,7 +106,7 @@ export function rankAheadFilter(guildId: string, userId: string, sort: Leaderboa
       $expr: { $or: [{ $gt: [TOTAL_EXPR, value] }, { $and: [{ $eq: [TOTAL_EXPR, value] }, { $lt: ["$userId", userId] }] }] },
     };
   }
-  const f = sort === "bank" ? "bank" : "balance";
+  const f = sort === "bank" ? "bank" : sort === "work_xp" ? "workXp" : sort === "streak" ? "dailyStreak" : "balance";
   return { guildId, $or: [{ [f]: { $gt: value } }, { [f]: value, userId: { $lt: userId } }] };
 }
 
@@ -115,7 +121,7 @@ export function transactionQuery(guildId: string, userId?: string, filter: Trans
 function toItem(d: Doc): ShopItem {
   return {
     id: String(d._id), guildId: String(d.guildId), name: String(d.name), description: String(d.description ?? ""),
-    price: Number(d.price), roleId: typeof d.roleId === "string" ? d.roleId : null,
+    price: Number(d.price), rarity: normalizeRarity(d.rarity), roleId: typeof d.roleId === "string" ? d.roleId : null,
     stock: typeof d.stock === "number" ? d.stock : null, createdAt: date(d.createdAt) ?? new Date(0),
     perUserLimit: typeof d.perUserLimit === "number" ? d.perUserLimit : null,
     roleDurationHours: typeof d.roleDurationHours === "number" ? d.roleDurationHours : null,
@@ -232,13 +238,14 @@ export function mongoEconomyStore(models: EconomyModels = defaultModels()): Econ
     async leaderboard(guildId, offset, limit, sort = "total") {
       const row = (r: Doc): LeaderboardRow => {
         const balance = Number(r.balance ?? 0), bank = Number(r.bank ?? 0);
-        return { userId: String(r.userId), balance, bank, total: balance + bank };
+        const value = sort === "work_xp" ? Number(r.workXp ?? 0) : sort === "streak" ? Number(r.dailyStreak ?? 0) : undefined;
+        return { userId: String(r.userId), balance, bank, total: balance + bank, ...(value !== undefined ? { value } : {}) };
       };
       if (sort !== "total" || !models.account.aggregate) {
-        const f = sort === "bank" ? "bank" : "balance";
-        const filter = boardFilter(guildId, sort === "bank" ? "bank" : "wallet");
+        const f = sort === "bank" ? "bank" : sort === "work_xp" ? "workXp" : sort === "streak" ? "dailyStreak" : "balance";
+        const filter = boardFilter(guildId, sort === "bank" || sort === "work_xp" || sort === "streak" ? sort : "wallet");
         const [rows, total] = await Promise.all([
-          models.account.find(filter).sort({ [f]: -1, userId: 1 }).skip(offset).limit(limit).select({ userId: 1, balance: 1, bank: 1 }).lean(),
+          models.account.find(filter).sort({ [f]: -1, userId: 1 }).skip(offset).limit(limit).select({ userId: 1, balance: 1, bank: 1, workXp: 1, dailyStreak: 1 }).lean(),
           models.account.countDocuments(filter),
         ]);
         return { rows: rows.map(row), total };
@@ -259,7 +266,12 @@ export function mongoEconomyStore(models: EconomyModels = defaultModels()): Econ
     async rank(guildId, userId, sort = "total") {
       const d = await models.account.findOne({ guildId, userId }).lean();
       if (!d) return null;
-      const value = leaderboardScore({ balance: Number(d.balance ?? 0), bank: Number(d.bank ?? 0) }, sort);
+      const value = leaderboardScore({
+        balance: Number(d.balance ?? 0),
+        bank: Number(d.bank ?? 0),
+        workXp: Number(d.workXp ?? 0),
+        dailyStreak: Number(d.dailyStreak ?? 0),
+      }, sort);
       if (value <= 0) return null;
       const [ahead, total] = await Promise.all([
         models.account.countDocuments(rankAheadFilter(guildId, userId, sort, value)),

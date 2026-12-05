@@ -2,7 +2,7 @@
  * Pure helpers for /shop view: item lines, sorting and filtering, and the
  * shortcut-menu choices. Kept free of Discord calls so they are tested directly.
  */
-import { formatCoins, type EconomyConfig, type ShopItem } from "./economyLogic";
+import { formatCoins, normalizeRarity, rarityBadge, type EconomyConfig, type ShopItem } from "./economyLogic";
 import { effectSummary } from "./economyProgress";
 import { sellPrice } from "./economyRules";
 
@@ -31,7 +31,8 @@ export function stockText(stock: number | null): string {
 export function shopItemLine(cfg: EconomyConfig, i: ShopItem, balance?: number): string {
   const limit = i.perUserLimit === null ? "" : ` · max ${i.perUserLimit} each`;
   const mark = balance === undefined || i.stock === 0 ? "" : balance >= i.price ? "✅ " : "🔒 ";
-  return `${mark}**${i.name}** · ${formatCoins(cfg, i.price)}${roleSummary(i)}${stockText(i.stock)}${limit}${i.description ? `\n> ${i.description}` : ""}`;
+  const rarity = normalizeRarity(i.rarity) !== "common" ? ` · ${rarityBadge(i.rarity)}` : "";
+  return `${mark}**${i.name}** · ${formatCoins(cfg, i.price)}${rarity}${roleSummary(i)}${stockText(i.stock)}${limit}${i.description ? `\n> ${i.description}` : ""}`;
 }
 
 /** Sort and filter the shop for one viewer. Sold-out items sink to the bottom unless sorting by name. */

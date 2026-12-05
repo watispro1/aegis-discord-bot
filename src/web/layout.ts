@@ -44,13 +44,56 @@ export const FRAMEWORK_URL = "https://github.com/watispro1/MythicalPluginMk3";
 /** Public support server, used when SUPPORT_SERVER_URL is not set. */
 export const SUPPORT_SERVER_INVITE = "https://discord.gg/kyRXD5S89N";
 
-/** Top navigation: four plain links. Everything else is in the footer. */
+export interface NavMenuItem {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+export interface NavGroup {
+  label: string;
+  items: NavMenuItem[];
+}
+
+/** Top navigation: Features, Commands, Pricing, plus Help, Updates, More menus. */
 export const NAV: NavLink[] = [
   { label: "Features", href: "/features" },
   { label: "Commands", href: "/commands" },
-  { label: "Guides", href: "/docs" },
-  { label: "What's new", href: "/changelog" },
+  { label: "Pricing", href: "/pricing" },
 ];
+
+export function navGroups(supportUrl: string): NavGroup[] {
+  return [
+    {
+      label: "Help",
+      items: [
+        { label: "Guides", href: "/docs" },
+        { label: "Fix a problem", href: "/troubleshooting" },
+        { label: "Status", href: "/status" },
+        { label: "Support server", href: supportUrl, external: true },
+      ],
+    },
+    {
+      label: "Updates",
+      items: [
+        { label: "What's new", href: "/changelog" },
+        { label: "Dashboard updates", href: "/dashboard/changelog" },
+        { label: "Framework updates", href: "/changelog/framework" },
+        { label: "What's next", href: "/roadmap" },
+      ],
+    },
+    {
+      label: "More",
+      items: [
+        { label: "Why Aegis", href: "/why" },
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms of Service", href: "/terms" },
+        { label: "Security", href: "/security" },
+        { label: "Refund Policy", href: "/refunds" },
+      ],
+    },
+  ];
+}
 
 function esc(s: string): string {
   return s
@@ -102,16 +145,20 @@ export const betaBadge = (id: string): string => (BETA_THEMES.has(id) ? ' <span 
  * <details> menu; site.js applies the choice and keeps aria-pressed in sync.
  */
 export function themePicker(): string {
-  const options = THEME_OPTIONS.map(([id, label]) =>
-    `<button class="theme-opt" type="button" data-set-theme="${id}" aria-pressed="false"><span class="theme-swatch" data-swatch="${id}" aria-hidden="true"></span>${label}${betaBadge(id)}</button>`
-  ).join("\n          ");
+  const modeIds = new Set(["system", "light", "dark"]);
+  const renderOpt = ([id, label]: readonly [string, string]) =>
+    `<button class="theme-opt" type="button" data-set-theme="${id}" aria-pressed="false"><span class="theme-swatch" data-swatch="${id}" aria-hidden="true"></span>${label}${betaBadge(id)}</button>`;
+  const modeOptions = THEME_OPTIONS.filter(([id]) => modeIds.has(id)).map(renderOpt).join("\n          ");
+  const styleOptions = THEME_OPTIONS.filter(([id]) => !modeIds.has(id)).map(renderOpt).join("\n          ");
   return `<details class="theme-picker">
         <summary class="icon-btn theme-toggle" aria-label="Choose theme" title="Theme">
           ${sunIcon}${moonIcon}${systemIcon}${steelIcon}${glassIcon}
         </summary>
         <div class="theme-menu" role="group" aria-label="Theme">
-          <p class="theme-menu-title" aria-hidden="true">Theme</p>
-          ${options}
+          <p class="theme-menu-title" aria-hidden="true">Mode</p>
+          ${modeOptions}
+          <p class="theme-menu-title" aria-hidden="true">Style</p>
+          ${styleOptions}
         </div>
       </details>`;
 }
@@ -132,6 +179,24 @@ export function layout(o: LayoutOptions): string {
     return `<li><a class="nav-link" href="${l.href}"${cur ? ` aria-current="${cur}"` : ""}>${l.label}</a></li>`;
   }).join("\n        ");
 
+  const menuItems = navGroups(supportUrl).map((g) => {
+    const hasCurrent = g.items.some((it) => !it.external && activeFor(o.current, it.href) === "page");
+    const links = g.items.map((it) => {
+      const cur = !it.external ? activeFor(o.current, it.href) : null;
+      const href = it.external ? safeUrl(it.href) : it.href;
+      const rel = it.external ? ' rel="noopener noreferrer"' : "";
+      return `<a class="nav-dropdown-link" href="${href}"${rel}${cur ? ` aria-current="${cur}"` : ""}>${it.label}</a>`;
+    }).join("\n            ");
+    return `<li class="nav-group-item">
+          <details class="nav-dropdown"${hasCurrent ? ' data-has-current="true"' : ""}>
+            <summary class="nav-link nav-dropdown-toggle">${g.label}<svg class="nav-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary>
+            <div class="nav-dropdown-menu">
+              ${links}
+            </div>
+          </details>
+        </li>`;
+  }).join("\n        ");
+
   const year = new Date().getFullYear();
 
   const siteNav = `<nav class="nav" aria-label="Main">
@@ -142,6 +207,7 @@ export function layout(o: LayoutOptions): string {
     </a>
     <ul class="nav-links" id="nav-links">
         ${navItems}
+        ${menuItems}
         <li class="nav-mobile-cta"><a class="btn block" href="${inviteUrl}">Add to Discord</a></li>
         <li class="nav-mobile-cta"><a class="btn ghost block" href="/dashboard">Open dashboard</a></li>
     </ul>
@@ -196,6 +262,7 @@ export function layout(o: LayoutOptions): string {
         <ul>
           <li><a href="/changelog">What's new</a></li>
           <li><a href="/dashboard/changelog">Dashboard updates</a></li>
+          <li><a href="/changelog/framework">Framework updates</a></li>
           <li><a href="/roadmap">What's next</a></li>
           <li><a href="/why">Why Aegis</a></li>
           <li><a href="/privacy">Privacy Policy</a></li>
@@ -207,6 +274,9 @@ export function layout(o: LayoutOptions): string {
     </div>
     <div class="footer-bottom">
       <div>&copy; ${year} Aegis. Not made by or connected to Discord Inc.</div>
+      <div class="footer-themes" role="group" aria-label="Theme" data-js-only>
+        ${THEME_OPTIONS.map(([id, label]) => `<button class="footer-theme-btn" type="button" data-set-theme="${id}" aria-pressed="false">${label}</button>`).join("")}
+      </div>
       <nav aria-label="Footer">
         <a class="back-to-top" href="#main">Back to top ↑</a>
         <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">Framework on GitHub</a>

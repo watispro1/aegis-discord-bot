@@ -6,6 +6,7 @@
  */
 import { randomInt as cryptoRandomInt } from "node:crypto";
 import { logger } from "../utils/logger";
+import { maxLimitValue } from "../config/premium";
 import { premiumLimit } from "./premium";
 import { premiumUpsell } from "./premiumLimits";
 import {
@@ -95,6 +96,7 @@ export class EconomyService {
    */
   private async claim(guildId: string, userId: string, kind: "daily" | "work"): Promise<ClaimOutcome> {
     const cfg = await this.store.getConfig(guildId);
+    const dailyBonusPct = kind === "daily" ? await premiumLimit(guildId, "dailyBonusPercent").catch(() => 0) : 0;
     await this.store.ensureAccount(guildId, userId);
     for (let attempt = 0; attempt < SWAP_RETRIES; attempt++) {
       const acct = await this.store.account(guildId, userId);
@@ -102,12 +104,14 @@ export class EconomyService {
       const field = kind === "daily" ? "lastDaily" : "lastWork";
       const result = kind === "daily" ? dailyClaim(acct.lastDaily, acct.dailyStreak, now, cfg) : workClaim(acct.lastWork, now, cfg, this.rng);
       if (!result.ok) return { ok: false, reason: "cooldown", retryAt: result.retryAt };
-      if (acct.balance > MAX_BALANCE - result.amount) return { ok: false, reason: "cap" };
+      const bonus = kind === "daily" && dailyBonusPct > 0 ? Math.floor((result.amount * dailyBonusPct) / 100) : 0;
+      const payout = Math.min(MAX_BALANCE, result.amount + bonus);
+      if (acct.balance > MAX_BALANCE - payout) return { ok: false, reason: "cap" };
       const set = kind === "daily" ? { lastDaily: new Date(now), dailyStreak: result.streak } : { lastWork: new Date(now) };
-      const after = await this.store.credit(guildId, userId, result.amount, { field, expected: acct[field], set });
+      const after = await this.store.credit(guildId, userId, payout, { field, expected: acct[field], set });
       if (after) {
-        await this.log(guildId, userId, kind, result.amount, after.balance, kind === "daily" ? { note: `streak ${result.streak}` } : {});
-        return { ok: true, amount: result.amount, streak: result.streak, balance: after.balance };
+        await this.log(guildId, userId, kind, payout, after.balance, kind === "daily" ? { note: `streak ${result.streak}${bonus > 0 ? ` (+${dailyBonusPct}% premium)` : ""}` } : {});
+        return { ok: true, amount: payout, streak: result.streak, balance: after.balance };
       }
     }
     // Lost every swap: someone else claimed in between; report their cooldown.
@@ -124,9 +128,11 @@ export class EconomyService {
   async rob(guildId: string, robberId: string, targetId: string, targetIsBot: boolean) { return activities.rob(this.flow, await this.config(guildId), guildId, robberId, targetId, targetIsBot); }
   /** A member's own recent transactions (this server only). */
   history(guildId: string, userId: string, limit = 10) { return this.store.recentTransactions(guildId, Math.max(1, Math.min(25, Math.floor(limit))), userId); }
-  /** Up to `limit` (≤ HISTORY_BROWSE_MAX) of a member's transactions, newest first, narrowed by type and time; for paged /transactions. */
-  browseHistory(guildId: string, userId: string, filter: TransactionFilter = {}, limit = HISTORY_BROWSE_MAX) {
-    return this.store.recentTransactions(guildId, Math.max(1, Math.min(HISTORY_BROWSE_MAX, Math.floor(limit))), userId, filter);
+  /** Up to `limit` (free: 250, Premium: 1,000) of a member's transactions, newest first, narrowed by type and time; for paged /transactions. */
+  async browseHistory(guildId: string, userId: string, filter: TransactionFilter = {}, limit?: number) {
+    const cap = await premiumLimit(guildId, "transactionHistory").catch(() => HISTORY_BROWSE_MAX);
+    const effective = limit === undefined ? cap : Math.max(1, Math.min(maxLimitValue("transactionHistory"), Math.floor(limit)));
+    return this.store.recentTransactions(guildId, effective, userId, filter);
   }
   /** Server totals and the last `days` days of activity (this server only). */
   stats(guildId: string, days = 7) { return this.store.stats(guildId, new Date(this.now() - Math.max(1, Math.min(90, days)) * 86_400_000)); }

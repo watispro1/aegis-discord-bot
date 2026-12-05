@@ -5,7 +5,7 @@ import {
 import type { Command } from "../../types/discord";
 import { economy } from "../../services/economyService";
 import { economyGate, inventoryAutocomplete, shopItemAutocomplete, shopRoleRefusal, NO_PINGS } from "../../services/economyDiscord";
-import { MAX_BALANCE, SHOP_LIMITS, formatCoins, needsPayConfirmation } from "../../services/economyLogic";
+import { ITEM_RARITIES, MAX_BALANCE, SHOP_LIMITS, formatCoins, needsPayConfirmation, normalizeRarity } from "../../services/economyLogic";
 import { EFFECT_LIMITS, isItemEffect } from "../../services/economyProgress";
 import { isShopShow, isShopSort, shopItemLine, SHOP_SHOW_LABEL, SHOP_SORT_LABEL } from "../../services/economyShopView";
 import { runShopView } from "../../services/economyShopPager";
@@ -23,6 +23,8 @@ const EFFECT_CHOICES = [
   { name: "Rob shield", value: "rob_shield" },
   { name: "Work boost", value: "work_boost" },
 ];
+
+const RARITY_CHOICES = ITEM_RARITIES.map(r => ({ name: r[0].toUpperCase() + r.slice(1), value: r }));
 
 const ephemeral = (interaction: ChatInputCommandInteraction, content: string) =>
   interaction.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: NO_PINGS });
@@ -75,7 +77,8 @@ export const command: Command = {
       .addBooleanOption(o => o.setName("use_to_grant").setDescription("Role items: give the role on /use instead of on purchase"))
       .addStringOption(o => o.setName("effect").setDescription("Consumable effect on /use (not with a role)").addChoices(...EFFECT_CHOICES))
       .addIntegerOption(o => o.setName("effect_hours").setDescription("Effect items: how many hours it lasts").setMinValue(1).setMaxValue(EFFECT_LIMITS.maxHours))
-      .addIntegerOption(o => o.setName("boost_percent").setDescription("Work boosts: extra /work pay in percent").setMinValue(1).setMaxValue(EFFECT_LIMITS.maxPercent)))
+      .addIntegerOption(o => o.setName("boost_percent").setDescription("Work boosts: extra /work pay in percent").setMinValue(1).setMaxValue(EFFECT_LIMITS.maxPercent))
+      .addStringOption(o => o.setName("rarity").setDescription("Item rarity (default: Common)").addChoices(...RARITY_CHOICES)))
     .addSubcommand(s => s.setName("remove").setDescription("Staff: remove an item (Manage Server).")
       .addStringOption(o => o.setName("item").setMaxLength(100).setDescription("Item to remove").setRequired(true).setAutocomplete(true)))
     .addSubcommand(s => s.setName("edit").setDescription("Staff: change an item (Manage Server).")
@@ -94,7 +97,8 @@ export const command: Command = {
       .addBooleanOption(o => o.setName("use_to_grant").setDescription("Give the role on /use (true) or on purchase (false)"))
       .addStringOption(o => o.setName("effect").setDescription("New effect on /use (No effect clears it)").addChoices(...EFFECT_CHOICES))
       .addIntegerOption(o => o.setName("effect_hours").setDescription("New effect length in hours").setMinValue(1).setMaxValue(EFFECT_LIMITS.maxHours))
-      .addIntegerOption(o => o.setName("boost_percent").setDescription("New work boost percent").setMinValue(1).setMaxValue(EFFECT_LIMITS.maxPercent)))
+      .addIntegerOption(o => o.setName("boost_percent").setDescription("New work boost percent").setMinValue(1).setMaxValue(EFFECT_LIMITS.maxPercent))
+      .addStringOption(o => o.setName("rarity").setDescription("New rarity").addChoices(...RARITY_CHOICES)))
     .addSubcommand(s => s.setName("sell").setDescription("Sell items from your inventory back to the shop at a reduced rate.")
       .addStringOption(o => o.setName("item").setMaxLength(100).setDescription("Item to sell, from your inventory").setRequired(true).setAutocomplete(true))
       .addIntegerOption(o => o.setName("quantity").setDescription(`How many to sell (default 1, up to ${MAX_TRADE_QUANTITY})`).setMinValue(1).setMaxValue(MAX_TRADE_QUANTITY).setAutocomplete(true)))),
@@ -169,6 +173,7 @@ export const command: Command = {
         effect: interaction.options.getString("effect"),
         effectHours: interaction.options.getInteger("effect_hours"),
         effectPercent: interaction.options.getInteger("boost_percent"),
+        rarity: interaction.options.getString("rarity"),
       });
       if (!r.ok) return ephemeral(interaction, `❌ ${firstError(r.errors)}`);
       return ephemeral(interaction, `✅ Added **${r.value.name}** for ${formatCoins(cfg, r.value.price)}.${cfg.enabled ? "" : " The economy is off, so members can't buy it until you run `/economy toggle`."}`);
@@ -215,6 +220,7 @@ export const command: Command = {
       perUserLimit: interaction.options.getBoolean("no_user_limit") ? null : interaction.options.getInteger("per_user_limit") ?? item.perUserLimit,
       roleDurationHours: !roleId || interaction.options.getBoolean("permanent_role") ? null : interaction.options.getInteger("role_hours") ?? item.roleDurationHours,
       useToGrant: interaction.options.getBoolean("use_to_grant") ?? item.useToGrant,
+      rarity: normalizeRarity(interaction.options.getString("rarity") ?? item.rarity),
     });
     if (!r.ok) return ephemeral(interaction, `❌ ${firstError(r.errors)}`);
     return ephemeral(interaction, `✅ Updated.\n${shopItemLine(cfg, r.value)}`);

@@ -1,14 +1,19 @@
 /** Copy buttons and the command reference (search, category filter, keyboard, deep links). */
 export const jsCommands = String.raw`  /* ── Copy buttons ([data-copy] text, [data-copy-link] page links) ─── */
   function copyText(btn, text, label) {
-    var original = btn.textContent;
+    var hasChildren = btn.children && btn.children.length > 0;
+    var original = hasChildren ? '' : btn.textContent;
+    var originalAria = btn.getAttribute('aria-label');
 
     var done = function () {
-      btn.textContent = 'Copied';
+      if (!hasChildren) btn.textContent = 'Copied';
+      btn.setAttribute('aria-label', 'Copied');
       btn.classList.add('copied');
       showToast(label || ('Copied ' + text));
       setTimeout(function () {
-        btn.textContent = original;
+        if (!hasChildren) btn.textContent = original;
+        if (originalAria !== null) btn.setAttribute('aria-label', originalAria);
+        else btn.removeAttribute('aria-label');
         btn.classList.remove('copied');
       }, 1400);
     };

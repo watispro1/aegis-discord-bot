@@ -35,6 +35,10 @@ export interface EconomyConfig {
   payConfirmThreshold: number;
   /** Hours a member must have been in the server before they can send coins. */
   payMinMemberHours: number;
+  /** Minimum Discord account age in days before sending coins (0 disables). */
+  payMinAccountDays: number;
+  /** Whether this server opts in to the global leaderboard (off by default). */
+  globalLeaderboardOptIn: boolean;
   /** Most coins one member may send per UTC day; 0 = no limit. */
   payDailyLimit: number;
   /** Percent of each payment removed as tax (the recipient gets the rest). */
@@ -96,6 +100,8 @@ export const DEFAULT_ECONOMY_CONFIG: Readonly<EconomyConfig> = Object.freeze({
   bankCap: 0,
   payConfirmThreshold: 1000,
   payMinMemberHours: 24,
+  payMinAccountDays: 7,
+  globalLeaderboardOptIn: false,
   payDailyLimit: 10_000,
   payTaxPercent: 0,
   shopSellPercent: 50,
@@ -137,6 +143,7 @@ export const ECONOMY_LIMITS = {
   bankCap: [0, MAX_BALANCE],
   payConfirmThreshold: [0, MAX_BALANCE],
   payMinMemberHours: [0, 720],
+  payMinAccountDays: [0, 365],
   payDailyLimit: [0, MAX_BALANCE],
   payTaxPercent: [0, 50],
   shopSellPercent: [0, 90],
@@ -164,7 +171,7 @@ export const ECONOMY_LIMITS = {
 
 export type EconomyNumberKey = keyof typeof ECONOMY_LIMITS;
 export const ECONOMY_NUMBER_KEYS = Object.keys(ECONOMY_LIMITS) as EconomyNumberKey[];
-export const ECONOMY_BOOLEAN_KEYS = ["enabled", "crimeEnabled", "gamblingEnabled", "robEnabled"] as const;
+export const ECONOMY_BOOLEAN_KEYS = ["enabled", "crimeEnabled", "gamblingEnabled", "robEnabled", "globalLeaderboardOptIn"] as const;
 export type EconomyBooleanKey = typeof ECONOMY_BOOLEAN_KEYS[number];
 
 export const ECONOMY_LABELS: Record<EconomyNumberKey, string> = {
@@ -179,6 +186,7 @@ export const ECONOMY_LABELS: Record<EconomyNumberKey, string> = {
   bankCap: "Bank limit",
   payConfirmThreshold: "Pay confirmation threshold",
   payMinMemberHours: "Hours in the server before paying",
+  payMinAccountDays: "Minimum Discord account age (days) to pay",
   payDailyLimit: "Daily sending limit",
   payTaxPercent: "Pay tax (%)",
   shopSellPercent: "Sell-back rate (%)",
@@ -235,6 +243,7 @@ export function normalizeEconomyConfig(raw: unknown): EconomyConfig {
   if (typeof r.crimeEnabled === "boolean") out.crimeEnabled = r.crimeEnabled;
   out.gamblingEnabled = r.gamblingEnabled === true;
   out.robEnabled = r.robEnabled === true;
+  out.globalLeaderboardOptIn = r.globalLeaderboardOptIn === true;
   if (typeof r.currencyName === "string" && CURRENCY_NAME.test(r.currencyName.trim())) out.currencyName = r.currencyName.trim();
   if (typeof r.currencyEmoji === "string" && validCurrencyEmoji(r.currencyEmoji.trim())) out.currencyEmoji = r.currencyEmoji.trim();
   for (const key of ECONOMY_NUMBER_KEYS) {

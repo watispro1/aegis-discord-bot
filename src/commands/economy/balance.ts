@@ -32,15 +32,27 @@ export const command: Command = {
     if (!cfg) return;
     const user = interaction.options.getUser("user") ?? interaction.user;
     if (user.bot) return interaction.reply({ content: "🤖 Bots don't have balances.", flags: MessageFlags.Ephemeral });
-    const [acct, items, rank] = await Promise.all([
+    const [acct, items, rank, shopItems] = await Promise.all([
       economy().balance(interaction.guildId!, user.id),
       economy().inventory(interaction.guildId!, user.id),
       economy().rank(interaction.guildId!, user.id).catch(() => null),
+      economy().items(interaction.guildId!).catch(() => []),
     ]);
     const now = Date.now();
     const self = user.id === interaction.user.id;
     const level = workLevel(acct.workXp);
-    const badges = earnedBadges({ total: acct.balance + acct.bank, bank: acct.bank, streak: acct.dailyStreak, workLevel: level, distinctItems: items.length });
+    const legendaryIds = new Set(shopItems.filter(i => i.rarity === "legendary").map(i => i.id));
+    const hasLegendary = items.some(r => legendaryIds.has(r.itemId));
+    const badges = earnedBadges({
+      total: acct.balance + acct.bank,
+      bank: acct.bank,
+      streak: acct.dailyStreak,
+      workLevel: level,
+      distinctItems: items.length,
+      questsCompleted: acct.questsCompleted ?? 0,
+      tradesCompleted: acct.tradesCompleted ?? 0,
+      hasLegendary,
+    });
     const embed = new EmbedBuilder()
       .setColor(COLORS.brand)
       .setAuthor({ name: user.displayName ?? user.username, iconURL: user.displayAvatarURL() })

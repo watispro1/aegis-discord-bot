@@ -31,6 +31,7 @@ const TX_LABELS: Record<TransactionType, string> = {
   gamble: "Gamble", pay_in: "Received", pay_out: "Sent", buy: "Bought", sell: "Sold", use: "Used", refund: "Refund",
   admin_give: "Staff gave", admin_take: "Staff took", admin_reset: "Staff reset",
   rob: "Robbed someone", robbed: "Was robbed", rob_fine: "Rob fine", interest: "Interest",
+  quest: "Daily quest", trade_in: "Trade received", trade_out: "Trade sent",
 };
 
 /**

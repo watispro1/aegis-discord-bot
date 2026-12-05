@@ -140,14 +140,14 @@ export function parseChangelog(md: string): Changelog {
     if (/^\[[^\]]+\]:\s*\S+$/.test(line)) continue; // reference definitions
     if (/^#\s/.test(line)) continue; // the "# Changelog" title
 
-    const rel = line.match(/^##\s+\[?([^\]\s]+)\]?(?:\s+[-–—]\s+(\d{4}-\d{2}-\d{2}))?\s*$/);
+    const rel = line.match(/^##\s+\[?([^\]\s]+)\]?(?:\s+(?:[-–—]\s+(\d{4}-\d{2}-\d{2})|\((\d{4}-\d{2}-\d{2})\)))?\s*$/);
     if (rel) {
       flushItem();
       flushPara();
       const version = rel[1];
       release = {
         version,
-        date: rel[2] ?? null,
+        date: rel[2] ?? rel[3] ?? null,
         id: slug(version),
         notes: [],
         summary: [],
@@ -215,6 +215,8 @@ const EMPTY: Changelog = { intro: [], releases: [] };
 export const CHANGELOG_FILE = "CHANGELOG.md";
 /** Dashboard changelog file name, at the repository root. */
 export const DASHBOARD_CHANGELOG_FILE = "DASHBOARD_CHANGELOG.md";
+/** Framework changelog file name, at the repository root. */
+export const FRAMEWORK_CHANGELOG_FILE = "FRAMEWORK_CHANGELOG.md";
 
 /** Parses one changelog file. A missing or unreadable file gives an empty changelog. */
 export function readChangelogFile(path: string): Changelog {
@@ -254,6 +256,11 @@ export function getChangelog(): Changelog {
 /** The dashboard changelog (DASHBOARD_CHANGELOG.md). */
 export function getDashboardChangelog(): Changelog {
   return loadChangelog(DASHBOARD_CHANGELOG_FILE);
+}
+
+/** The framework changelog (FRAMEWORK_CHANGELOG.md). */
+export function getFrameworkChangelog(): Changelog {
+  return loadChangelog(FRAMEWORK_CHANGELOG_FILE);
 }
 
 /** Released versions only (skips Unreleased), newest first. */
@@ -328,7 +335,7 @@ export function plainText(html: string): string {
 }
 
 /** Changelog as JSON for /changelog.json: plain text and HTML per change, released versions only. */
-export function changelogJson(base: string): { version: 1; bot: unknown[]; dashboard: unknown[] } {
+export function changelogJson(base: string): { version: 1; bot: unknown[]; dashboard: unknown[]; framework: unknown[] } {
   const map = (log: Changelog, path: string) =>
     log.releases.filter((r) => r.date !== null).map((r) => ({
       version: r.version,
@@ -343,7 +350,12 @@ export function changelogJson(base: string): { version: 1; bot: unknown[]; dashb
         items: s.items.map((html) => ({ text: plainText(html), html })),
       })),
     }));
-  return { version: 1, bot: map(getChangelog(), "/changelog"), dashboard: map(getDashboardChangelog(), "/dashboard/changelog") };
+  return {
+    version: 1,
+    bot: map(getChangelog(), "/changelog"),
+    dashboard: map(getDashboardChangelog(), "/dashboard/changelog"),
+    framework: map(getFrameworkChangelog(), "/changelog/framework"),
+  };
 }
 
 function xml(s: string): string {

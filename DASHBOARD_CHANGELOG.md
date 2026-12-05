@@ -9,6 +9,25 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [2.3.0] - 2026-12-04
+
+### In short
+
+- Economy transaction labels now include daily quest rewards and player-to-player trades (`/quests`, `/trade`).
+- Premium overview lists 4.0 perks: +25% `/daily` bonus, 5 daily quests, 2 extra `/leaderboard` boards, and 1,000-entry history.
+- Form fields show inline validation as you leave each field, and copy buttons include a clipboard fallback when `navigator.clipboard` is unavailable.
+- Theme switching cross-fades smoothly (respecting reduced motion), and the public site now shares the dashboard's 8px / 12px corner radii.
+
+Dashboard 2.3.0. Released alongside bot version 4.0.0. No new OAuth scopes and no new environment variables.
+
+### Added
+- `clientQol.ts`: blur (`focusout`) constraint validation with inline `.field-error` feedback and live clearing on `input`.
+- `views/economy.ts`: `quest`, `trade_in`, and `trade_out` labels in `TX_LABELS`.
+- `views/premium.ts`: `dailyBonusPercent`, `dailyQuests`, and `transactionHistory` entries in `PREMIUM_LIMIT_WHERE`.
+
+### Fixed
+- `clientQol.ts`: added textarea clipboard fallback for `[data-copy]` buttons when `navigator.clipboard` is unavailable.
+
 ## [2.2.0] - 2026-11-30
 
 ### In short

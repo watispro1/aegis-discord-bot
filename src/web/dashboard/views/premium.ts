@@ -79,6 +79,9 @@ export const PREMIUM_LIMIT_WHERE: Record<PremiumLimitKey, { page?: string; text:
   caseHistory: { text: "/case user" },
   caseExport: { page: "cases", text: "Cases, and /case export" },
   modmailTranscriptDays: { page: "modmail", text: "ModMail" },
+  dailyQuests: { text: "/quests" },
+  transactionHistory: { text: "/transactions" },
+  dailyBonusPercent: { text: "/daily" },
 };
 
 function benefitsTable(guildId: string): string {

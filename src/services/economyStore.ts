@@ -39,9 +39,14 @@ export interface Account {
   lastRob: Date | null;
   lastRobbed: Date | null;
   lastInterest: Date | null;
+  questDay?: string | null;
+  questClaims?: string[];
+  questsCompleted?: number;
+  tradesCompleted?: number;
+  globalOptOut?: boolean;
 }
 
-export type AccountNumberField = "balance" | "bank" | "gambleLoss" | "payTotal" | "workXp" | "workBoostPercent";
+export type AccountNumberField = "balance" | "bank" | "gambleLoss" | "payTotal" | "workXp" | "workBoostPercent" | "questsCompleted" | "tradesCompleted";
 export type AccountDateField =
   | "lastDaily" | "lastWork" | "lastWeekly" | "lastCrime" | "lastGamble"
   | "lastRob" | "lastRobbed" | "lastInterest" | "shieldUntil" | "workBoostUntil";
@@ -54,7 +59,7 @@ export type AccountDayField = "gambleDay" | "payDay";
  */
 export interface AccountUpdate {
   inc?: Partial<Record<AccountNumberField, number>>;
-  set?: Partial<Pick<Account, AccountNumberField | AccountDateField | AccountDayField | "dailyStreak">>;
+  set?: Partial<Pick<Account, AccountNumberField | AccountDateField | AccountDayField | "dailyStreak" | "globalOptOut" | "questDay" | "questClaims">>;
   guard?: {
     atLeast?: Partial<Record<AccountNumberField, number>>;
     atMost?: Partial<Record<AccountNumberField, number>>;
@@ -64,14 +69,18 @@ export interface AccountUpdate {
   };
 }
 
-export type LeaderboardSort = "total" | "wallet" | "bank";
-export interface LeaderboardRow { userId: string; balance: number; bank: number; total: number }
+export type LeaderboardSort = "total" | "wallet" | "bank" | "work_xp" | "streak" | "gambling" | "messages";
+export interface LeaderboardRow { userId: string; balance: number; bank: number; total: number; value?: number }
 /** A member's place on the leaderboard: 1-based rank, how many are ranked, and the value ranked by. */
 export interface LeaderboardRank { rank: number; total: number; value: number }
 
-/** The score an account is ranked by (wallet, bank or both). */
-export const leaderboardScore = (a: Pick<Account, "balance" | "bank">, sort: LeaderboardSort = "total"): number =>
-  sort === "wallet" ? a.balance : sort === "bank" ? a.bank : a.balance + a.bank;
+/** The score an account is ranked by. */
+export const leaderboardScore = (a: Pick<Account, "balance" | "bank" | "workXp" | "dailyStreak">, sort: LeaderboardSort = "total"): number =>
+  sort === "wallet" ? a.balance
+    : sort === "bank" ? a.bank
+    : sort === "work_xp" ? (a.workXp ?? 0)
+    : sort === "streak" ? (a.dailyStreak ?? 0)
+    : a.balance + a.bank;
 
 /** Narrows a history read: only these types, and/or only since a time. */
 export interface TransactionFilter { types?: readonly TransactionType[]; since?: Date }
@@ -88,11 +97,11 @@ export interface CooldownSwap {
 export type TransactionType =
   | "daily" | "weekly" | "work" | "crime" | "crime_fine" | "deposit" | "withdraw" | "gamble"
   | "pay_in" | "pay_out" | "buy" | "sell" | "use" | "refund" | "admin_give" | "admin_take" | "admin_reset"
-  | "rob" | "robbed" | "rob_fine" | "interest";
+  | "rob" | "robbed" | "rob_fine" | "interest" | "quest" | "trade_in" | "trade_out";
 
 export const TRANSACTION_TYPES: readonly TransactionType[] = [
   "daily", "weekly", "work", "crime", "crime_fine", "deposit", "withdraw", "gamble", "pay_in", "pay_out", "buy", "sell", "use", "refund",
-  "admin_give", "admin_take", "admin_reset", "rob", "robbed", "rob_fine", "interest",
+  "admin_give", "admin_take", "admin_reset", "rob", "robbed", "rob_fine", "interest", "quest", "trade_in", "trade_out",
 ];
 
 /** Server totals for /economy stats and the dashboard. */
@@ -203,6 +212,7 @@ export const zeroAccount = (guildId: string, userId: string): Account => ({
   guildId, userId, balance: 0, bank: 0, lastDaily: null, dailyStreak: 0, lastWork: null,
   lastWeekly: null, lastCrime: null, lastGamble: null, gambleDay: null, gambleLoss: 0, payDay: null, payTotal: 0,
   workXp: 0, workBoostPercent: 0, workBoostUntil: null, shieldUntil: null, lastRob: null, lastRobbed: null, lastInterest: null,
+  questDay: null, questClaims: [], questsCompleted: 0, tradesCompleted: 0, globalOptOut: false,
 });
 const zero = zeroAccount;
 const sameTime = (a: Date | null, b: Date | null) => (a === null || b === null ? a === b : a.getTime() === b.getTime());
