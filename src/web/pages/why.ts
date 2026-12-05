@@ -9,6 +9,7 @@ import { WHY_ROWS, type IconId } from "./featuresData";
 import { icon, iconSprite } from "./icons";
 import { botShowcase } from "./botReplies";
 import { FRAMEWORK_URL } from "../layout";
+import { PREMIUM_PRICE_LABEL } from "../../config/premium";
 import { type SiteConfig, breadcrumb, endNote, escapeHtml as esc, page } from "./shared";
 
 export interface WhyReason {
@@ -57,7 +58,7 @@ export const WHY_REASONS: WhyReason[] = [
     id: "free",
     icon: "star",
     title: "Free, with nothing locked",
-    html: `<p>No feature is held back. Every command on the <a href="/commands">commands page</a> works in every server. The optional <a href="/premium">Aegis Premium</a> subscription only raises a few existing limits (such as autoresponders and shop items) and adds a badge.</p>`,
+    html: `<p>No feature is held back. Every command on the <a href="/commands">commands page</a> works in every server. The optional <a href="/premium">Aegis Premium</a> subscription (${PREMIUM_PRICE_LABEL} per server, in Discord or on the website) only raises a few existing limits, such as autoresponders and shop items, and adds a badge.</p>`,
     proof: `The <a href="/commands">commands page</a> is generated from the bot's own command definitions.`,
   },
   {

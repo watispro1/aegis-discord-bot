@@ -11,6 +11,27 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.1.1] - 2026-12-04
+
+### In short
+
+- Glass theme: the Help, Updates and More menus are frosted glass now, not see-through, and fade in instead of glitching.
+- Fix a problem has new Logging and Aegis Premium and billing sections, plus a fix for running out of memory on small hosts.
+- The guides have an Aegis Premium section: price, what it raises, buying in Discord or on the website, and cancelling or refunds.
+- What's next lists Premium as shipped and adds anti-nuke protection, scam link blocking and a changelog archive to the plans.
+- Why Aegis names the $4.99 price and both ways to buy; its comparison table gains two rows.
+
+No slash command changes and no new bot permissions. Dashboard stays at 2.4.0.
+
+### Added
+- Troubleshooting groups `cat-logging` (uncached edit/delete logs, nothing in the log channel) and `cat-premium` (no "Pay on the website" button, paid but not showing, cancel/card/refund), and a self-hosting fix for memory (`AEGIS_DB_ENABLED=false`, Presence intent off). Cache numbers come from `src/bot/cacheOptions.ts`, the price from `PREMIUM_PRICE_LABEL` and the refund window from `WEB_REFUND_DAYS`.
+- Docs section `#premium` (Reference group) built from `premiumBenefitLines()` and `HOW_TO_SUBSCRIBE_HTML`; the Logging section explains uncached messages; Self-hosting documents `AEGIS_DB_ENABLED`, `DISCORD_PREMIUM_SKU_ID` and the four `STRIPE_*` settings.
+- `PREMIUM_SHIPPED` in `src/web/pages/roadmap.ts`: listed first under Shipped (linked to 4.1.0) when Premium is on sale. New planned items: Anti-nuke protection, Scam link blocking, Changelog archive.
+- Two rows in `WHY_ROWS` (paywalled core features, online-status collection).
+
+### Fixed
+- Glass theme header dropdowns (`.nav-dropdown-menu`) used the translucent resting surface with no blur, so page content showed through the open menu. They now use the overlay material (`--glass-strong`, sheen, rim, 18px radius), blurred on desktop only inside `@supports`, opaque without backdrop-filter and solid under prefers-reduced-transparency. The open toggle keeps its pill, the tap highlight and mouse focus ring are gone, and the menu fades in (no animation under prefers-reduced-motion). In the phone menu sheet the dropdown stays flat and unblurred, since a blur nested in the blurred sheet does not render.
+
 ## [4.1.0] - 2026-12-04
 
 ### In short

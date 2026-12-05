@@ -16,7 +16,8 @@
  * prefers-reduced-transparency.
  *
  * Blur budget. backdrop-filter is used only on floating chrome: the header
- * pill, the phone menu sheet, menus and the search panel here, and the
+ * pill, the phone menu sheet, menus (the header dropdowns on desktop only)
+ * and the search panel here, and the
  * sidebar, top bar, overlays and dialogs in glassDashboard.ts. It is only
  * switched on inside @supports; an @supports not block makes the menus
  * opaque, and prefers-reduced-transparency puts the solid palette back and
@@ -154,6 +155,27 @@ export const cssGlass = String.raw`
 [data-theme="glass"] .site-search-panel,
 [data-theme="glass"] .switcher-list,
 [data-theme="glass"] .user-panel { border-radius: 18px; background-image: var(--glass-sheen); box-shadow: var(--glass-rim), 0 18px 50px rgba(0, 0, 0, .55); }
+/* Header dropdowns (Help, Updates, More): overlay material, not the resting
+   one, so the page never shows through the list; the toggle keeps its pill
+   while open, and the menu fades in instead of popping. */
+[data-theme="glass"] .nav-dropdown-menu {
+  top: calc(100% + 10px); border-radius: 18px; border-color: var(--border-strong);
+  background-color: var(--glass-strong); background-image: var(--glass-sheen);
+  box-shadow: var(--glass-rim), 0 18px 50px rgba(0, 0, 0, .55);
+}
+[data-theme="glass"] .nav-dropdown-link { border-radius: 12px; transition: background-color .15s var(--ease-glass), color .15s var(--ease-glass); }
+[data-theme="glass"] .nav-dropdown-link:hover { background: rgba(255, 255, 255, .08); }
+[data-theme="glass"] .nav-dropdown-link[aria-current="page"] { background: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 var(--glass-hi); }
+[data-theme="glass"] .nav-dropdown[open] > summary { background: rgba(255, 255, 255, .1); color: var(--text); }
+[data-theme="glass"] .nav-dropdown > summary { -webkit-tap-highlight-color: transparent; }
+[data-theme="glass"] .nav-dropdown > summary:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+@media (min-width: 1041px) {
+  [data-theme="glass"] .nav-dropdown[open] > .nav-dropdown-menu { animation: glass-menu-in .16s var(--ease-glass) both; transform-origin: top left; }
+}
+@keyframes glass-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
 [data-theme="glass"] .theme-opt { transition: background-color .15s var(--ease-glass); }
 [data-theme="glass"] .theme-opt:hover { background: rgba(255, 255, 255, .08); }
 [data-theme="glass"] .theme-opt[aria-pressed="true"] { background: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 var(--glass-hi); }
@@ -179,6 +201,11 @@ export const cssGlass = String.raw`
   }
   [data-theme="glass"] .nav-link { min-height: 44px; border-bottom: 0; border-radius: 14px; }
   [data-theme="glass"] .nav-link[aria-current="page"] { padding-left: .75rem; border-radius: 14px; }
+  [data-theme="glass"] .nav-dropdown-menu {
+    top: auto; margin: .15rem 0 .35rem; padding: .25rem; border: 0; border-radius: 14px;
+    background: rgba(255, 255, 255, .04); background-image: none; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -208,6 +235,10 @@ export const cssGlass = String.raw`
   }
   @media (min-width: 1041px) {
     [data-theme="glass"] .nav-links { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    [data-theme="glass"] .nav-dropdown-menu {
+      -webkit-backdrop-filter: blur(28px) saturate(175%);
+      backdrop-filter: blur(28px) saturate(175%);
+    }
   }
 }
 /* No backdrop-filter at all: keep the solid palette and make menus opaque. */
@@ -215,7 +246,8 @@ export const cssGlass = String.raw`
   [data-theme="glass"] .theme-menu,
   [data-theme="glass"] .site-search-panel,
   [data-theme="glass"] .switcher-list,
-  [data-theme="glass"] .user-panel { background-color: #12151d; }
+  [data-theme="glass"] .user-panel,
+  [data-theme="glass"] .nav-dropdown-menu { background-color: #12151d; }
   [data-theme="glass"] .site-search-backdrop { background: rgba(4, 5, 8, .82); }
 }
 /* Less transparency: the solid palette, no light layers, no blur anywhere. */
@@ -234,7 +266,8 @@ export const cssGlass = String.raw`
   [data-theme="glass"] .theme-menu,
   [data-theme="glass"] .site-search-panel,
   [data-theme="glass"] .switcher-list,
-  [data-theme="glass"] .user-panel { background-color: var(--surface); }
+  [data-theme="glass"] .user-panel,
+  [data-theme="glass"] .nav-dropdown-menu { background-color: var(--surface); }
   [data-theme="glass"] .nav-inner::before, [data-theme="glass"] .nav-links { background-color: var(--surface); }
   [data-theme="glass"] .btn.ghost { background-color: transparent; }
   [data-theme="glass"] footer.site { background: var(--bg-sunk); }
@@ -252,5 +285,6 @@ export const cssGlass = String.raw`
   [data-theme="glass"] .btn::after { display: none; }
   [data-theme="glass"] .btn, [data-theme="glass"] .icon-btn { transition: background-color .15s linear, border-color .15s linear; }
   [data-theme="glass"] .btn:active, [data-theme="glass"] .icon-btn:active { transform: none; }
+  [data-theme="glass"] .nav-dropdown[open] > .nav-dropdown-menu { animation: none; }
 }
 `;

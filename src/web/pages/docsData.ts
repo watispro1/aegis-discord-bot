@@ -57,6 +57,7 @@ export const DOC_GROUPS: { title: string; sections: DocSection[] }[] = [
       { id: "permissions", label: "Permissions" },
       { id: "hidden-channels", label: "Hidden channels" },
       { id: "configuration", label: "Configuration and presets" },
+      { id: "premium", label: "Aegis Premium" },
       { id: "self-hosting", label: "Self-hosting" },
       { id: "data", label: "Data and storage" },
     ],

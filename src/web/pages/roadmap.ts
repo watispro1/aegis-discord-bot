@@ -59,6 +59,8 @@ export const ROADMAP: RoadmapGroup[] = [
       { title: "Paging follow-ups", text: "More of the long lists in Discord replies get Prev and Next buttons, and the existing pagers get small consistency fixes." },
       { title: "Snooze keeps the jump link", text: "Snoozing a personal reminder from its DM keeps the link back to the message it was set from." },
       { title: "Richer /status command", text: "The /status bot reply shows the same component breakdown as the public /status page, plus the shard the guild is on." },
+      { title: "Anti-nuke protection", text: "Spots a staff account or bot deleting channels or roles, or banning members, far faster than normal, strips its roles and alerts the owner." },
+      { title: "Scam link blocking", text: "An automod filter fed by a maintained list of known phishing and fake-gift domains, updated without a bot restart." },
     ],
   },
   {
@@ -68,6 +70,7 @@ export const ROADMAP: RoadmapGroup[] = [
     items: [
       { title: "Legal pages redesign", text: "The terms and privacy policy get the same layout as the rest of the site, with the plain-language summaries kept." },
       { title: "Command changelog", text: "A filtered view of the changelog that shows only entries tagged with added, changed, or fixed commands, one per command." },
+      { title: "Changelog archive", text: "Older releases move to an archive page so What's new loads quickly, with every release still linkable." },
     ],
   },
   {
@@ -93,6 +96,14 @@ export const SHIPPED: ShippedItem[] = [
   { title: "Slots minigame", text: "A slot machine game using the economy's bet limits and daily loss cap.", command: "/gamble slots", version: "3.8.0" },
 ];
 
+/** Shown under Shipped once Premium is on sale (the Premium group leaves Planned at the same time). */
+export const PREMIUM_SHIPPED: ShippedItem = {
+  title: "Aegis Premium in Discord and on the website",
+  text: "A $4.99/month per-server subscription, bought as a Discord in-app subscription or on the website through Stripe, with billing managed from the server's Premium page.",
+  command: "/premium",
+  version: "4.1.0",
+};
+
 /** The /changelog anchor of a release (same id the changelog page gives it). */
 export function changelogAnchor(version: string): string {
   return `/changelog#v${version.replace(/[^\w.-]/g, "")}`;
@@ -111,16 +122,17 @@ export function renderRoadmap(cfg: SiteConfig, premiumOnSale = false): string {
       <p>${esc(i.text)}</p>
     </li>`).join("")}</ul>
   </section>`).join("\n  ");
-  const shipped = SHIPPED.length ? `<section class="f-cat" id="shipped" aria-labelledby="shipped-title">
+  const shippedItems = premiumOnSale ? [PREMIUM_SHIPPED, ...SHIPPED] : SHIPPED;
+  const shipped = shippedItems.length ? `<section class="f-cat" id="shipped" aria-labelledby="shipped-title">
     <h2 id="shipped-title"><a class="group-anchor" href="#shipped">Shipped</a></h2>
     <p class="faint">Recently moved off this list. Each links to the release that has it.</p>
-    <ul class="f-grid">${SHIPPED.map(i => `<li class="f-card">
+    <ul class="f-grid">${shippedItems.map(i => `<li class="f-card">
       <div class="f-card-head">${icon("check")}<h3>${esc(i.title)}</h3><span class="f-badge">Shipped</span></div>
       <p>${esc(i.text)} Use <code>${esc(i.command)}</code>. <a href="${changelogAnchor(i.version)}">In ${esc(i.version)}</a>.</p>
     </li>`).join("")}</ul>
   </section>` : "";
   const check: IconId = "check";
-  const icons: IconId[] = [...roadmap.map(g => g.icon), ...(SHIPPED.length ? [check] : [])];
+  const icons: IconId[] = [...roadmap.map(g => g.icon), ...(shippedItems.length ? [check] : [])];
   const body = `${iconSprite(icons)}
 <div class="wrap">
   ${breadcrumb("What's next")}

@@ -1,5 +1,10 @@
 import { type SiteConfig, breadcrumb, endNote, escapeHtml, page, statStrip } from "./shared";
 import { needHelp, sideHelp, supportHref } from "./helpBlock";
+import { MESSAGE_CACHE_PER_CHANNEL, MESSAGE_LIFETIME_SECONDS } from "../../bot/cacheOptions";
+import { PREMIUM_PRICE_LABEL } from "../../config/premium";
+import { WEB_REFUND_DAYS } from "./billingCopy";
+
+const cacheMinutes = Math.round(MESSAGE_LIFETIME_SECONDS / 60);
 
 /* Troubleshooting */
 
@@ -107,6 +112,56 @@ const ISSUES: { group: string; id: string; items: { q: string; a: string }[] }[]
     ],
   },
   {
+    group: "Logging",
+    id: "cat-logging",
+    items: [
+      {
+        q: "A deleted or edited message is logged without its old text",
+        a: `<p>Aegis only remembers recent messages: the last ${MESSAGE_CACHE_PER_CHANNEL} in each channel, for about ${cacheMinutes} minutes. Discord does not send the old text of anything older, so the log entry says the message was not cached and shows what Discord did send (author, channel and time). This keeps Aegis fast and light; nothing is wrong with your setup.</p>`,
+      },
+      {
+        q: "Nothing shows up in the log channel",
+        a: `<ol>
+          <li>Run <code>/logging status</code> and check logging is on and points at the right channel.</li>
+          <li>Aegis needs <strong>View Channel</strong>, <strong>Send Messages</strong> and <strong>Embed Links</strong> in that channel.</li>
+          <li>Run <code>/logging test</code>. If the test arrives but real events don't, run <code>/diagnostics</code>.</li>
+        </ol>`,
+      },
+    ],
+  },
+  {
+    group: "Aegis Premium and billing",
+    id: "cat-premium",
+    items: [
+      {
+        q: "There is no “Pay on the website” button for my server",
+        a: `<ol>
+          <li>Check the top of the server's Premium page on the dashboard: if it says the server already has Premium (bought in Discord, on the website, or an early-access grant), there is nothing more to buy.</li>
+          <li>Aegis has to be in the server. Add it first, then open the server's Premium page again.</li>
+          <li>Log out of the dashboard and back in so it sees servers you joined recently.</li>
+          <li>You can always subscribe in Discord instead: run <code>/premium</code> and press <strong>Subscribe</strong>.</li>
+        </ol>`,
+      },
+      {
+        q: "I paid, but the server doesn't show Premium yet",
+        a: `<ol>
+          <li>Give it a minute, then reload the server's Premium page or run <code>/premium</code>. Payments usually show up within seconds.</li>
+          <li>Make sure you paid for the right server: the Premium page and <code>/premium</code> name the server it is on.</li>
+          <li>Still nothing after 10 minutes? Ask in the support server with your receipt (from Stripe's email or Discord's) so we can match the payment.</li>
+        </ol>`,
+      },
+      {
+        q: "How do I cancel, change my card or get a refund?",
+        a: `<p>Premium is ${PREMIUM_PRICE_LABEL} per server, and how you manage it depends on where you bought it.</p>
+        <ul>
+          <li><strong>Bought on the website:</strong> open the server's Premium page on the dashboard and press <strong>Manage billing</strong> or <strong>Cancel subscription</strong>. Premium stays on until the end of the month you paid for. For a refund within ${WEB_REFUND_DAYS} days of a payment, ask in the support server.</li>
+          <li><strong>Bought in Discord:</strong> open Discord's <strong>User Settings &rarr; Subscriptions</strong>. Discord handles cancellations and refunds under its own policy.</li>
+        </ul>
+        <p>More on the <a href="/premium">Premium page</a> and in the <a href="/refunds">refund policy</a>.</p>`,
+      },
+    ],
+  },
+  {
     group: "Self-hosting",
     id: "cat-hosting",
     items: [
@@ -116,6 +171,14 @@ const ISSUES: { group: string; id: string; items: { q: string; a: string }[] }[]
           <li>In MongoDB Atlas, allow your host's IP under <strong>Network Access</strong>. Hosts with changing IPs (FadeHost and similar) need <code>0.0.0.0/0</code>.</li>
           <li>URL-encode special characters such as <code>@</code>, <code>#</code> and <code>/</code> in the password.</li>
           <li>Check the connection string starts with <code>mongodb+srv://</code>.</li>
+        </ol>`,
+      },
+      {
+        q: "The bot runs out of memory on a small host",
+        a: `<ol>
+          <li>Set <code>AEGIS_DB_ENABLED=false</code>. MongoDB stays the only database and the in-memory AegisDB mirror is skipped, which saves a good share of memory.</li>
+          <li>Turn off the Presence intent in the Developer Portal; Aegis does not need it.</li>
+          <li>Check memory on the host's dashboard after a restart before raising the plan.</li>
         </ol>`,
       },
     ],
@@ -209,7 +272,7 @@ export function renderTroubleshooting(cfg: SiteConfig): string {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           </span>
           <label class="visually-hidden" for="help-search">Filter problems</label>
-          <input id="help-search" type="search" placeholder="Filter: permissions, automod, tickets…" autocomplete="off" spellcheck="false" maxlength="100">
+          <input id="help-search" type="search" placeholder="Filter: permissions, automod, Premium…" autocomplete="off" spellcheck="false" maxlength="100">
         </div>
       </div>
 
@@ -238,7 +301,7 @@ export function renderTroubleshooting(cfg: SiteConfig): string {
 
   return page(cfg, {
     title: "Troubleshooting | Aegis",
-    description: "Fixes for common Aegis problems: missing permissions, role order, missing slash commands, automod, tickets and self-hosting.",
+    description: "Fixes for common Aegis problems: missing permissions, role order, missing slash commands, automod, tickets, logging, Premium and billing, and self-hosting.",
     path: "/troubleshooting",
     body,
   });

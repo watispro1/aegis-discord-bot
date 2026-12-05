@@ -20,7 +20,7 @@ review cases and change settings in a web dashboard.
 | Roadmap | https://aegis-d7af.fadehost.app/roadmap |
 | Support server | https://discord.gg/kyRXD5S89N |
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
-| Current version | bot 4.1.0, dashboard 2.4.0 |
+| Current version | bot 4.1.1, dashboard 2.4.0 |
 
 > **Self-hosting and the source.** Aegis is closed source. Copying, modifying, redistributing
 > or running your own copy, public or private, needs written permission from

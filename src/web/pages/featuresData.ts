@@ -135,4 +135,6 @@ export const WHY_ROWS: Array<[string, string, string]> = [
   ["Role hierarchy enforced everywhere", "Commands and dashboard use the same rule", "Varies"],
   ["Never pings @everyone by accident", "Mentions are off unless a feature needs one", "Varies"],
   ["Trust Score reads message content", "No: counts and timestamps only", "Often, for similar scores"],
+  ["Core features behind a paywall", "No: Premium only raises a few limits", "Common"],
+  ["Collects members' online status", "No: the Presence intent is off", "Often"],
 ];

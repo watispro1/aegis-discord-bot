@@ -4,6 +4,9 @@ import { type SiteConfig, breadcrumb, cmdBlock, escapeHtml, faqBlock, fmtNum, pa
 import { icon, iconSprite, type IconId } from "./icons";
 import { economyDocsSection } from "./docsEconomy";
 import { needHelp, sideHelp } from "./helpBlock";
+import { PREMIUM_PRICE_LABEL, premiumBenefitLines } from "../../config/premium";
+import { MESSAGE_CACHE_PER_CHANNEL, MESSAGE_LIFETIME_SECONDS } from "../../bot/cacheOptions";
+import { HOW_TO_SUBSCRIBE_HTML, WEB_REFUND_DAYS } from "./billingCopy";
 import { DOC_GROUPS, SUBCOMMAND_CHECKS, botPermissionTable, docAnchors, docHeading, docToc, linkCommandsInHtml, permissionTable } from "./docsData";
 
 export function renderDocs(cfg: SiteConfig): string {
@@ -145,6 +148,7 @@ export function renderDocs(cfg: SiteConfig): string {
 /logging test
 /logging toggle enabled:false`)}
       <p>Logs are posted to your channel and not stored anywhere else. If Aegis loses sight of the log channel, entries are skipped and <code>/diagnostics</code> says so.</p>
+      <p>Edit and delete logs can show a message's old text only while Aegis still remembers it: the last ${MESSAGE_CACHE_PER_CHANNEL} messages in each channel, for about ${Math.round(MESSAGE_LIFETIME_SECONDS / 60)} minutes. Older ones are logged as not cached, with the author, channel and time.</p>
 
       ${docHeading("tickets", "Tickets")}
       ${cmdBlock(`/ticket setup channel:#support staff_role:@Staff
@@ -251,6 +255,14 @@ export function renderDocs(cfg: SiteConfig): string {
 /preset view type:Gaming Hub`)}
       <p>Presets (Casual Server, Standard Community, Gaming Hub, Strict Security) apply a bundle of automod and escalation settings in one go. Run <code>/preset view</code> to see what one changes before applying it; applying needs Administrator. Most settings can also be changed on the dashboard's Settings page.</p>
 
+      ${docHeading("premium", "Aegis Premium")}
+      <p>Every command is free. Aegis Premium is an optional ${escapeHtml(PREMIUM_PRICE_LABEL)} subscription per server that raises some limits and adds a badge. It never unlocks a command. Anyone in the server can buy it, and it covers the whole server.</p>
+      <ul>
+        ${premiumBenefitLines().map(l => `<li>${escapeHtml(l)}</li>`).join("\n        ")}
+      </ul>
+      <p><strong>Two ways to buy it.</strong> ${HOW_TO_SUBSCRIBE_HTML} Or pay on the website: open the server on the <a href="/dashboard">dashboard</a>, go to its Premium page and press <strong>Pay on the website</strong>. Stripe handles the payment, and Aegis never sees or stores card details.</p>
+      <p><strong>Managing it.</strong> A Discord subscription is managed in Discord's <strong>User Settings &rarr; Subscriptions</strong>. A website subscription is managed from the server's Premium page with <strong>Manage billing</strong>, where the buyer can change the card, download invoices or cancel. Cancelling keeps Premium on until the end of the month already paid for. Website payments can be refunded within ${WEB_REFUND_DAYS} days through the support server; Discord handles refunds for Discord subscriptions. See the <a href="/premium">Premium page</a> and the <a href="/refunds">refund policy</a>.</p>
+
       ${docHeading("self-hosting", "Self-hosting")}
       <p>The source code is private and is not open source: the licence is proprietary and all rights are reserved, so running your own copy needs written permission and access from the maintainer (see the <a href="/terms#source">terms</a>). If you want to build a bot of your own like Aegis, start from <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3</a>, the MIT-licensed plugin framework Aegis runs on. If you have been given access to Aegis itself, this is what it takes.</p>
       <ul>
@@ -263,7 +275,7 @@ npm ci
 cp .env.example .env    # set DISCORD_TOKEN, DISCORD_APPLICATION_ID, MONGO_URI
 npm run dev             # or: npm run build && npm start`)}
       <p>Slash commands are registered every time the bot starts. Set <code>DISCORD_TEST_GUILD_ID</code> to register them to one server while testing, and <code>DISCORD_OWNER_ID</code> to your own user ID for the developer commands. The website is served by the same process on <code>PORT</code> (3000 by default). Set <code>SITE_URL</code> to the public address so canonical links, social previews and the sitemap are correct.</p>
-      <p>The web dashboard stays off until <code>DISCORD_CLIENT_SECRET</code> and <code>DASHBOARD_SESSION_SECRET</code> are both set; <code>DASHBOARD_REDIRECT_URI</code> must match a redirect added under OAuth2 in the Developer Portal. <code>DEPLOYMENT.md</code> in the repository covers deploying to FadeHost, and <code>CONTRIBUTING.md</code> covers the tests and the pull request rules.</p>
+      <p>The web dashboard stays off until <code>DISCORD_CLIENT_SECRET</code> and <code>DASHBOARD_SESSION_SECRET</code> are both set; <code>DASHBOARD_REDIRECT_URI</code> must match a redirect added under OAuth2 in the Developer Portal. Set <code>AEGIS_DB_ENABLED=false</code> to run on MongoDB alone, without the in-memory AegisDB mirror; it uses noticeably less memory on small hosts. Premium is sold only when it is configured: <code>DISCORD_PREMIUM_SKU_ID</code> for Discord subscriptions, and the four <code>STRIPE_*</code> settings for the website checkout. <code>DEPLOYMENT.md</code> in the repository covers deploying to FadeHost, and <code>CONTRIBUTING.md</code> covers the tests and the pull request rules.</p>
 
       ${docHeading("data", "Data and storage")}
       <p>Settings, cases, warnings, tickets, appeals and the other records Aegis needs are stored in MongoDB, keyed by server ID. Warnings, cases and staff notes are deleted automatically after one year, and the dashboard's Activity log after 180 days. Economy transactions are deleted after 90 days; balances, shop items and inventories stay until staff reset or remove them. Log entries and ticket transcripts are posted to your channels rather than kept in the database. Removing Aegis does not delete a server's records on its own. The <a href="/privacy#stored">privacy policy</a> lists every kind of record and how long it is kept.</p>
