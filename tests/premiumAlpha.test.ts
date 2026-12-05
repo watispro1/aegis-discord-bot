@@ -104,7 +104,7 @@ test("dashboard page in Alpha: Alpha label and checklist, request CTA without th
   const off = renderPremiumPage(site, base);
   assert.ok(off.includes("data-premium-setup") && off.includes("data-premium-alpha-request"));
   assert.ok(off.includes("Aegis Premium (Alpha)"));
-  assert.ok(!off.includes("Subscribe in Discord") && !off.includes("Coming soon on Discord") && !off.includes("/premium/checkout"));
+  assert.ok(!off.includes("Subscribe in Discord") && !off.includes("data-premium-coming-soon") && !off.includes("/premium/checkout"));
   assert.ok(off.includes("Alpha &lt;i&gt;Server&lt;/i&gt;"), "server name escaped");
   assert.doesNotMatch(off, /<script>(?!\s*\{)|\sstyle=|\son[a-z]+=/i);
   const sold = renderPremiumPage(site, { ...base, discord: offer });
@@ -125,7 +125,7 @@ test("/premium is labelled Alpha and says purchases open soon without the SKU", 
   const json = premiumCommand.data.toJSON() as { description: string };
   assert.match(json.description, /\(Alpha\)/);
   assert.ok(json.description.length <= 100);
-  assert.match(howToGetLine(false), /Purchases open soon.*support server.*Nothing is charged/);
+  assert.match(howToGetLine(false, false), /Purchases open soon.*support server.*Nothing is charged/);
   assert.match(howToGetLine(true), /press \*\*Subscribe\*\*/);
   const granted = alphaGrantEntitlement(GUILD, OWNER, 30, new Date());
   assert.match(premiumStatusLine({ premium: true, entitlement: granted }), /alpha access is on until <t:\d+:D>/);

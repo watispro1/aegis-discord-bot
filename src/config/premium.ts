@@ -7,10 +7,14 @@
  * switched off); it just can't add more past the free cap until it is under it.
  */
 
-/** Shown on the dashboard, the public /premium page and /premium. Must match the Discord SKU's USD price (USD 5.00/month); Discord shows each buyer their local price. */
-export const PREMIUM_PRICE_LABEL = "$5 / month";
+/**
+ * Shown on the dashboard, the public /premium page and /premium. Must match both
+ * the Discord SKU's USD price and the Stripe price (USD 4.99/month); Discord
+ * shows each buyer their local price.
+ */
+export const PREMIUM_PRICE_LABEL = "$4.99 / month";
 
-/** Days a server keeps Premium after a renewal payment fails (Stripe status past_due; earlier website subscriptions only). */
+/** Days a server keeps Premium after a renewal payment fails (Stripe status past_due; website subscriptions only). */
 export const PREMIUM_GRACE_DAYS = 3;
 
 /** How long isPremium() trusts a cached answer, in milliseconds. */
@@ -57,7 +61,7 @@ export function premiumBenefitLines(): string[] {
     ...caps,
     "Two extra /leaderboard categories (gambling and messages)",
     "A Premium badge for your server in /help and on the dashboard",
-    "Manage or cancel any time from the Subscriptions section of your Discord settings",
+    "Manage or cancel any time: in your Discord settings (Subscriptions) if you subscribed in Discord, or from the server's Premium page on the dashboard if you paid on the website",
     "Supports Aegis's hosting and development",
   ];
 }

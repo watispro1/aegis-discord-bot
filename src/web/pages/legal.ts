@@ -1,6 +1,7 @@
 import { FRAMEWORK_URL, SUPPORT_SERVER_INVITE } from "../layout";
 import { type SiteConfig, breadcrumb, escapeHtml, page, safeUrl } from "./shared";
-import { DISCORD_BILLING_HTML, DISCORD_PAID_SERVICES_TERMS_URL, billingStatusHtml, earlierWebSubscriptionHtml, type DiscordPremiumOffer } from "./billingCopy";
+import { DISCORD_BILLING_HTML, DISCORD_PAID_SERVICES_TERMS_URL, billingStatusHtml, webBillingHtml, type DiscordPremiumOffer } from "./billingCopy";
+import { PREMIUM_GRACE_DAYS } from "../../config/premium";
 
 /* Legal */
 
@@ -72,8 +73,9 @@ function legalPage(cfg: SiteConfig, o: {
   });
 }
 
-export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null = null): string {
-  const onSale = offer !== null;
+export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null = null, webCheckout = false): string {
+  const inDiscord = offer !== null;
+  const onSale = inDiscord || webCheckout;
   const support = cfg.supportUrl || SUPPORT_SERVER_INVITE;
   return legalPage(cfg, {
     crumb: "Terms",
@@ -84,7 +86,7 @@ export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null =
     description: "The terms for using the Aegis Discord bot, its web dashboard and the aegis-d7af.fadehost.app website.",
     glance: [
       "Every Aegis feature is free. Aegis Premium is an optional subscription for a server that only raises a few limits and adds a badge; nothing free is locked behind it.",
-      `${billingStatusHtml(onSale)} See <a href="#premium">Aegis Premium and payments</a>.`,
+      `${billingStatusHtml(inDiscord, webCheckout)} See <a href="#premium">Aegis Premium and payments</a>.`,
       "You must be old enough to use Discord, and you must follow Discord's own terms.",
       "Server staff decide how Aegis is used in their server and are responsible for the actions they take with it.",
       "Aegis is provided as is, without a guaranteed uptime.",
@@ -119,18 +121,19 @@ export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null =
         id: "dashboard",
         title: "The web dashboard",
         html: `<p>You log in to the dashboard with Discord. It only lets you manage servers where you have the Manage Server or Administrator permission, and it re-reads your permissions from Discord while you use it. Changes you make there have the same effect as the matching slash command, and each one is recorded on that server's Activity page with your Discord user ID and username. Do not share your session or try to reach servers you do not manage.</p>
-      <p>One page is open to every member of a server, not only its staff: the server's Premium page. It shows the server's Premium status and how to subscribe in Discord; Premium can't be bought on the dashboard. For a subscription bought earlier on the website, billing controls are shown only to the person who bought it.</p>`,
+      <p>One page is open to every member of a server, not only its staff: the server's Premium page. It shows the server's Premium status and how to get Premium: subscribing in Discord, or paying on the website through Stripe's checkout when that is offered. For a subscription bought on the website, billing controls (Stripe's billing portal) are shown only to the person who bought it.</p>`,
       },
       {
         id: "premium",
         title: "Aegis Premium and payments",
         html: `<p>Aegis Premium is an optional monthly subscription for one Discord server. What it adds is listed on the <a href="/premium">Premium page</a> and <a href="/pricing">Pricing page</a>; it raises a few existing limits and adds a badge, and never locks a feature that is free.</p>
-      ${onSale ? "" : `<p><strong>Coming soon on Discord.</strong> Premium is not on sale yet. The terms in this section apply once it is.</p>`}
-      <p>${billingStatusHtml(onSale)}</p>
+      ${onSale ? "" : `<p><strong>Coming soon.</strong> Premium is not on sale yet. The terms in this section apply once it is.</p>`}
+      <p>${billingStatusHtml(inDiscord, webCheckout)}</p>
       <ul>
-        <li><strong>Sold through Discord only.</strong> Aegis Premium is $5 USD per month per server, sold only as a Discord in-app subscription. It can't be bought on the Aegis website or dashboard. Discord shows the price in your local currency and may add tax where it applies.</li>
-        <li><strong>Billing, cancelling and refunds.</strong> ${DISCORD_BILLING_HTML} Premium renews every month until cancelled and stays active until the end of the paid period after you cancel. If we change the price, the new price applies from the next renewal after we announce it.</li>
-        <li><strong>Earlier website subscriptions.</strong> ${earlierWebSubscriptionHtml(support)} If a renewal payment of one of those fails, Premium stays on for 3 days while Stripe retries it. See our full <a href="/refunds">Refund Policy</a>.</li>
+        <li><strong>Price and where to buy.</strong> Aegis Premium is $4.99 USD per month per server. It can be bought as a Discord in-app subscription or on the Aegis website through Stripe's checkout, whichever is offered at the time; both give the same Premium. Discord shows the price in your local currency and may add tax where it applies.</li>
+        <li><strong>Bought in Discord.</strong> ${DISCORD_BILLING_HTML}</li>
+        <li><strong>Bought on the website.</strong> ${webBillingHtml(support)} If a renewal payment fails, Premium stays on for ${PREMIUM_GRACE_DAYS} days while Stripe retries it. See our full <a href="/refunds">Refund Policy</a>.</li>
+        <li><strong>Renewal.</strong> Premium renews every month until cancelled and stays active until the end of the paid period after you cancel. If we change the price, the new price applies from the next renewal after we announce it.</li>
         <li><strong>When Premium ends.</strong> Nothing a server made is deleted or switched off. It simply cannot add more past the free limits until it is back under them.</li>
         <li><strong>Per server.</strong> Premium belongs to the server it was bought for and cannot be moved to another server. If Aegis is removed from the server, or access is suspended under <a href="#ending">Stopping and suspension</a>, cancel the subscription to stop renewals.</li>
       </ul>`,
@@ -163,7 +166,7 @@ export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null =
       {
         id: "third-parties",
         title: "Services Aegis relies on",
-        html: `<p>Aegis runs on Discord and depends on other providers to host it and store its data, such as FadeHost and a MongoDB database host, and on Discord to process and bill Aegis Premium (and Stripe for subscriptions bought earlier on the website). Your use of Discord is covered by Discord's own terms. We are not responsible for the availability or practices of those services. The <a href="/privacy#sharing">Privacy Policy</a> lists what each one receives.</p>`,
+        html: `<p>Aegis runs on Discord and depends on other providers to host it and store its data, such as FadeHost and a MongoDB database host, and on Discord and Stripe to process and bill Aegis Premium (Discord for subscriptions bought in Discord, Stripe for those bought on the website). Your use of Discord is covered by Discord's own terms. We are not responsible for the availability or practices of those services. The <a href="/privacy#sharing">Privacy Policy</a> lists what each one receives.</p>`,
       },
       {
         id: "disclaimer",
@@ -201,8 +204,8 @@ export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null =
   });
 }
 
-export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null = null): string {
-  const onSale = offer !== null;
+export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null = null, webCheckout = false): string {
+  const onSale = offer !== null || webCheckout;
   const row = (what: string, details: string, kept: string) =>
     `<tr><td><strong>${what}</strong></td><td>${details}</td><td>${kept}</td></tr>`;
 
@@ -218,7 +221,7 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
       "It does not sell data, show ads, build profiles or train models on your messages.",
       "Warnings, cases and staff notes are deleted automatically after one year; member activity counters and dashboard activity after 180 days; economy transactions, closed ModMail transcripts and Incident Mode reports after 90 days (ModMail transcripts closed while a server has Premium after 180 days); dashboard sessions after 7 days.",
       "The public website has no analytics and no cookies, and the status badges have no tracking. Your theme is kept in your browser only. The dashboard sets two login cookies.",
-      `If a server buys Premium${onSale ? "" : " (coming soon on Discord, not on sale yet)"}, Discord processes it as an in-app subscription; it can't be bought on the website. Aegis never sees card details, names, emails or addresses; it stores only Discord's entitlement ID (or, for a subscription bought earlier on the website, Stripe's subscription and customer IDs), the subscription status and renewal date, and the Discord IDs of the server and the buyer.`,
+      `If a server buys Premium${onSale ? "" : " (coming soon, not on sale yet)"}, Discord processes it when bought as a Discord in-app subscription, and Stripe when bought on the website. Aegis never sees card details, names, emails or addresses; it stores only Discord's entitlement ID or Stripe's subscription and customer IDs, the subscription status and renewal date, and the Discord IDs of the server and the buyer.`,
       `A server's records are deleted 14 days after Aegis is removed from it, and the owner can delete them at any time with <code class="inline">/config delete-data</code>; see <a href="#deletion">how</a>.`,
     ],
     sections: [
@@ -295,7 +298,7 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
         <li><code class="inline">__Host-aegis_oauth</code> (<code class="inline">aegis_oauth</code> locally): protects the Discord login step against forgery and expires after 10 minutes.</li>
       </ul>
       <p>Both are needed for login to work, so there is no option to turn them off other than not using the dashboard.</p>
-      <p>No page loads anything from Stripe. For a subscription bought earlier on the website, the buyer's billing button on the dashboard's Premium page sends them to Stripe's billing portal, which runs under Stripe's privacy policy.</p>`,
+      <p>No page loads scripts from Stripe. Paying on the website sends you from the dashboard's Premium page to Stripe's hosted checkout, and the buyer's billing buttons there send them to Stripe's billing portal; both run on Stripe's own site under Stripe's privacy policy.</p>`,
       },
       {
         id: "discord-login",
@@ -322,9 +325,9 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
         <li><strong>Discord</strong>, which Aegis runs on. Everything Aegis does in a server goes through Discord and is covered by <a href="https://discord.com/privacy" rel="noopener noreferrer">Discord's Privacy Policy</a>.</li>
         <li><strong>FadeHost</strong>, which hosts the bot and this website. The app runs in one of FadeHost's regions (United States, Canada, France or Singapore), and the website's address is served through Cloudflare's proxy.</li>
         <li><strong>Our MongoDB database host</strong>, which stores the records listed above.</li>
-        <li><strong>Discord</strong> also sells and bills Aegis Premium, which is available only as a Discord in-app subscription. Discord tells Aegis only which server and user the subscription (entitlement) belongs to and whether it is active; the purchase is covered by Discord's <a href="${DISCORD_PAID_SERVICES_TERMS_URL}" rel="noopener noreferrer">Paid Services Terms</a> and Privacy Policy.</li>
+        <li><strong>Discord</strong> also sells and bills Aegis Premium bought as a Discord in-app subscription. Discord tells Aegis only which server and user the subscription (entitlement) belongs to and whether it is active; the purchase is covered by Discord's <a href="${DISCORD_PAID_SERVICES_TERMS_URL}" rel="noopener noreferrer">Paid Services Terms</a> and Privacy Policy.</li>
         <li><strong>Top.gg</strong>, which receives only Aegis's total server count, when that integration is turned on.</li>
-        <li><strong>Stripe</strong> (Stripe, Inc. and its affiliates), only for Aegis Premium subscriptions bought earlier on the website, which Stripe still bills until they are cancelled. New subscriptions can't be bought through Stripe. For those earlier subscriptions Aegis sent Stripe only the server ID and the buyer's Discord user ID in checkout metadata, so the subscription reaches the right server. Stripe's use of your data is covered by <a href="https://stripe.com/privacy" rel="noopener noreferrer">Stripe's Privacy Policy</a>.</li>
+        <li><strong>Stripe</strong> (Stripe, Inc. and its affiliates), which processes and bills Aegis Premium bought on the website. Aegis sends Stripe only the server ID and the buyer's Discord user ID in checkout metadata, so the subscription reaches the right server; you give your payment details to Stripe directly on its checkout page. Stripe's use of your data is covered by <a href="https://stripe.com/privacy" rel="noopener noreferrer">Stripe's Privacy Policy</a>.</li>
         <li>Anyone we are legally required to disclose data to, or where disclosure is needed to protect people or Aegis from harm.</li>
       </ul>
       <p>Hosting providers process data on our behalf to run Aegis. Your data may be stored and processed in the United States or other countries where these providers operate.</p>`,

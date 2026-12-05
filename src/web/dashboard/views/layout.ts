@@ -146,7 +146,7 @@ export function memberLabel(n: number): string {
   return `${v.toLocaleString("en-US")} member${v === 1 ? "" : "s"}`;
 }
 
-/** The Premium group's one page, shown while Premium is in Alpha, when it is sold on Discord, or when Stripe is configured for earlier website subscribers. */
+/** The Premium group's one page, shown while Premium is in Alpha, or when it is sold in Discord or on the website (Stripe configured). */
 export const PREMIUM_NAV_ITEM: NavItem = { key: "premium", label: "Premium", href: "/premium", icon: "✦" };
 
 function sidebar(ctx: GuildContext, active: GuildSection): string {

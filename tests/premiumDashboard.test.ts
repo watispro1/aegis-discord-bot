@@ -104,7 +104,7 @@ function active(over: Partial<Entitlement> = {}): Entitlement {
   return { guildId: GUILD, userId: MEMBER, subscriptionId: SUB, customerId: CTM, status: "active", currentPeriodEnd: new Date(Date.now() + 20 * 86_400_000), pastDueSince: null, cancelAt: null, lastEventAt: at, createdAt: at, updatedAt: at, ...over };
 }
 
-test("a plain member gets Subscribe in Discord, never a checkout, and no Stripe.js even with every Stripe secret set", async () => {
+test("a plain member gets both options: Subscribe in Discord and Pay on the website (a form POST, no Stripe.js)", async () => {
   assert.ok(offered && stripe.secretKey && stripe.publishableKey && stripe.priceId && stripe.webhookSecret, "Stripe fully configured");
   const res = await get(`/dashboard/${GUILD}/premium`, MEMBER);
   assert.equal(res.status, 200);
@@ -112,8 +112,10 @@ test("a plain member gets Subscribe in Discord, never a checkout, and no Stripe.
   assert.ok(html.includes(`href="${STORE_URL}"`), "links the SKU in the app's Discord store");
   assert.ok(html.includes("Subscribe in Discord"));
   assert.ok(html.includes("/premium") && html.includes("Subscribe</strong>"), "how-to copy");
-  assert.ok(!html.includes("data-premium-checkout") && !html.includes("data-premium-subscribe"), "no checkout UI");
-  assert.ok(!html.includes(`/premium/checkout`), "no checkout form");
+  assert.ok(html.includes(`action="/dashboard/${GUILD}/premium/checkout"`) && html.includes("data-premium-web"), "web checkout form");
+  assert.ok(html.includes("Pay on the website ($4.99 / month)"));
+  assert.ok(html.indexOf("data-premium-discord") < html.indexOf("data-premium-web"), "Discord first");
+  assert.ok(html.includes(`name="_csrf" value="${csrfs[MEMBER]}"`) || html.includes("_csrf"), "the checkout form carries the CSRF token");
   assert.doesNotMatch(html, /js\.stripe\.com/, "Stripe.js never loads");
   assert.ok(!html.includes("/assets/premium.js"));
   assert.ok(!html.includes(stripe.publishableKey) && !html.includes(stripe.priceId), "no Stripe settings on the page");
@@ -125,29 +127,74 @@ test("a plain member gets Subscribe in Discord, never a checkout, and no Stripe.
   assert.equal(other.headers.get("content-security-policy"), CONTENT_SECURITY_POLICY, "every other page keeps the strict policy");
 });
 
-test("without the Discord SKU the alpha page offers access by request, with no price call to action", async () => {
+test("each option is hidden when it isn't configured", async () => {
+  offered = false;
+  try {
+    const html = await (await get(`/dashboard/${GUILD}/premium`, MEMBER)).text();
+    assert.ok(html.includes("Subscribe in Discord"));
+    assert.ok(!html.includes("data-premium-web") && !html.includes("/premium/checkout"), "no web checkout without Stripe");
+  } finally { offered = true; }
   onDiscord = false;
+  try {
+    const html = await (await get(`/dashboard/${GUILD}/premium`, MEMBER)).text();
+    assert.ok(html.includes("data-premium-web"), "web checkout alone");
+    assert.ok(!html.includes("Subscribe in Discord") && !html.includes("application-directory"), "no Discord option without the SKU");
+  } finally { onDiscord = true; }
+});
+
+test("with neither route, the alpha page offers access by request, with no price call to action", async () => {
+  onDiscord = false;
+  offered = false;
   try {
     const html = await (await get(`/dashboard/${GUILD}/premium`, MEMBER)).text();
     assert.ok(html.includes("Purchases open soon") && html.includes("data-premium-alpha-request"));
     assert.ok(!html.includes("Subscribe in Discord") && !html.includes("application-directory"));
-    assert.doesNotMatch(html, /js\.stripe\.com|data-premium-checkout/);
-  } finally { onDiscord = true; }
+    assert.doesNotMatch(html, /js\.stripe\.com|data-premium-web|\/premium\/checkout/);
+  } finally { onDiscord = true; offered = true; }
 });
 
-test("checkout answers 403 web_checkout_disabled even with every Stripe secret set, and never calls Stripe", async () => {
+test("checkout answers 403 web_checkout_disabled without Stripe, before any session or CSRF check", async () => {
+  offered = false;
   const before = portalCalls.length;
-  for (const uid of [MEMBER, STAFF, STRANGER]) {
-    const res = await post(`/dashboard/${GUILD}/premium/checkout`, uid, {});
-    assert.equal(res.status, 403, uid);
-    assert.deepEqual(await res.json(), { error: "web_checkout_disabled" });
-  }
-  // Without a session or CSRF token too: the switch is checked first.
-  const anon = await fetch(`${url}/dashboard/${GUILD}/premium/checkout`, { method: "POST", redirect: "manual" });
-  assert.equal(anon.status, 403);
-  assert.deepEqual(await anon.json(), { error: "web_checkout_disabled" });
+  try {
+    for (const uid of [MEMBER, STAFF, STRANGER]) {
+      const res = await post(`/dashboard/${GUILD}/premium/checkout`, uid, {});
+      assert.equal(res.status, 403, uid);
+      assert.deepEqual(await res.json(), { error: "web_checkout_disabled" });
+    }
+    const anon = await fetch(`${url}/dashboard/${GUILD}/premium/checkout`, { method: "POST", redirect: "manual" });
+    assert.equal(anon.status, 403);
+    assert.deepEqual(await anon.json(), { error: "web_checkout_disabled" });
+  } finally { offered = true; }
   assert.equal(portalCalls.length, before, "no Stripe API call");
-  assert.ok(!portalCalls.some(c => c.url.includes("/checkout/sessions")), "never a checkout session");
+});
+
+test("checkout with Stripe on: a member is sent to Stripe's hosted checkout for this server; CSRF and membership enforced", async () => {
+  const before = portalCalls.length;
+  const res = await post(`/dashboard/${GUILD}/premium/checkout`, MEMBER, {});
+  assert.equal(res.status, 303);
+  assert.equal(res.headers.get("location"), "https://checkout.stripe.com/c/pay/cs_test_123");
+  const call = portalCalls.at(-1)!;
+  assert.equal(portalCalls.length, before + 1);
+  assert.equal(call.url, "https://api.stripe.com/v1/checkout/sessions");
+  assert.equal(call.auth, `Bearer ${stripe.secretKey}`);
+  const body = new URLSearchParams(call.body);
+  assert.equal(body.get("mode"), "subscription");
+  assert.equal(body.get("line_items[0][price]"), stripe.priceId);
+  assert.equal(body.get("subscription_data[metadata][guildId]"), GUILD);
+  assert.equal(body.get("subscription_data[metadata][userId]"), MEMBER);
+  assert.match(body.get("success_url") ?? "", new RegExp(`/dashboard/${GUILD}/premium\\?notice=premium-thanks$`));
+  // No CSRF token: refused, no Stripe call.
+  const noCsrf = await fetch(`${url}/dashboard/${GUILD}/premium/checkout`, { method: "POST", redirect: "manual", headers: { cookie: cookies[MEMBER], "content-type": "application/x-www-form-urlencoded" }, body: "" });
+  assert.equal(noCsrf.status, 403);
+  // Not in the server: refused.
+  assert.equal((await post(`/dashboard/${GUILD}/premium/checkout`, STRANGER, {})).status, 403);
+  assert.equal(portalCalls.length, before + 1, "only the one checkout session");
+  // Stripe failing: a 502 page, never a redirect.
+  portalOk = false;
+  try {
+    assert.equal((await post(`/dashboard/${GUILD}/premium/checkout`, MEMBER, {})).status, 502);
+  } finally { portalOk = true; }
 });
 
 test("staff see the page in the sidebar layout; strangers are refused; in alpha it shows with neither Discord nor Stripe", async () => {
@@ -168,7 +215,13 @@ test("staff see the page in the sidebar layout; strangers are refused; in alpha 
 test("an active server shows the badge and no second checkout; only the buyer gets billing controls", async () => {
   await store.save(active());
   const buyer = await (await get(`/dashboard/${GUILD}/premium`, MEMBER)).text();
-  assert.ok(!buyer.includes("data-premium-checkout") && !buyer.includes("Subscribe in Discord"), "no double subscription");
+  assert.ok(!buyer.includes("data-premium-web") && !buyer.includes("Subscribe in Discord"), "no double subscription");
+  // A second checkout for a server that already has Premium is refused before Stripe is called.
+  const calls = portalCalls.length;
+  const again = await post(`/dashboard/${GUILD}/premium/checkout`, MEMBER, {});
+  assert.equal(again.status, 303);
+  assert.equal(again.headers.get("location"), `/dashboard/${GUILD}/premium?notice=premium-already`);
+  assert.equal(portalCalls.length, calls, "no Stripe call");
   assert.ok(!buyer.includes("js.stripe.com"));
   assert.ok(buyer.includes("Manage billing") && buyer.includes("Cancel subscription"));
   const staff = await (await get(`/dashboard/${GUILD}/premium`, STAFF)).text();
@@ -196,6 +249,30 @@ test("a Discord subscription is managed in Discord: no Stripe portal buttons, an
   assert.ok(html.includes("Subscribed in Discord"));
   assert.ok(!html.includes("Manage billing") && !html.includes("/premium/portal"));
   assert.ok(!isStripeSubscription(discordSub) && isStripeSubscription(active()));
+});
+
+test("a server with both a Discord and a website subscription: the web buyer still gets Stripe's portal", () => {
+  const discordSub = active({ subscriptionId: "discord_987654321098765432", customerId: `discord_${STAFF}`, userId: STAFF });
+  const webSub = active();
+  const view = (userId: string) => renderPremiumPage(site, {
+    guild: { id: GUILD, name: "Test", memberCount: 1, iconUrl: null },
+    viewer: { userId, username: "m", globalName: null, csrf: "x" },
+    premium: true,
+    entitlement: discordSub,
+    discord: discordOffer,
+    webCheckout: true,
+    webEntitlement: webSub,
+    webBuyerName: "buyer-name",
+    stripePortal: true,
+    buyerName: "staff-name",
+    noticeCode: null,
+  });
+  const buyer = view(MEMBER);
+  assert.ok(buyer.includes("Subscribed in Discord"), "the Discord subscription is described");
+  assert.ok(buyer.includes("Manage billing") && buyer.includes("/premium/portal"), "the web buyer can manage billing");
+  assert.ok(!buyer.includes("data-premium-web"), "no checkout while Premium is on");
+  const other = view(STRANGER);
+  assert.ok(!other.includes("Manage billing") && other.includes("Bought on the website by <strong>buyer-name</strong>"));
 });
 
 test("portal: buyer is redirected to Stripe customer portal; others get 403; failures fall back", async () => {
@@ -227,7 +304,7 @@ test("portalUrl only follows https links on Stripe's portal hosts", () => {
   assert.equal(portalUrl("javascript:alert(1)"), null);
 });
 
-test("Premium CSP: only the portal redirect to Stripe is allowed; no Stripe.js, frames or payment feature", () => {
+test("Premium CSP: only the checkout and portal redirects to Stripe are allowed; no Stripe.js, frames or payment feature", () => {
   assert.ok(isPremiumCheckoutPath(`/dashboard/${GUILD}/premium`));
   assert.ok(isPremiumCheckoutPath(`/dashboard/${GUILD}/premium/portal`));
   assert.ok(isPremiumCheckoutPath(`/dashboard/${GUILD}/premium/checkout`));
@@ -235,9 +312,9 @@ test("Premium CSP: only the portal redirect to Stripe is allowed; no Stripe.js, 
   assert.ok(!PREMIUM_CONTENT_SECURITY_POLICY.includes("unsafe"));
   assert.ok(!CONTENT_SECURITY_POLICY.includes("stripe"));
   assert.match(PREMIUM_CONTENT_SECURITY_POLICY, /script-src 'self';/);
-  assert.ok(!PREMIUM_CONTENT_SECURITY_POLICY.includes("js.stripe.com") && !PREMIUM_CONTENT_SECURITY_POLICY.includes("checkout.stripe.com"));
+  assert.ok(!PREMIUM_CONTENT_SECURITY_POLICY.includes("js.stripe.com"));
   assert.match(PREMIUM_CONTENT_SECURITY_POLICY, /frame-src 'none'/);
-  assert.match(PREMIUM_CONTENT_SECURITY_POLICY, /form-action 'self' https:\/\/billing\.stripe\.com;/);
+  assert.match(PREMIUM_CONTENT_SECURITY_POLICY, /form-action 'self' https:\/\/checkout\.stripe\.com https:\/\/billing\.stripe\.com;/);
   assert.match(PREMIUM_CONTENT_SECURITY_POLICY, /frame-ancestors 'none'/);
   assert.match(securityHeaders(`/dashboard/${GUILD}/premium`)["Permissions-Policy"], /payment=\(\)/);
   assert.match(securityHeaders("/")["Permissions-Policy"], /payment=\(\)/);
@@ -254,53 +331,60 @@ test("/premium command is guild-only and its status lines cover every state", ()
   assert.match(premiumStatusLine({ premium: false, entitlement: active({ status: "canceled" }) }), /has ended/);
 });
 
-test("public /premium page: Subscribe in Discord when the SKU is set, Coming soon on Discord otherwise, never a web checkout", () => {
-  const on = renderPremium(site, discordOffer);
-  assert.ok(on.includes("$5 / month") && on.includes("Autoresponders"));
-  assert.ok(on.includes(`href="${STORE_URL}"`) && on.includes("Subscribe in Discord"), "Discord CTA rendered");
-  assert.ok(!on.includes("Coming soon on Discord"));
+test("public /premium page: both options when configured, each hidden otherwise, never a direct checkout", () => {
+  const both = renderPremium(site, discordOffer, true);
+  assert.ok(both.includes("$4.99 / month") && both.includes("Autoresponders"));
+  assert.ok(both.includes(`href="${STORE_URL}"`) && both.includes("Subscribe in Discord"), "Discord CTA rendered");
+  assert.ok(both.includes("Pay on the website") && both.includes('href="/dashboard"'), "web CTA rendered");
+  const discordOnly = renderPremium(site, discordOffer);
+  assert.ok(discordOnly.includes("Subscribe in Discord") && !discordOnly.includes("data-premium-web"));
+  const webOnly = renderPremium(site, null, true);
+  assert.ok(webOnly.includes("data-premium-web") && !webOnly.includes("Subscribe in Discord"));
   const off = renderPremium(site, null);
-  assert.ok(off.includes("Coming soon on Discord"));
-  assert.ok(!off.includes("Subscribe in Discord") && !off.includes("application-directory"), "no price CTA without the SKU");
-  for (const html of [on, off]) {
-    assert.doesNotMatch(html, /\/premium\/checkout|js\.stripe\.com|Open the dashboard/);
+  assert.ok(off.includes("data-premium-coming-soon"));
+  assert.ok(!off.includes("Subscribe in Discord") && !off.includes("application-directory") && !off.includes("data-premium-web"), "no price CTA");
+  for (const html of [both, discordOnly, webOnly, off]) {
+    assert.doesNotMatch(html, /\/premium\/checkout|js\.stripe\.com/);
     assert.doesNotMatch(html, /\sstyle=|\son[a-z]+=/i);
   }
 });
 
-test("Discord billing copy is on /premium, /refunds and the Terms Premium section", () => {
+test("billing copy for both routes is on /premium, /refunds and the Terms Premium section", () => {
   const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/\s+/g, " ");
-  for (const html of [renderPremium(site, discordOffer), renderPremium(site, null), renderRefunds(site, discordOffer), renderRefunds(site)]) {
+  for (const html of [renderPremium(site, discordOffer, true), renderPremium(site, null), renderRefunds(site, discordOffer, true), renderRefunds(site)]) {
     const t = text(html);
     assert.ok(t.includes("billed by Discord as an in-app subscription"));
-    assert.ok(t.includes("can't be bought on the Aegis website"));
+    assert.ok(t.includes("bought on the Aegis website is processed by Stripe"));
   }
-  const terms = renderTerms(site, discordOffer);
+  const terms = renderTerms(site, discordOffer, true);
   const premiumSection = terms.slice(terms.indexOf('id="premium"'), terms.indexOf('id="acceptable-use"'));
-  assert.ok(text(premiumSection).includes("sold only as a Discord in-app subscription"));
-  assert.doesNotMatch(premiumSection, /handled by Paddle|billed monthly via Stripe/);
+  assert.ok(text(premiumSection).includes("$4.99 USD per month"));
+  assert.ok(text(premiumSection).includes("Bought in Discord") && text(premiumSection).includes("Bought on the website"));
+  assert.doesNotMatch(premiumSection, /handled by Paddle|sold only as a Discord/);
   assert.doesNotMatch(renderRefunds(site), /\sstyle=|\son[a-z]+=/i);
 });
 
-test("public /pricing page compares Free vs Premium with the Discord CTA, and is CSP-clean", () => {
-  const on = renderPricing(site, discordOffer);
-  assert.ok(on.includes("$5 / month"));
+test("public /pricing page compares Free vs Premium with both CTAs, and is CSP-clean", () => {
+  const on = renderPricing(site, discordOffer, true);
+  assert.ok(on.includes("$4.99 / month"));
   assert.ok(on.includes("Free forever"));
   assert.ok(on.includes("✦ Premium"));
   assert.ok(on.includes("Autoresponders"));
   assert.ok(on.includes(`href="${STORE_URL}"`) && on.includes("Subscribe in Discord"));
+  assert.ok(on.includes("Pay on the website"));
   assert.ok(on.includes('href="/refunds"'));
   assert.ok(!on.includes("Upgrade on Dashboard") && !on.includes("Checkout details"));
   assert.doesNotMatch(on, /\sstyle=|\son[a-z]+=/i);
 
   const off = renderPricing(site, null);
-  assert.ok(off.includes("Coming soon on Discord"));
-  assert.ok(!off.includes("application-directory"));
+  assert.ok(off.includes("Coming soon"));
+  assert.ok(!off.includes("application-directory") && !off.includes("data-premium-web"));
   assert.doesNotMatch(off, /\sstyle=|\son[a-z]+=/i);
 });
 
-test("dedicated /refunds page: Discord handles refunds and cancellation", () => {
+test("dedicated /refunds page: Discord and website refunds and cancellation", () => {
   const html = renderRefunds(site);
+  assert.ok(html.includes("Paid on the website") && html.includes("Subscribed in Discord"));
   assert.ok(html.includes("Refund and Cancellation Policy"));
   assert.ok(html.includes("Cancellation Policy"));
   assert.ok(html.includes("What Happens When Premium Ends"));

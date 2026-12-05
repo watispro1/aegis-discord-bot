@@ -7,7 +7,7 @@ import { applyStripeEvent, entitlementActive, graceEndsAt, parseStripeEvent, pri
 import { memoryPremiumStore } from "../src/services/premiumStore";
 import { handleStripeEvent, isPremium, premiumLimit, setPremiumStore } from "../src/services/premium";
 import { registerStripeWebhook, STRIPE_WEBHOOK_PATH } from "../src/web/stripeWebhook";
-import { readStripeConfig, missingStripeSettings, premiumOffered, premiumPageAvailable, webCheckoutEnabled, WEB_CHECKOUT_ENABLED } from "../src/config/stripe";
+import { readStripeConfig, missingStripeSettings, premiumOffered, premiumPageAvailable, premiumPurchaseOptions, stripeEnvWarnings, webCheckoutEnabled } from "../src/config/stripe";
 import { PREMIUM_GRACE_DAYS, PREMIUM_LIMITS, limitValue } from "../src/config/premium";
 
 const SECRET = "whsec_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
@@ -157,6 +157,46 @@ test("invoice.payment_succeeded clears past_due but never revives a canceled sub
 
   const canceled = { ...after, status: "canceled" as const, lastEventAt: new Date(1765770000 * 1000) };
   assert.equal((applyStripeEvent(canceled, paid, now) as { entitlement: Entitlement }).entitlement.status, "canceled");
+});
+
+test("API version 2026-11-18 (basil and later) payloads: period end on items, invoice subscription under parent", () => {
+  const atSec = 1765756800;
+  const now = new Date(atSec * 1000);
+  // customer.subscription.created as rendered by 2025-03-31.basil and later: no top-level current_period_end.
+  const created: StripeEvent = {
+    eventId: evtId(),
+    eventType: "customer.subscription.created",
+    occurredAt: now,
+    data: {
+      id: SUB, customer: CTM, status: "active", cancel_at: null, cancel_at_period_end: false,
+      metadata: { guildId: GUILD, userId: USER },
+      items: { data: [{ id: "si_1", current_period_start: atSec, current_period_end: atSec + 30 * 86400 }] },
+    },
+  };
+  const t = applyStripeEvent(null, created, now);
+  assert.equal(t.kind, "apply");
+  const e = (t as { entitlement: Entitlement }).entitlement;
+  assert.equal(e.currentPeriodEnd?.getTime(), (atSec + 30 * 86400) * 1000, "period end read from the subscription item");
+  assert.equal(e.guildId, GUILD);
+
+  // invoice.payment_failed with no top-level subscription; it sits in parent.subscription_details,
+  // and the invoice's own metadata is empty.
+  const failed: StripeEvent = {
+    eventId: evtId(),
+    eventType: "invoice.payment_failed",
+    occurredAt: new Date((atSec + 31 * 86400) * 1000),
+    data: {
+      id: "in_456", customer: CTM, metadata: {},
+      parent: { type: "subscription_details", subscription_details: { subscription: SUB, metadata: { guildId: GUILD, userId: USER } } },
+    },
+  };
+  const f = applyStripeEvent(e, failed, now);
+  assert.equal(f.kind, "apply");
+  assert.equal((f as { entitlement: Entitlement }).entitlement.status, "past_due");
+  // First event for a subscription can be an invoice: the guild comes from the parent's metadata.
+  const fresh = applyStripeEvent(null, failed, now);
+  assert.equal(fresh.kind, "apply");
+  assert.equal((fresh as { entitlement: Entitlement }).entitlement.guildId, GUILD);
 });
 
 test("out-of-order, unattributed and unrelated events are ignored", () => {
@@ -346,9 +386,9 @@ test("readStripeConfig needs every value and matching test/live keys", () => {
     STRIPE_WEBHOOK_SECRET: SECRET,
   };
   assert.equal(readStripeConfig(full)?.isLive, false);
-  // Stripe alone never puts Premium on sale: it is sold only through Discord.
-  assert.equal(premiumOffered(full), false);
-  assert.equal(premiumPageAvailable(full), true, "the page stays for earlier Stripe subscribers");
+  // A full Stripe config alone puts Premium on sale through web checkout.
+  assert.equal(premiumOffered(full), true);
+  assert.equal(premiumPageAvailable(full), true);
 
   // Mismatched test secret + live publishable key
   assert.equal(readStripeConfig({ ...full, STRIPE_PUBLISHABLE_KEY: "pk_live_51HtestPubKey0000000000" }), null);
@@ -366,15 +406,47 @@ test("readStripeConfig needs every value and matching test/live keys", () => {
   assert.ok(!s.includes(SECRET), "never logs secrets");
 });
 
-test("web checkout is hard-disabled; Premium is offered only with the Discord SKU and application ID", () => {
-  assert.equal(WEB_CHECKOUT_ENABLED, false);
-  assert.equal(webCheckoutEnabled(), false);
-  const discord = { DISCORD_PREMIUM_SKU_ID: "123456789012345678", DISCORD_APPLICATION_ID: "223456789012345678" };
-  assert.equal(premiumOffered(discord), true);
-  assert.equal(premiumPageAvailable(discord), true);
+const FULL_STRIPE = {
+  STRIPE_SECRET_KEY: "sk_live_51HliveSecretKey0000000000",
+  STRIPE_PUBLISHABLE_KEY: "pk_live_51HlivePubKey0000000000",
+  STRIPE_PRICE_ID: "price_1Uj8XuLBmOES47QdKDCIoX1F",
+  STRIPE_WEBHOOK_SECRET: "whsec_liveSecret1234567890abcdef",
+};
+const DISCORD_ENV = { DISCORD_PREMIUM_SKU_ID: "123456789012345678", DISCORD_APPLICATION_ID: "223456789012345678" };
+
+test("web checkout follows the Stripe config: on with all four valid values, off otherwise", () => {
+  assert.equal(webCheckoutEnabled(FULL_STRIPE), true);
+  assert.equal(webCheckoutEnabled({}), false, "no Stripe values: off");
+  for (const key of Object.keys(FULL_STRIPE)) {
+    assert.equal(webCheckoutEnabled({ ...FULL_STRIPE, [key]: "" }), false, `missing ${key}: off`);
+    assert.equal(webCheckoutEnabled({ ...FULL_STRIPE, [key]: "nonsense" }), false, `malformed ${key}: off`);
+  }
+  assert.equal(webCheckoutEnabled({ ...FULL_STRIPE, STRIPE_PUBLISHABLE_KEY: "pk_test_51Hx" }), false, "mixed live/test: off");
+});
+
+test("Premium is offered by either route; purchase options report each one", () => {
+  assert.equal(premiumOffered(DISCORD_ENV), true);
+  assert.equal(premiumOffered(FULL_STRIPE), true);
+  assert.equal(premiumOffered({ ...DISCORD_ENV, ...FULL_STRIPE }), true);
+  assert.equal(premiumOffered({}), false);
   assert.equal(premiumOffered({ DISCORD_PREMIUM_SKU_ID: "123456789012345678" }), false, "no store link without the app ID");
   assert.equal(premiumOffered({ DISCORD_APPLICATION_ID: "223456789012345678" }), false, "no SKU, nothing to sell");
+  assert.deepEqual(premiumPurchaseOptions({}), { discord: null, web: false });
+  assert.equal(premiumPurchaseOptions(FULL_STRIPE).web, true);
+  assert.equal(premiumPurchaseOptions(FULL_STRIPE).discord, null);
+  const both = premiumPurchaseOptions({ ...DISCORD_ENV, ...FULL_STRIPE });
+  assert.equal(both.web, true);
+  assert.equal(both.discord?.skuId, "123456789012345678");
+  assert.equal(premiumPageAvailable(DISCORD_ENV), true);
   assert.equal(premiumPageAvailable({}), false);
+});
+
+test("stripeEnvWarnings names a partial setup without values, and is empty when complete or absent", () => {
+  assert.deepEqual(stripeEnvWarnings({}), []);
+  assert.deepEqual(stripeEnvWarnings(FULL_STRIPE), []);
+  const w = stripeEnvWarnings({ STRIPE_SECRET_KEY: FULL_STRIPE.STRIPE_SECRET_KEY });
+  assert.ok(w.some(x => x.startsWith("STRIPE_PRICE_ID")));
+  assert.ok(!JSON.stringify(w).includes(FULL_STRIPE.STRIPE_SECRET_KEY), "never logs values");
 });
 
 /* Benefits reach the existing caps */

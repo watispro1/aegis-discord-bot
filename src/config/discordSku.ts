@@ -1,9 +1,11 @@
 /**
  * Discord In-App Subscriptions (SKU) configuration.
  *
- * Aegis Premium is sold only through Discord's in-app subscriptions. The SKU
- * is created in the Discord Developer Portal -> Monetization -> SKUs and set
- * as DISCORD_PREMIUM_SKU_ID. Only an entitlement to that SKU grants Premium.
+ * Aegis Premium is sold as a Discord in-app subscription and, alongside it,
+ * through Stripe web checkout (./stripe). The SKU is created in the Discord
+ * Developer Portal -> Monetization -> SKUs (USD 4.99/month) and set as
+ * DISCORD_PREMIUM_SKU_ID. Of Discord entitlements, only one to that SKU grants
+ * Premium; an active Stripe subscription for the server grants it too.
  */
 
 type Env = Record<string, string | undefined>;
@@ -51,8 +53,9 @@ export interface DiscordPremiumOffer {
 }
 
 /**
- * The Discord offer when Premium can be bought (the SKU and the application ID
- * are both set), else null and every surface says "Coming soon on Discord".
+ * The Discord offer when Premium can be bought in Discord (the SKU and the
+ * application ID are both set), else null and the "Subscribe in Discord" option
+ * is hidden.
  */
 export function discordPremiumOffer(env: Env = process.env): DiscordPremiumOffer | null {
   const skuId = discordSkuId(env);

@@ -27,13 +27,14 @@ export const CONTENT_SECURITY_POLICY = [
 ].join("; ");
 
 /**
- * The dashboard's Premium page and its portal form only: the same strict
- * policy, except that forms may also be sent on to Stripe's billing portal (the
- * portal POST answers with a 303 to billing.stripe.com, for subscriptions bought
- * earlier on the website). Web checkout is off, so no Stripe.js, no Stripe
- * frames and no payment feature. Still no 'unsafe-inline' anywhere.
+ * The dashboard's Premium page and its checkout and portal forms only: the same
+ * strict policy, except that forms may also be sent on to Stripe (the checkout
+ * POST answers with a 303 to Stripe's hosted checkout.stripe.com, the portal
+ * POST with a 303 to billing.stripe.com). Checkout is hosted by Stripe, so no
+ * Stripe.js, no Stripe frames and no payment feature are needed. Still no
+ * 'unsafe-inline' anywhere.
  */
-export const PREMIUM_CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY.replace("form-action 'self'", "form-action 'self' https://billing.stripe.com");
+export const PREMIUM_CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY.replace("form-action 'self'", "form-action 'self' https://checkout.stripe.com https://billing.stripe.com");
 
 /** /dashboard/<server ID>/premium, checkout, and portal. */
 export function isPremiumCheckoutPath(path: string): boolean {

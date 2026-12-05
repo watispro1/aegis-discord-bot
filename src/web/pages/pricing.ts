@@ -1,24 +1,26 @@
 /**
  * Public /pricing page: clear comparison between Free and Premium tiers,
  * limit comparison table, FAQ, and links to the refund policy. Premium is sold
- * only as a Discord in-app subscription ("Subscribe in Discord"); there is no
- * web checkout.
+ * as a Discord in-app subscription ("Subscribe in Discord") and through Stripe
+ * web checkout ("Pay on the website"), each shown only when configured.
  */
 import { PREMIUM_LIMITS, PREMIUM_PRICE_LABEL, num } from "../../config/premium";
 import { SUPPORT_SERVER_INVITE } from "../layout";
 import { type SiteConfig, breadcrumb, escapeHtml as esc, faqBlock, page, safeUrl } from "./shared";
 import {
   DISCORD_BILLING_HTML,
+  HOW_TO_PAY_ON_WEBSITE_HTML,
   HOW_TO_SUBSCRIBE_HTML,
   LOCAL_PRICE_TEXT,
   billingStatusHtml,
-  discordCtaHtml,
-  earlierWebSubscriptionHtml,
+  premiumCtaHtml,
+  webBillingHtml,
   type DiscordPremiumOffer,
 } from "./billingCopy";
 
-export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null): string {
-  const onSale = offer !== null;
+export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null, webCheckout = false): string {
+  const inDiscord = offer !== null;
+  const onSale = inDiscord || webCheckout;
   const supportUrl = cfg.supportUrl || SUPPORT_SERVER_INVITE;
   const inviteUrl = safeUrl(cfg.inviteUrl);
 
@@ -26,16 +28,21 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
     .map(l => `<tr><td>${esc(l.label)}</td><td>${num(l.free)}</td><td><strong>${num(l.premium)}</strong></td></tr>`)
     .join("\n          ");
 
-  const premiumCta = discordCtaHtml(offer);
+  const premiumCta = premiumCtaHtml(offer, webCheckout);
+  const howTo = [
+    inDiscord || !onSale ? `<strong>In Discord:</strong> ${HOW_TO_SUBSCRIBE_HTML}` : "",
+    webCheckout || !onSale ? `<strong>On the website:</strong> ${HOW_TO_PAY_ON_WEBSITE_HTML}` : "",
+  ].filter(Boolean).join(" ");
+  const tag = !onSale ? "Coming soon" : inDiscord && webCheckout ? "Discord or website" : inDiscord ? "On Discord" : "On the website";
 
   const faqs = [
     { q: "Is Aegis really free?", a: "<p>Yes. Every single moderation, automod, logging, verification, ticket, leveling, and utility command is 100% free and will always remain free. Premium only raises quantitative limits and adds a server badge.</p>" },
-    { q: "How much does Premium cost?", a: `<p>Aegis Premium is <strong>${esc(PREMIUM_PRICE_LABEL)}</strong> (USD) per Discord server, billed monthly by Discord; cancel anytime. ${esc(LOCAL_PRICE_TEXT)}</p>` },
-    { q: "How do I subscribe?", a: `<p>${onSale ? "" : "Premium isn't on sale yet. When it is: "}${HOW_TO_SUBSCRIBE_HTML} Premium can't be bought on the Aegis website.</p>` },
-    { q: "Who processes payments?", a: `<p>Discord. Premium is a Discord in-app subscription, billed by Discord under Discord's own terms. Aegis never sees or stores your payment card details. See our <a href="/terms#premium">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>` },
-    { q: "What is your refund policy?", a: `<p>Refunds for Discord in-app subscriptions are handled by Discord under Discord's refund policy. ${earlierWebSubscriptionHtml(supportUrl)} Full details are on our <a href="/refunds">Refund Policy page</a>.</p>` },
+    { q: "How much does Premium cost?", a: `<p>Aegis Premium is <strong>${esc(PREMIUM_PRICE_LABEL)}</strong> (USD) per Discord server, billed monthly; cancel anytime.${inDiscord ? ` ${esc(LOCAL_PRICE_TEXT)}` : ""}</p>` },
+    { q: "How do I subscribe?", a: `<p>${onSale ? "" : "Premium isn't on sale yet. When it is: "}${howTo}</p>` },
+    { q: "Who processes payments?", a: `<p>Discord, for a subscription bought in Discord, under Discord's own terms; Stripe, for a subscription bought on the website. Aegis never sees or stores your payment card details. See our <a href="/terms#premium">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>` },
+    { q: "What is your refund policy?", a: `<p>Refunds for Discord in-app subscriptions are handled by Discord under Discord's refund policy. ${webBillingHtml(supportUrl)} Full details are on our <a href="/refunds">Refund Policy page</a>.</p>` },
     { q: "What happens if I cancel Premium?", a: "<p>Your subscription remains active until the end of the paid month. After that, nothing is deleted or disabled. Existing autoresponders, shop items, or snippets keep working; you just cannot create new ones beyond the free limits until you are below the free caps.</p>" },
-    { q: "Which payment methods are supported?", a: "<p>Whatever Discord accepts for in-app subscriptions in your region, using the payment methods saved in your Discord account.</p>" },
+    { q: "Which payment methods are supported?", a: "<p>In Discord, whatever Discord accepts for in-app subscriptions in your region, using the payment methods saved in your Discord account. On the website, the cards and wallets Stripe's checkout offers in your region.</p>" },
     { q: "What happens to my data when Premium ends?", a: "<p>Nothing is deleted. Your autoresponders, shop items, snippets and automod lists keep working. You just cannot create new ones beyond the free tier limits until your usage drops below those limits naturally.</p>" },
   ];
 
@@ -76,11 +83,11 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
 
     <!-- Premium Tier Card -->
     <div class="pricing-card recommended">
-      <div class="pricing-tag">${onSale ? "On Discord" : "Coming soon on Discord"}</div>
+      <div class="pricing-tag">${tag}</div>
       <div>
-        <span class="pill ok">✦ Premium</span> <span class="pill${onSale ? "" : " warn"}">${onSale ? "Subscribe in Discord" : "Coming soon on Discord"}</span>
+        <span class="pill ok">✦ Premium</span> <span class="pill${onSale ? "" : " warn"}">${esc(tag)}</span>
         <h2 class="pricing-price">${esc(PREMIUM_PRICE_LABEL)}</h2>
-        <p class="faint">For larger servers that need doubled limits. Sold only as a Discord in-app subscription${onSale ? "" : " (not on sale yet)"}.</p>
+        <p class="faint">For larger servers that need doubled limits. ${onSale ? (inDiscord && webCheckout ? "Subscribe in Discord or pay on the website." : inDiscord ? "Sold as a Discord in-app subscription." : "Sold on the website.") : "Not on sale yet."}</p>
         <ul class="pricing-features">
           <li>&#10003; <strong>Everything in Free included</strong></li>
           <li>&#10003; <strong>100 Autoresponders</strong> (2&times; limit)</li>
@@ -90,7 +97,7 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
           <li>&#10003; <strong>Longer case history</strong> and 10,000-case CSV exports</li>
           <li>&#10003; <strong>ModMail transcripts kept 180 days</strong> instead of 90</li>
           <li>&#10003; <strong>✦ Premium badge</strong> in <code class="inline">/help</code> and dashboard</li>
-          <li>&#10003; <strong>Billed by Discord:</strong> manage or cancel from your Discord settings</li>
+          <li>&#10003; <strong>Cancel anytime:</strong> in your Discord settings, or on the dashboard if you paid on the website</li>
           <li>&#10003; Supports Aegis&#39;s hosting, uptime &amp; development</li>
         </ul>
       </div>
@@ -126,9 +133,9 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
 
   <section class="panel-card" aria-labelledby="billing-summary-h">
     <h2 id="billing-summary-h">Billing &amp; refund policy</h2>
-    <p class="billing-status">${billingStatusHtml(onSale)}</p>
+    <p class="billing-status">${billingStatusHtml(inDiscord, webCheckout)}</p>
     <p>${DISCORD_BILLING_HTML}</p>
-    <p class="faint">${earlierWebSubscriptionHtml(supportUrl)}</p>
+    <p>${webBillingHtml(supportUrl)}</p>
     <p class="faint">See our dedicated <a href="/refunds">Refund Policy</a> and <a href="/terms#premium">Terms of Service</a> for full details.</p>
   </section>
 

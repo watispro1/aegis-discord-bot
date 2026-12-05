@@ -145,15 +145,16 @@ async function main() {
   }
   check("robots disallows /dashboard", (await (await fetch(origin + "/robots.txt")).text()).includes("Disallow: /dashboard"));
 
-  console.log("\nPremium (sold only through Discord)");
-  // No DISCORD_PREMIUM_SKU_ID here: every surface says "Coming soon on Discord", no web checkout.
+  console.log("\nPremium (Discord in-app subscription and Stripe web checkout)");
+  // No DISCORD_PREMIUM_SKU_ID and no Stripe here: every surface says "Coming soon", no purchase button.
   for (const path of ["/premium", "/pricing"]) {
     const html = await (await fetch(origin + path)).text();
-    check(`${path} says Coming soon on Discord without the SKU`, html.includes("Coming soon on Discord") && !html.includes("application-directory"));
-    check(`${path} has no web checkout or Stripe.js`, !/\/premium\/checkout|js\.stripe\.com|Upgrade on Dashboard/.test(html));
+    check(`${path} says Coming soon with neither route`, html.includes("data-premium-coming-soon") && !html.includes("application-directory") && !html.includes("data-premium-web"));
+    check(`${path} never posts to a checkout or loads Stripe.js`, !/\/premium\/checkout|js\.stripe\.com|Upgrade on Dashboard/.test(html));
   }
   {
-    const saved = { sku: process.env.DISCORD_PREMIUM_SKU_ID, app: process.env.DISCORD_APPLICATION_ID };
+    const keys = ["DISCORD_PREMIUM_SKU_ID", "DISCORD_APPLICATION_ID", "STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_PRICE_ID", "STRIPE_WEBHOOK_SECRET"] as const;
+    const saved = Object.fromEntries(keys.map(k => [k, process.env[k]]));
     process.env.DISCORD_PREMIUM_SKU_ID = "123456789012345678";
     process.env.DISCORD_APPLICATION_ID = "223456789012345678";
     try {
@@ -161,12 +162,21 @@ async function main() {
       for (const path of ["/premium", "/pricing"]) {
         const html = await (await fetch(origin + path)).text();
         check(`${path} links Subscribe in Discord to the SKU's store page`, html.includes(`href="${store}"`) && html.includes("Subscribe in Discord"));
-        check(`${path} drops the coming-soon notice once on sale`, !html.includes("Coming soon on Discord."));
+        check(`${path} hides Pay on the website without Stripe`, !html.includes("data-premium-web"));
+        check(`${path} drops the coming-soon notice once on sale`, !html.includes("data-premium-coming-soon"));
       }
       check("/roadmap drops Premium once it is on sale", !(await (await fetch(origin + "/roadmap")).text()).includes('id="premium"'));
+      process.env.STRIPE_SECRET_KEY = "sk_test_smoke0000000000";
+      process.env.STRIPE_PUBLISHABLE_KEY = "pk_test_smoke0000000000";
+      process.env.STRIPE_PRICE_ID = "price_smoke0000000000";
+      process.env.STRIPE_WEBHOOK_SECRET = "whsec_smoke0000000000";
+      for (const path of ["/premium", "/pricing"]) {
+        const html = await (await fetch(origin + path)).text();
+        check(`${path} offers both Subscribe in Discord and Pay on the website`, html.includes("Subscribe in Discord") && html.includes('data-premium-web href="/dashboard"'));
+        check(`${path} still loads no Stripe.js`, !/js\.stripe\.com/.test(html));
+      }
     } finally {
-      if (saved.sku === undefined) delete process.env.DISCORD_PREMIUM_SKU_ID; else process.env.DISCORD_PREMIUM_SKU_ID = saved.sku;
-      process.env.DISCORD_APPLICATION_ID = saved.app;
+      for (const k of keys) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }
     }
   }
   check("/assets/premium.js is gone (no checkout script)", (await fetch(origin + "/assets/premium.js")).status === 404);

@@ -37,10 +37,10 @@ export const ROADMAP: RoadmapGroup[] = [
   {
     id: "premium",
     icon: "star",
-    title: "Premium on Discord",
+    title: "Aegis Premium",
     items: [
-      { title: "Aegis Premium subscription", text: "A $5/month per-server subscription that raises quantitative limits (autoresponders, shop items, ModMail snippets, automod lists, case history and exports, ModMail transcript storage) and adds a Premium badge in /help and the dashboard." },
-      { title: "Sold only through Discord", text: `${billingStatusText(false)} No card details are stored by Aegis.` },
+      { title: "Aegis Premium subscription", text: "A $4.99/month per-server subscription that raises quantitative limits (autoresponders, shop items, ModMail snippets, automod lists, case history and exports, ModMail transcript storage) and adds a Premium badge in /help and the dashboard." },
+      { title: "Sold in Discord and on the website", text: `${billingStatusText(false)} No card details are stored by Aegis.` },
     ],
   },
   {
