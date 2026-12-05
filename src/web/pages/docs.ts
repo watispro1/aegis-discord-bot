@@ -255,7 +255,7 @@ export function renderDocs(cfg: SiteConfig): string {
       <p>The source code is private and is not open source: the licence is proprietary and all rights are reserved, so running your own copy needs written permission and access from the maintainer (see the <a href="/terms#source">terms</a>). If you want to build a bot of your own like Aegis, start from <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3</a>, the MIT-licensed plugin framework Aegis runs on. If you have been given access to Aegis itself, this is what it takes.</p>
       <ul>
         <li>Node.js 22 or newer (CI and the Docker image use 22) and a MongoDB database. Despite the old AegisDeno name, it does not run on Deno.</li>
-        <li>A Discord application with a bot user. Copy its token and application ID, and turn on the Server Members, Message Content and Presence intents under <strong>Bot</strong> in the Developer Portal; the bot asks for all three when it connects.</li>
+        <li>A Discord application with a bot user. Copy its token and application ID, and turn on the Server Members and Message Content intents under <strong>Bot</strong> in the Developer Portal; the bot asks for both when it connects. The Presence intent is not needed.</li>
       </ul>
       ${cmdBlock(`git clone ${REPO_URL}.git   # needs access from the maintainer
 cd aegis-discord-bot

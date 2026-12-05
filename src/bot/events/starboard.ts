@@ -2,8 +2,8 @@
  * Starboard reaction listener.
  *
  * Needs the GuildMessageReactions intent, plus the Message, Channel and
- * Reaction partials so reactions on messages sent before the bot started (not
- * in the cache) are still delivered.
+ * Reaction partials so reactions on messages that are not in the (small,
+ * swept) message cache are still delivered.
  */
 import {
   Events,
@@ -29,10 +29,10 @@ import { registerMediaSafetyEvents } from "./mediaSafety";
 export { serializeByKey };
 
 async function onStarReaction(reaction: MessageReaction | PartialMessageReaction): Promise<void> {
-  // A removed reaction whose count reached zero can no longer be fetched; the
-  // message still can, and its count must still be updated on the starboard.
-  if (reaction.partial) await reaction.fetch().catch(() => null);
-
+  // Reactions are not cached (bot/cacheOptions.ts), so the reaction itself is
+  // never fetched: the event carries its emoji, and handleStarReaction reads
+  // the live count from Discord. A removed reaction whose count reached zero
+  // still updates the starboard that way.
   const message = reaction.message.partial
     ? await reaction.message.fetch().catch(() => null)
     : reaction.message;

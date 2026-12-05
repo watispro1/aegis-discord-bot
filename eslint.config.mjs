@@ -45,8 +45,12 @@ export default tseslint.config(
           ],
         },
       ],
-      // no-misused-promises is enabled (recommendedTypeChecked) but is a
-      // warning for now; see the TODO list below.
+      // Async functions passed where a void callback is expected (event
+      // listeners, collector handlers, timers) must be wrapped: safeListener
+      // (src/utils/safeListener.ts) for listeners, guardCollect for collector
+      // "collect" handlers, or `() => void promise` for timers. The warnings
+      // reached zero in 4.0.1, so this is an error again.
+      "@typescript-eslint/no-misused-promises": "error",
 
       // TODO(lint): the rules below are warnings because main has many
       // existing violations. Counts are from when this config was added
@@ -56,7 +60,6 @@ export default tseslint.config(
       "@typescript-eslint/no-unnecessary-type-assertion": "warn", // 153
       "@typescript-eslint/no-unused-vars": "warn", // 148
       "@typescript-eslint/no-unsafe-member-access": "warn", // 135
-      "@typescript-eslint/no-misused-promises": "warn", // 90
       "@typescript-eslint/no-unsafe-assignment": "warn", // 59
       "@typescript-eslint/no-unsafe-argument": "warn", // 43
       "@typescript-eslint/no-base-to-string": "warn", // 43

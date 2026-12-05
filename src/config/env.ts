@@ -18,6 +18,7 @@ import * as dotenv from "dotenv";
 import { missingStripeSettings, webCheckoutEnabled } from "./stripe";
 import { MIN_SESSION_SECRET_LENGTH } from "../web/dashboard/config";
 import { trustProxyProblem, trustedProxyHeaderProblem } from "../web/clientIp";
+import { aegisDbEnabled, aegisDbEnabledProblem } from "./aegisDbSwitch";
 
 type Env = Record<string, string | undefined>;
 
@@ -110,9 +111,14 @@ export const ENV_SCHEMA: readonly EnvRule[] = [
   { name: "DISCORD_APPLICATION_ID", description: "application (client) ID", required: true, check: v => (SNOWFLAKE.test(v) ? null : "must be a Discord ID") },
   { name: "MONGO_URI", description: "MongoDB connection string", required: true, check: v => (/^mongodb(\+srv)?:\/\//.test(v) ? null : "must start with mongodb:// or mongodb+srv://") },
   {
+    name: "AEGIS_DB_ENABLED",
+    description: "AegisDB mirror switch: true (default) or false to run on MongoDB only",
+    check: aegisDbEnabledProblem,
+  },
+  {
     name: "AEGIS_BACKEND_SECRET",
-    description: "AegisDB shared secret (required outside development; AegisDB refuses to start without it)",
-    required: env => !isDev(env),
+    description: "AegisDB shared secret (required outside development unless AEGIS_DB_ENABLED=false; AegisDB refuses to start without it)",
+    required: env => !isDev(env) && aegisDbEnabled(env),
   },
   {
     name: "DASHBOARD_SESSION_SECRET",

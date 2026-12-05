@@ -1,4 +1,5 @@
 /** Giveaway engine: timers, the Enter button, ending and rerolling (split from commands/community/giveaway.ts). */
+import { safeListener } from "../utils/safeListener";
 import { moduleEnabled, moduleOffMessage } from "../services/moduleSwitches";
 import { logger } from "../utils/logger";
 import { runLatest } from "../utils/latestOnly";
@@ -84,7 +85,7 @@ function rerollRow(disabled = false): ActionRowBuilder<ButtonBuilder> {
 export function scheduleGiveawayEnd(client: Client, guildId: string, messageId: string, endsAt: Date): void {
   if (giveawayTimers.has(messageId)) return;
   const delay = Math.max(0, endsAt.getTime() - Date.now());
-  const handle = setTimeout(async () => {
+  const handle = setTimeout(safeListener(`giveaway end ${messageId}`, async () => {
     giveawayTimers.delete(messageId);
     if (delay > MAX_TIMEOUT_MS) {
       scheduleGiveawayEnd(client, guildId, messageId, endsAt);
@@ -97,7 +98,7 @@ export function scheduleGiveawayEnd(client: Client, guildId: string, messageId: 
       // Retry in 60s so a transient DB error doesn't leave the giveaway open until restart.
       scheduleGiveawayEnd(client, guildId, messageId, new Date(Date.now() + 60_000));
     }
-  }, Math.min(delay, MAX_TIMEOUT_MS));
+  }), Math.min(delay, MAX_TIMEOUT_MS));
   giveawayTimers.set(messageId, handle);
 }
 

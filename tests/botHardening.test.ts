@@ -7,7 +7,7 @@ import {
   envProblems, validateEnv, EnvValidationError, parseOwnerIds, DEFAULT_BOT_OWNER_ID, loadDotenv, stripeSalesEnabled,
 } from "../src/config/env";
 import { formatJsonLine, resolveLogFormat, resolveLogLevel, setupLogger, loggerSettings } from "../src/utils/logger";
-import { createFatalHandler, effectiveExitCode } from "../src/utils/fatal";
+import { createFatalHandler, effectiveExitCode, unhandledRejectionCount } from "../src/utils/fatal";
 import {
   loadPendingTasks, formatCounts, planRestore, MUST_RUN_TYPES, ALL_TASK_TYPES, type PendingTaskSource, type ScheduledTask, type TaskType,
 } from "../src/services/scheduler";
@@ -145,7 +145,7 @@ test("no console.* outside the logger and no explicit any in src", () => {
 
 // ── Crash handling ───────────────────────────────────────────────────────────
 
-test("fatal handler: logs, sets exit code 1, shuts down once, and ignores re-entry", async () => {
+test("fatal handler: an uncaught exception logs, sets exit code 1, shuts down once, and ignores re-entry", async () => {
   const lines: string[] = [];
   const reasons: string[] = [];
   let exitCode = 0;
@@ -155,7 +155,7 @@ test("fatal handler: logs, sets exit code 1, shuts down once, and ignores re-ent
     setExitCode: (c) => { exitCode = c; },
   });
   onFatal("uncaughtException", new Error("x"));
-  onFatal("unhandledRejection", new Error("y"));
+  onFatal("uncaughtException", new Error("y"));
   await new Promise(r => setImmediate(r));
   assert.equal(exitCode, 1);
   assert.deepEqual(reasons, ["uncaughtException"]);
@@ -163,10 +163,35 @@ test("fatal handler: logs, sets exit code 1, shuts down once, and ignores re-ent
   assert.match(lines[1], /already shutting down/);
 });
 
+test("fatal handler: an unhandled rejection is logged and counted, and the bot keeps running", async () => {
+  const lines: string[] = [];
+  const reasons: string[] = [];
+  let exitCode = 0;
+  const onFatal = createFatalHandler({
+    shutdown: (r) => { reasons.push(r); return Promise.resolve(); },
+    log: { error: (m: string) => lines.push(m) },
+    setExitCode: (c) => { exitCode = c; },
+  });
+  const before = unhandledRejectionCount();
+  onFatal("unhandledRejection", new Error("a"));
+  onFatal("unhandledRejection", "b");
+  await new Promise(r => setImmediate(r));
+  assert.equal(exitCode, 0, "no failure exit code");
+  assert.deepEqual(reasons, [], "no shutdown");
+  assert.equal(unhandledRejectionCount() - before, 2);
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /unhandledRejection .*keeps running/);
+  // An uncaught exception afterwards still shuts down: the rejections did not use up the guard.
+  onFatal("uncaughtException", new Error("c"));
+  await new Promise(r => setImmediate(r));
+  assert.equal(exitCode, 1);
+  assert.deepEqual(reasons, ["uncaughtException"]);
+});
+
 test("fatal handler: a failing shutdown is logged, not thrown", async () => {
   const lines: string[] = [];
   const onFatal = createFatalHandler({ shutdown: async () => { throw new Error("db"); }, log: { error: (m: string) => lines.push(m) }, setExitCode: () => {} });
-  onFatal("unhandledRejection", "reason");
+  onFatal("uncaughtException", new Error("reason"));
   await new Promise(r => setImmediate(r));
   assert.ok(lines.some(l => /shutdown after a fatal error failed/.test(l)));
 });

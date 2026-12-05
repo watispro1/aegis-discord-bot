@@ -9,6 +9,7 @@
  * Persists entitlements into the unified PremiumEntitlement collection and clears
  * the premium cache so perks activate immediately.
  */
+import { safeListener } from "../utils/safeListener";
 import { Client, Events } from "discord.js";
 import { logger } from "../utils/logger";
 import { discordSkuId } from "../config/discordSku";
@@ -139,30 +140,30 @@ export async function syncDiscordEntitlements(client: Client, s: PremiumStore = 
 
 /** Register Discord Entitlement lifecycle events with the client. */
 export function registerDiscordEntitlementEvents(client: Client, s: PremiumStore = premiumStore()): void {
-  client.on(Events.EntitlementCreate, async (entitlement) => {
+  client.on(Events.EntitlementCreate, safeListener("entitlementCreate", async (entitlement) => {
     if (!entitlement) return;
     try {
       await applyDiscordEntitlement(entitlement, s);
     } catch (err) {
       logger.error(`Error handling EntitlementCreate for ${entitlement.id}:`, err);
     }
-  });
+  }));
 
-  client.on(Events.EntitlementUpdate, async (entitlement) => {
+  client.on(Events.EntitlementUpdate, safeListener("entitlementUpdate", async (entitlement) => {
     if (!entitlement) return;
     try {
       await applyDiscordEntitlement(entitlement, s);
     } catch (err) {
       logger.error(`Error handling EntitlementUpdate for ${entitlement.id}:`, err);
     }
-  });
+  }));
 
-  client.on(Events.EntitlementDelete, async (entitlement) => {
+  client.on(Events.EntitlementDelete, safeListener("entitlementDelete", async (entitlement) => {
     if (!entitlement) return;
     try {
       await removeDiscordEntitlement(entitlement, s);
     } catch (err) {
       logger.error(`Error handling EntitlementDelete for ${entitlement.id}:`, err);
     }
-  });
+  }));
 }

@@ -8,9 +8,10 @@
  * - HTTP: only for an external AegisDB, named by `baseUrl` or AEGIS_BACKEND_URL.
  *
  * With neither, calls throw "AegisDB unavailable"; the mirror queue retries
- * and the bot keeps working on MongoDB.
+ * and the bot keeps working on MongoDB. With AEGIS_DB_ENABLED=false the
+ * mirror never calls this client at all (services/aegisMirror.ts).
  */
-import { externalBackendUrl, getAegisDbEngine } from "./aegisDb";
+import { aegisDbEnabled, externalBackendUrl, getAegisDbEngine } from "./aegisDb";
 import type { AegisDbEngine } from "./aegisDb/engine";
 import * as ops from "./aegisDb/operations";
 
@@ -85,7 +86,11 @@ export class AegisRustClient {
   private local(): AegisDbEngine | null {
     if (this.baseUrl) return null;
     const engine = getAegisDbEngine();
-    if (!engine) throw new Error("AegisDB unavailable: in-process engine not running and AEGIS_BACKEND_URL not set");
+    if (!engine) {
+      throw new Error(aegisDbEnabled()
+        ? "AegisDB unavailable: in-process engine not running and AEGIS_BACKEND_URL not set"
+        : "AegisDB is turned off (AEGIS_DB_ENABLED=false)");
+    }
     return engine;
   }
 

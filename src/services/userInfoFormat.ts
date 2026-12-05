@@ -59,3 +59,40 @@ export function warningSummary(warnings: ReadonlyArray<{ revoked?: boolean }>): 
   const active = warnings.length - undone;
   return `**${active}** active${undone ? ` · ${undone} undone` : ""}`;
 }
+
+/** The bits of a member's presence /userinfo shows (structural, so tests need no discord.js objects). */
+export interface PresenceLike {
+  status?: string | null;
+  activities?: ReadonlyArray<{ type: number; name: string; state?: string | null }> | null;
+}
+
+export interface InfoField {
+  name: string;
+  value: string;
+  inline: boolean;
+}
+
+const STATUS_EMOJI: Record<string, string> = { online: "🟢", idle: "🌙", dnd: "🔴", offline: "⚫" };
+/** discord.js ActivityType values: Playing 0, Streaming 1, Listening 2, Watching 3, Custom 4, Competing 5. */
+const ACTIVITY_LABEL: Record<number, string> = { 0: "Playing", 1: "Streaming", 2: "Listening to", 3: "Watching", 5: "Competing in" };
+const CUSTOM_ACTIVITY = 4;
+
+/**
+ * Status and activity fields for /userinfo, or none at all when there is no
+ * presence data. Aegis does not request the GuildPresences intent, so Discord
+ * sends no presences and these fields are normally left out instead of
+ * showing every member as "Offline".
+ */
+export function presenceFields(presence: PresenceLike | null | undefined): InfoField[] {
+  if (!presence || !presence.status) return [];
+  const status = presence.status;
+  const fields: InfoField[] = [
+    { name: "🏷️ Status", value: `${STATUS_EMOJI[status] ?? "⚫"} ${status.charAt(0).toUpperCase() + status.slice(1)}`, inline: true },
+  ];
+  const activity = presence.activities?.[0];
+  if (activity) {
+    const text = activity.type === CUSTOM_ACTIVITY ? (activity.state ?? activity.name) : `${ACTIVITY_LABEL[activity.type] ?? ""} **${activity.name}**`.trim();
+    fields.push({ name: "🎮 Activity", value: truncate(text, 1024), inline: false });
+  }
+  return fields;
+}

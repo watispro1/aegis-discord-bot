@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
@@ -112,7 +113,7 @@ export const command: Command = {
         max: 1,
       });
 
-      collector.on("collect", (i) => guardCollect("unban", i, async () => {
+      collector.on("collect", (i) => void guardCollect("unban", i, async () => {
         if (i.customId === "unban_cancel") {
           await i.update({ content: "❌ Unban cancelled.", embeds: [], components: [] });
           return;
@@ -146,11 +147,11 @@ export const command: Command = {
         await i.editReply({ content: null, embeds: [resultEmbed], components: result.caseId ? [caseActionsRow(guildId, userId, result.caseId)] : [] });
       }));
 
-      collector.on("end", async (_, stopReason) => {
+      collector.on("end", safeListener("unban collector end", async (_, stopReason) => {
         if (stopReason === "time") {
           await interaction.editReply({ content: "⏰ Unban confirmation timed out.", embeds: [], components: [] }).catch(() => null);
         }
-      });
+      }));
     } catch (err) {
       logger.error(`Failed to lookup ban for ${userId} in guild ${guildId}`, err);
       await interaction.editReply("❌ Failed to look up the ban. Ensure the ID is correct and I have Ban Members permission.");

@@ -73,7 +73,7 @@ export async function verifyInfo(interaction: ChatInputCommandInteraction, guild
     time: 60_000,
     filter: (i) => i.user.id === interaction.user.id,
   });
-  collector.on("collect", (i) => guardCollect("verify", i, async () => {
+  collector.on("collect", (i) => void guardCollect("verify", i, async () => {
     if (i.customId === "verify_disable_quick") {
       await i.update({ content: "⚠️ Disable verification? New members won't be able to verify until you run `/verify setup` again.", components: [confirmRow()] });
       return;

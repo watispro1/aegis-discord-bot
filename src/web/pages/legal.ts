@@ -5,8 +5,8 @@ import { DISCORD_BILLING_HTML, DISCORD_PAID_SERVICES_TERMS_URL, billingStatusHtm
 /* Legal */
 
 /** Shown on /terms and /privacy. Change both pages together. */
-export const LEGAL_LAST_UPDATED = "December 2, 2026";
-const LEGAL_LAST_UPDATED_ISO = "2026-12-02";
+export const LEGAL_LAST_UPDATED = "December 4, 2026";
+const LEGAL_LAST_UPDATED_ISO = "2026-12-04";
 
 /** How to reach the maintainer, built only from what is actually configured. */
 function contactLine(cfg: SiteConfig, topic: string): string {
@@ -230,7 +230,7 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
       {
         id: "from-discord",
         title: "What Aegis receives from Discord",
-        html: `<p>Like any Discord bot, Aegis receives events from Discord for the servers it is in. It asks Discord for server, member, member presence, message, message content, reaction, voice state and direct message events. That means it can see:</p>
+        html: `<p>Like any Discord bot, Aegis receives events from Discord for the servers it is in. It asks Discord for server, member, message, message content, reaction, voice state and direct message events. It does not ask for member presence (online status and activity). That means it can see:</p>
       <ul>
         <li>Server, channel and role details, and member details such as user ID, username, roles, join date and account age.</li>
         <li>Messages and their content in channels it can view, plus edits, deletions and reactions.</li>

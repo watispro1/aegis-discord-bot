@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter, noticeFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
@@ -176,7 +177,7 @@ export const command: Command = {
       max: 1,
     });
 
-    collector.on("collect", (i) => guardCollect("timeout", i, async () => {
+    collector.on("collect", (i) => void guardCollect("timeout", i, async () => {
       if (i.customId === "timeout_cancel") {
         await i.update({ content: "❌ Timeout cancelled.", embeds: [], components: [] });
         return;
@@ -269,11 +270,11 @@ export const command: Command = {
       }
     }));
 
-    collector.on("end", async (_, stopReason) => {
+    collector.on("end", safeListener("timeout collector end", async (_, stopReason) => {
       if (stopReason === "time") {
         await interaction.editReply({ content: "⏰ Timeout confirmation timed out.", embeds: [], components: [] }).catch(() => null);
       }
-    });
+    }));
   },
 };
 

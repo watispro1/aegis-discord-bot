@@ -11,6 +11,67 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.0.1] - 2026-12-04
+
+### In short
+
+- Aegis uses much less memory: it no longer asks Discord for member presences, and its message, member and reaction caches are capped.
+- `/userinfo` no longer shows a Status or Activity line, which needed presence data (it showed most members as Offline).
+- A failing event handler is now logged instead of restarting the whole bot.
+- Self-hosters can run without the AegisDB mirror with `AEGIS_DB_ENABLED=false`; it stays on by default.
+- The roadmap lists Daily quests, Buy more than one and Slots as shipped instead of planned.
+
+No slash command changes and no new bot permissions. The Presence intent can be
+turned off in the Developer Portal. Dashboard stays at 2.3.0.
+
+### Added
+- `AEGIS_DB_ENABLED` (`src/config/aegisDbSwitch.ts`): on unless set to `false`
+  (also `0`, `off`, `no`). Off skips AegisDB entirely: no in-process engine
+  (`startAegisBackend` is not called), no mirror writes (`mirrorToAegis` skips
+  and counts them), no health probe, and `AEGIS_BACKEND_URL` is ignored.
+  `/health` reports `aegisDbEnabled: false` without a `rustBackend` reading,
+  `/api/backend/stats` answers `{ enabled: false }`, the status page leaves
+  out the AegisDB component, server deletion and the retention sweep skip
+  AegisDB, and `AEGIS_BACKEND_SECRET` is no longer required. Documented in
+  `env.ts`, the README, `DEPLOYMENT.md` and `.env.example`.
+- `safeListener(label, fn)` (`src/utils/safeListener.ts`): wraps an event
+  listener so a throw or rejection is logged with its label and counted
+  instead of becoming an unhandled rejection.
+- `src/bot/cacheOptions.ts`: the client's intents, cache limits and sweepers
+  in one place.
+- A Shipped section on `/roadmap` that links each item to its release.
+
+### Changed
+- The client no longer requests the `GuildPresences` intent. The comment that
+  said `setPresence` needs it was wrong: a bot's own presence needs no intent.
+  The docs, README and `DEPLOYMENT.md` no longer ask self-hosters to turn it on,
+  and the privacy policy no longer lists member presence events (re-dated
+  December 4, 2026).
+- discord.js caches are bounded with `Options.cacheWithLimits`: presences 0,
+  reactions 0, 50 messages per channel, 200 members per guild (the bot's own
+  member is always kept). Sweepers drop cached messages after 30 minutes and
+  archived threads after an hour. Edit and delete logs, automod on edits and
+  the starboard keep working through partials and fetches.
+- The starboard reads star counts from the message Discord returns
+  (`src/services/starboardReactions.ts`) instead of the reaction cache, and
+  leaves a post unchanged when the message can't be read.
+- `/roleinfo` lists a role's members from its full member fetch, not from the
+  capped cache.
+- Unhandled promise rejections are logged and counted, and the bot keeps
+  running. Uncaught exceptions still log, set exit code 1 and shut down.
+- Every async Discord event listener (`client.ts`, `serverLogs.ts`,
+  Discord entitlements, the startup `clientReady`), collector `end` handler
+  and giveaway timer is wrapped with `safeListener`, and collector `collect`
+  handlers call `void guardCollect(...)`. The 91 `no-misused-promises`
+  warnings are gone and the rule is an error again in `eslint.config.mjs`.
+- `/roadmap`: Daily quests (`/quests`, 4.0.0), Buy more than one
+  (`/shop buy quantity`, 3.14.0) and Slots minigame (`/gamble slots`, 3.8.0)
+  moved from Planned to Shipped.
+
+### Removed
+- The `/userinfo` Status and Activity fields when there is no presence data,
+  which is now always the case.
+
 ## [4.0.0] - 2026-12-04
 
 ### In short

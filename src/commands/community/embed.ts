@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { memberPermsIn, postRefusal } from "../../utils/channelAccess";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
@@ -187,7 +188,7 @@ export const command: Command = {
 
     let posted = false;
 
-    collector.on("collect", (i) => guardCollect("embed", i, async () => {
+    collector.on("collect", (i) => void guardCollect("embed", i, async () => {
       if (i.customId === "embed_cancel") {
         collector.stop();
         await i.update({ content: "❌ Embed creation cancelled.", embeds: [], components: [] });
@@ -229,11 +230,11 @@ export const command: Command = {
       }
     }));
 
-    collector.on("end", async (_, reason) => {
+    collector.on("end", safeListener("embed collector end", async (_, reason) => {
       if (reason === "idle" && !posted) {
         await interaction.editReply({ content: "⏰ Embed builder timed out.", components: [] }).catch(() => null);
       }
-    });
+    }));
   },
 };
 

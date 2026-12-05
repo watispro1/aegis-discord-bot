@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
 import {
@@ -148,7 +149,7 @@ export const command: Command = {
       filter: (i) => i.user.id === interaction.user.id,
     });
 
-    collector.on("collect", (i) => guardCollect("modstats", i, async () => {
+    collector.on("collect", (i) => void guardCollect("modstats", i, async () => {
       await i.deferUpdate();
       if (i.customId === "modstats_7d") currentPeriod = "7d";
       else if (i.customId === "modstats_30d") currentPeriod = "30d";
@@ -157,9 +158,9 @@ export const command: Command = {
       await i.editReply({ embeds: [updated], components: [buildButtons(currentPeriod)] });
     }));
 
-    collector.on("end", async () => {
+    collector.on("end", safeListener("modstats collector end", async () => {
       await interaction.editReply({ components: [buildButtons(currentPeriod, true)] }).catch(() => null);
-    });
+    }));
   },
 };
 

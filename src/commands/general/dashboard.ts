@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
   SlashCommandBuilder,
@@ -178,7 +179,7 @@ export const command: Command = {
       filter: (i) => i.customId.startsWith("dash_"),
     });
 
-    collector.on("collect", (i) => guardCollect("dashboard", i, async () => {
+    collector.on("collect", (i) => void guardCollect("dashboard", i, async () => {
       if (!(await ownsComponent(i, interaction.user.id, "dashboard"))) return;
       if (dashboardButtonNeedsStaff(i.customId) && !hasModerationPermissions(i.memberPermissions?.bitfield ?? null)) {
         await i.reply({ content: "❌ That part of the dashboard is for moderators.", flags: MessageFlags.Ephemeral });
@@ -286,7 +287,7 @@ export const command: Command = {
       }
     }));
 
-    collector.on("end", async () => {
+    collector.on("end", safeListener("dashboard collector end", async () => {
       const linkRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder()
           .setLabel("Web Dashboard")
@@ -295,7 +296,7 @@ export const command: Command = {
           .setEmoji("🌐"),
       );
       await interaction.editReply({ components: [linkRow] }).catch(() => null);
-    });
+    }));
   },
 };
 

@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
 import {
@@ -218,7 +219,7 @@ export const command: Command = {
         max: 1,
       });
 
-      confirmCollector.on("collect", (i) => guardCollect("lock-server", i, async () => {
+      confirmCollector.on("collect", (i) => void guardCollect("lock-server", i, async () => {
         if (i.customId === "lockdown_cancel") {
           await i.update({ content: "❌ Lockdown cancelled.", embeds: [], components: [] });
           return;
@@ -255,11 +256,11 @@ export const command: Command = {
         }
       }));
 
-      confirmCollector.on("end", async (_, stopReason) => {
+      confirmCollector.on("end", safeListener("lock collector end", async (_, stopReason) => {
         if (stopReason === "time") {
           await interaction.editReply({ content: "⏰ Lockdown confirmation timed out.", embeds: [], components: [] }).catch(() => null);
         }
-      });
+      }));
 
       return;
     }

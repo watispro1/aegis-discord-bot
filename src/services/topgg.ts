@@ -41,6 +41,6 @@ export function initTopGG(client: Client): void {
 
   void postStats();
 
-  const timer = setInterval(postStats, POST_INTERVAL_MS);
+  const timer = setInterval(() => void postStats(), POST_INTERVAL_MS);
   timer.unref?.();
 }

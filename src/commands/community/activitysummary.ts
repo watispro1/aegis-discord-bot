@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
   PermissionFlagsBits,
@@ -116,7 +117,7 @@ export const command: Command = {
       filter: (i) => i.customId.startsWith("act_tf_"),
     });
 
-    collector.on("collect", (i) => guardCollect("activitysummary", i, async () => {
+    collector.on("collect", (i) => void guardCollect("activitysummary", i, async () => {
       if (!(await ownsComponent(i, interaction.user.id, "activitysummary"))) return;
       const newDays = timeframeFromButton(i.customId) ?? 7;
 
@@ -125,9 +126,9 @@ export const command: Command = {
       await interaction.editReply({ embeds: [updated.embed], components: [updated.buttons] });
     }));
 
-    collector.on("end", async () => {
+    collector.on("end", safeListener("activitysummary collector end", async () => {
       await interaction.editReply({ components: [] }).catch(() => null);
-    });
+    }));
   },
 };
 

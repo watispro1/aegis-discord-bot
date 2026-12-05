@@ -6,7 +6,7 @@ import { secretMatches } from "./securityHeaders";
 import { createHealthCheck } from "./health";
 import { mirrorQueueStats } from "../services/aegisMirror";
 import { getRustClient } from "../database/rustClient";
-import { getAegisDbEngine } from "../database/aegisDb";
+import { aegisDbEnabled, getAegisDbEngine } from "../database/aegisDb";
 import { isAuthorized } from "../database/aegisDb/auth";
 import type { Stats } from "./pages";
 
@@ -27,7 +27,8 @@ let rustBackendUp = false;
 let rustProbeTimer: ReturnType<typeof setInterval> | null = null;
 
 export function startBackendProbe(): void {
-  if (rustProbeTimer) return;
+  // AEGIS_DB_ENABLED=false: there is nothing to probe.
+  if (rustProbeTimer || !aegisDbEnabled()) return;
   const probe = async () => {
     rustBackendUp = await getRustClient().ping().catch(() => false);
   };
@@ -41,8 +42,14 @@ export function stopBackendProbe(): void {
   rustProbeTimer = null;
 }
 
-/** Whether the AegisDB store answers: the embedded engine is open, or the last probe of the remote one succeeded. */
+/**
+ * Whether the AegisDB store answers: the embedded engine is open, or the last
+ * probe of the remote one succeeded. Always false when AEGIS_DB_ENABLED=false;
+ * callers check aegisDbEnabled() first so a turned-off store is not reported
+ * as a failing one.
+ */
 export function backendHealthy(): boolean {
+  if (!aegisDbEnabled()) return false;
   return rustBackendUp || getAegisDbEngine() !== null;
 }
 
@@ -57,8 +64,9 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
 
   app.get("/health", (_req, res) => {
     const stats = deps.stats();
-    const isUp = backendHealthy();
-    const reading = health(deps.online(), deps.databaseReady(), isUp);
+    const enabled = aegisDbEnabled();
+    // A turned-off AegisDB is left out of the reading rather than reported as down.
+    const reading = health(deps.online(), deps.databaseReady(), enabled ? backendHealthy() : undefined);
     res.setHeader("Cache-Control", "no-store");
     res.status(reading.httpStatus).json({
       status: reading.status,
@@ -73,6 +81,7 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
       gatewayPing: stats.ping,
       // AegisDB write-mirror backlog: counts only (failure text stays in /developer stats).
       aegisDbMirror: publicMirrorStats(),
+      aegisDbEnabled: enabled,
     });
   });
 
@@ -92,7 +101,7 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
       users: stats.users,
       commands: stats.commands,
       catalog: cs,
-      rustBackend: { healthy: isUp },
+      rustBackend: { healthy: isUp, enabled: aegisDbEnabled() },
     });
   });
 
@@ -102,6 +111,10 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
   app.get("/api/backend/stats", async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Robots-Tag", "noindex");
+    if (!aegisDbEnabled()) {
+      res.json({ ok: true, healthy: false, enabled: false });
+      return;
+    }
     const secret = process.env.AEGIS_BACKEND_SECRET ?? "";
     if (!isAuthorized(req.headers, secret)) {
       res.json({ ok: true, healthy: backendHealthy() });

@@ -1,6 +1,8 @@
 import { applyLowTrustRole, purgeGuildTrustData } from "../services/trustService";
 import { leavePurgeAt, mongoPendingPurges } from "../services/guildData/departures";
-import { Client, GatewayIntentBits, Partials, Collection, Events, GuildMember, Message, TextChannel, ActivityType, PresenceUpdateStatus } from "discord.js";
+import { Client, Partials, Collection, Events, GuildMember, Message, TextChannel, ActivityType, PresenceUpdateStatus } from "discord.js";
+import { safeListener } from "../utils/safeListener";
+import { botIntents, makeBotCache, BOT_SWEEPERS } from "./cacheOptions";
 import "../types/augmentation"; // Ensure augmentation is loaded
 import { logger } from "../utils/logger";
 import { commands } from "../commands/loader";
@@ -49,23 +51,17 @@ const PRESENCE_REFRESH_MS = 5 * 60 * 1000;
 
 export function createClient(): Client {
   const client = new Client({
-    intents: [
-      GatewayIntentBits.Guilds,
-      GatewayIntentBits.GuildMessages,
-      GatewayIntentBits.GuildMembers,
-      GatewayIntentBits.MessageContent,
-      // Required for user.setPresence() to have any effect. Discord silently
-      // drops presence updates from a connection missing this intent.
-      GatewayIntentBits.GuildPresences,
-      GatewayIntentBits.GuildVoiceStates,
-      // Starboard: without this intent Discord never sends reaction events.
-      GatewayIntentBits.GuildMessageReactions,
-      // ModMail: members DM Aegis. Not privileged; DM channels arrive as partials (Partials.Channel below).
-      GatewayIntentBits.DirectMessages,
-    ],
+    // GuildPresences is deliberately not requested; see botIntents() in cacheOptions.ts.
+    intents: botIntents(),
     // Message, Channel and Reaction partials deliver reactions on messages that
     // are not in the cache (anything sent before the bot last started).
+    // With the small message cache below, most edits, deletes and reactions
+    // arrive for uncached messages; these partials keep them coming, and the
+    // handlers fetch what they need (edit log, automod, starboard).
     partials: [Partials.Message, Partials.Channel, Partials.Reaction, Partials.GuildMember],
+    // Bounded caches and sweepers for the 256 MB host (see cacheOptions.ts).
+    makeCache: makeBotCache(),
+    sweepers: BOT_SWEEPERS,
     // Safe default for every message, reply and webhook: user mentions ping,
     // but @everyone, @here and role mentions inside user-supplied text never do.
     // Features that are meant to ping a role or everyone opt in per message.
@@ -155,7 +151,7 @@ export function setupEvents(client: Client): void {
   dedupeSweepInterval.unref?.();
 
   // Slash Commands
-  client.on(Events.InteractionCreate, async (interaction) => {
+  client.on(Events.InteractionCreate, safeListener("interactionCreate", async (interaction) => {
     // Gateway retransmission guard
     if (processedInteractions.has(interaction.id)) {
       logger.debug(`Ignoring duplicate interaction delivery: ${interaction.id}`);
@@ -186,10 +182,10 @@ export function setupEvents(client: Client): void {
       // then tell the member how to get fresh buttons instead of "Interaction failed".
       if (!handled) await answerExpiredComponent(interaction);
     }
-  });
+  }));
 
   // Automod & Autoresponder (new messages)
-  client.on(Events.MessageCreate, async (message) => {
+  client.on(Events.MessageCreate, safeListener("messageCreate", async (message) => {
     if (message.author.bot || isDuplicateEvent("msg_create", message.id)) return;
     if (!message.guildId) {
       // ModMail: a DM to Aegis. Errors never reach the member as a crash.
@@ -228,10 +224,10 @@ export function setupEvents(client: Client): void {
       logger.error("Autoresponder error:", err);
       return false;
     });
-  });
+  }));
 
   // Automod (edited messages)
-  client.on(Events.MessageUpdate, async (oldMessage, newMessage) => {
+  client.on(Events.MessageUpdate, safeListener("messageUpdate", async (oldMessage, newMessage) => {
     if (!newMessage.guildId) return;
     // Discord also sends an update when it attaches a link preview or the
     // message is pinned. Only a real content change counts as an edit; before
@@ -250,10 +246,10 @@ export function setupEvents(client: Client): void {
     await processAutomodEdit(client, msg).catch(err =>
       logger.error("Automod error (update):", err)
     );
-  });
+  }));
 
   // Message Delete Logging
-  client.on(Events.MessageDelete, async (message) => {
+  client.on(Events.MessageDelete, safeListener("messageDelete", async (message) => {
     if (!message.guildId || message.author?.bot) return;
     if (!shouldLogMessageDelete(message.id)) return;
 
@@ -272,10 +268,10 @@ export function setupEvents(client: Client): void {
         message.content ? `\n**Content:**\n${codeBlock(message.content, 920)}` : "",
       ].join("\n"),
     }, "messageDeletes");
-  });
+  }));
 
   // Member Join
-  client.on(Events.GuildMemberAdd, async (member: GuildMember) => {
+  client.on(Events.GuildMemberAdd, safeListener("guildMemberAdd", async (member: GuildMember) => {
     if (isDuplicateEvent("member_join", `${member.guild.id}:${member.id}`, 30_000)) return;
     recordMemberFlow(member.guild.id, "join").catch(() => undefined);
     // Incident Mode first: a gated join gets no welcome or auto-role, and the
@@ -324,29 +320,29 @@ export function setupEvents(client: Client): void {
     await scheduleUnverifiedKick(client, member).catch(err =>
       logger.warn(`Failed to schedule verification auto-kick for ${member.id} in ${member.guild.id}:`, err),
     );
-  });
+  }));
 
   // Member Update (role changes for Ghost Watch)
-  client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
+  client.on(Events.GuildMemberUpdate, safeListener("guildMemberUpdate", async (oldMember, newMember) => {
     await assignWelcomeRoleAfterScreening(oldMember, newMember).catch(err =>
       logger.warn(`Welcome role after screening failed in ${newMember.guild.id}:`, err));
     watchlistOnRoleChange(client, oldMember, newMember).catch(err =>
       logger.warn("Watchlist roleChange error:", err)
     );
-  });
+  }));
 
   // Voice State Update (voice joins for Ghost Watch)
-  client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
+  client.on(Events.VoiceStateUpdate, safeListener("voiceStateUpdate", async (oldState, newState) => {
     if (newState.member?.user.bot) return;
     if (!oldState.channelId && newState.channelId) {
       watchlistOnVoiceJoin(client, newState).catch(err =>
         logger.warn("Watchlist voice join error:", err)
       );
     }
-  });
+  }));
 
   // Member Leave
-  client.on(Events.GuildMemberRemove, async (member) => {
+  client.on(Events.GuildMemberRemove, safeListener("guildMemberRemove", async (member) => {
     if (isDuplicateEvent("member_leave", `${member.guild.id}:${member.id}`, 30_000)) return;
     recordMemberFlow(member.guild.id, "leave").catch(() => undefined);
     const user = member.user;
@@ -368,7 +364,7 @@ export function setupEvents(client: Client): void {
 
     // Goodbye message (off unless turned on in the dashboard). Never pings anyone.
     sendGoodbye(member).catch(err => logger.warn("Goodbye message error:", err));
-  });
+  }));
 
   // Guild Join / Discovery
   client.on(Events.GuildCreate, (guild) => {

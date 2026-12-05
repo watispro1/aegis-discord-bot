@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
   SlashCommandBuilder,
@@ -262,7 +263,7 @@ export const command: Command = {
       filter: (i) => i.customId === "about_view" || i.customId === "about_refresh",
     });
 
-    collector.on("collect", (i) => guardCollect("about", i, async () => {
+    collector.on("collect", (i) => void guardCollect("about", i, async () => {
       if (!(await ownsComponent(i, interaction.user.id, "about"))) return;
       await i.deferUpdate();
       if (i.componentType === ComponentType.StringSelect && i.customId === "about_view") {
@@ -272,9 +273,9 @@ export const command: Command = {
       await interaction.editReply({ embeds: [embed], components: [buildSelectMenu(view), buildButtonRow()] });
     }));
 
-    collector.on("end", async () => {
+    collector.on("end", safeListener("about collector end", async () => {
       await interaction.editReply({ components: [buildButtonRow(true)] }).catch(() => null);
-    });
+    }));
   },
 };
 

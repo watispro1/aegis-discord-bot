@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import { offerQuickUndo, quickUndoId, quickUndoRow } from "../../utils/quickUndo";
 import { logger } from "../../utils/logger";
@@ -272,7 +273,7 @@ export const command: Command = {
         filter: (i) => i.customId.startsWith("slowmode_") && i.inCachedGuild() && i.member.permissionsIn(targetChan.id).has(PermissionFlagsBits.ManageChannels),
       });
 
-      collector.on("collect", (i) => guardCollect("slowmode", i, async () => {
+      collector.on("collect", (i) => void guardCollect("slowmode", i, async () => {
         const parts = i.customId.split("_");
         const key = parts.slice(1, -1).join("_");
         const newRate = quickPresets[key] ?? 0;
@@ -296,10 +297,10 @@ export const command: Command = {
         }
       }));
 
-      collector.on("end", async () => {
+      collector.on("end", safeListener("slowmode collector end", async () => {
         quickOpen = false;
         await interaction.editReply({ components: [] }).catch(() => null);
-      });
+      }));
 
     } catch (err) {
       logger.error(`Failed to set slowmode on channel ${targetChan.id}`, err);

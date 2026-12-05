@@ -65,7 +65,7 @@ export function runReminderControls(interaction: ChatInputCommandInteraction, me
     idle: REMIND_CONTROLS_IDLE_MS,
     filter: (i) => i.user.id === interaction.user.id && (i.customId === ids.later || i.customId === ids.cancel),
   });
-  collector.on("collect", (i) => guardCollect("remindme", i, async () => {
+  collector.on("collect", (i) => void guardCollect("remindme", i, async () => {
     if (i.customId === ids.cancel) {
       const deleted = await deleteTaskForCreator(interaction.user.id, "personal_reminder", taskId);
       if (deleted) cancelTask(taskId);

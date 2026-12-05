@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter, noticeFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
 import { auditReason } from "../../utils/safeText";
@@ -143,7 +144,7 @@ export const command: Command = {
       max: 5,
     });
 
-    collector.on("collect", (i) => guardCollect("kick", i, async () => {
+    collector.on("collect", (i) => void guardCollect("kick", i, async () => {
       if (handled) return;
 
       if (i.customId === "kick_cancel") {
@@ -262,11 +263,11 @@ export const command: Command = {
       }
     }));
 
-    collector.on("end", async (_, stopReason) => {
+    collector.on("end", safeListener("kick collector end", async (_, stopReason) => {
       if (stopReason === "time") {
         await interaction.editReply({ content: "⏰ Kick confirmation timed out.", embeds: [], components: [] }).catch(() => null);
       }
-    });
+    }));
   },
 };
 

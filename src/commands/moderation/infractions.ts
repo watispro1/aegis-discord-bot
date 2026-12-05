@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
 import {
@@ -236,7 +237,7 @@ export const command: Command = {
         filter: (i) => i.memberPermissions?.has(PermissionFlagsBits.ModerateMembers) === true,
       });
 
-      collector.on("collect", (i) => guardCollect("infractions", i, async () => {
+      collector.on("collect", (i) => void guardCollect("infractions", i, async () => {
         try {
           await i.deferUpdate().catch(() => null);
 
@@ -272,9 +273,9 @@ export const command: Command = {
         }
       }));
 
-      collector.on("end", async () => {
+      collector.on("end", safeListener("infractions collector end", async () => {
         await interaction.editReply({ components: buildComponents(currentView, warnPage, casePage, true) }).catch(() => null);
-      });
+      }));
 
     } catch (err) {
       logger.error(`Failed to load infractions for ${target.id} in guild ${guildId}`, err);

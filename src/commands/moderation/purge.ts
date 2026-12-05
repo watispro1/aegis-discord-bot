@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
 import {
@@ -268,7 +269,7 @@ export const command: Command = {
         max: 1,
       });
 
-      collector.on("collect", (i) => guardCollect("purge", i, async () => {
+      collector.on("collect", (i) => void guardCollect("purge", i, async () => {
         if (i.customId === "purge_cancel") {
           await i.update({ content: "❌ Purge cancelled.", embeds: [], components: [] });
           return;
@@ -277,11 +278,11 @@ export const command: Command = {
         await finishPurge({ ...runCtx, respond: respondViaButton(i) });
       }));
 
-      collector.on("end", async (_, stopReason) => {
+      collector.on("end", safeListener("purge collector end", async (_, stopReason) => {
         if (stopReason === "time") {
           await interaction.editReply({ content: "⏰ Purge confirmation timed out.", embeds: [], components: [] }).catch(() => null);
         }
-      });
+      }));
     } catch (err) {
       logger.error(`Failed to fetch messages in channel ${channel.id} guild ${guildId}`, err);
       await interaction.editReply("❌ Failed to fetch messages. Check my permissions.");

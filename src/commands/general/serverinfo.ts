@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
   ChatInputCommandInteraction,
@@ -112,7 +113,7 @@ export const command: Command = {
 
     const collector = sent.createMessageComponentCollector({ componentType: ComponentType.Button, idle: 120_000 });
 
-    collector.on("collect", (i) => guardCollect("serverinfo", i, async () => {
+    collector.on("collect", (i) => void guardCollect("serverinfo", i, async () => {
       if (i.customId === "serverinfo_channels") {
         // The channel tree the member can see, by category, paged.
         const visible = channels.filter(c => !("permissionsFor" in c) || c.permissionsFor(i.user.id)?.has("ViewChannel") !== false);
@@ -159,9 +160,9 @@ export const command: Command = {
       }
     }));
 
-    collector.on("end", async () => {
+    collector.on("end", safeListener("serverinfo collector end", async () => {
       await interaction.editReply({ components: rows.slice(1) }).catch(() => null);
-    });
+    }));
   },
 };
 

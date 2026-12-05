@@ -118,7 +118,7 @@ export async function runCaseUser(interaction: ChatInputCommandInteraction): Pro
     time: 120_000,
     filter: (i) => i.user.id === interaction.user.id && moveFor.has(i.customId),
   });
-  collector.on("collect", (i) => guardCollect("case", i, async () => {
+  collector.on("collect", (i) => void guardCollect("case", i, async () => {
     page = movePage(page, moveFor.get(i.customId) ?? "next", records.length);
     await i.update(render(page)).catch(() => null);
   }));
