@@ -1,4 +1,4 @@
-/** The newest releases: bot 3.16.1 (patch), 3.16.0 and dashboard 2.2.0 (Discord AutoMod, Premium alpha, dashboard revamp, Manage Server on the invite), then 3.15.2 / 2.1.2. */
+/** The newest releases: bot 4.0.1 (patch), 4.0.0, 3.16.1 (patch), 3.16.0 and dashboard 2.2.0 (Discord AutoMod, Premium alpha, dashboard revamp, Manage Server on the invite), then 3.15.2 / 2.1.2. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -11,12 +11,25 @@ const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).
 const botRelease = (v: string) => bot.find((r) => r.version === v)!;
 const dashRelease = (v: string) => dash.find((r) => r.version === v)!;
 
-test("4.0.0: newest bot release, economy 4.0, duration autocomplete, and MythicalPluginMk3 v0.2.0", () => {
+test("4.0.1: newest bot release, a memory and stability patch on 4.0.0 with the dashboard unchanged", () => {
   const r = bot[0];
+  assert.equal(r.version, "4.0.1");
+  assert.equal(r.date, "2026-12-04");
+  assert.equal(VERSION, "4.0.1");
+  assert.equal(DASHBOARD_VERSION, "2.3.0");
+  assert.equal(bot[1].version, "4.0.0");
+  assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
+  for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
+  const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
+  for (const needle of ["GuildPresences", "cacheWithLimits", "AEGIS_DB_ENABLED", "safeListener", "no-misused-promises", "Shipped", "2.3.0"]) assert.ok(text.includes(needle), `4.0.1 mentions ${needle}`);
+  assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Removed"]);
+});
+
+test("4.0.0: economy 4.0, duration autocomplete, and MythicalPluginMk3 v0.2.0", () => {
+  const r = botRelease("4.0.0");
   assert.equal(r.version, "4.0.0");
   assert.equal(r.date, "2026-12-04");
-  assert.equal(VERSION, "4.0.0");
-  assert.equal(bot[1].version, "3.16.1");
+  assert.equal(bot[2].version, "3.16.1");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
 });
