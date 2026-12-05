@@ -124,6 +124,17 @@ export async function createPortalSession(params: CreatePortalSessionParams): Pr
   }
 }
 
+/** The hosted checkout URL Stripe returned, only when it is https://checkout.stripe.com; else null. */
+export function checkoutUrl(raw: string | null | undefined): string | null {
+  if (!raw || typeof raw !== "string") return null;
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" && u.hostname === "checkout.stripe.com" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Safe redirect check for Stripe portal URLs. Ensures HTTPS on trusted Stripe domains. */
 export function portalUrl(raw: string | null | undefined): string | null {
   if (!raw || typeof raw !== "string") return null;

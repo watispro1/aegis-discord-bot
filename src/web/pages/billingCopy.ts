@@ -3,16 +3,16 @@
  * /pricing, /refunds, /roadmap, the Terms and the Privacy Policy (and the
  * dashboard's Premium page) say the same thing.
  *
- * Owner's decision: Premium is sold only through Discord's in-app
- * subscriptions (src/config/discordSku.ts, src/services/discordEntitlements.ts).
- * It cannot be bought on the website: web (Stripe) checkout is switched off in
- * code (WEB_CHECKOUT_ENABLED in src/config/stripe.ts). Discord handles billing,
- * cancellation and refunds under Discord's terms. Stripe stays only so an
- * earlier Stripe subscriber can still manage or cancel through Stripe's portal.
- *
- * Whether Premium is on sale follows the config: it is on sale when the Discord
- * SKU and application ID are set (discordPremiumOffer()), and every surface
- * says "Coming soon on Discord" until then.
+ * Premium is sold two ways, side by side, each shown only when it is configured:
+ *   - in Discord, as an in-app subscription (src/config/discordSku.ts,
+ *     src/services/discordEntitlements.ts), when DISCORD_PREMIUM_SKU_ID and
+ *     DISCORD_APPLICATION_ID are set. Discord handles billing, cancellation and
+ *     refunds under Discord's terms.
+ *   - on the website, through Stripe web checkout on the dashboard's Premium
+ *     page, when all four STRIPE_* settings are valid (webCheckoutEnabled() in
+ *     src/config/stripe.ts). The buyer manages or cancels it in Stripe's billing
+ *     portal from that page; refunds within 14 days through the support server.
+ * Either one grants Premium to the server (isPremium() in src/services/premium.ts).
  */
 import type { DiscordPremiumOffer } from "../../config/discordSku";
 import { escapeHtml as esc, safeUrl } from "./shared";
@@ -26,58 +26,87 @@ export const DISCORD_REFUND_POLICY_URL =
 /** The label on every web button that sends people to Discord to subscribe. */
 export const SUBSCRIBE_IN_DISCORD_LABEL = "Subscribe in Discord";
 
-/** Shown instead of any price call to action while the Discord SKU isn't configured. */
-export const COMING_SOON_ON_DISCORD = "Coming soon on Discord";
+/** The label on every web button that starts (or leads to) the Stripe web checkout. */
+export const PAY_ON_WEBSITE_LABEL = "Pay on the website";
 
-/** One sentence: Premium can't be bought on the website. Plain text. */
-export const NO_WEB_PURCHASE_TEXT = "Aegis Premium can't be bought on the Aegis website.";
+/** Shown instead of any price call to action while neither route is configured. */
+export const COMING_SOON = "Coming soon";
 
-/** Where billing stands, as plain text (no HTML). Accurate to whether the Discord SKU is configured. */
-export function billingStatusText(onSale: boolean): string {
-  return onSale
-    ? `Aegis Premium is sold only through Discord's in-app subscriptions. Discord handles billing, cancellation and refunds under Discord's terms. ${NO_WEB_PURCHASE_TEXT}`
-    : `Aegis Premium is coming soon on Discord and is not on sale yet. It will be sold only through Discord's in-app subscriptions, with billing, cancellation and refunds handled by Discord under Discord's terms. ${NO_WEB_PURCHASE_TEXT}`;
+/** Days after a website (Stripe) payment in which a refund can be asked for. */
+export const WEB_REFUND_DAYS = 14;
+
+/** Where billing stands, as plain text (no HTML). Accurate to which routes are configured. */
+export function billingStatusText(discordOnSale: boolean, webOnSale = false): string {
+  if (discordOnSale && webOnSale) {
+    return "Aegis Premium can be bought two ways: as a Discord in-app subscription, where Discord handles billing, cancellation and refunds under Discord's terms, or on the Aegis website, where Stripe processes the payment and the buyer manages or cancels it from the server's Premium page on the dashboard.";
+  }
+  if (discordOnSale) {
+    return "Aegis Premium is sold as a Discord in-app subscription. Discord handles billing, cancellation and refunds under Discord's terms. Buying it on the Aegis website isn't available right now.";
+  }
+  if (webOnSale) {
+    return "Aegis Premium is sold on the Aegis website, with payments processed by Stripe; the buyer manages or cancels it from the server's Premium page on the dashboard. Subscribing in Discord isn't available right now.";
+  }
+  return "Aegis Premium is coming soon and is not on sale yet. It will be sold as a Discord in-app subscription and on the Aegis website (payments by Stripe).";
 }
 
 /** billingStatusText as HTML (escaped). */
-export function billingStatusHtml(onSale: boolean): string {
-  return esc(billingStatusText(onSale));
+export function billingStatusHtml(discordOnSale: boolean, webOnSale = false): string {
+  return esc(billingStatusText(discordOnSale, webOnSale));
 }
 
 /** How to subscribe inside Discord. HTML, fixed text. */
 export const HOW_TO_SUBSCRIBE_HTML =
   'In Discord, open Aegis\'s profile (click Aegis in the member list or on one of its messages) and choose <strong>Subscribe</strong>, or run <code class="inline">/premium</code> in your server and press <strong>Subscribe</strong>. Premium applies to the server you subscribe for, and anyone in the server can subscribe.';
 
+/** How to pay on the website. HTML, fixed text. */
+export const HOW_TO_PAY_ON_WEBSITE_HTML =
+  'On the website, log in to the <a href="/dashboard">dashboard</a>, open the server\'s <strong>Premium</strong> page and choose <strong>Pay on the website</strong>; Stripe\'s secure checkout takes the payment. Anyone in the server can buy it there.';
+
 /** Discord sets the price people see. Plain text. */
 export const LOCAL_PRICE_TEXT =
   "Discord shows the price in your local currency and adds any tax where it applies, so the amount you see in Discord may differ slightly from the USD price.";
 
 /**
- * How Discord bills, cancels and refunds Premium. HTML; the links are fixed
- * Discord URLs, nothing user-supplied.
+ * How Discord bills, cancels and refunds Premium bought in Discord. HTML; the
+ * links are fixed Discord URLs, nothing user-supplied.
  */
-export const DISCORD_BILLING_HTML = `Aegis Premium is billed by Discord as an in-app subscription. Discord's own <a href="${DISCORD_PAID_SERVICES_TERMS_URL}" rel="noopener noreferrer">Paid Services Terms</a> and <a href="${DISCORD_REFUND_POLICY_URL}" rel="noopener noreferrer">Refund Policy</a> apply to it: you cancel it from the Subscriptions section of your Discord settings, and refunds are requested from Discord under Discord's policy. Aegis never sees your payment details.`;
+export const DISCORD_BILLING_HTML = `A subscription bought in Discord is billed by Discord as an in-app subscription. Discord's own <a href="${DISCORD_PAID_SERVICES_TERMS_URL}" rel="noopener noreferrer">Paid Services Terms</a> and <a href="${DISCORD_REFUND_POLICY_URL}" rel="noopener noreferrer">Refund Policy</a> apply to it: you cancel it from the Subscriptions section of your Discord settings, and refunds are requested from Discord under Discord's policy. Aegis never sees your payment details.`;
 
 /**
- * For anyone who subscribed through the website before Premium moved to
- * Discord. HTML. Stripe's webhook and portal stay on for them.
+ * How a subscription bought on the website is billed, managed and refunded.
+ * HTML. Stripe's webhook and billing portal serve it.
  */
-export function earlierWebSubscriptionHtml(supportUrl: string): string {
-  return `If you subscribed on the Aegis website before Premium moved to Discord, that subscription keeps working until you cancel it: whoever bought it manages or cancels it from the server's Premium page on the <a href="/dashboard">dashboard</a>, which opens Stripe's billing portal. For a refund of one of those website payments, ask in our <a href="${safeUrl(supportUrl)}" rel="noopener noreferrer">support server</a> within 14 days of the payment.`;
+export function webBillingHtml(supportUrl: string): string {
+  return `A subscription bought on the Aegis website is processed by Stripe, Inc.; Aegis never sees your card details. Whoever bought it manages it, updates the card or cancels it from the server's Premium page on the <a href="/dashboard">dashboard</a>, which opens Stripe's billing portal. For a refund of a website payment, ask in our <a href="${safeUrl(supportUrl)}" rel="noopener noreferrer">support server</a> within ${WEB_REFUND_DAYS} days of the payment; it goes back to the original payment method through Stripe.`;
+}
+
+/** The "Subscribe in Discord" button and how-to. HTML. */
+function discordOptionHtml(offer: DiscordPremiumOffer): string {
+  return `<div class="btn-row"><a class="btn" data-premium-discord href="${safeUrl(offer.storeUrl)}" rel="noopener noreferrer" target="_blank">${SUBSCRIBE_IN_DISCORD_LABEL}</a></div>
+      <p class="faint">${HOW_TO_SUBSCRIBE_HTML} Discord handles billing, cancellation and refunds.</p>`;
 }
 
 /**
- * The call to action for /premium, /pricing and the dashboard Premium page:
- * a "Subscribe in Discord" link to the SKU's page in the app's Discord store
- * plus how-to copy when the SKU is configured, else "Coming soon on Discord"
- * with no price call to action. Never a web checkout.
+ * The call to action for /premium and /pricing (public pages, not tied to a
+ * server): "Subscribe in Discord" when the Discord SKU is configured and/or
+ * "Pay on the website" (to the dashboard, where the server is picked and Stripe
+ * checkout starts) when web checkout is on. Each option is hidden when it isn't
+ * configured; with neither, "Coming soon" and no price call to action.
  */
-export function discordCtaHtml(offer: DiscordPremiumOffer | null): string {
-  if (!offer) {
-    return `<p class="notice" data-premium-coming-soon><strong>${COMING_SOON_ON_DISCORD}.</strong> Aegis Premium will be sold only as a Discord in-app subscription and is not on sale yet. Everything Aegis does is free in the meantime.</p>
-      <p class="faint">${esc(NO_WEB_PURCHASE_TEXT)}</p>`;
+export function premiumCtaHtml(offer: DiscordPremiumOffer | null, webCheckout = false): string {
+  if (!offer && !webCheckout) {
+    return `<p class="notice" data-premium-coming-soon><strong>${COMING_SOON}.</strong> Aegis Premium is not on sale yet. Everything Aegis does is free in the meantime.</p>`;
   }
-  return `<div class="btn-row"><a class="btn" data-premium-discord href="${safeUrl(offer.storeUrl)}" rel="noopener noreferrer" target="_blank">${SUBSCRIBE_IN_DISCORD_LABEL}</a></div>
-      <p class="faint">${HOW_TO_SUBSCRIBE_HTML}</p>
-      <p class="faint">${esc(NO_WEB_PURCHASE_TEXT)} Discord handles billing, cancellation and refunds.</p>`;
+  const parts: string[] = [];
+  if (offer) parts.push(discordOptionHtml(offer));
+  if (webCheckout) {
+    parts.push(`<div class="btn-row"><a class="btn${offer ? " ghost" : ""}" data-premium-web href="/dashboard">${PAY_ON_WEBSITE_LABEL}</a></div>
+      <p class="faint">${HOW_TO_PAY_ON_WEBSITE_HTML}</p>`);
+  }
+  return parts.join("\n      ");
+}
+
+/** Back-compat name: the Discord-only call to action (no web checkout). */
+export function discordCtaHtml(offer: DiscordPremiumOffer | null): string {
+  return premiumCtaHtml(offer, false);
 }

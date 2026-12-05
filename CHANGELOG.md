@@ -11,6 +11,34 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.1.0] - 2026-12-04
+
+### In short
+
+- Aegis Premium can be bought on the website again, next to the Discord subscription: "Subscribe in Discord" or "Pay on the website".
+- Premium is now $4.99 a month either way, matching the Discord price.
+- Either route gives the server Premium; website buyers manage or cancel from the server's Premium page on the dashboard.
+- Each option only shows when it is set up, and missing Stripe settings never stop the bot from starting.
+- The Refund Policy, Terms and Privacy Policy describe both routes (updated December 4, 2026).
+
+No slash command definitions changed and no new bot permissions. Dashboard bumped to 2.4.0. Web checkout turns on when STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, STRIPE_PRICE_ID and STRIPE_WEBHOOK_SECRET are all set and valid.
+
+### Added
+- Stripe web checkout for Aegis Premium next to the Discord in-app subscription (reverses PR #77). `webCheckoutEnabled()` in `src/config/stripe.ts` is true exactly when `readStripeConfig()` returns a full, valid config; the `WEB_CHECKOUT_ENABLED` constant is gone.
+- `premiumPurchaseOptions()` and `stripeEnvWarnings()` in `src/config/stripe.ts`; `premiumOffered()` is true when either route is configured.
+- "Pay on the website" on `/premium` and `/pricing` (to the dashboard), on the dashboard Premium page (a form POST that answers with a 303 to Stripe's hosted checkout, no Stripe.js) and as a link button on the `/premium` command, each hidden when web checkout is off.
+- `checkoutUrl()` in `src/services/stripeApi.ts`: the checkout redirect only goes to `https://checkout.stripe.com`.
+- `premium-already` dashboard notice: a server that already has Premium can't start a second checkout.
+
+### Changed
+- `PREMIUM_PRICE_LABEL` is "$4.99 / month" (Discord SKU and Stripe price are both USD 4.99/month), and the manage/cancel benefit line covers both routes.
+- Shared billing copy (`src/web/pages/billingCopy.ts`) describes both routes: `premiumCtaHtml()`, `webBillingHtml()`, `PAY_ON_WEBSITE_LABEL`; `billingStatusText()` takes whether each route is on sale.
+- `/refunds`, `/terms` and `/privacy` describe Discord and website purchases, refunds and cancellation; legal pages re-dated to December 4, 2026.
+- The Premium CSP adds `https://checkout.stripe.com` to `form-action` (still no Stripe.js, frames or payment feature).
+- Startup env validation never fails on Stripe: absent, partial or malformed `STRIPE_*` values only keep web checkout off and are logged; `SITE_URL` is no longer required by Stripe.
+- The website subscription's buyer always gets the Stripe billing-portal buttons, even when the server also has a Discord subscription.
+- README, DEPLOYMENT.md and `.env.example` document both routes.
+
 ## [4.0.1] - 2026-12-04
 
 ### In short

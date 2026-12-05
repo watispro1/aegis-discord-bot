@@ -3,10 +3,12 @@
  * server, not only staff: staff see it inside the usual sidebar layout,
  * members on a plain page.
  *
- * Premium is sold only as a Discord in-app subscription: the page shows a
- * "Subscribe in Discord" link (or "Coming soon on Discord") and never a web
- * checkout, and it loads no Stripe.js. For a subscription bought earlier on
- * the website, the buyer still gets Stripe billing-portal buttons.
+ * Premium is sold two ways, each shown only when configured: a "Subscribe in
+ * Discord" link (the Discord SKU) and a "Pay on the website" button, a plain
+ * form POST to .../checkout that answers with a 303 to Stripe's hosted
+ * checkout (so the page loads no Stripe.js). For a subscription bought on the
+ * website, the buyer gets Stripe billing-portal buttons, even when the server
+ * also has a Discord subscription.
  * While Premium is in Alpha the page is always on, carries an Alpha label and
  * a setup checklist, and without the SKU offers alpha access by request in the
  * support server instead of a Subscribe button.
@@ -15,7 +17,9 @@
 import { escapeHtml as esc, type SiteConfig } from "../../pages";
 import type { GuildSummary } from "../botView";
 import { PREMIUM_BADGE, PREMIUM_GRACE_DAYS, PREMIUM_LIMITS, PREMIUM_PRICE_LABEL, num, type PremiumLimitKey } from "../../../config/premium";
-import { DISCORD_BILLING_HTML, discordCtaHtml, type DiscordPremiumOffer } from "../../pages/billingCopy";
+import { COMING_SOON, DISCORD_BILLING_HTML, HOW_TO_SUBSCRIBE_HTML, PAY_ON_WEBSITE_LABEL, SUBSCRIBE_IN_DISCORD_LABEL, type DiscordPremiumOffer } from "../../pages/billingCopy";
+import { safeUrl } from "../../pages/shared";
+import { entitlementActive } from "../../../services/premiumState";
 import { graceEndsAt, type Entitlement } from "../../../services/premiumState";
 import { type GuildContext, type Viewer, csrfField, fmtDate, head, notice, shell } from "./layout";
 import { modulePage } from "./parts";
@@ -31,9 +35,15 @@ export interface PremiumView {
   ctx?: GuildContext;
   premium: boolean;
   entitlement: Entitlement | null;
-  /** Where to subscribe in Discord, or null while the Discord SKU isn't configured ("Coming soon on Discord"). */
+  /** Where to subscribe in Discord, or null while the Discord SKU isn't configured (the option is hidden). */
   discord: DiscordPremiumOffer | null;
-  /** Whether Stripe is configured, so an earlier website subscriber can open Stripe's billing portal. */
+  /** Whether Stripe web checkout is on (full Stripe config), so "Pay on the website" is shown. */
+  webCheckout?: boolean;
+  /** The server's website (Stripe) subscription, if any, even when another entitlement is primary. */
+  webEntitlement?: Entitlement | null;
+  /** Display name of the website subscription's buyer, if the bot knows them. */
+  webBuyerName?: string | null;
+  /** Whether Stripe is configured, so a website subscriber can open Stripe's billing portal. */
   stripePortal: boolean;
   /** Display name of the buyer, if the bot knows them. */
   buyerName: string | null;
@@ -61,7 +71,7 @@ function statusText(v: PremiumView): string {
   }
   if (v.premium && e.status === "past_due") {
     const end = graceEndsAt(e);
-    return `The last renewal payment failed. Premium stays on until ${end ? fmtDate(end) : `${PREMIUM_GRACE_DAYS} days after it failed`} while Stripe retries it. The buyer can update the payment method below.`;
+    return `The last renewal payment failed. Premium stays on until ${end ? fmtDate(end) : `${PREMIUM_GRACE_DAYS} days after it failed`} while the payment is retried. The buyer can update the payment method${isStripeSubscription(e) ? " below" : " in Discord"}.`;
   }
   if (v.premium && e.cancelAt) return `Cancelled. Premium stays on until ${fmtDate(e.cancelAt)}, then ends.`;
   if (v.premium) return e.currentPeriodEnd ? `Active. Renews ${fmtDate(e.currentPeriodEnd)}.` : "Active.";
@@ -97,33 +107,62 @@ function benefitsTable(guildId: string): string {
     <tbody>${rows}<tr><td data-label="Limit">Premium badge in /help and on the dashboard</td><td data-label="Free">—</td><td data-label="Premium"><strong>Yes</strong></td><td data-label="Where">Overview</td></tr></tbody></table></div>`;
 }
 
-/** A subscription bought earlier on the website through Stripe (not a Discord entitlement). */
+/** A subscription bought on the website through Stripe (not a Discord entitlement or an alpha grant). */
 export function isStripeSubscription(e: Entitlement | null): boolean {
-  return Boolean(e && !e.subscriptionId.startsWith("discord_") && e.customerId && !e.customerId.startsWith("discord_"));
+  return Boolean(e && !e.subscriptionId.startsWith("discord_") && !isAlphaGrant(e) && e.customerId && !e.customerId.startsWith("discord_"));
+}
+
+/** Stripe billing-portal buttons for the buyer of a website subscription, or who bought it for everyone else. */
+function webSubscriptionControls(v: PremiumView, e: Entitlement): string {
+  const base = `/dashboard/${esc(v.guild.id)}/premium`;
+  const isBuyer = e.userId === v.viewer.userId;
+  if (isBuyer && v.stripePortal) {
+    const portal = (action: string, label: string, cls: string, confirm?: string) => `<form class="inline-form" method="post" action="${base}/portal"${confirm ? ` data-confirm="${esc(confirm)}"` : ""}>
+        ${csrfField(v.viewer)}<input type="hidden" name="action" value="${action}"><button class="btn ${cls}" type="submit">${esc(label)}</button></form>`;
+    return `<div class="btn-row" data-premium-portal>${portal("overview", "Manage billing", "")}${e.status === "past_due" ? portal("payment", "Update payment method", "ghost") : ""}${e.cancelAt ? "" : portal("cancel", "Cancel subscription", "ghost danger", "Cancel Premium for this server? It stays on until the end of the month already paid for.")}</div>
+      <p class="faint">Bought on the website. These open Stripe's billing portal, where you can see invoices, change your card or cancel.</p>`;
+  }
+  const name = v.webBuyerName ?? (e === v.entitlement ? v.buyerName : null);
+  return `<p class="muted">Bought on the website by ${name ? `<strong>${esc(name)}</strong>` : "another member"}. Only they can manage or cancel that subscription.</p>`;
+}
+
+/** "Subscribe in Discord" and/or "Pay on the website" (a form POST to Stripe checkout), each only when configured. */
+export function dashboardPremiumCtaHtml(v: Pick<PremiumView, "guild" | "viewer" | "discord" | "webCheckout">): string {
+  const parts: string[] = [];
+  if (v.discord) {
+    parts.push(`<div class="btn-row"><a class="btn" data-premium-discord href="${safeUrl(v.discord.storeUrl)}" rel="noopener noreferrer" target="_blank">${SUBSCRIBE_IN_DISCORD_LABEL}</a></div>
+      <p class="faint">${HOW_TO_SUBSCRIBE_HTML} Discord handles billing, cancellation and refunds.</p>`);
+  }
+  if (v.webCheckout) {
+    parts.push(`<form class="inline-form" method="post" action="/dashboard/${esc(v.guild.id)}/premium/checkout" data-premium-web>
+        ${csrfField(v.viewer)}<button class="btn${v.discord ? " ghost" : ""}" type="submit">${PAY_ON_WEBSITE_LABEL} (${esc(PREMIUM_PRICE_LABEL)})</button></form>
+      <p class="faint">Opens Stripe's secure checkout for this server; Aegis never sees your card details. You manage or cancel it here afterwards. By subscribing you agree to the <a href="/terms#premium">terms</a>.</p>`);
+  }
+  if (!parts.length) {
+    return `<p class="notice" data-premium-coming-soon><strong>${COMING_SOON}.</strong> Aegis Premium is not on sale yet. Everything Aegis does is free in the meantime.</p>`;
+  }
+  return parts.join("\n      ");
 }
 
 function actions(v: PremiumView): string {
-  const base = `/dashboard/${esc(v.guild.id)}/premium`;
   const e = v.entitlement;
+  const at = new Date();
+  const web = v.webEntitlement !== undefined ? v.webEntitlement : (isStripeSubscription(e) ? e : null);
   if (v.premium) {
     if (isAlphaGrant(e)) {
       return `<p class="muted">Alpha access was granted by the Aegis team${v.buyerName ? ` (<strong>${esc(v.buyerName)}</strong>)` : ""}. Nothing is charged. Ask in the support server if you need it extended.</p>`;
     }
-    if (!isStripeSubscription(e)) {
-      return `<p class="muted">Subscribed in Discord${v.buyerName ? ` by <strong>${esc(v.buyerName)}</strong>` : ""}. Whoever subscribed manages or cancels it from the Subscriptions section of their Discord settings.</p>
-      <p class="faint">${DISCORD_BILLING_HTML}</p>`;
+    const out: string[] = [];
+    if (e && !isStripeSubscription(e)) {
+      out.push(`<p class="muted">Subscribed in Discord${v.buyerName ? ` by <strong>${esc(v.buyerName)}</strong>` : ""}. Whoever subscribed manages or cancels it from the Subscriptions section of their Discord settings.</p>
+      <p class="faint">${DISCORD_BILLING_HTML}</p>`);
     }
-    const isBuyer = Boolean(e && e.userId === v.viewer.userId);
-    if (isBuyer && v.stripePortal) {
-      const portal = (action: string, label: string, cls: string, confirm?: string) => `<form class="inline-form" method="post" action="${base}/portal"${confirm ? ` data-confirm="${esc(confirm)}"` : ""}>
-        ${csrfField(v.viewer)}<input type="hidden" name="action" value="${action}"><button class="btn ${cls}" type="submit">${esc(label)}</button></form>`;
-      return `<div class="btn-row">${portal("overview", "Manage billing", "")}${e?.status === "past_due" ? portal("payment", "Update payment method", "ghost") : ""}${e?.cancelAt ? "" : portal("cancel", "Cancel subscription", "ghost danger", "Cancel Premium for this server? It stays on until the end of the month already paid for.")}</div>
-      <p class="faint">This subscription was bought on the website before Premium moved to Discord. These open Stripe's billing portal, where you can see invoices, change your card or cancel.</p>`;
-    }
-    return `<p class="muted">Bought by ${v.buyerName ? `<strong>${esc(v.buyerName)}</strong>` : "another member"}. Only they can manage or cancel the subscription.</p>`;
+    // The website subscription: shown when it is the primary one, or when it is still running next to a Discord one.
+    if (web && (web === e || entitlementActive(web, at) || web.status === "past_due")) out.push(webSubscriptionControls(v, web));
+    return out.join("\n      ");
   }
-  if (!v.discord && isPremiumAlpha()) return alphaRequestCtaHtml(v.supportUrl || supportServerUrl());
-  return discordCtaHtml(v.discord);
+  if (!v.discord && !v.webCheckout && isPremiumAlpha()) return alphaRequestCtaHtml(v.supportUrl || supportServerUrl());
+  return dashboardPremiumCtaHtml(v);
 }
 
 export function renderPremiumPage(cfg: SiteConfig, v: PremiumView): string {
@@ -134,7 +173,7 @@ export function renderPremiumPage(cfg: SiteConfig, v: PremiumView): string {
     ...(isPremiumAlpha() ? [{ label: "Stage", value: "", html: pill(PREMIUM_ALPHA_LABEL, "warn") }] : []),
     ...(e?.currentPeriodEnd && v.premium ? [{ label: e.cancelAt ? "Ends" : "Renews", value: fmtDate(e.cancelAt ?? e.currentPeriodEnd) }] : []),
   ], "Premium summary");
-  const setup = isPremiumAlpha() ? premiumSetupCard({ premium: v.premium, entitlement: e, discord: v.discord, supportUrl: v.supportUrl || supportServerUrl() }) : "";
+  const setup = isPremiumAlpha() ? premiumSetupCard({ premium: v.premium, entitlement: e, discord: v.discord, web: Boolean(v.webCheckout), supportUrl: v.supportUrl || supportServerUrl() }) : "";
   const body = `${notice(v.noticeCode)}${stats}${setup}
   <section class="panel-card" aria-labelledby="pr-status-h"><h2 id="pr-status-h">This server</h2>
     <p>${esc(statusText(v))}</p>
@@ -146,7 +185,7 @@ export function renderPremiumPage(cfg: SiteConfig, v: PremiumView): string {
   </section>`;
   const lead = isPremiumAlpha()
     ? `Aegis Premium (${PREMIUM_ALPHA_LABEL}) for this server: higher limits and a badge. It is new, so details may change.`
-    : "Aegis Premium for this server: higher limits and a badge. Anyone in the server can subscribe in Discord.";
+    : `Aegis Premium for this server: higher limits and a badge. Anyone in the server can ${v.discord && v.webCheckout ? "subscribe in Discord or pay on the website" : v.webCheckout ? "buy it on the website" : "subscribe in Discord"}.`;
   const path = `/dashboard/${v.guild.id}/premium`;
   if (v.ctx) {
     return modulePage(cfg, v.ctx, { active: "premium", title: "Premium", lead, path, body });

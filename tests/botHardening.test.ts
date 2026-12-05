@@ -59,15 +59,20 @@ test("env: the dashboard session secret is required once the dashboard client se
   assert.deepEqual(envProblems({ ...BASE, DISCORD_CLIENT_SECRET: "cs", DASHBOARD_SESSION_SECRET: "x".repeat(32) }), []);
 });
 
-test("env: leftover Stripe secrets never block startup while web checkout is off", () => {
-  // Web checkout is off in code, so stray STRIPE_* values (kept for earlier subscribers) are fine.
+test("env: Stripe settings never block startup; sales are on only with the full valid set", () => {
+  // Absent, partial or malformed STRIPE_* values only keep web checkout off.
   const partial = { ...BASE, STRIPE_SECRET_KEY: "sk_test_abc", STRIPE_PUBLISHABLE_KEY: "pk_test_abc", STRIPE_PRICE_ID: "price_abc" };
   assert.equal(stripeSalesEnabled(partial), false);
   assert.deepEqual(envProblems(partial), []);
   assert.deepEqual(envProblems({ ...BASE, STRIPE_WEBHOOK_SECRET: "whsec_abc" }), []);
-  // If checkout were switched back on, the same values would count as sales on.
-  assert.equal(stripeSalesEnabled(partial, true), true);
-  assert.equal(stripeSalesEnabled({ STRIPE_WEBHOOK_SECRET: "whsec_abc" }, true), false);
+  assert.deepEqual(envProblems({ ...BASE, STRIPE_SECRET_KEY: "not-a-key" }), []);
+  assert.deepEqual(envProblems({ ...BASE, STRIPE_SECRET_KEY: "sk_live_abc", STRIPE_PUBLISHABLE_KEY: "pk_test_abc", STRIPE_PRICE_ID: "price_abc", STRIPE_WEBHOOK_SECRET: "whsec_abc" }), [], "mixed modes: off, not fatal");
+  // With all four valid values sales are on, and SITE_URL is still not required.
+  const full = { ...BASE, STRIPE_SECRET_KEY: "sk_live_abc", STRIPE_PUBLISHABLE_KEY: "pk_live_abc", STRIPE_PRICE_ID: "price_1Uj8XuLBmOES47QdKDCIoX1F", STRIPE_WEBHOOK_SECRET: "whsec_abc" };
+  assert.equal(stripeSalesEnabled(full), true);
+  assert.deepEqual(envProblems(full), []);
+  assert.equal(validateEnv(full).stripeSalesEnabled, true);
+  assert.equal(validateEnv(BASE).stripeSalesEnabled, false);
   // A SITE_URL that is set must still be a URL.
   assert.ok(envProblems({ ...BASE, SITE_URL: "not a url" }).some(p => p.startsWith("SITE_URL")));
 });

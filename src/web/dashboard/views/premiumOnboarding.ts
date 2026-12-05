@@ -1,8 +1,9 @@
 /**
  * The Premium page's "Set up Premium" checklist, shown while Premium is in
  * Alpha. Three steps, each with its done state read from the server's
- * entitlement: see what Premium adds, get it (subscribe in Discord, or ask for
- * alpha access in the support server while purchases aren't open), and check
+ * entitlement: see what Premium adds, get it (subscribe in Discord or pay on
+ * the website, or ask for alpha access in the support server while purchases
+ * aren't open), and check
  * it is on. Reuses the overview's checklist styles; no inline scripts or styles.
  */
 import { escapeHtml as esc, safeUrl } from "../../pages/shared";
@@ -15,6 +16,8 @@ export interface PremiumSetupInput {
   premium: boolean;
   entitlement: Entitlement | null;
   discord: DiscordPremiumOffer | null;
+  /** Whether Stripe web checkout is on ("Pay on the website"). */
+  web?: boolean;
   supportUrl: string;
 }
 
@@ -33,14 +36,16 @@ export function premiumSetupSteps(v: PremiumSetupInput): PremiumSetupStep[] {
   const has = v.premium && Boolean(v.entitlement);
   const lapsed = !v.premium && Boolean(v.entitlement);
   const support = `<a class="text-link" href="${safeUrl(v.supportUrl)}" rel="noopener noreferrer" target="_blank">support server</a>`;
+  const canBuy = Boolean(v.discord || v.web);
+  const buttons = v.discord && v.web ? "Subscribe in Discord or Pay on the website buttons" : v.discord ? "Subscribe button" : "Pay on the website button";
   const getDetail = has
     ? isAlphaGrant(v.entitlement) ? "This server was given alpha access by the Aegis team." : "This server has a Premium subscription."
     : lapsed
-    ? (v.discord
-      ? `Premium for this server has ended. Use the Subscribe button below, or run <code class="inline">/premium</code> in the server, to turn it back on.`
+    ? (canBuy
+      ? `Premium for this server has ended. Use the ${buttons} below${v.discord ? `, or run <code class="inline">/premium</code> in the server,` : ""} to turn it back on.`
       : `Premium for this server has ended. Ask in the ${support} with your server ID if you need access again.`)
-    : v.discord
-    ? `Anyone in the server can use the Subscribe button below, or run <code class="inline">/premium</code> in the server. Discord takes the payment.`
+    : canBuy
+    ? `Anyone in the server can use the ${buttons} below${v.discord ? `, or run <code class="inline">/premium</code> in the server` : ""}. ${v.discord && v.web ? "Discord or Stripe takes the payment." : v.discord ? "Discord takes the payment." : "Stripe takes the payment."}`
     : `Purchases open soon. During the alpha, ask in the ${support} with your server ID and a bot owner turns it on.`;
   const verifyDetail = v.premium
     ? isAlphaGrant(v.entitlement)
@@ -49,7 +54,7 @@ export function premiumSetupSteps(v: PremiumSetupInput): PremiumSetupStep[] {
     : "Once it is on, this page says Active, the sidebar shows the Premium badge and <code class=\"inline\">/premium</code> in the server shows the status.";
   return [
     { key: "learn", label: "See what Premium adds", done: true, detailHtml: "Higher caps on autoresponders, shop items, snippets, automod lists, case history and exports, and ModMail transcript storage, plus a badge. Every feature stays free." },
-    { key: "get", label: v.discord ? "Subscribe" : "Request alpha access", done: has, detailHtml: getDetail },
+    { key: "get", label: canBuy ? "Subscribe" : "Request alpha access", done: has, detailHtml: getDetail },
     { key: "verify", label: "Check it is on for this server", done: v.premium, detailHtml: verifyDetail },
   ];
 }
@@ -64,7 +69,7 @@ export function premiumSetupCard(v: PremiumSetupInput): string {
       </li>`).join("");
   return `<section class="panel-card" aria-labelledby="pr-setup-h" data-premium-setup>
     <h2 id="pr-setup-h">Set up Premium <span class="theme-beta">${PREMIUM_ALPHA_LABEL}</span></h2>
-    <p class="muted">${done} of ${steps.length} done. Premium is in alpha: limits and wording may change, and nothing is charged until purchases open in Discord.</p>
+    <p class="muted">${done} of ${steps.length} done. Premium is in alpha: limits and wording may change, and nothing is charged until purchases open.</p>
     <ul class="checklist">${items}</ul>
   </section>`;
 }

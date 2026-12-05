@@ -54,7 +54,7 @@ import { databaseConnected } from "../services/statusMonitor";
 import { backendHealthy, registerApiRoutes, startBackendProbe } from "./apiRoutes";
 import { aegisDbEnabled } from "../config/aegisDbSwitch";
 import { registerStripeWebhook } from "./stripeWebhook";
-import { readStripeConfig } from "../config/stripe";
+import { missingStripeSettings, premiumOffered, readStripeConfig, stripeEnvWarnings, webCheckoutEnabled } from "../config/stripe";
 import { discordPremiumOffer } from "../config/discordSku";
 import { registerSiteRoutes } from "./siteRoutes";
 import { apiRateLimit, sharedApiRateLimit, assetCacheControl, compression, GZIP_MIN_BYTES, gzipAsync, HtmlCache, htmlCacheKey, prepareAsset, sendAsset, siteErrorHandler, type StaticAsset } from "./serverMiddleware";
@@ -137,16 +137,16 @@ const ROUTES: RouteDef[] = [
   { path: "/troubleshooting", render: c => renderTroubleshooting(c), priority: "0.7" },
   { path: "/changelog", render: c => renderChangelog(c), priority: "0.6" },
   { path: "/changelog/framework", render: c => renderFrameworkChangelog(c), priority: "0.4" },
-  { path: "/roadmap", render: c => renderRoadmap(c, discordPremiumOffer() !== null), priority: "0.5" },
+  { path: "/roadmap", render: c => renderRoadmap(c, premiumOffered()), priority: "0.5" },
   // Public and static, so it is served (and indexed) even when the dashboard is off.
   // Registered before the /dashboard router, which would otherwise treat it as a server ID.
   { path: "/dashboard/changelog", render: c => renderDashboardChangelog(c), priority: "0.4" },
   { path: "/status", render: async (c, x) => renderStatus(c, await x.status()), priority: "0.6", live: true },
-  { path: "/pricing", render: c => renderPricing(c, discordPremiumOffer()), priority: "0.8" },
-  { path: "/premium", render: c => renderPremium(c, discordPremiumOffer()), priority: "0.5" },
-  { path: "/refunds", render: c => renderRefunds(c, discordPremiumOffer()), priority: "0.4" },
-  { path: "/privacy", render: c => renderPrivacy(c, discordPremiumOffer()), priority: "0.4" },
-  { path: "/terms", render: c => renderTerms(c, discordPremiumOffer()), priority: "0.4" },
+  { path: "/pricing", render: c => renderPricing(c, discordPremiumOffer(), webCheckoutEnabled()), priority: "0.8" },
+  { path: "/premium", render: c => renderPremium(c, discordPremiumOffer(), webCheckoutEnabled()), priority: "0.5" },
+  { path: "/refunds", render: c => renderRefunds(c, discordPremiumOffer(), webCheckoutEnabled()), priority: "0.4" },
+  { path: "/privacy", render: c => renderPrivacy(c, discordPremiumOffer(), webCheckoutEnabled()), priority: "0.4" },
+  { path: "/terms", render: c => renderTerms(c, discordPremiumOffer(), webCheckoutEnabled()), priority: "0.4" },
   { path: "/security", render: c => renderSecurity(c), priority: "0.3" },
 ];
 
@@ -239,12 +239,16 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}) {
   registerApiRoutes(app, {
     online, databaseReady: opts.databaseReady ?? databaseConnected, stats: () => collectStats(client), version: SITE_VERSION, startedAt: STARTED_AT,
   });
-  // Stripe webhook, kept for subscriptions bought on the website before Premium moved to
-  // Discord. Raw body, verified signature; 503 until STRIPE_WEBHOOK_SECRET is set.
-  // Web checkout itself is off (WEB_CHECKOUT_ENABLED in src/config/stripe.ts).
+  // Stripe webhook for subscriptions bought on the website (web checkout). Raw body,
+  // verified signature; 503 until STRIPE_WEBHOOK_SECRET is set. Premium is sold both
+  // in Discord (in-app subscription) and on the website (Stripe), each only when configured.
   registerStripeWebhook(app);
-  if (!discordPremiumOffer()) logger.info("Aegis Premium shows \"Coming soon on Discord\": set DISCORD_PREMIUM_SKU_ID (and DISCORD_APPLICATION_ID) to sell it as a Discord in-app subscription.");
-  if (readStripeConfig()) logger.info("Stripe is configured for existing website subscribers only (webhook and billing portal); web checkout is disabled.");
+  if (!discordPremiumOffer()) logger.info("Aegis Premium: \"Subscribe in Discord\" is hidden; set DISCORD_PREMIUM_SKU_ID (and DISCORD_APPLICATION_ID) to sell it as a Discord in-app subscription.");
+  if (readStripeConfig()) logger.info("Aegis Premium: web checkout (Stripe) is on.");
+  else {
+    const partial = stripeEnvWarnings();
+    logger.info(`Aegis Premium: web checkout (Stripe) is off; ${partial.length ? `fix ${partial.join(", ")}` : `set ${missingStripeSettings().map(p => p.split(" ")[0]).join(", ")}`} to turn it on.`);
+  }
   registerSiteRoutes(app, { origin, inviteUrl: cfg.inviteUrl, startedAt: STARTED_AT, sitemap: ROUTES });
 
   const send = (res: Response, html: string, code = 200, cacheControl?: string) => {
@@ -256,8 +260,9 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}) {
   };
 
   // Rendered public pages are cached briefly, keyed by everything that changes
-  // the markup: path, query string, whether the bot is online and the Discord
-  // Premium store link (empty when Premium is not on sale). The theme is applied client-side (localStorage), so it
+  // the markup: path, query string, whether the bot is online, the Discord
+  // Premium store link (empty when not on sale in Discord) and whether web
+  // checkout is on. The theme is applied client-side (localStorage), so it
   // is not an input. Live stats on the home page may be up to the TTL stale.
   // /status stays uncached; the dashboard never passes through here.
   const htmlCache = new HtmlCache(PUBLIC_HTML_TTL_MS);
@@ -267,7 +272,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}) {
       try {
         const query = (req.query ?? {}) as Record<string, unknown>;
         const isOnline = online();
-        const key = cacheable ? htmlCacheKey(route.path, query, [isOnline, discordPremiumOffer()?.storeUrl ?? ""]) : "";
+        const key = cacheable ? htmlCacheKey(route.path, query, [isOnline, discordPremiumOffer()?.storeUrl ?? "", webCheckoutEnabled()]) : "";
         let html = cacheable ? htmlCache.get(key) : undefined;
         res.setHeader("X-Page-Cache", html !== undefined ? "hit" : cacheable ? "miss" : "bypass");
         if (html === undefined) {

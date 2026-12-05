@@ -91,12 +91,42 @@ export function parseStripeEvent(json: unknown): StripeEvent | null {
   return { eventId, eventType, occurredAt, data };
 }
 
+/**
+ * An invoice's subscription details. Stripe API versions from 2025-03-31 (basil),
+ * including the account's 2026-11-18, moved `invoice.subscription` and the
+ * subscription's metadata to `invoice.parent.subscription_details`; older
+ * versions keep them at the top level. Both shapes are read.
+ */
+function invoiceSubscriptionDetails(data: Record<string, unknown>): Record<string, unknown> | null {
+  return obj(obj(data.parent)?.subscription_details);
+}
+
+/**
+ * A subscription's current period end. From API version 2025-03-31 (basil) on it is
+ * on each subscription item (`items.data[].current_period_end`), not the
+ * subscription; older versions have it at the top level. The latest item end wins.
+ */
+export function subscriptionPeriodEnd(data: Record<string, unknown>): Date | null {
+  const top = dateFromSeconds(data.current_period_end);
+  if (top) return top;
+  const items = obj(data.items);
+  const list = Array.isArray(items?.data) ? (items!.data as unknown[]) : [];
+  let best: Date | null = null;
+  for (const it of list) {
+    const end = dateFromSeconds(obj(it)?.current_period_end);
+    if (end && (!best || end.getTime() > best.getTime())) best = end;
+  }
+  return best;
+}
+
 /** The guild and buyer from metadata or client_reference_id. */
 export function metadataOf(data: Record<string, unknown>): { guildId: string | null; userId: string | null } {
   const meta = obj(data.metadata);
-  const guildFromMeta = pick(meta?.guildId, SNOWFLAKE);
+  // An invoice's own metadata is usually empty; the subscription's sits under parent.subscription_details.
+  const subMeta = obj(invoiceSubscriptionDetails(data)?.metadata);
+  const guildFromMeta = pick(meta?.guildId, SNOWFLAKE) ?? pick(subMeta?.guildId, SNOWFLAKE);
   const guildFromRef = pick(data.client_reference_id, SNOWFLAKE);
-  const userFromMeta = pick(meta?.userId, SNOWFLAKE);
+  const userFromMeta = pick(meta?.userId, SNOWFLAKE) ?? pick(subMeta?.userId, SNOWFLAKE);
   return {
     guildId: guildFromMeta ?? guildFromRef,
     userId: userFromMeta,
@@ -123,7 +153,7 @@ export function subscriptionIdOf(event: StripeEvent): string | null {
     return pick(event.data.subscription, SUB_ID);
   }
   if (event.eventType === "invoice.payment_succeeded" || event.eventType === "invoice.payment_failed") {
-    return pick(event.data.subscription, SUB_ID);
+    return pick(event.data.subscription, SUB_ID) ?? pick(invoiceSubscriptionDetails(event.data)?.subscription, SUB_ID);
   }
   return null;
 }
@@ -205,7 +235,7 @@ export function applyStripeEvent(existing: Entitlement | null, event: StripeEven
 
   const status = statusOf(d.status);
   if (!status) return { kind: "ignore", reason: "bad-status" };
-  const periodEnd = status === "canceled" ? null : (dateFromSeconds(d.current_period_end) ?? (status === "paused" ? null : existing?.currentPeriodEnd ?? null));
+  const periodEnd = status === "canceled" ? null : (subscriptionPeriodEnd(d) ?? (status === "paused" ? null : existing?.currentPeriodEnd ?? null));
   const cancelAt = dateFromSeconds(d.cancel_at) ?? (d.cancel_at_period_end ? periodEnd : null);
 
   return {

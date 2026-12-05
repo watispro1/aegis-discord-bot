@@ -1,15 +1,17 @@
 /**
  * Stripe Billing settings, read from the environment. Every value is optional.
  *
- * Aegis Premium is NOT sold on the website: it is sold only through Discord's
- * in-app subscriptions (see ./discordSku). Stripe stays wired up only so any
- * existing Stripe subscriber keeps working: the webhook keeps their status in
- * sync and the buyer can still open Stripe's billing portal to manage or cancel.
- * Web checkout is switched off by WEB_CHECKOUT_ENABLED below, whatever the env.
+ * Aegis Premium is sold two ways, side by side: as a Discord in-app
+ * subscription (see ./discordSku) and through Stripe web checkout on the
+ * dashboard. Web checkout turns itself on when all four values below are
+ * present and valid (readStripeConfig() != null), and stays off otherwise, so a
+ * missing or malformed key never half-enables it. The Stripe webhook keeps every
+ * web subscription in sync and the buyer manages or cancels it in Stripe's
+ * billing portal.
  *
  *   STRIPE_SECRET_KEY       server-side secret key (sk_test_… or sk_live_…)
  *   STRIPE_PUBLISHABLE_KEY  publishable key for Stripe.js (pk_test_… or pk_live_…)
- *   STRIPE_PRICE_ID         the $5/month recurring price ID (price_…)
+ *   STRIPE_PRICE_ID         the $4.99/month recurring price ID (price_…)
  *   STRIPE_WEBHOOK_SECRET   the webhook signing secret (whsec_…)
  */
 
@@ -80,33 +82,62 @@ export function missingStripeSettings(env: Env = process.env): string[] {
   return out;
 }
 
-import { discordPremiumOffer } from "./discordSku";
+import { discordPremiumOffer, type DiscordPremiumOffer } from "./discordSku";
 
 /**
- * Web (Stripe) checkout for Aegis Premium. Off by the owner's decision: Premium
- * is sold only as a Discord in-app subscription. This is a code constant, not
- * an environment variable, so setting every STRIPE_* secret cannot turn web
- * checkout back on: the dashboard shows no Subscribe button and loads no
- * Stripe.js, and POST /dashboard/:guildId/premium/checkout answers
- * 403 {"error":"web_checkout_disabled"}. The Stripe webhook and billing portal
- * keep working for existing Stripe subscribers.
+ * Non-fatal notes about a partial Stripe setup, for the startup log: when some
+ * STRIPE_* setting is set but the config is incomplete or inconsistent, so web
+ * checkout stays off. Never includes values. Empty when Stripe is fully
+ * configured or not configured at all. Never a reason to stop the bot.
  */
-export const WEB_CHECKOUT_ENABLED: boolean = false;
-
-/** Whether the website may start a Stripe checkout. Always false today; see WEB_CHECKOUT_ENABLED. */
-export function webCheckoutEnabled(): boolean {
-  return WEB_CHECKOUT_ENABLED;
-}
-
-/** Whether Premium can be bought: only through Discord, so only when the Discord SKU (and app ID) are set. */
-export function premiumOffered(env: Env = process.env): boolean {
-  return discordPremiumOffer(env) !== null;
+export function stripeEnvWarnings(env: Env = process.env): string[] {
+  if (readStripeConfig(env)) return [];
+  const any = ["STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_PRICE_ID", "STRIPE_WEBHOOK_SECRET"].some(k => clean(env[k]));
+  if (!any) return [];
+  const out = missingStripeSettings(env);
+  const sk = clean(env.STRIPE_SECRET_KEY);
+  const pk = clean(env.STRIPE_PUBLISHABLE_KEY);
+  if (sk && pk && sk.startsWith("sk_live_") !== pk.startsWith("pk_live_")) {
+    out.push("STRIPE_PUBLISHABLE_KEY (live/test mode does not match STRIPE_SECRET_KEY)");
+  }
+  return out;
 }
 
 /**
- * Whether the dashboard's Premium page exists: when Premium is sold on Discord,
- * or when Stripe is configured so an existing Stripe subscriber can still manage
- * or cancel through Stripe's billing portal.
+ * Whether the website may start a Stripe checkout: true exactly when the full
+ * Stripe config is present and valid (readStripeConfig() != null). Any missing
+ * or malformed STRIPE_* value keeps web checkout off, and the dashboard then
+ * shows no "Pay on the website" button and POST
+ * /dashboard/:guildId/premium/checkout answers 403 {"error":"web_checkout_disabled"}.
+ */
+export function webCheckoutEnabled(env: Env = process.env): boolean {
+  return readStripeConfig(env) !== null;
+}
+
+/**
+ * Whether Premium can be bought at all: through Discord (the SKU and app ID are
+ * set) or on the website (Stripe is fully configured).
+ */
+export function premiumOffered(env: Env = process.env): boolean {
+  return discordPremiumOffer(env) !== null || webCheckoutEnabled(env);
+}
+
+/** Where Premium can be bought right now. Each route is null/false when it isn't configured. */
+export interface PremiumPurchaseOptions {
+  /** The Discord in-app subscription, or null without the SKU and application ID. */
+  discord: DiscordPremiumOffer | null;
+  /** Whether Stripe web checkout is on. */
+  web: boolean;
+}
+
+export function premiumPurchaseOptions(env: Env = process.env): PremiumPurchaseOptions {
+  return { discord: discordPremiumOffer(env), web: webCheckoutEnabled(env) };
+}
+
+/**
+ * Whether the dashboard's Premium page exists: when Premium is sold on Discord
+ * or on the website (Stripe configured, which also lets a web buyer manage or
+ * cancel through Stripe's billing portal).
  */
 export function premiumPageAvailable(env: Env = process.env): boolean {
   return premiumOffered(env) || readStripeConfig(env) !== null;

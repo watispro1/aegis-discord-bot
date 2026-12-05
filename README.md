@@ -20,7 +20,7 @@ review cases and change settings in a web dashboard.
 | Roadmap | https://aegis-d7af.fadehost.app/roadmap |
 | Support server | https://discord.gg/kyRXD5S89N |
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
-| Current version | bot 4.0.1, dashboard 2.3.0 |
+| Current version | bot 4.1.0, dashboard 2.4.0 |
 
 > **Self-hosting and the source.** Aegis is closed source. Copying, modifying, redistributing
 > or running your own copy, public or private, needs written permission from
@@ -230,6 +230,8 @@ Fill in `.env`. Every variable the code reads:
 | `DASHBOARD_REDIRECT_URI` | no | Must match a redirect under OAuth2 in the Developer Portal. Defaults to `https://aegis-d7af.fadehost.app/dashboard/callback`; locally use `http://localhost:3000/dashboard/callback`. |
 | `TOPGG_TOKEN` | no | Posts the server count to Top.gg every 30 minutes. |
 | `TOPGG_WEBHOOK_AUTH` | no | Shared secret for the Top.gg vote webhook. The webhook answers 503 until it is set. |
+| `DISCORD_PREMIUM_SKU_ID` | no | Discord Monetization SKU for Aegis Premium ($4.99/month). With it (and `DISCORD_APPLICATION_ID`) Premium can be bought as a Discord in-app subscription ("Subscribe in Discord"). |
+| `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | no | Stripe web checkout for Aegis Premium ("Pay on the website"), sold alongside the Discord subscription. It turns on only when all four are set and valid; a missing or malformed one keeps it off and never stops the bot. See DEPLOYMENT.md. |
 
 The dashboard stays off, and `/dashboard` says so, until `DISCORD_CLIENT_SECRET`
 and a long enough `DASHBOARD_SESSION_SECRET` are both set.

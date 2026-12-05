@@ -1,12 +1,13 @@
 /**
  * Aegis Premium release stage. Premium is in Alpha: the dashboard always shows
  * its Premium page (with an Alpha label and a setup checklist), whether or not
- * the Discord SKU is configured. Purchases still only happen through Discord;
- * until DISCORD_PREMIUM_SKU_ID and DISCORD_APPLICATION_ID are set, every
- * surface says purchases open soon and points to the support server, where bot
- * owners can grant alpha access by hand (/developer premium-grant).
+ * the Discord SKU is configured. Premium can be bought in Discord (when
+ * DISCORD_PREMIUM_SKU_ID and DISCORD_APPLICATION_ID are set) and on the website
+ * (when Stripe is fully configured); with neither, every surface says purchases
+ * open soon and points to the support server, where bot owners can grant alpha
+ * access by hand (/developer premium-grant).
  *
- * Like WEB_CHECKOUT_ENABLED, the stage is a code constant, not an environment
+ * The stage is a code constant, not an environment
  * variable, so a deployment can't drop the Alpha label by accident.
  */
 import type { Entitlement } from "../services/premiumState";

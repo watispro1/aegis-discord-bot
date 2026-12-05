@@ -9,6 +9,24 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [2.4.0] - 2026-12-04
+
+### In short
+
+- The Premium page offers "Subscribe in Discord" and "Pay on the website" (Stripe checkout), each only when it is set up.
+- Website buyers get Manage billing and Cancel buttons (Stripe's portal), even if the server also subscribed in Discord.
+- A server that already has Premium can't start a second checkout.
+
+Dashboard 2.4.0. Released alongside bot version 4.1.0. No new OAuth scopes; web checkout uses the existing STRIPE_* environment variables.
+
+### Added
+- `views/premium.ts`: `dashboardPremiumCtaHtml()` with the "Pay on the website" checkout form next to "Subscribe in Discord"; `webCheckout`, `webEntitlement` and `webBuyerName` on `PremiumView`.
+- `views/notices.ts`: `premium-already`.
+
+### Changed
+- `routes/premium.ts`: POST `/:guildId/premium/checkout` is on when Stripe is configured and redirects only to `checkout.stripe.com`; it reuses the server's earlier Stripe customer and refuses a second subscription.
+- `views/premiumOnboarding.ts`: the setup checklist covers both ways to subscribe.
+
 ## [2.3.0] - 2026-12-04
 
 ### In short

@@ -316,9 +316,9 @@ required variables:
 - `AEGIS_BACKEND_SECRET`: required unless `BOT_ENV`/`NODE_ENV` is `development` or `test`,
   or `AEGIS_DB_ENABLED=false`.
 - `DASHBOARD_SESSION_SECRET` (32+ characters): required once `DISCORD_CLIENT_SECRET` is set.
-- `STRIPE_*` values are optional and never stop startup while web checkout is off
-  (`WEB_CHECKOUT_ENABLED` in `src/config/stripe.ts`, false today). If web checkout is ever
-  switched back on, `SITE_URL` and all four `STRIPE_*` values become required.
+- `STRIPE_*` values are optional and never stop startup. Web checkout turns on by itself
+  when all four are present and valid; absent, partial or malformed values only keep it
+  off, and the web server logs which ones are missing.
 
 A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image sets
 `NODE_ENV=production`, so set `NODE_ENV=production` on FadeHost and only the variables set there count.
@@ -338,7 +338,7 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `AEGIS_BACKEND_SECRET`    | Production | AegisDB shared secret; required outside development/test unless `AEGIS_DB_ENABLED=false` |
 | `AEGIS_DB_ENABLED`        | Optional | `false` runs on MongoDB only, without the AegisDB mirror (default: `true`) |
 | `PORT`                    | Optional | HTTP port for web server (default: `3000`; `8080` on FadeHost)  |
-| `SITE_URL`                | Stripe   | Public site URL, used for SEO and canonical links; required only if web checkout is switched back on |
+| `SITE_URL`                | Optional | Public site URL, used for SEO, canonical links and links in bot replies (e.g. `https://aegis-d7af.fadehost.app`) |
 | `BOT_INVITE_URL`          | Optional | Custom OAuth2 invite URL                                        |
 | `SUPPORT_SERVER_URL`      | Optional | Discord support server invite (default: `https://discord.gg/kyRXD5S89N`) |
 | `JOIN_WELCOME`            | Optional | `off` disables the one-time welcome posted on server join     |
@@ -435,24 +435,29 @@ URL as a redirect in the portal. The two must match character for character.
   add that redirect in the portal, and run `npm run dev`. Cookies drop the
   `Secure` flag only when the redirect URI is plain `http`.
 
-## Aegis Premium (sold only through Discord In-App Subscriptions)
+## Aegis Premium (Discord in-app subscription and Stripe web checkout)
 
-Owner's decision: Aegis Premium ($5/month per server) is sold **only** as a Discord in-app subscription. It is **not** buyable on the website: there is no Stripe checkout on the public `/pricing` and `/premium` pages or on the dashboard's Premium page. Every web surface shows a **Subscribe in Discord** link to the app's Discord store instead, and Discord handles billing, cancellation and refunds under Discord's terms. The shared public wording lives in `src/web/pages/billingCopy.ts`.
+Aegis Premium ($4.99/month per server) is sold two ways, side by side, and each is shown only when it is configured:
 
-### Web checkout switch: `WEB_CHECKOUT_ENABLED` (off)
+- **Subscribe in Discord**: a Discord in-app subscription (Discord SKU). Discord handles billing, cancellation and refunds under Discord's terms.
+- **Pay on the website**: Stripe web checkout from the dashboard's Premium page. The buyer manages or cancels it in Stripe's billing portal from that page; refunds within 14 days through the support server.
 
-Web (Stripe) checkout is hard-disabled by the code constant `WEB_CHECKOUT_ENABLED = false` in `src/config/stripe.ts`. It is deliberately **not** an environment variable, so no combination of secrets can turn it back on: even with every `STRIPE_*` secret set,
+Either one grants Premium to the server: `isPremium()` is true while the server has any active entitlement, whether it came from a Discord entitlement to `DISCORD_PREMIUM_SKU_ID` or from an active Stripe subscription for that server (or a hand-granted alpha grant). The shared public wording lives in `src/web/pages/billingCopy.ts`.
 
-- the dashboard Premium page shows no Subscribe/checkout button and does not load Stripe.js (the page's CSP no longer allows `js.stripe.com` or Stripe frames), and
-- `POST /dashboard/<server ID>/premium/checkout` answers `403 {"error":"web_checkout_disabled"}` before any session, CSRF or Stripe check.
+### Web checkout switch: automatic from the `STRIPE_*` values
 
-Re-enabling web purchase would be a code change and an owner decision, not a deploy setting.
+Web checkout is on exactly when all four `STRIPE_*` values are present, valid and in the same mode (`readStripeConfig() !== null`, see `webCheckoutEnabled()` in `src/config/stripe.ts`). There is no separate flag, so a missing or malformed key safely keeps it off. With it on:
 
-### 1. Discord in-app subscription (Discord SKU) — how Premium is sold
+- `/premium` and `/pricing` show **Pay on the website** (to the dashboard), the dashboard Premium page shows a **Pay on the website** button (a form POST to `/dashboard/<server ID>/premium/checkout` that answers with a 303 to Stripe's hosted checkout; no Stripe.js is loaded, the Premium CSP only adds `checkout.stripe.com` and `billing.stripe.com` to `form-action`), and `/premium` in Discord shows a **Pay on the website** link button.
+- A server that already has Premium can't start a second checkout (it is sent back with a notice).
+
+With it off, none of those appear and `POST /dashboard/<server ID>/premium/checkout` answers `403 {"error":"web_checkout_disabled"}` before any session or CSRF check.
+
+### 1. Discord in-app subscription (Discord SKU)
 
 1. Open https://discord.com/developers/applications and select your Aegis application.
 2. Go to **Monetization → SKUs**.
-3. Create a **Guild Subscription** SKU (e.g. "Aegis Premium Server Subscription") at **USD 5.00/month**, matching the `$5 / month` shown on the site (`PREMIUM_PRICE_LABEL` in `src/config/premium.ts`). Discord shows each buyer the price in their local currency and adds tax where it applies, so the amount they see in Discord may differ slightly; the site says so.
+3. Create a **Guild Subscription** SKU (e.g. "Aegis Premium Server Subscription") at **USD 4.99/month**, matching the `$4.99 / month` shown on the site (`PREMIUM_PRICE_LABEL` in `src/config/premium.ts`) and the Stripe price. Discord shows each buyer the price in their local currency and adds tax where it applies, so the amount they see in Discord may differ slightly; the site says so.
 4. Copy the SKU ID (a snowflake number) and set it as an environment variable on FadeHost:
    ```env
    DISCORD_PREMIUM_SKU_ID="your-sku-id"
@@ -461,27 +466,27 @@ Re-enabling web purchase would be a code change and an owner decision, not a dep
    - `/premium`, `/pricing` and the dashboard Premium page show **Subscribe in Discord**, linking to `https://discord.com/application-directory/<DISCORD_APPLICATION_ID>/store/<DISCORD_PREMIUM_SKU_ID>`, with how-to copy (open Aegis's profile in Discord → Subscribe, or use `/premium` in a server).
    - The `/premium` slash command shows Discord's native Premium (SKU) button.
    - The bot listens for `entitlementCreate`, `entitlementUpdate` and `entitlementDelete` and syncs entitlements on startup to switch Premium on and off.
-6. Without `DISCORD_PREMIUM_SKU_ID`, every surface says **Coming soon on Discord** with no price call to action, the roadmap still lists Premium, and **no entitlement grants Premium**. Only an entitlement to `DISCORD_PREMIUM_SKU_ID` ever grants it; an entitlement to any other SKU of the app is ignored.
+6. Without `DISCORD_PREMIUM_SKU_ID`, the Discord option is hidden and **no Discord entitlement grants Premium**. Only an entitlement to `DISCORD_PREMIUM_SKU_ID` ever grants it; an entitlement to any other SKU of the app is ignored. With neither route configured every surface says **Coming soon** and the roadmap still lists Premium.
 
-### 2. Stripe — existing website subscribers only
+### 2. Stripe web checkout
 
-Stripe stays wired up only for subscriptions bought on the website before Premium moved to Discord. With the four `STRIPE_*` secrets set, the Stripe webhook (`/api/stripe/webhook`) keeps those subscriptions in sync, and the buyer can still open Stripe's billing portal from the dashboard Premium page to update their card or cancel. New Stripe subscriptions cannot be started (see `WEB_CHECKOUT_ENABLED`). Without the secrets the webhook answers 503. For a refund of one of those website payments, the buyer asks in the support server within 14 days of the payment; the pages say this too.
-
-If you still have Stripe subscribers, keep these set:
-
-1. **Developers > API keys**: the Secret key (`sk_test_...`/`sk_live_...`) and Publishable key (`pk_test_...`/`pk_live_...`).
-2. **Product catalog**: the existing "Aegis Premium" price ID (`price_...`).
+1. **Developers > API keys**: the Secret key (`sk_test_...`/`sk_live_...`) and Publishable key (`pk_test_...`/`pk_live_...`), both in the same mode.
+2. **Product catalog**: the "Aegis Premium" product with a recurring **USD 4.99/month** price; copy its price ID (`price_...`).
 3. **Developers > Webhooks**: the endpoint `https://aegis-d7af.fadehost.app/api/stripe/webhook` with events
    `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`,
    `customer.subscription.paused`, `customer.subscription.resumed`, `checkout.session.completed`,
    `invoice.payment_succeeded`, `invoice.payment_failed`, and its signing secret (`whsec_...`).
+4. **Settings > Billing > Customer portal**: turn the portal on (cancel and update payment method), so **Manage billing** works for web buyers.
 
 ```env
 STRIPE_SECRET_KEY=sk_...
 STRIPE_PUBLISHABLE_KEY=pk_...
 STRIPE_PRICE_ID=price_...
 STRIPE_WEBHOOK_SECRET=whsec_...
+SITE_URL=https://aegis-d7af.fadehost.app
 ```
+
+Checkout's success and cancel URLs come from the dashboard's origin (`DASHBOARD_REDIRECT_URI`). The webhook keeps every website subscription in sync; without `STRIPE_WEBHOOK_SECRET` it answers 503. Only the person who bought a website subscription gets the billing-portal buttons on the server's Premium page, even after leaving the server and even if the server also has a Discord subscription.
 
 Test webhooks locally with the Stripe CLI: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 

@@ -15,7 +15,8 @@
  * only source, so a stray `.env` baked into an image can never override them.
  */
 import * as dotenv from "dotenv";
-import { missingStripeSettings, webCheckoutEnabled } from "./stripe";
+import { webCheckoutEnabled } from "./stripe";
+export { stripeEnvWarnings } from "./stripe";
 import { MIN_SESSION_SECRET_LENGTH } from "../web/dashboard/config";
 import { trustProxyProblem, trustedProxyHeaderProblem } from "../web/clientIp";
 import { aegisDbEnabled, aegisDbEnabledProblem } from "./aegisDbSwitch";
@@ -81,15 +82,14 @@ export function dashboardEnabled(env: Env): boolean {
 }
 
 /**
- * Premium sales through Stripe are on only when web checkout is switched on in
- * code (WEB_CHECKOUT_ENABLED, false today: Premium is sold only through Discord)
- * and a checkout setting is present. Then a partial set is a misconfiguration.
- * With web checkout off, leftover STRIPE_* secrets are never fatal: they only
- * keep earlier Stripe subscribers' webhook and billing portal working.
+ * Premium sales through Stripe (web checkout) are on exactly when the full,
+ * valid Stripe config is present (webCheckoutEnabled / readStripeConfig).
+ * Stripe settings are never fatal at startup: absent, partial or malformed
+ * STRIPE_* values only keep web checkout off (the web server logs which ones
+ * are missing), so the bot always boots and Premium stays on sale in Discord.
  */
-export function stripeSalesEnabled(env: Env, checkoutOn: boolean = webCheckoutEnabled()): boolean {
-  if (!checkoutOn) return false;
-  return Boolean(clean(env.STRIPE_SECRET_KEY) || clean(env.STRIPE_PUBLISHABLE_KEY) || clean(env.STRIPE_PRICE_ID));
+export function stripeSalesEnabled(env: Env): boolean {
+  return webCheckoutEnabled(env);
 }
 
 export interface EnvRule {
@@ -129,8 +129,7 @@ export const ENV_SCHEMA: readonly EnvRule[] = [
   { name: "DASHBOARD_REDIRECT_URI", description: "dashboard OAuth redirect", check: v => (isHttpUrl(v) ? null : "must be an http(s) URL") },
   {
     name: "SITE_URL",
-    description: "public site origin (required when Stripe premium sales are on, for checkout return URLs)",
-    required: env => stripeSalesEnabled(env),
+    description: "public site origin (links in bot replies; optional)",
     check: v => (isHttpUrl(v) ? null : "must be an http(s) URL"),
   },
   { name: "DISCORD_PREMIUM_SKU_ID", description: "Discord premium SKU", check: v => (SNOWFLAKE.test(v) ? null : "must be a Discord SKU ID") },
@@ -170,15 +169,8 @@ export function envProblems(env: Env = process.env, schema: readonly EnvRule[] =
     const err = rule.check?.(value, env);
     if (err) problems.push(`${rule.name} (${err})`);
   }
-  // Stripe: the four values must be complete and consistent once sales are on.
-  if (stripeSalesEnabled(env)) {
-    problems.push(...missingStripeSettings(env).map(p => `${p} [Stripe premium sales are on]`));
-    const sk = clean(env.STRIPE_SECRET_KEY);
-    const pk = clean(env.STRIPE_PUBLISHABLE_KEY);
-    if (sk && pk && sk.startsWith("sk_live_") !== pk.startsWith("pk_live_")) {
-      problems.push("STRIPE_PUBLISHABLE_KEY (live/test mode does not match STRIPE_SECRET_KEY)");
-    }
-  }
+  // Stripe is deliberately absent: a missing or partial STRIPE_* set only keeps web
+  // checkout off (the web server logs stripeEnvWarnings), it never stops the bot from starting.
   return problems;
 }
 

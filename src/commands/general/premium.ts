@@ -1,11 +1,12 @@
 /**
- * /premium: this server's Aegis Premium status, what it adds, and Discord's
- * native Subscribe button. Premium is sold only as a Discord in-app
- * subscription, never through a web checkout. Anyone in the server may run it;
- * the reply is private. Premium is in Alpha, so the reply is labelled Alpha;
- * without the Discord SKU configured it shows the server's status and what
- * Premium adds, says purchases open soon, and links the support server where
- * alpha access is given by request.
+ * /premium: this server's Aegis Premium status, what it adds, and how to buy
+ * it: Discord's native Subscribe button (when the Discord SKU is configured)
+ * and a "Pay on the website" link to the server's dashboard Premium page, where
+ * Stripe checkout starts (when web checkout is on). Each is hidden when not
+ * configured. Anyone in the server may run it; the reply is private. Premium is
+ * in Alpha, so the reply is labelled Alpha; with neither route configured it
+ * shows the server's status and what Premium adds, says purchases open soon,
+ * and links the support server where alpha access is given by request.
  */
 import {
   ActionRowBuilder,
@@ -22,12 +23,14 @@ import { COLORS, footer } from "../../utils/embedStyle";
 import { siteUrl, supportServerUrl } from "../../config/links";
 import { PURCHASES_OPEN_SOON_TEXT, alphaSuffix, isAlphaGrant } from "../../config/premiumAlpha";
 import { discordPremiumOffer } from "../../config/discordSku";
+import { webCheckoutEnabled } from "../../config/stripe";
+import { PAY_ON_WEBSITE_LABEL } from "../../web/pages/billingCopy";
 import { applyDiscordEntitlement } from "../../services/discordEntitlements";
 import { PREMIUM_BADGE, PREMIUM_GRACE_DAYS, PREMIUM_PRICE_LABEL, premiumBenefitLines } from "../../config/premium";
 import { premiumSummary, type PremiumSummary } from "../../services/premium";
 import { graceEndsAt } from "../../services/premiumState";
 
-/** The dashboard page showing the server's Premium status (and, for an earlier Stripe subscriber, the billing portal). */
+/** The dashboard page showing the server's Premium status, web checkout, and (for a website subscriber) the billing portal. */
 export function premiumDashboardUrl(guildId: string): string {
   return siteUrl(`/dashboard/${encodeURIComponent(guildId)}/premium`);
 }
@@ -53,9 +56,35 @@ export function premiumStatusLine(s: PremiumSummary | null): string {
 }
 
 /** How to get Premium, for the embed. Pure. */
-export function howToGetLine(onSale: boolean): string {
-  if (!onSale) return `**${PREMIUM_PRICE_LABEL} per server** once purchases open in Discord. ${PURCHASES_OPEN_SOON_TEXT} Nothing is charged during the alpha.`;
-  return `**${PREMIUM_PRICE_LABEL} per server** (Discord shows the price in your local currency). Anyone in the server can subscribe in Discord: press **Subscribe** below, or open Aegis's profile and choose **Subscribe**. Discord handles billing, cancellation and refunds.`;
+export function howToGetLine(discordOnSale: boolean, webOnSale = false): string {
+  if (!discordOnSale && !webOnSale) return `**${PREMIUM_PRICE_LABEL} per server** once purchases open. ${PURCHASES_OPEN_SOON_TEXT} Nothing is charged during the alpha.`;
+  const ways: string[] = [];
+  if (discordOnSale) ways.push("subscribe in Discord: press **Subscribe** below, or open Aegis's profile and choose **Subscribe**. Discord handles billing, cancellation and refunds");
+  if (webOnSale) ways.push(`pay on the website: press **${PAY_ON_WEBSITE_LABEL}** below to open this server's Premium page on the dashboard, where Stripe takes the payment and the buyer can manage or cancel it later`);
+  const price = discordOnSale ? `**${PREMIUM_PRICE_LABEL} per server** (Discord shows the price in your local currency).` : `**${PREMIUM_PRICE_LABEL} per server**.`;
+  return `${price} Anyone in the server can ${ways.join("; or ")}.`;
+}
+
+/**
+ * The purchase buttons for /premium, before "About Premium". Pure. Discord's
+ * native Subscribe (SKU) button when the SKU is set, "Pay on the website" (a link
+ * to the dashboard Premium page) when web checkout is on; each hidden otherwise.
+ */
+export function premiumButtons(o: { discordSkuId: string | null; web: boolean; premium: boolean; dashboardUrl: string }): ButtonBuilder[] {
+  const out: ButtonBuilder[] = [];
+  if (!o.discordSkuId && !o.web) {
+    if (!o.premium) out.push(new ButtonBuilder().setLabel("Request alpha access").setStyle(ButtonStyle.Link).setURL(supportServerUrl()));
+    out.push(new ButtonBuilder().setLabel("Set up on the dashboard").setStyle(ButtonStyle.Link).setURL(o.dashboardUrl));
+    return out;
+  }
+  if (o.premium) {
+    out.push(new ButtonBuilder().setLabel("Premium status").setStyle(ButtonStyle.Link).setURL(o.dashboardUrl));
+    return out;
+  }
+  // Discord's native Subscribe button for the Premium SKU: the purchase happens in Discord.
+  if (o.discordSkuId) out.push(new ButtonBuilder().setStyle(ButtonStyle.Premium).setSKUId(o.discordSkuId));
+  if (o.web) out.push(new ButtonBuilder().setLabel(PAY_ON_WEBSITE_LABEL).setStyle(ButtonStyle.Link).setURL(o.dashboardUrl));
+  return out;
 }
 
 export const command: Command = {
@@ -69,6 +98,7 @@ export const command: Command = {
   execute: async (interaction: ChatInputCommandInteraction) => {
     if (!interaction.guildId) return;
     const offer = discordPremiumOffer();
+    const web = webCheckoutEnabled();
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     if (offer && interaction.entitlements && interaction.entitlements.size > 0) {
       for (const ent of interaction.entitlements.values()) {
@@ -81,21 +111,13 @@ export const command: Command = {
     const embed = new EmbedBuilder()
       .setColor(COLORS.brand)
       .setTitle(`${summary?.premium ? `${PREMIUM_BADGE} · ${interaction.guild?.name ?? "This server"}` : "Aegis Premium"}${alphaSuffix()}`)
-      .setDescription(`${summary ? premiumStatusLine(summary) : "I couldn't read this server's Premium status just now."}\n\n${howToGetLine(offer !== null)}`)
+      .setDescription(`${summary ? premiumStatusLine(summary) : "I couldn't read this server's Premium status just now."}\n\n${howToGetLine(offer !== null, web)}`)
       .addFields({ name: "What Premium adds", value: premiumBenefitLines().map(l => `• ${l}`).join("\n").slice(0, 1024) },
         { name: "Nothing free changes", value: "Every feature stays free. If Premium ends, nothing you made is deleted; you just can't add more past the free limits.", inline: false })
       .setFooter(footer("Premium is per server"));
 
     const buttons: ButtonBuilder[] = [];
-    if (!offer) {
-      if (!summary?.premium) buttons.push(new ButtonBuilder().setLabel("Request alpha access").setStyle(ButtonStyle.Link).setURL(supportServerUrl()));
-      buttons.push(new ButtonBuilder().setLabel("Set up on the dashboard").setStyle(ButtonStyle.Link).setURL(premiumDashboardUrl(interaction.guildId)));
-    } else if (!summary?.premium) {
-      // Discord's native Subscribe button for the Premium SKU: the purchase happens in Discord.
-      buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Premium).setSKUId(offer.skuId));
-    } else {
-      buttons.push(new ButtonBuilder().setLabel("Premium status").setStyle(ButtonStyle.Link).setURL(premiumDashboardUrl(interaction.guildId)));
-    }
+    buttons.push(...premiumButtons({ discordSkuId: offer?.skuId ?? null, web, premium: Boolean(summary?.premium), dashboardUrl: premiumDashboardUrl(interaction.guildId) }));
     buttons.push(new ButtonBuilder().setLabel("About Premium").setStyle(ButtonStyle.Link).setURL(siteUrl("/premium")));
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(buttons);
     await interaction.editReply({ embeds: [embed], components: [row] });
