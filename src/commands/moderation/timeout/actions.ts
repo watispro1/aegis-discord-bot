@@ -3,6 +3,7 @@
  * Case History. Split from timeout.ts to keep it under the 400-line limit;
  * the handler is now guarded so a failed press answers instead of throwing.
  */
+import { safeListener } from "../../../utils/safeListener";
 import { COLORS } from "../../../utils/embedStyle";
 import {
   ActionRowBuilder,
@@ -54,7 +55,7 @@ export function attachTimeoutActions(ctx: TimeoutActionsContext): void {
     time: UNDO_WINDOW_MS,
   });
 
-  actionCollector.on("collect", (bi) => guardCollect("timeout-actions", bi, async () => {
+  actionCollector.on("collect", (bi) => void guardCollect("timeout-actions", bi, async () => {
     if (!canPressUndo("timeout", bi.memberPermissions)) {
       await bi.reply({ content: "❌ Only moderators can use these buttons.", flags: MessageFlags.Ephemeral });
       return;
@@ -154,8 +155,8 @@ export function attachTimeoutActions(ctx: TimeoutActionsContext): void {
     }
   }));
 
-  actionCollector.on("end", async (_c, endReason) => {
+  actionCollector.on("end", safeListener("actions collector end", async (_c, endReason) => {
     if (endReason === "undone") return;
     await interaction.editReply({ components: [] }).catch(() => null);
-  });
+  }));
 }

@@ -52,6 +52,7 @@ import { dashboardScript } from "./dashboard/client";
 import { securityHeaders } from "./securityHeaders";
 import { databaseConnected } from "../services/statusMonitor";
 import { backendHealthy, registerApiRoutes, startBackendProbe } from "./apiRoutes";
+import { aegisDbEnabled } from "../config/aegisDbSwitch";
 import { registerStripeWebhook } from "./stripeWebhook";
 import { readStripeConfig } from "../config/stripe";
 import { discordPremiumOffer } from "../config/discordSku";
@@ -212,7 +213,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}) {
 
   // Heartbeat samples, the public status payload and /api/status (statusRoutes.ts).
   const statusPayload = registerStatusRoutes(app, {
-    online, stats: () => collectStats(client), client, version: SITE_VERSION, startedAt: STARTED_AT, aegisDbHealthy: backendHealthy,
+    online, stats: () => collectStats(client), client, version: SITE_VERSION, startedAt: STARTED_AT, aegisDbHealthy: aegisDbEnabled() ? backendHealthy : undefined,
   });
 
   // Static assets are built from TS strings, so they are gzipped once here at

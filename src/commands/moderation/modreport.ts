@@ -264,7 +264,7 @@ export const command: Command = {
         filter: (i) => i.memberPermissions?.has(PermissionFlagsBits.ModerateMembers) === true,
       });
 
-      collector.on("collect", (i) => guardCollect("modreport", i, async () => {
+      collector.on("collect", (i) => void guardCollect("modreport", i, async () => {
         await i.deferUpdate();
         if (i.customId === "mr_refresh") {
           embedCache.clear();

@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import { getGuildConfig } from "../../services/configuration";
 import { caseListUrl, memberPageUrl } from "../../config/links";
@@ -12,7 +13,6 @@ import {
   ButtonBuilder,
   ButtonStyle,
   ComponentType,
-  ActivityType,
   MessageFlags,
 } from "discord.js";
 import { Command } from "../../types/discord";
@@ -24,7 +24,7 @@ import { normalizeTrustConfig } from "../../services/trustEngine";
 import { hasModerationPermissions } from "../../services/commandAccess";
 import { dateAndAgo, timeoutLine } from "../../services/infoFormat";
 import { balanceSummary } from "../../services/economyDiscord";
-import { fitRecordLines, recordLine, userInfoEphemeral, warningSummary } from "../../services/userInfoFormat";
+import { fitRecordLines, presenceFields, recordLine, userInfoEphemeral, warningSummary } from "../../services/userInfoFormat";
 import { COLORS, footer } from "../../utils/embedStyle";
 import { truncate } from "../../utils/safeText";
 import { replyPagedList } from "../../utils/listPager";
@@ -41,22 +41,6 @@ const KEY_PERMISSIONS: Array<{ flag: bigint; name: string }> = [
   { flag: PermissionFlagsBits.MentionEveryone, name: "Mention Everyone" },
   { flag: PermissionFlagsBits.ViewAuditLog, name: "View Audit Log" },
 ];
-
-const STATUS_EMOJI: Record<string, string> = {
-  online: "🟢",
-  idle: "🌙",
-  dnd: "🔴",
-  offline: "⚫",
-};
-
-const ACTIVITY_TYPE_LABEL: Record<number, string> = {
-  [ActivityType.Playing]: "Playing",
-  [ActivityType.Streaming]: "Streaming",
-  [ActivityType.Listening]: "Listening to",
-  [ActivityType.Watching]: "Watching",
-  [ActivityType.Competing]: "Competing in",
-  [ActivityType.Custom]: "",
-};
 
 type UserInfoInteraction = ChatInputCommandInteraction | UserContextMenuCommandInteraction;
 const NO_PINGS = { parse: [] as never[] };
@@ -122,14 +106,9 @@ export async function showUserInfo(interaction: UserInfoInteraction, user: User,
   const userKeyPerms = KEY_PERMISSIONS.filter((p) => member.permissions.has(p.flag)).map((p) => p.name);
   const permsText = userKeyPerms.length > 0 ? userKeyPerms.slice(0, 5).join(", ") + (userKeyPerms.length > 5 ? ` +${userKeyPerms.length - 5}` : "") : "Standard Member";
 
-  const presence = member.presence;
-  const statusKey = presence?.status ?? "offline";
-  const activity = presence?.activities?.[0];
-  let activityText = "No current activity";
-  if (activity) {
-    const typeLabel = ACTIVITY_TYPE_LABEL[activity.type] ?? "";
-    activityText = activity.type === ActivityType.Custom ? (activity.state ?? activity.name) : `${typeLabel} **${activity.name}**`;
-  }
+  // No GuildPresences intent: member.presence is normally null, and then the
+  // status and activity fields are left out (see presenceFields).
+  const [statusField, ...activityFields] = presenceFields(member.presence);
 
   const badges: string[] = [];
   if (member.id === interaction.guild?.ownerId) badges.push("👑 Server Owner");
@@ -146,12 +125,12 @@ export async function showUserInfo(interaction: UserInfoInteraction, user: User,
     .setThumbnail(member.displayAvatarURL({ size: 512, forceStatic: false }))
     .setDescription(`<@${user.id}>${nick}${badges.length ? `\n${badges.join(" · ")}` : ""}`)
     .addFields(
-      { name: "🏷️ Status", value: `${STATUS_EMOJI[statusKey] ?? "⚫"} ${statusKey.charAt(0).toUpperCase() + statusKey.slice(1)}`, inline: true },
+      ...(statusField ? [statusField] : []),
       { name: "📅 Account Created", value: dateAndAgo(user.createdTimestamp), inline: true },
       { name: "📥 Joined Server", value: member.joinedTimestamp ? dateAndAgo(member.joinedTimestamp) : "Unknown", inline: true },
       { name: "💎 Booster Since", value: member.premiumSinceTimestamp ? `<t:${Math.floor(member.premiumSinceTimestamp / 1000)}:R>` : "Not boosting", inline: true },
       { name: "⬆️ Highest Role", value: member.roles.highest.id === interaction.guildId ? "None" : member.roles.highest.toString(), inline: true },
-      { name: "🎮 Activity", value: truncate(activityText, 1024), inline: false },
+      ...activityFields,
       { name: "🔑 Key Permissions", value: permsText, inline: false },
       { name: `🎭 Roles (${roles.length})`, value: `${shownRoles}${extraRoles}`.slice(0, 1024), inline: false },
     )
@@ -201,7 +180,7 @@ export async function showUserInfo(interaction: UserInfoInteraction, user: User,
     note: "Copy an ID into /case view for the full record · /case user lists them all",
   });
 
-  collector.on("collect", (i) => guardCollect("userinfo", i, async () => {
+  collector.on("collect", (i) => void guardCollect("userinfo", i, async () => {
     const isModRecord = i.customId === ids.warns || i.customId === ids.cases;
     if (isModRecord && !hasModerationPermissions(i.memberPermissions?.bitfield ?? null)) {
       await i.reply({ content: "❌ Moderation records are only visible to moderators.", flags: MessageFlags.Ephemeral });
@@ -223,9 +202,9 @@ export async function showUserInfo(interaction: UserInfoInteraction, user: User,
     }
   }));
 
-  collector.on("end", async () => {
+  collector.on("end", safeListener("userinfo collector end", async () => {
     await interaction.editReply({ components: rows.map(r => new ActionRowBuilder<ButtonBuilder>().addComponents(r.components.filter(b => "url" in b.data && b.data.url))).filter(r => r.components.length) }).catch(() => null);
-  });
+  }));
 }
 
 export const command: Command = {

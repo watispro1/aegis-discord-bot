@@ -5,6 +5,7 @@
  * actions (/warn, /timeout, /ban) keep their own case-aware Undo in
  * services/moderationUndo.ts.
  */
+import { safeListener } from "./safeListener";
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -93,7 +94,7 @@ export function offerQuickUndo(interaction: ChatInputCommandInteraction, opts: O
     filter: (i) => i.customId === opts.customId,
   });
 
-  collector.on("collect", (i) => guardCollect("quick-undo", i, async () => {
+  collector.on("collect", (i) => void guardCollect("quick-undo", i, async () => {
     const verdict = quickUndoVerdict(interaction.user.id, i.user.id, opts.actionAtMs, Date.now());
     if (verdict === "not-author") {
       await i.reply({ content: `↩️ Only ${interaction.user.tag} can undo this.`, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
@@ -113,9 +114,9 @@ export function offerQuickUndo(interaction: ChatInputCommandInteraction, opts: O
     await i.followUp({ content: result.message, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } }).catch(() => null);
   }));
 
-  collector.on("end", async (_collected, reason) => {
+  collector.on("end", safeListener("quickUndo collector end", async (_collected, reason) => {
     if (reason === "done") return;
     const rows = others();
     await interaction.editReply({ components: rows }).catch(() => null);
-  });
+  }));
 }

@@ -122,7 +122,7 @@ export async function runPager(interaction: ChatInputCommandInteraction, opts: P
     time: PAGER_TIMEOUT_MS,
     filter: (i) => i.customId.startsWith(ids.base),
   });
-  collector.on("collect", (i) => guardCollect(opts.prefix, i, async () => {
+  collector.on("collect", (i) => void guardCollect(opts.prefix, i, async () => {
     if (i.user.id !== interaction.user.id) {
       await i.reply({ content: `❌ Only the person who ran \`/${opts.commandName}\` can use these buttons. Run it yourself to get your own.`, flags: MessageFlags.Ephemeral });
       return;

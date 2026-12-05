@@ -1,12 +1,13 @@
 // First import: loads .env (outside production) before any module reads process.env.
 import { validateEnv, EnvValidationError } from "./config/env";
+import { safeListener } from "./utils/safeListener";
 import { Events, REST, Routes } from "discord.js";
 import { loadCommands, commands } from "./commands/loader";
 import { commandRegistrationData } from "./commands/registration";
 import { createClient, setupEvents } from "./bot/client";
 import { initScheduler, shutdownScheduler } from "./services/schedulerRunner";
 import { connectDatabase, closeDatabase } from "./database/mongo";
-import { startAegisBackend, stopAegisBackend } from "./database/aegisDb";
+import { aegisDbEnabled, startAegisBackend, stopAegisBackend } from "./database/aegisDb";
 import { drainMirrorQueue } from "./services/aegisMirror";
 import { logger, setupLogger } from "./utils/logger";
 import { startWebServer } from "./web/server";
@@ -83,7 +84,9 @@ async function main(): Promise<void> {
 
   await loadCommands();
 
-  await startAegisBackend().catch((err) => logger.error("AegisDB start error:", err));
+  // AEGIS_DB_ENABLED=false skips the in-process AegisDB mirror entirely (MongoDB stays authoritative).
+  if (aegisDbEnabled()) await startAegisBackend().catch((err) => logger.error("AegisDB start error:", err));
+  else logger.info("AegisDB mirror off (AEGIS_DB_ENABLED=false); MongoDB only.");
 
   // Start the web server before registering commands so Fly's health check
   // passes while Discord's API is slow.
@@ -101,7 +104,7 @@ async function main(): Promise<void> {
   }
 
   // "ready" is deprecated in discord.js 14.22+; clientReady is the same event.
-  client.once(Events.ClientReady, async (c) => {
+  client.once(Events.ClientReady, safeListener("clientReady (startup)", async (c) => {
     // Clear any leftover guild commands so they never duplicate with global commands
     try {
       const rest = new REST({ version: "10" }).setToken(TOKEN);
@@ -128,7 +131,7 @@ async function main(): Promise<void> {
     startNativeAutoSync(c);
     const { announceReleaseOnReady } = await import("./services/releaseAnnounce/discord");
     void announceReleaseOnReady(c);
-  });
+  }));
 
   // Order matters: stop timers first so nothing new starts, disconnect from
   // Discord so no more events arrive, then flush buffered writes and close Mongo.
@@ -158,7 +161,8 @@ async function main(): Promise<void> {
 
   process.on("SIGINT",  () => { void shutdown("SIGINT"); });
   process.on("SIGTERM", () => { void shutdown("SIGTERM"); });
-  // Log, mark the exit as a failure and shut down cleanly; Fly restarts the machine.
+  // uncaughtException: log, mark the exit as a failure and shut down cleanly so
+  // the host restarts a clean process. unhandledRejection: log and keep running.
   const onFatal = createFatalHandler({ shutdown, log: logger });
   process.on("uncaughtException",  err => onFatal("uncaughtException", err));
   process.on("unhandledRejection", err => onFatal("unhandledRejection", err));

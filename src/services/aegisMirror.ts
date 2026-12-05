@@ -13,6 +13,7 @@
  * piling up behind them.
  */
 import { logger } from "../utils/logger";
+import { aegisDbEnabled } from "../config/aegisDbSwitch";
 
 export interface MirrorJob {
   /** Ordering key: jobs with the same key run first-in, first-out, never concurrently. */
@@ -45,7 +46,7 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let drainPromise: Promise<void> | null = null;
 
 /** Counters and the last outcome, for /developer stats and health checks. */
-const counters = { succeeded: 0, failedAttempts: 0, dropped: 0, superseded: 0 };
+const counters = { succeeded: 0, failedAttempts: 0, dropped: 0, superseded: 0, skipped: 0 };
 let lastFailure: { label: string; error: string; at: number } | null = null;
 let lastSuccessAt: number | null = null;
 
@@ -139,8 +140,13 @@ const purgeEpoch = new Map<string, number>();
 /**
  * Runs a mirror write now, or queues it behind earlier writes for the same
  * key. Resolves when the first attempt finished (or was queued); never rejects.
+ * Does nothing (the job is not run or queued) when AEGIS_DB_ENABLED=false.
  */
 export async function mirrorToAegis(job: MirrorJob): Promise<void> {
+  if (!aegisDbEnabled()) {
+    counters.skipped++;
+    return;
+  }
   const now = Date.now();
   if (running.has(job.key) || queue.some((q) => q.key === job.key)) {
     enqueue({ ...job, attempts: 0, nextAt: now, queuedAt: now });
@@ -246,6 +252,10 @@ export interface MirrorQueueStats {
   superseded: number;
   succeeded: number;
   failedAttempts: number;
+  /** Mirror writes not attempted because AEGIS_DB_ENABLED=false. */
+  skipped: number;
+  /** Whether the mirror is on (AEGIS_DB_ENABLED). */
+  enabled: boolean;
   /** Age of the oldest waiting job, ms (0 when empty). */
   oldestPendingMs: number;
   lastFailure: { label: string; error: string; at: number } | null;
@@ -261,6 +271,8 @@ export function mirrorQueueStats(now = Date.now()): MirrorQueueStats {
     superseded: counters.superseded,
     succeeded: counters.succeeded,
     failedAttempts: counters.failedAttempts,
+    skipped: counters.skipped,
+    enabled: aegisDbEnabled(),
     oldestPendingMs: Number.isFinite(oldest) ? Math.max(0, now - oldest) : 0,
     lastFailure: lastFailure ? { ...lastFailure } : null,
     lastSuccessAt,
@@ -272,6 +284,7 @@ export function mirrorQueueStats(now = Date.now()): MirrorQueueStats {
  * failure 2m ago: createCase …". Pure apart from reading the stats.
  */
 export function describeMirrorHealth(stats: MirrorQueueStats = mirrorQueueStats(), now = Date.now()): string {
+  if (stats.enabled === false) return "off (AEGIS_DB_ENABLED=false); MongoDB only";
   const parts: string[] = [];
   if (stats.pending) parts.push(`${stats.pending} pending (oldest ${Math.round(stats.oldestPendingMs / 1000)}s)`);
   if (stats.inFlight) parts.push(`${stats.inFlight} in flight`);
@@ -302,7 +315,7 @@ export function resetMirrorQueue(): void {
   queue.length = 0;
   running.clear();
   purgeEpoch.clear();
-  counters.succeeded = counters.failedAttempts = counters.dropped = counters.superseded = 0;
+  counters.succeeded = counters.failedAttempts = counters.dropped = counters.superseded = counters.skipped = 0;
   lastFailure = null;
   lastSuccessAt = null;
   lastLog.warn = lastLog.error = 0;

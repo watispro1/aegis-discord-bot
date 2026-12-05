@@ -19,6 +19,7 @@ import {
   StarboardEntryModel,
 } from "../database/mongo";
 import { effectiveStarCount, pickStarboardMedia } from "./communityLogic";
+import { fetchStarTally } from "./starboardReactions";
 import { TtlCache } from "../utils/ttlCache";
 import { channelDisplayName } from "../utils/channels";
 import { softFail } from "../utils/softFail";
@@ -215,6 +216,33 @@ export function messageExcerpt(message: Pick<Message, "content" | "embeds">): st
 // Reaction logic
 
 /**
+ * The star count for `message`. The client caches no reactions (see
+ * bot/cacheOptions.ts), so this normally asks Discord; a reaction that does
+ * happen to be cached is used as before.
+ */
+async function readStarTally(message: Message, config: StarboardConfig): Promise<{ rawCount: number; authorReacted: boolean } | null> {
+  const cached = message.reactions.cache.find(
+    (r) => r.emoji.name === config.emoji || r.emoji.toString() === config.emoji,
+  );
+  if (cached) {
+    let authorReacted = false;
+    if (!config.selfStar) {
+      const reactors = await cached.users.fetch().catch(() => null);
+      authorReacted = Boolean(reactors?.has(message.author.id));
+    }
+    return { rawCount: cached.count, authorReacted };
+  }
+  try {
+    const tally = await fetchStarTally(message.client.rest, message.channelId, message.id, message.author.id, config.emoji, !config.selfStar);
+    return { rawCount: tally.count, authorReacted: tally.authorReacted };
+  } catch {
+    // The message could not be read (deleted, access lost, a Discord blip):
+    // leave the starboard as it is rather than post or show a wrong count.
+    return null;
+  }
+}
+
+/**
  * Runs on every reaction add or remove. `message` must already be fetched
  * (not partial).
  */
@@ -227,18 +255,9 @@ export async function handleStarReaction(
 ): Promise<Message | null> {
   if (!config.channelId || !config.enabled) return null;
 
-  const reaction = message.reactions.cache.find(
-    (r) => r.emoji.name === config.emoji || r.emoji.toString() === config.emoji,
-  );
-  const rawCount = reaction ? reaction.count : 0;
-
-  // The author's own star never counts (toward the threshold or the shown
-  // total) unless self-starring is enabled.
-  let authorReacted = false;
-  if (!config.selfStar && reaction) {
-    const reactors = await reaction.users.fetch().catch(() => null);
-    authorReacted = Boolean(reactors?.has(message.author.id));
-  }
+  const tally = await readStarTally(message, config);
+  if (!tally) return null;
+  const { rawCount, authorReacted } = tally;
   const count = effectiveStarCount(rawCount, authorReacted, config.selfStar);
 
   const existing = await getStarboardEntry(guildId, message.id);

@@ -132,7 +132,7 @@ export const command: Command = {
       time: PAGER_TIMEOUT_MS,
       filter: (i) => i.user.id === interaction.user.id && (i.customId === prevId || i.customId === nextId),
     });
-    collector.on("collect", (i) => guardCollect("warnings", i, async () => {
+    collector.on("collect", (i) => void guardCollect("warnings", i, async () => {
       page = stepPage(page, i.customId === nextId ? "next" : "prev", warnings.length, WARNINGS_PER_PAGE);
       await i.update(view(page)).catch(() => null);
     }));

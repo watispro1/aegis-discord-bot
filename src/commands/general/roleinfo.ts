@@ -25,8 +25,11 @@ export const ROLEINFO_FULL_FETCH_MAX = 5_000;
 
 async function roleMembers(guild: Guild, role: Role): Promise<{ list: { id: string; tag: string; bot: boolean }[]; partial: boolean }> {
   let partial = guild.memberCount > ROLEINFO_FULL_FETCH_MAX;
-  if (!partial) await guild.members.fetch({ time: 10_000 }).catch(() => { partial = true; });
-  const list = sortMembersForList(role.members.map(m => ({ id: m.id, tag: m.user.tag, bot: m.user.bot })));
+  // The member cache is capped (bot/cacheOptions.ts), so role.members only sees
+  // the members still cached; the full fetch's own result has everyone.
+  const fetched = partial ? null : await guild.members.fetch({ time: 10_000 }).catch(() => { partial = true; return null; });
+  const holders = fetched ? [...fetched.filter(m => m.roles.cache.has(role.id)).values()] : [...role.members.values()];
+  const list = sortMembersForList(holders.map(m => ({ id: m.id, tag: m.user.tag, bot: m.user.bot })));
   return { list, partial };
 }
 
@@ -99,7 +102,7 @@ export const command: Command = {
       idle: 120_000,
       filter: (i) => i.customId === ids.perms || i.customId === ids.members,
     });
-    collector.on("collect", (i) => guardCollect("roleinfo", i, async () => {
+    collector.on("collect", (i) => void guardCollect("roleinfo", i, async () => {
       if (i.customId === ids.perms) {
         const permEmbed = new EmbedBuilder()
           .setColor(role.color || COLORS.muted)

@@ -102,7 +102,7 @@ export async function showAvatar(
     idle: 120_000,
     filter: (i) => i.customId.startsWith(idPrefix),
   });
-  collector.on("collect", (i) => guardCollect("avatar", i, async () => {
+  collector.on("collect", (i) => void guardCollect("avatar", i, async () => {
     if (!(await ownsComponent(i, interaction.user.id, "avatar"))) return;
     const view = i.customId.slice(idPrefix.length) as AvatarView;
     if (!views.includes(view)) return;

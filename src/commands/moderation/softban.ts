@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter, noticeFooter } from "../../utils/embedStyle";
 import { replyEphemeralPrompt } from "./lib/prompt";
 import {
@@ -105,7 +106,7 @@ export const command: Command = {
       max: 1,
     });
 
-    collector.on("collect", (i) => guardCollect("softban", i, async () => {
+    collector.on("collect", (i) => void guardCollect("softban", i, async () => {
       if (i.customId === "softban_cancel") {
         await i.update({ content: "❌ Softban cancelled.", embeds: [], components: [] }).catch(() => null);
         return;
@@ -189,11 +190,11 @@ export const command: Command = {
       }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
     }));
 
-    collector.on("end", async (_, endReason) => {
+    collector.on("end", safeListener("softban collector end", async (_, endReason) => {
       if (endReason === "time") {
         await interaction.editReply({ content: "⏰ Softban confirmation timed out.", embeds: [], components: [] }).catch(() => null);
       }
-    });
+    }));
   },
 };
 

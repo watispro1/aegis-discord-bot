@@ -7,7 +7,7 @@
  * `last` store) is kept until a run succeeds everywhere, so the retention
  * sweep retries.
  */
-import { externalBackendUrl, getAegisDbEngine } from "../../database/aegisDb";
+import { aegisDbEnabled, externalBackendUrl, getAegisDbEngine } from "../../database/aegisDb";
 import { purgeAegisGuild, type AegisEngineLike, type AegisSweepResult } from "../../database/aegisDb/guildData";
 import { getRustClient } from "../../database/rustClient";
 import { dropMirrorJobsForGuild } from "../aegisMirror";
@@ -128,7 +128,7 @@ async function purgeAegisStore(guildId: string, deps: PurgeDeps): Promise<StoreR
     const engine = deps.aegis();
     if (engine) return { store: "aegisdb", deleted: purgeAegisGuild(engine, guildId) };
     const remote = deps.aegisRemote?.() ?? null;
-    if (!remote) return { store: "aegisdb", deleted: 0, skipped: "not running in this process" };
+    if (!remote) return { store: "aegisdb", deleted: 0, skipped: aegisDbEnabled() ? "not running in this process" : "turned off (AEGIS_DB_ENABLED=false)" };
     const res = await remote.purgeGuild(guildId);
     if (!res) return { store: "aegisdb", deleted: 0, error: "the external AegisDB does not support server deletion; update it" };
     return { store: "aegisdb", deleted: Number(res.deleted) || 0 };

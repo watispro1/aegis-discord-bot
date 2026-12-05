@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { memberPermsIn, postRefusal } from "../../utils/channelAccess";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
@@ -204,7 +205,7 @@ export const command: Command = {
     });
 
     let isSending = false;
-    collector.on("collect", (i) => guardCollect("announce", i, async () => {
+    collector.on("collect", (i) => void guardCollect("announce", i, async () => {
       if (i.customId === "ann_cancel") {
         collector.stop();
         await i.update({ content: "❌ Announcement cancelled.", embeds: [], components: [] });
@@ -295,11 +296,11 @@ export const command: Command = {
       }
     }));
 
-    collector.on("end", async (_, reason) => {
+    collector.on("end", safeListener("announce collector end", async (_, reason) => {
       if (reason === "time" || reason === "idle") {
         await interaction.editReply({ content: "⏰ Preview expired.", embeds: [], components: [] }).catch(() => null);
       }
-    });
+    }));
   },
 };
 

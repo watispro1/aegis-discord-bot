@@ -4,6 +4,7 @@
  * event carries and hands it to the pure builders in services/logFormat.ts.
  * Entries in channels Aegis cannot see are skipped.
  */
+import { safeListener } from "../../utils/safeListener";
 import {
   AttachmentBuilder,
   ChannelType,
@@ -48,7 +49,7 @@ function snapshot(channel: GuildChannel | GuildBasedChannel): ChannelSnapshot {
 const warn = (what: string) => (err: unknown) => logger.warn(`Server log (${what}) failed:`, err);
 
 export function registerServerLogs(client: Client): void {
-  client.on(Events.MessageUpdate, async (oldMessage, newMessage) => {
+  client.on(Events.MessageUpdate, safeListener("messageUpdate", async (oldMessage, newMessage) => {
     if (!newMessage.guildId || !isContentEdit(oldMessage, newMessage)) return;
     const msg = newMessage.partial ? await newMessage.fetch().catch(() => null) : newMessage;
     if (!msg || msg.author?.bot || !msg.author) return;
@@ -64,9 +65,9 @@ export function registerServerLogs(client: Client): void {
       before: oldMessage.partial ? null : (oldMessage.content ?? ""),
       after: msg.content ?? "",
     }), "messageEdits").catch(warn("edit"));
-  });
+  }));
 
-  client.on(Events.MessageBulkDelete, async (messages, channel) => {
+  client.on(Events.MessageBulkDelete, safeListener("messageBulkDelete", async (messages, channel) => {
     if (!("guildId" in channel) || !channel.guildId || isObfuscatedChannel(channel)) return;
     const lines: TranscriptLine[] = [];
     const authors = new Set<string>();
@@ -90,9 +91,9 @@ export function registerServerLogs(client: Client): void {
       cached: lines.length,
       authors: authors.size,
     }), "messageDeletes", undefined, files).catch(warn("bulk delete"));
-  });
+  }));
 
-  client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
+  client.on(Events.GuildMemberUpdate, safeListener("guildMemberUpdate", async (oldMember, newMember) => {
     const before = oldMember.partial ? null : { roleIds: [...oldMember.roles.cache.keys()], nickname: oldMember.nickname };
     const change = memberChanges(before, { roleIds: [...newMember.roles.cache.keys()], nickname: newMember.nickname });
     if (!change) return;
@@ -105,31 +106,31 @@ export function registerServerLogs(client: Client): void {
     if (roles) await sendGuildLog(client, guildId, roles, "roleChanges").catch(warn("roles"));
     const nick = nicknameChangeEmbed(newMember.user.tag, newMember.id, change);
     if (nick) await sendGuildLog(client, guildId, nick, "roleChanges").catch(warn("nickname"));
-  });
+  }));
 
-  client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
+  client.on(Events.VoiceStateUpdate, safeListener("voiceStateUpdate", async (oldState, newState) => {
     const member = newState.member ?? oldState.member;
     if (!member || member.user.bot) return;
     const hidden = (id: string) => isObfuscatedChannel(id === oldState.channelId ? oldState.channel : newState.channel);
     const move = voiceMove(oldState.channelId, newState.channelId, hidden);
     if (!move) return;
     await sendGuildLog(client, newState.guild.id, voiceEmbed(member.user.tag, member.id, move), "voiceEvents").catch(warn("voice"));
-  });
+  }));
 
-  client.on(Events.ChannelCreate, async (channel) => {
+  client.on(Events.ChannelCreate, safeListener("channelCreate", async (channel) => {
     if (isObfuscatedChannel(channel)) return;
     await sendGuildLog(client, channel.guild.id, channelEmbed("create", snapshot(channel)), "channelEvents").catch(warn("channel create"));
-  });
+  }));
 
-  client.on(Events.ChannelDelete, async (channel) => {
+  client.on(Events.ChannelDelete, safeListener("channelDelete", async (channel) => {
     if (channel.isDMBased() || isObfuscatedChannel(channel)) return;
     await sendGuildLog(client, channel.guild.id, channelEmbed("delete", snapshot(channel)), "channelEvents").catch(warn("channel delete"));
-  });
+  }));
 
-  client.on(Events.ChannelUpdate, async (oldChannel, newChannel) => {
+  client.on(Events.ChannelUpdate, safeListener("channelUpdate", async (oldChannel, newChannel) => {
     if (oldChannel.isDMBased() || newChannel.isDMBased() || isObfuscatedChannel(newChannel)) return;
     const changes = channelChanges(snapshot(oldChannel), snapshot(newChannel));
     if (!changes.length) return;
     await sendGuildLog(client, newChannel.guild.id, channelEmbed("update", snapshot(newChannel), changes), "channelEvents").catch(warn("channel update"));
-  });
+  }));
 }

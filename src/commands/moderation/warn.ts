@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, noticeFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
 import { auditReason, truncate } from "../../utils/safeText";
@@ -182,7 +183,7 @@ export const command: Command = {
       });
 
       let quickTimedOut = false;
-      collector.on("collect", (i) => guardCollect("warn", i, async () => {
+      collector.on("collect", (i) => void guardCollect("warn", i, async () => {
         if (!canPressUndo("warn", i.memberPermissions)) {
           await i.reply({ content: "❌ Only moderators can use these buttons.", flags: MessageFlags.Ephemeral });
           return;
@@ -261,9 +262,9 @@ export const command: Command = {
         }
       }));
 
-      collector.on("end", async () => {
+      collector.on("end", safeListener("warn collector end", async () => {
         await interaction.editReply({ components: [] }).catch(() => null);
-      });
+      }));
 
       await sendGuildLog(interaction.client, guildId, {
         title: `${sev.emoji} Warning Issued — ${sev.label}`,

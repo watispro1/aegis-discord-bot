@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, EmbedBuilder, InteractionContextType, MessageFlags, SlashCommandBuilder,
   type AutocompleteInteraction, type ChatInputCommandInteraction,
@@ -101,7 +102,7 @@ export const command: Command = {
       filter: (i) => i.user.id === interaction.user.id || i.user.id === target.id,
     });
 
-    collector.on("collect", (i) => guardCollect("trade", i, async () => {
+    collector.on("collect", (i) => void guardCollect("trade", i, async () => {
       if (i.customId === "trade_decline") {
         collector.stop("declined");
         await i.update({ embeds: [buildEmbed(`❌ Trade declined by ${i.user}.`, COLORS.danger)], components: [] });
@@ -133,11 +134,11 @@ export const command: Command = {
       await i.update({ embeds: [buildEmbed(`✅ Trade completed between ${interaction.user} and ${target}!`, COLORS.ok)], components: [], allowedMentions: NO_PINGS });
     }));
 
-    collector.on("end", async (_, reason) => {
+    collector.on("end", safeListener("trade collector end", async (_, reason) => {
       if (reason === "time") {
         await interaction.editReply({ embeds: [buildEmbed("⏰ Trade proposal expired.", COLORS.muted)], components: [] }).catch(() => null);
       }
-    });
+    }));
   },
   async autocomplete(interaction: AutocompleteInteraction) {
     const focused = interaction.options.getFocused(true).name;

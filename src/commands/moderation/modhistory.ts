@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
   ChatInputCommandInteraction,
@@ -190,7 +191,7 @@ export const command: Command = {
       filter: (i) => i.user.id === interaction.user.id,
     });
 
-    collector.on("collect", (i) => guardCollect("modhistory", i, async () => {
+    collector.on("collect", (i) => void guardCollect("modhistory", i, async () => {
       await i.deferUpdate();
 
       if (i.customId === "mh_prev") {
@@ -213,9 +214,9 @@ export const command: Command = {
       });
     }));
 
-    collector.on("end", async () => {
+    collector.on("end", safeListener("modhistory collector end", async () => {
       await interaction.editReply({ components: getComponents(true) }).catch(() => null);
-    });
+    }));
   },
 };
 

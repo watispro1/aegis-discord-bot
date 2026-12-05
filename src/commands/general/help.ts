@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
   SlashCommandBuilder,
@@ -186,13 +187,13 @@ function runHub(interaction: ChatInputCommandInteraction, message: Pick<Message,
     idle: HELP_HUB_IDLE_MS,
     filter: (i) => i.user.id === interaction.user.id && i.customId.startsWith("help_"),
   });
-  collector.on("collect", (i: MessageComponentInteraction & { values?: string[] }) => guardCollect("help", i, async () => {
+  collector.on("collect", (i: MessageComponentInteraction & { values?: string[] }) => void guardCollect("help", i, async () => {
     state = i.customId === HELP_NAV_IDS.browse && browseView ? { view: browseView, page: 0 } : hub.step(state, i);
     await i.update(hub.render(state.view, state.page));
   }));
-  collector.on("end", async () => {
+  collector.on("end", safeListener("help collector end", async () => {
     await interaction.editReply({ components: [linkRow()] }).catch(() => undefined);
-  });
+  }));
 }
 
 export const command: Command = {

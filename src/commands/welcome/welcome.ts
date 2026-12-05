@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
   SlashCommandBuilder,
@@ -59,7 +60,7 @@ async function showStatus(interaction: ChatInputCommandInteraction): Promise<voi
   if (!message) return;
 
   const collector = message.createMessageComponentCollector({ componentType: ComponentType.Button, time: 120_000, filter: (i) => i.user.id === interaction.user.id });
-  collector.on("collect", (i) => guardCollect("welcome", i, async () => {
+  collector.on("collect", (i) => void guardCollect("welcome", i, async () => {
     await i.deferUpdate();
     let fresh = await getGuildConfig(guildId);
     if (i.customId === "welcome_preview_btn") {
@@ -71,9 +72,9 @@ async function showStatus(interaction: ChatInputCommandInteraction): Promise<voi
       await i.editReply({ embeds: [buildWelcomeStatus(fresh, icon)], components: [buildWelcomeButtons(fresh, guildId)] });
     }
   }));
-  collector.on("end", async () => {
+  collector.on("end", safeListener("welcome collector end", async () => {
     await interaction.editReply({ components: [dashboardRow(guildId, PAGE)] }).catch(() => null);
-  });
+  }));
 }
 
 async function editMessage(interaction: ChatInputCommandInteraction): Promise<void> {

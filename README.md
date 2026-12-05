@@ -20,7 +20,7 @@ review cases and change settings in a web dashboard.
 | Roadmap | https://aegis-d7af.fadehost.app/roadmap |
 | Support server | https://discord.gg/kyRXD5S89N |
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
-| Current version | bot 4.0.0, dashboard 2.3.0 |
+| Current version | bot 4.0.1, dashboard 2.3.0 |
 
 > **Self-hosting and the source.** Aegis is closed source. Copying, modifying, redistributing
 > or running your own copy, public or private, needs written permission from
@@ -195,8 +195,8 @@ the MIT-licensed framework Aegis's plugins use. With permission, you need:
 - Node.js 22 or newer (`engines` in `package.json`; CI and the Docker image use 22).
 - A MongoDB database (Atlas or local).
 - A Discord application with a bot user. Under **Bot** in the Developer Portal,
-  turn on the Server Members, Message Content and Presence intents; the bot
-  requests all three.
+  turn on the Server Members and Message Content intents; the bot requests
+  both. The Presence intent is not needed.
 
 ```bash
 git clone https://github.com/watispro1/aegis-discord-bot.git
@@ -257,6 +257,10 @@ unavailable the bot keeps working: mirror writes are retried briefly and then
 dropped, MongoDB still has everything, and the status page shows AegisDB as
 degraded. Its data directory is `AEGIS_DB_PATH` (default `./data/aegis-db`); see
 [`DEPLOYMENT.md`](./DEPLOYMENT.md) for its settings and backups.
+
+Set `AEGIS_DB_ENABLED=false` to run without AegisDB: the bot then opens no engine,
+mirrors nothing and keeps everything in MongoDB alone, which saves the engine's
+memory on small hosts. Unset (or `true`) keeps the mirror on, as before.
 
 ## Deploying to FadeHost
 

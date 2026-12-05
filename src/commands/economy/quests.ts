@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, EmbedBuilder, InteractionContextType, SlashCommandBuilder,
   type ChatInputCommandInteraction,
@@ -70,7 +71,7 @@ export const command: Command = {
       time: 120_000,
       filter: (i) => i.user.id === userId && i.customId === "quests_claim_all",
     });
-    collector.on("collect", (i) => guardCollect("quests", i, async () => {
+    collector.on("collect", (i) => void guardCollect("quests", i, async () => {
       collector.stop("claimed");
       const res = await claimCompletedQuests(guildId, userId);
       if (!res.ok) {
@@ -87,9 +88,9 @@ export const command: Command = {
       );
       await i.update({ embeds: [updated.embed], components: [] });
     }));
-    collector.on("end", async (_, reason) => {
+    collector.on("end", safeListener("quests collector end", async (_, reason) => {
       if (reason === "time") await interaction.editReply({ components: [] }).catch(() => null);
-    });
+    }));
   },
 };
 

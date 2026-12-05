@@ -142,11 +142,11 @@ test("a drain budget stops new attempts once spent", async () => {
 test("describeMirrorHealth summarises queue state for owners", () => {
   assert.equal(describeMirrorHealth({
     pending: 0, inFlight: 0, dropped: 0, superseded: 0, succeeded: 3, failedAttempts: 0,
-    oldestPendingMs: 0, lastFailure: null, lastSuccessAt: 1,
+    oldestPendingMs: 0, lastFailure: null, lastSuccessAt: 1, skipped: 0, enabled: true,
   }), "ok");
   const text = describeMirrorHealth({
     pending: 2, inFlight: 1, dropped: 1, superseded: 0, succeeded: 0, failedAttempts: 4,
-    oldestPendingMs: 12_000, lastFailure: { label: "createCase g/1", error: "ECONNREFUSED", at: 1_000 }, lastSuccessAt: null,
+    oldestPendingMs: 12_000, lastFailure: { label: "createCase g/1", error: "ECONNREFUSED", at: 1_000 }, lastSuccessAt: null, skipped: 0, enabled: true,
   }, 61_000);
   assert.equal(text, "2 pending (oldest 12s), 1 in flight, 1 dropped · last failure 60s ago: createCase g/1: ECONNREFUSED");
 });

@@ -25,8 +25,9 @@ A step-by-step guide for deploying Aegis to production on FadeHost with MongoDB 
 - [ ] Under **Privileged Gateway Intents**, enable:
   - [x] **Server Members Intent** (required for welcome messages and hierarchy checks)
   - [x] **Message Content Intent** (required for automod)
-  - [x] **Presence Intent** (the bot requests it, so Discord refuses the
-    connection if it is off)
+  - [ ] **Presence Intent** is not needed: since 4.0.1 the bot no longer
+    requests it (its own "Watching N servers" status needs no intent). You
+    can turn it off.
   - The bot also requests the message reactions intent (starboard) and the
     direct messages intent (ModMail). Neither is privileged, so there is
     nothing to enable for them.
@@ -274,6 +275,13 @@ The app's page on FadeHost has the live console (logs), its files under
   counts and WAL size.
 - **External AegisDB**: set `AEGIS_BACKEND_URL` only to point the bot at an AegisDB in another
   process; the bot then talks HTTP to it and does not open a local engine.
+- **Turning AegisDB off**: `AEGIS_DB_ENABLED=false` skips AegisDB entirely: no engine in the
+  bot's heap, no WAL or snapshot writes, no mirror writes and no health probe (an
+  `AEGIS_BACKEND_URL` is ignored too). The bot runs on MongoDB alone, `/status` stops listing
+  the AegisDB component and `AEGIS_BACKEND_SECRET` is no longer required. Unset (or `true`)
+  keeps today's behaviour. Turning it back on later starts from whatever is in
+  `AEGIS_DB_PATH`; nothing is backfilled from MongoDB, so delete that directory if you
+  don't plan to turn it on again.
 
 ### MongoDB Atlas
 
@@ -305,7 +313,8 @@ If anything is missing or malformed it logs **one** error listing every problem
 and exits with code 1, so fix the whole list before redeploying. Conditionally
 required variables:
 
-- `AEGIS_BACKEND_SECRET`: required unless `BOT_ENV`/`NODE_ENV` is `development` or `test`.
+- `AEGIS_BACKEND_SECRET`: required unless `BOT_ENV`/`NODE_ENV` is `development` or `test`,
+  or `AEGIS_DB_ENABLED=false`.
 - `DASHBOARD_SESSION_SECRET` (32+ characters): required once `DISCORD_CLIENT_SECRET` is set.
 - `STRIPE_*` values are optional and never stop startup while web checkout is off
   (`WEB_CHECKOUT_ENABLED` in `src/config/stripe.ts`, false today). If web checkout is ever
@@ -326,7 +335,8 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `LOG_FORMAT`              | Optional | `json` or `pretty` (default: `json` when `NODE_ENV=production`, else `pretty`) |
 | `BOT_OWNER_IDS`           | Optional | Comma-separated owner user IDs for `/developer` and `/sync`. Fallback when unset (and `DISCORD_OWNER_ID` unset): `1320058519642177668` |
 | `DISCORD_OWNER_ID`        | Optional | Legacy single owner ID, added to `BOT_OWNER_IDS`                |
-| `AEGIS_BACKEND_SECRET`    | Production | AegisDB shared secret; required outside development/test      |
+| `AEGIS_BACKEND_SECRET`    | Production | AegisDB shared secret; required outside development/test unless `AEGIS_DB_ENABLED=false` |
+| `AEGIS_DB_ENABLED`        | Optional | `false` runs on MongoDB only, without the AegisDB mirror (default: `true`) |
 | `PORT`                    | Optional | HTTP port for web server (default: `3000`; `8080` on FadeHost)  |
 | `SITE_URL`                | Stripe   | Public site URL, used for SEO and canonical links; required only if web checkout is switched back on |
 | `BOT_INVITE_URL`          | Optional | Custom OAuth2 invite URL                                        |

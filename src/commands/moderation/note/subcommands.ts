@@ -1,4 +1,5 @@
 /** The longer /note subcommands: the paged view and clear-all with confirmation. */
+import { safeListener } from "../../../utils/safeListener";
 import { guardCollect } from "../../../utils/collectorGuard";
 import { logger } from "../../../utils/logger";
 import {
@@ -111,7 +112,7 @@ export async function noteView(interaction: ChatInputCommandInteraction, guildId
       filter: (i) => i.user.id === interaction.user.id,
     });
 
-    collector.on("collect", (i) => guardCollect("note", i, async () => {
+    collector.on("collect", (i) => void guardCollect("note", i, async () => {
       try {
         await i.deferUpdate().catch(() => null);
 
@@ -143,9 +144,9 @@ export async function noteView(interaction: ChatInputCommandInteraction, guildId
       }
     }));
 
-    collector.on("end", async () => {
+    collector.on("end", safeListener("subcommands collector end", async () => {
       await interaction.editReply({ components: [] }).catch(() => null);
-    });
+    }));
   } catch (err) {
     logger.error(`Failed to view notes for user ${target.id} in guild ${guildId}`, err);
     await interaction.editReply("❌ Failed to retrieve notes. Please try again.");
@@ -198,7 +199,7 @@ export async function noteClear(interaction: ChatInputCommandInteraction, guildI
       max: 1,
     });
 
-    collector.on("collect", (i) => guardCollect("note", i, async () => {
+    collector.on("collect", (i) => void guardCollect("note", i, async () => {
       try {
         if (i.customId === "note_clear_cancel") {
           await i.update({ content: "❌ Clear cancelled.", embeds: [], components: [] }).catch(() => null);
@@ -227,11 +228,11 @@ export async function noteClear(interaction: ChatInputCommandInteraction, guildI
       }
     }));
 
-    collector.on("end", async (_, stopReason) => {
+    collector.on("end", safeListener("subcommands collector end", async (_, stopReason) => {
       if (stopReason === "time") {
         await interaction.editReply({ content: "⏰ Confirmation timed out.", embeds: [], components: [] }).catch(() => null);
       }
-    });
+    }));
   } catch (err) {
     logger.error(`Failed to clear notes for user in guild ${guildId}`, err);
     await interaction.editReply("❌ Failed to clear notes. Please try again.");

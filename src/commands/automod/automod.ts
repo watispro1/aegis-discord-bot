@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
 import { ChatInputCommandInteraction, MessageFlags, PermissionFlagsBits, type AutocompleteInteraction } from "discord.js";
@@ -28,7 +29,7 @@ async function showStatus(interaction: ChatInputCommandInteraction, config: Auto
     filter: (i) => i.user.id === interaction.user.id,
   });
 
-  collector.on("collect", (i) => guardCollect("automod", i, async () => {
+  collector.on("collect", (i) => void guardCollect("automod", i, async () => {
     const key = toggleKeyFromId(i.customId);
     if (!key) return;
     // Acknowledge first: the save below can take longer than Discord's 3-second window.
@@ -40,9 +41,9 @@ async function showStatus(interaction: ChatInputCommandInteraction, config: Auto
     await interaction.editReply({ embeds: [updated.embed], components: [...updated.rows, link] });
   }));
 
-  collector.on("end", async () => {
+  collector.on("end", safeListener("automod collector end", async () => {
     await interaction.editReply({ components: [link] }).catch(() => null);
-  });
+  }));
 }
 
 /** /automod words clear: confirm, then empty the list. */

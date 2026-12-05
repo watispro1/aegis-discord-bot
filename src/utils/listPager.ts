@@ -117,7 +117,7 @@ export async function replyPagedList(interaction: Repliable, opts: PagedListOpti
     idle: LIST_PAGER_IDLE_MS,
     filter: (i) => i.customId.startsWith(idPrefix),
   });
-  collector.on("collect", (i) => guardCollect("list-pager", i, async () => {
+  collector.on("collect", (i) => void guardCollect("list-pager", i, async () => {
     if (i.user.id !== interaction.user.id) {
       await i.reply({ content: "Run the command yourself to page through this list.", flags: MessageFlags.Ephemeral });
       return;

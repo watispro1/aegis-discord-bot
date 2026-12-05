@@ -289,7 +289,7 @@ export const command: Command = {
         filter: (i) => i.user.id === modId,
       });
 
-      collector.on("collect", (i) => guardCollect("watchlist", i, async () => {
+      collector.on("collect", (i) => void guardCollect("watchlist", i, async () => {
         if (i.customId === `wl_remove_${target.id}`) {
           await WatchlistEntryModel.deleteOne({ guildId, targetId: target.id, moderatorId: modId });
           removeWatchFromCache(guildId, target.id, modId);

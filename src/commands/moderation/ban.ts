@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter } from "../../utils/embedStyle";
 import { banOnce } from "../../services/banOnce";
 import { guardCollect } from "../../utils/collectorGuard";
@@ -184,7 +185,7 @@ export const command: Command = {
       max: 1,
     });
 
-    collector.on("collect", (i) => guardCollect("ban", i, async () => {
+    collector.on("collect", (i) => void guardCollect("ban", i, async () => {
       if (i.customId === "ban_cancel") {
         await i.update({ content: "❌ Ban cancelled.", embeds: [], components: [] }).catch(() => null);
         return;
@@ -306,7 +307,7 @@ export const command: Command = {
             time: UNDO_WINDOW_MS,
           });
 
-          postCollector.on("collect", (bi) => guardCollect("ban-undo", bi, async () => {
+          postCollector.on("collect", (bi) => void guardCollect("ban-undo", bi, async () => {
             if (bi.customId !== `ban_undo_${target.id}`) return;
             if (!canPressUndo("ban", bi.memberPermissions)) {
               await bi.reply({ content: "❌ You need `Ban Members` to undo a ban.", flags: MessageFlags.Ephemeral });
@@ -344,10 +345,10 @@ export const command: Command = {
             }).catch(() => null);
           }));
 
-          postCollector.on("end", async (_c, endReason) => {
+          postCollector.on("end", safeListener("ban collector end", async (_c, endReason) => {
             if (endReason === "undone") return;
             await i.editReply({ components: [] }).catch(() => null);
-          });
+          }));
         }
       } catch (err) {
         logger.error(`Failed to ban user ${target.id} in guild ${guildId}`, err);
@@ -355,11 +356,11 @@ export const command: Command = {
       }
     }));
 
-    collector.on("end", async (_, reason) => {
+    collector.on("end", safeListener("ban collector end", async (_, reason) => {
       if (reason === "time") {
         await interaction.editReply({ content: "⏰ Ban confirmation timed out.", embeds: [], components: [] }).catch(() => null);
       }
-    });
+    }));
   },
 };
 

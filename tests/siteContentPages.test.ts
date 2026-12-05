@@ -104,7 +104,9 @@ test("roadmap: the known open items, marked as plans, linked from the changelog 
   const html = renderRoadmap(cfg);
   cspClean(html, "roadmap");
   const titles = ROADMAP.flatMap(g => g.items.map(i => i.title));
-  for (const t of ["Blackjack", "Daily quests", "Buy more than one", "Paging follow-ups", "Snooze keeps the jump link", "Legal pages redesign"]) assert.ok(titles.includes(t), t);
+  for (const t of ["Blackjack", "Paging follow-ups", "Snooze keeps the jump link", "Legal pages redesign"]) assert.ok(titles.includes(t), t);
+  // Shipped in 3.8.0, 3.14.0 and 4.0.0: listed under Shipped, not Planned.
+  for (const t of ["Daily quests", "Buy more than one", "Slots minigame"]) assert.ok(!titles.includes(t), `${t} is no longer planned`);
   assert.ok(html.includes("plans, not promises"));
   assert.ok(!/\b(Q[1-4]|20\d\d-\d\d|by (January|February|March|April|May|June|July|August|September|October|November|December))\b/.test(html), "no dates promised");
   assert.ok(renderChangelog(cfg).includes('href="/roadmap"'), "changelog links the roadmap");

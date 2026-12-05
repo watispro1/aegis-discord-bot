@@ -1,3 +1,4 @@
+import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
   SlashCommandBuilder,
@@ -45,7 +46,7 @@ async function showStatus(interaction: ChatInputCommandInteraction): Promise<voi
     filter: (i) => i.user.id === interaction.user.id,
   });
 
-  collector.on("collect", (i) => guardCollect("logging", i, async () => {
+  collector.on("collect", (i) => void guardCollect("logging", i, async () => {
     await i.deferUpdate();
     const fresh = await getGuildConfig(guildId);
     let saved: typeof fresh;
@@ -73,9 +74,9 @@ async function showStatus(interaction: ChatInputCommandInteraction): Promise<voi
     await i.editReply({ embeds: [buildLoggingEmbed(saved)], components: buildLoggingButtons(saved, guildId) });
   }));
 
-  collector.on("end", async () => {
+  collector.on("end", safeListener("logging collector end", async () => {
     await interaction.editReply({ components: [dashboardRow(guildId, PAGE)] }).catch(() => null);
-  });
+  }));
 }
 
 export const command: Command = {
