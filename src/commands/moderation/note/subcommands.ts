@@ -1,3 +1,5 @@
+import { plural } from "../../../utils/format";
+import { confirmationExpiredText } from "../../../utils/confirmation";
 /** The longer /note subcommands: the paged view and clear-all with confirmation. */
 import { safeListener } from "../../../utils/safeListener";
 import { guardCollect } from "../../../utils/collectorGuard";
@@ -50,7 +52,7 @@ export async function noteView(interaction: ChatInputCommandInteraction, guildId
       }
 
       embed.setFooter({
-        text: `${notes.length} note(s) total · Page ${page + 1}/${totalPages()} · Notes are staff-only`,
+        text: `${plural(notes.length, "note")} total · Page ${page + 1}/${totalPages()} · Notes are staff-only`,
       });
 
       return embed;
@@ -173,14 +175,14 @@ export async function noteClear(interaction: ChatInputCommandInteraction, guildI
     const confirmEmbed = new EmbedBuilder()
       .setColor(0xED4245)
       .setTitle("⚠️ Clear All Notes")
-      .setDescription(`This will permanently delete all **${count}** staff note(s) for ${target.tag}. This cannot be undone.`)
+      .setDescription(`This will permanently delete **${count === 1 ? "the only staff note" : `all ${plural(count, "staff note")}`}** for ${target.tag}. This cannot be undone.`)
       .addFields({ name: "👤 Member", value: `${target.tag} (<@${target.id}>)`, inline: true })
       .setTimestamp();
 
     const confirmRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder()
         .setCustomId("note_clear_confirm")
-        .setLabel(`Clear ${count} note(s)`)
+        .setLabel(`Clear ${plural(count, "note")}`)
         .setStyle(ButtonStyle.Danger)
         .setEmoji("🗑️"),
       new ButtonBuilder()
@@ -216,7 +218,7 @@ export async function noteClear(interaction: ChatInputCommandInteraction, guildI
               .setTitle("🗑️ Notes Cleared")
               .addFields(
                 { name: "👤 Member",   value: `${target.tag} (<@${target.id}>)`, inline: true },
-                { name: "🗑️ Deleted", value: `**${result.deletedCount}** note(s)`, inline: true },
+                { name: "🗑️ Deleted", value: `**${plural(result.deletedCount, "note")}**`, inline: true },
                 { name: "🛡️ By",      value: `<@${interaction.user.id}>`, inline: true },
               )
               .setTimestamp(),
@@ -230,7 +232,7 @@ export async function noteClear(interaction: ChatInputCommandInteraction, guildI
 
     collector.on("end", safeListener("subcommands collector end", async (_, stopReason) => {
       if (stopReason === "time") {
-        await interaction.editReply({ content: "⏰ Confirmation timed out.", embeds: [], components: [] }).catch(() => null);
+        await interaction.editReply({ content: confirmationExpiredText(interaction.commandName, 30_000), embeds: [], components: [] }).catch(() => null);
       }
     }));
   } catch (err) {

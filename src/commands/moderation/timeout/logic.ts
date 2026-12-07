@@ -1,5 +1,5 @@
 /** Duration parsing, presets and labels for /timeout. */
-import { parseFriendlyDuration } from "../../../utils/duration";
+import { durationProblem, parseFriendlyDuration } from "../../../utils/duration";
 
 /** Discord's longest timeout: 28 days. */
 export const MAX_TIMEOUT_SECONDS = 28 * 86_400;
@@ -13,7 +13,7 @@ export function resolveTimeoutSeconds(choice: number | null, custom: string | nu
   const text = custom?.trim() ?? "";
   if (text) {
     const seconds = parseFriendlyDuration(text);
-    if (seconds === null) return { ok: false, error: "❌ I couldn't read that duration. Try `90m`, `2h`, `1d 12h` or `2 weeks`." };
+    if (seconds === null) return { ok: false, error: `❌ ${durationProblem(text, "`90m`, `2h`, `1d 12h` or `2 weeks`")}` };
     if (seconds < 60 || seconds > MAX_TIMEOUT_SECONDS) return { ok: false, error: "❌ A timeout must last between 1 minute and 28 days (Discord's limit)." };
     return { ok: true, seconds };
   }

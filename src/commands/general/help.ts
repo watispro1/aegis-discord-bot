@@ -24,9 +24,7 @@ import { commandUrl, docsUrl, inviteUrl, siteUrl, supportServerUrl } from "../..
 import { contextMenus } from "../contextMenus";
 import { isPremiumQuick } from "../../services/premium";
 import { PREMIUM_BADGE } from "../../config/premium";
-import {
-  APPS_PAGE, CATEGORIES, CATEGORY_ICONS, CATEGORY_NOTES, accessLabel, categoryFieldLabel, appsSectionText, categoryDocsUrl, formatCooldown, formatPermissions, subcommandNames, truncate,
-} from "../../services/helpFormat";
+import { APPS_PAGE, CATEGORIES, CATEGORY_ICONS, CATEGORY_NOTES, accessLabel, categoryFieldLabel, appsSectionText, categoryDocsUrl, formatCooldown, formatPermissions, subcommandNames, truncate, closestCommandNames, subcommandOptionLines } from "../../services/helpFormat";
 import { HELP_NAV_IDS, helpCategoryPages, helpNavRow, helpPageOrder, neighbourLabels, stepHelpPage, usageExample } from "../shared/helpNav";
 
 type Invoker = Pick<ChatInputCommandInteraction | AutocompleteInteraction, "inGuild" | "memberPermissions">;
@@ -201,7 +199,11 @@ export const command: Command = {
     .setName("help")
     .setDescription("Browse the commands you can use, or search for one.")
     .addStringOption(opt =>
-      opt.setName("command").setDescription("Search commands by name, description or subcommand (e.g. warn, transcript)").setAutocomplete(true).setRequired(false).setMaxLength(100)
+      opt.setName("command").setDescription("Search commands by name, description or subcommand (e.g. warn, case view)").setAutocomplete(true).setRequired(false).setMaxLength(100)
+    )
+    .addStringOption(opt =>
+      opt.setName("category").setDescription("Open the hub on one category").setRequired(false)
+        .addChoices(...COMMAND_CATEGORIES.filter(c => c !== "developer").slice(0, 25).map(c => ({ name: (CATEGORIES[c] ?? c).replace(/^\S+\s/, "").slice(0, 100), value: c })))
     )
     // Usable in servers and in DMs with Aegis, by anyone (no default member permissions).
     .setContexts(InteractionContextType.Guild, InteractionContextType.BotDM),
@@ -217,7 +219,8 @@ export const command: Command = {
 
     // Specific command lookup
     if (targetCommandName) {
-      const cleanName = targetCommandName.replace(/^\//, "").split(/\s+/)[0] ?? "";
+      const words = targetCommandName.replace(/^\//, "").split(/\s+/);
+      const cleanName = words[0] ?? "";
       let foundCmd = visibleNames.has(cleanName) ? commands.get(cleanName) : undefined;
       if (!foundCmd) {
         // Free text that was not picked from autocomplete: use the best search match.
@@ -230,8 +233,9 @@ export const command: Command = {
       }
 
       if (!foundCmd) {
+        const close = closestCommandNames(targetCommandName, [...visibleNames]);
         await interaction.reply({
-          content: `❌ No command you can use matches \`${truncate(targetCommandName.replace(/`/g, ""), 60)}\`. Use \`/help\` to browse the commands available to you.`,
+          content: `❌ No command you can use matches \`${truncate(targetCommandName.replace(/`/g, ""), 60)}\`.${close.length ? ` Did you mean ${close.map(n => `\`/${n}\``).join(", ")}?` : ""} Use \`/help\` to browse the commands available to you.`,
           flags: MessageFlags.Ephemeral,
         });
         return;
@@ -256,6 +260,33 @@ export const command: Command = {
 
       const category = foundCmd.category ?? "general";
       const categoryIcon = CATEGORY_ICONS[category] ?? "🌐";
+
+      // "/help command:case view" opens straight on that subcommand's options and example.
+      type Opt = { name: string; description: string; type: number; required?: boolean; options?: Opt[] };
+      const pickedSub = words[1] && foundCmd.data.name === cleanName
+        ? (subcommands as unknown as Opt[]).find(s => s.name === words[1]?.toLowerCase())
+        : undefined;
+      const pickedLeaf = pickedSub?.type === 2 && words[2] ? pickedSub.options?.find(o => o.name === words[2]?.toLowerCase()) : pickedSub;
+      if (pickedSub && pickedLeaf && pickedLeaf.type === 1) {
+        const path = pickedLeaf === pickedSub ? pickedSub.name : `${pickedSub.name} ${pickedLeaf.name}`;
+        const leafOptions = pickedLeaf.options ?? [];
+        const example = `/${shownName} ${path}${leafOptions.filter(o => o.required).map(o => ` ${o.name}:<${o.name}>`).join("")}`;
+        const subEmbed = new EmbedBuilder()
+          .setColor(COLORS.brand)
+          .setTitle(`${CATEGORY_ICONS[foundCmd.category ?? "general"] ?? "🌐"} Command: /${shownName} ${path}`)
+          .setDescription(pickedLeaf.description || "No description available.")
+          .addFields(
+            { name: "⚙️ Options", value: truncate(subcommandOptionLines(leafOptions)), inline: false },
+            { name: "👤 Required User Permissions", value: userPerms, inline: true },
+            { name: "💡 Usage Example", value: `\`${example}\``, inline: false },
+          )
+          .setFooter(footer(`Part of /${shownName} · /help command:${shownName} lists every subcommand`))
+          .setTimestamp();
+        await interaction.reply({ embeds: [subEmbed], components: [new ActionRowBuilder<ButtonBuilder>().addComponents(
+          new ButtonBuilder().setLabel("View on Web").setStyle(ButtonStyle.Link).setURL(commandUrl(shownName, path)).setEmoji("🌐"),
+        )], flags: MessageFlags.Ephemeral });
+        return;
+      }
 
       const detailEmbed = new EmbedBuilder()
         .setColor(COLORS.brand)
@@ -290,13 +321,18 @@ export const command: Command = {
       return;
     }
 
-    // Interactive category hub
+    // Interactive category hub, optionally opened on one category.
+    const wanted = interaction.options.getString("category");
+    const startView = wanted && allCmds.some(c => c.category === wanted) ? wanted : "all";
     const sent = await interaction.reply({
-      ...hub.render("all", 0),
+      ...hub.render(startView, 0),
       flags: MessageFlags.Ephemeral,
       fetchReply: true,
     });
-    runHub(interaction, sent, hub, { view: "all", page: 0 });
+    runHub(interaction, sent, hub, { view: startView, page: 0 });
+    if (wanted && startView === "all") {
+      await interaction.followUp({ content: `ℹ️ You can't use any **${pageName(wanted)}** commands here, so the hub opened on Home.`, flags: MessageFlags.Ephemeral }).catch(() => null);
+    }
   },
 
   async autocomplete(interaction) {
@@ -312,10 +348,20 @@ export const command: Command = {
       25,
     );
 
-    await interaction.respond(ranked.map(command => ({
+    const choices = ranked.map(command => ({
       name: `/${command.name} — ${command.description}`.slice(0, 100),
       value: command.name,
-    })));
+    }));
+    // Typing "case v" offers the subcommands of /case directly.
+    const [head, tail] = focused.trim().toLowerCase().replace(/^\//, "").split(/\s+/, 2);
+    const parent = head ? commands.get(head) : undefined;
+    if (parent && tail !== undefined && visibleCommands(interaction).includes(parent)) {
+      const subs = ((parent.data.toJSON().options ?? []) as Array<{ name: string; description: string; type: number }>)
+        .filter(o => o.type === 1 && o.name.startsWith(tail))
+        .map(o => ({ name: `/${parent.data.name} ${o.name} — ${o.description}`.slice(0, 100), value: `${parent.data.name} ${o.name}` }));
+      choices.unshift(...subs);
+    }
+    await interaction.respond(choices.slice(0, 25));
   },
 };
 

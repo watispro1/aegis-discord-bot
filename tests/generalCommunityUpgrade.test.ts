@@ -50,7 +50,9 @@ test("backward compatible: every command, subcommand and option from before is s
     assert.ok(cmd, `/${name} still registered`);
     const now = surface((cmd.data.toJSON() as { options?: Opt[] }).options);
     for (const entry of before) assert.ok(now.includes(entry), `/${name}: ${entry} kept`);
-    const newRequired = now.filter(e => e.endsWith("!") && !before.includes(e));
+    // A required option inside a brand-new subcommand doesn't change any existing usage.
+    const inNewSub = (e: string) => { const sub = e.split(" ")[0]; return e.includes(" ") && !before.includes(`${sub}/`); };
+    const newRequired = now.filter(e => e.endsWith("!") && !before.includes(e) && !inNewSub(e));
     assert.deepEqual(newRequired, [], `/${name} adds no required options`);
   }
 });

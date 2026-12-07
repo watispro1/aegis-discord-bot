@@ -20,7 +20,7 @@ import { formatDurationLong } from "../../utils/duration";
 import { auditReason } from "../../utils/safeText";
 import { sendGuildLog } from "../../services/logging";
 import { isObfuscatedChannel, hiddenChannelMessage } from "../../utils/channels";
-import { parseFriendlyDuration } from "../../utils/duration";
+import { durationProblem, parseFriendlyDuration } from "../../utils/duration";
 import { buildDurationSuggestions } from "../../utils/moderationPresets";
 import {
   clearSlowmodeReverts, pendingSlowmodeRevert, scheduleSlowmodeRevert, slowmodeForProblem,
@@ -174,7 +174,7 @@ export const command: Command = {
     const forRaw = interaction.options.getString("for")?.trim() || null;
     const forSeconds = forRaw ? parseFriendlyDuration(forRaw) : null;
     if (forRaw) {
-      const problem = slowmodeForProblem(forSeconds, seconds, previousRate);
+      const problem = forSeconds === null ? `\`for\`: ${durationProblem(forRaw, "`30m`, `2h` or `1d`")}` : slowmodeForProblem(forSeconds, seconds, previousRate);
       if (problem) return interaction.reply({ content: `❌ ${problem}`, flags: MessageFlags.Ephemeral });
     }
 

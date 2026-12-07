@@ -49,7 +49,7 @@ test("blocked words become wildcard keywords; too long or '*' words are left out
   const plan = buildNativePlan(config({ words: { enabled: true, action: "delete", list: ["ok", "x".repeat(80)] } }), active(), facts());
   const words = plan.rules.find(r => r.slot === "words-1")!;
   assert.deepEqual(words.body.trigger_metadata.keyword_filter, ["*ok*"]);
-  assert.ok(plan.notes.some(n => /1 blocked word\(s\) were left out/.test(n)));
+  assert.ok(plan.notes.some(n => /1 blocked word was left out/.test(n)));
 });
 
 test("a long word list splits across keyword rules and stops at Discord's six (invites uses one)", () => {
@@ -169,8 +169,8 @@ test("exempt roles over Discord's 20: configured roles win over staff roles, and
   assert.ok(spamOwn.slice(2).every(id => dropped.includes(`<@&${id}>`)));
   assert.ok(!dropped.includes(`<@&${spamOwn[0]}>`));
   // Only the spam rule is over the cap, so only it loses the two staff roles.
-  assert.deepEqual(plan.notes.filter(n => /staff role\(s\) were left out/.test(n)), [
-    "Suspected spam: 2 staff role(s) were left out of Discord's 20-role exemption list to keep your configured exemptions.",
+  assert.deepEqual(plan.notes.filter(n => /staff roles were left out/.test(n)), [
+    "Suspected spam: 2 staff roles were left out of Discord's 20-role exemption list to keep your configured exemptions.",
   ]);
   const preset = plan.rules.find(r => r.slot === "presets")!;
   assert.deepEqual(preset.body.exempt_roles, [...global, STAFF, "300000000000000002"]);

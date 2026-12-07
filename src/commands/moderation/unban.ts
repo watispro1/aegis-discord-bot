@@ -1,3 +1,4 @@
+import { confirmationExpiredText } from "../../utils/confirmation";
 import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
@@ -66,7 +67,7 @@ export const command: Command = {
               .setColor(COLORS.warn)
               .setTitle("⚠️ User Not Banned")
               .setDescription(`No active ban found for user ID \`${userId}\`.`)
-              .addFields({ name: "💡 Tip", value: "The user may have already been unbanned or was never banned.", inline: false })
+              .addFields({ name: "💡 Tip", value: "The user may have already been unbanned or was never banned. Start typing in `user_id` to pick from this server's current bans.", inline: false })
               .setTimestamp(),
           ],
         });
@@ -115,7 +116,7 @@ export const command: Command = {
 
       collector.on("collect", (i) => void guardCollect("unban", i, async () => {
         if (i.customId === "unban_cancel") {
-          await i.update({ content: "❌ Unban cancelled.", embeds: [], components: [] });
+          await i.update({ content: `Cancelled. ${ban.user.tag} is still banned.`, embeds: [], components: [], allowedMentions: { parse: [] } });
           return;
         }
 
@@ -124,7 +125,7 @@ export const command: Command = {
         forgetBanList(guildId);
         if (!result.ok) {
           await i.editReply({
-            content: result.reason === "not_banned" ? "⚠️ That user is no longer banned." : "❌ Failed to unban the user. Check my permissions.",
+            content: result.reason === "not_banned" ? "⚠️ That user is no longer banned." : "❌ Discord refused the unban. Aegis needs **Ban Members** on its role (Server Settings → Roles). Run `/diagnostics` to check.",
             embeds: [],
             components: [],
           });
@@ -144,17 +145,17 @@ export const command: Command = {
           .setTimestamp();
 
         resultEmbed.setFooter(caseFooter(result.caseId));
-        await i.editReply({ content: null, embeds: [resultEmbed], components: result.caseId ? [caseActionsRow(guildId, userId, result.caseId)] : [] });
+        await i.editReply({ content: null, embeds: [resultEmbed], components: result.caseId ? [caseActionsRow(guildId, userId, result.caseId)] : [], allowedMentions: { parse: [] } });
       }));
 
       collector.on("end", safeListener("unban collector end", async (_, stopReason) => {
         if (stopReason === "time") {
-          await interaction.editReply({ content: "⏰ Unban confirmation timed out.", embeds: [], components: [] }).catch(() => null);
+          await interaction.editReply({ content: confirmationExpiredText(interaction.commandName, 30_000), embeds: [], components: [] }).catch(() => null);
         }
       }));
     } catch (err) {
       logger.error(`Failed to lookup ban for ${userId} in guild ${guildId}`, err);
-      await interaction.editReply("❌ Failed to look up the ban. Ensure the ID is correct and I have Ban Members permission.");
+      await interaction.editReply("❌ Failed to look up the ban. Check the user ID (17–20 digits), and that Aegis has **Ban Members** (Server Settings → Roles).");
     }
   },
 };

@@ -1,5 +1,5 @@
 import type { AutocompleteInteraction } from "discord.js";
-import { formatDurationLong, parseFriendlyDuration } from "./duration";
+import { durationProblem, formatDurationLong, parseFriendlyDuration } from "./duration";
 
 /**
  * Reason presets offered by autocomplete on /warn, /timeout and /ban.
@@ -75,13 +75,16 @@ export function buildDurationSuggestions(
   typed: string,
   presets: ReadonlyArray<{ name: string; value: string }>,
   bounds: { minSeconds: number; maxSeconds: number },
+  /** Custom reader (e.g. reminders also take clock times); returns seconds or an error. */
+  parse?: (raw: string) => { ok: true; seconds: number } | { ok: false; error: string },
 ): ReasonSuggestion[] {
   const raw = typed.trim().slice(0, CHOICE_MAX);
   const out: ReasonSuggestion[] = [];
   if (raw) {
-    const seconds = parseFriendlyDuration(raw);
+    const parsed = parse ? parse(raw) : null;
+    const seconds = parsed ? (parsed.ok ? parsed.seconds : null) : parseFriendlyDuration(raw);
     const label = seconds === null
-      ? `"${raw}" isn't a duration — try 30m, 2h, 1d 12h, 3 days`
+      ? `⚠️ ${(parsed && !parsed.ok ? parsed.error : durationProblem(raw, "30m, 2h, 1d 12h")).replace(/`/g, "")}`
       : seconds < bounds.minSeconds || seconds > bounds.maxSeconds
         ? `${raw} → ${formatDurationLong(seconds)} (allowed: ${formatDurationLong(bounds.minSeconds)} to ${formatDurationLong(bounds.maxSeconds)})`
         : `${raw} → ${formatDurationLong(seconds)}`;

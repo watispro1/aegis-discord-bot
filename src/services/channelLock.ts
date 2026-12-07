@@ -5,7 +5,7 @@
  * Split out of commands/moderation/lock.ts to keep that file readable.
  */
 import { ChannelType, EmbedBuilder, type Client, type Guild, type GuildBasedChannel } from "discord.js";
-import { parseFriendlyDuration } from "../utils/duration";
+import { durationProblem, parseFriendlyDuration } from "../utils/duration";
 import { logger } from "../utils/logger";
 import { createTask, deleteTask, getTasksForChannel } from "./scheduler";
 import { scheduleTask, cancelTask } from "./schedulerRunner";
@@ -103,7 +103,7 @@ export function lockDurationMinutes(minutes: number | null, text: string | null)
   if (!raw) return { minutes: Math.max(0, minutes ?? 0) };
   if (raw === "0") return { minutes: 0 };
   const seconds = parseFriendlyDuration(raw);
-  if (seconds === null) return { error: "I couldn't read that duration. Try `90m`, `6h` or `1d 12h`." };
+  if (seconds === null) return { error: durationProblem(raw, "`90m`, `6h` or `1d 12h`") };
   const m = Math.round(seconds / 60);
   if (m < 1) return { error: "The auto-unlock needs to be at least 1 minute." };
   if (m > MAX_LOCK_MINUTES) return { error: "Auto-unlock can be at most 7 days. Leave it blank to lock until someone runs `/lock unlock`." };

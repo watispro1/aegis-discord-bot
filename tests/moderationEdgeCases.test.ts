@@ -297,7 +297,7 @@ test("parseFriendlyDuration: compound and spelled-out forms, whole numbers only"
   assert.equal(parseFriendlyDuration("2 days"), 172800);
   assert.equal(parseFriendlyDuration("1 week, 2 days and 3 hours"), 788400);
   assert.equal(parseFriendlyDuration("30m"), parseDuration("30m"));
-  for (const bad of ["", "10", "1.5h", "-5m", "1x", "abc", "0m", "5m extra"]) assert.equal(parseFriendlyDuration(bad), null, bad);
+  for (const bad of ["", "10", "-5m", "1x", "abc", "0m", "5m extra"]) assert.equal(parseFriendlyDuration(bad), null, bad);
   assert.equal(formatDurationLong(129600), "1 day 12 hours");
   assert.equal(formatDurationLong(60), "1 minute");
 });

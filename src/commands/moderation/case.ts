@@ -1,4 +1,10 @@
+import { footer } from "../../utils/embedStyle";
+import { caseLinkButton, modLogRow, userHistoryButton } from "../../services/modLogLinks";
+import { historyLine, memberHistoryCounts } from "../../services/memberHistory";
+import { pluralWord, formatNumber, userWithId } from "../../utils/format";
 import {
+  ActionRowBuilder,
+  ButtonBuilder,
   PermissionFlagsBits,
   SlashCommandBuilder,
   EmbedBuilder,
@@ -167,12 +173,13 @@ export const command: Command = {
 
       const icon = CASE_ACTION_ICONS[record.action.toLowerCase()] ?? "📜";
       const at = Math.floor(record.createdAt.getTime() / 1000);
+      const historyText = historyLine(await memberHistoryCounts(interaction.guild.id, record.userId));
       const embed = new EmbedBuilder()
         .setTitle(`${icon} ${record.kind === "warning" ? "Warning" : "Moderation Case"} …${caseId.slice(-6)}${record.revoked ? " (revoked)" : ""}`)
         .setColor(caseColor(record.action, record.revoked))
         .addFields(
           { name: "👤 Target User", value: `<@${record.userId}> (\`${record.userId}\`)`, inline: true },
-          { name: "🛡️ Moderator",   value: `<@${record.moderatorId}>`, inline: true },
+          { name: "🛡️ Moderator",   value: `<@${record.moderatorId}> (\`${record.moderatorId}\`)`, inline: true },
           { name: "⚖️ Action",      value: `\`${record.action.toUpperCase()}\``, inline: true },
           { name: "📝 Reason",      value: clip(record.reason, 1024), inline: false },
           ...(record.details ? [{ name: "ℹ️ Details", value: clip(record.details, 1024), inline: false }] : []),
@@ -183,11 +190,16 @@ export const command: Command = {
             inline: false,
           }] : []),
           { name: "📅 Timestamp",   value: `<t:${at}:F> (<t:${at}:R>)`, inline: false },
+          ...(historyText ? [{ name: "🗂️ Member history", value: `${historyText}\n-# \`/case user user:${record.userId}\` lists them`, inline: false }] : []),
         )
-        .setFooter({ text: `ID: ${caseId} · /case edit to change the reason` })
+        .setFooter(footer(`ID: ${caseId} · /case edit to change the reason`))
         .setTimestamp();
 
-      await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+      const links = new ActionRowBuilder<ButtonBuilder>().addComponents(
+        ...(record.kind === "warning" ? [] : [caseLinkButton(interaction.guild.id, caseId, "Open on dashboard")]),
+        userHistoryButton(interaction.guild.id, record.userId),
+      );
+      await interaction.reply({ embeds: [embed], components: [links], flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
       return;
     }
 
@@ -240,8 +252,8 @@ export const command: Command = {
       await sendGuildLog(interaction.client, interaction.guild.id, {
         title: "✏️ Case Reason Edited",
         color: 0x3498DB,
-        description: `**${warning ? "Warning" : "Case"}:** \`${caseId}\`${targetId ? `\n**User:** <@${targetId}>` : ""}\n**Old reason:** ${previous?.reason ?? "Unknown"}\n**New reason:** ${newReason}\n**Edited by:** ${interaction.user.tag}`,
-      }, "modActions").catch(() => null);
+        description: `**${warning ? "Warning" : "Case"}:** \`${caseId}\`${targetId ? `\n**User:** <@${targetId}> · \`${targetId}\`` : ""}\n**Old reason:** ${clip(previous?.reason ?? "Unknown", 1500)}\n**New reason:** ${clip(newReason, 1500)}\n**Edited by:** ${userWithId(interaction.user)}`,
+      }, "modActions", targetId ? [modLogRow(interaction.guild.id, targetId, warning ? null : caseId)] : undefined).catch(() => null);
       return;
     }
 
@@ -295,7 +307,7 @@ export const command: Command = {
       await sendGuildLog(interaction.client, interaction.guild.id, {
         title: "🗑️ Case Deleted",
         color: 0xED4245,
-        description: `**Case:** \`${caseId}\`\n**Action:** ${record.action.toUpperCase()} on <@${record.userId}>\n**Reason was:** ${(record.reason || "None").slice(0, 500)}\n**Deleted by:** ${interaction.user.tag}`,
+        description: `**Case:** \`${caseId}\`\n**Action:** ${record.action.toUpperCase()} on <@${record.userId}> · \`${record.userId}\`\n**Moderator was:** <@${record.moderatorId}> · \`${record.moderatorId}\`\n**Reason was:** ${clip(record.reason || "None", 500)}\n**Deleted by:** ${userWithId(interaction.user)}`,
       }, "modActions").catch(() => null);
       return;
     }
@@ -320,10 +332,11 @@ export const command: Command = {
         await interaction.editReply(problem);
         return;
       }
-      const attachment = new AttachmentBuilder(buffer, { name: `moderation-export-${interaction.guild.id}.json` });
+      const attachment = new AttachmentBuilder(buffer, { name: `moderation-export-${interaction.guild.id}-${new Date().toISOString().slice(0, 10)}.json` });
 
       await interaction.editReply({
-        content: `📊 Exported **${cases.length}** moderation case(s) for ${interaction.guild.name}.`,
+        content: `📊 Exported **${formatNumber(cases.length)}** moderation ${pluralWord(cases.length, "case")} for ${interaction.guild.name}, newest first.${cases.length ? ` They run from <t:${Math.floor(new Date(cases[cases.length - 1].createdAt).getTime() / 1000)}:D> to <t:${Math.floor(new Date(cases[0].createdAt).getTime() / 1000)}:D>.` : ""}`,
+        allowedMentions: { parse: [] },
         files: [attachment],
       });
       return;

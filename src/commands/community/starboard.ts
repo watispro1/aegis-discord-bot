@@ -1,5 +1,6 @@
 /** /starboard: configure and inspect the starboard. */
 
+import { plural } from "../../utils/format";
 import {
   SlashCommandBuilder,
   ChatInputCommandInteraction,
@@ -358,7 +359,7 @@ export const command: Command = {
           { name: "Status",           value: config.enabled ? "✅ Enabled" : "❌ Disabled", inline: true },
           { name: "Channel",          value: channelStr, inline: true },
           { name: "Emoji",            value: config.emoji, inline: true },
-          { name: "Threshold",        value: `${config.threshold} reaction(s)`, inline: true },
+          { name: "Threshold",        value: plural(config.threshold, "reaction"), inline: true },
           { name: "Self-starring",    value: config.selfStar ? "Allowed" : "Disabled", inline: true },
           { name: "\u200b",           value: "\u200b", inline: true },
           { name: "Ignored Channels", value: ignoredCh },

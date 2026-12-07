@@ -32,9 +32,9 @@ export const REMINDER_BOUNDS = { minSeconds: REMINDER_MIN_SECONDS, maxSeconds: R
 export function reminderRequestProblem(input: { text: string; durationSec: number | null; pending: number }): string | null {
   if (!input.text.trim()) return "The reminder text can't be empty.";
   if (input.text.length > REMINDER_TEXT_MAX) return `Keep the reminder under ${REMINDER_TEXT_MAX} characters.`;
-  if (!input.durationSec || input.durationSec < REMINDER_MIN_SECONDS) return "Invalid duration. Use formats like `30m`, `2h`, `1d 12h`. Minimum is 10 seconds.";
+  if (!input.durationSec || input.durationSec < REMINDER_MIN_SECONDS) return "Invalid duration. Use formats like `30m`, `2h`, `1d 12h` or `tomorrow 9am UTC`. Minimum is 10 seconds.";
   if (input.durationSec > REMINDER_BOUNDS.maxSeconds) return `Reminders cannot be set more than ${REMINDER_MAX_DAYS} days ahead.`;
-  if (input.pending >= MAX_PENDING_PER_USER) return `You already have ${input.pending} pending reminders. Cancel one with \`/remindme cancel\` first.`;
+  if (input.pending >= MAX_PENDING_PER_USER) return `You already have ${input.pending} pending reminders (the limit is ${MAX_PENDING_PER_USER}). Cancel one with \`/remindme cancel\` first.`;
   return null;
 }
 
@@ -61,7 +61,7 @@ export function reminderListLine(task: Pick<ScheduledTask, "id" | "executeAt" | 
   const ts = Math.floor(new Date(task.executeAt).getTime() / 1000);
   const text = payload?.text ?? "(unreadable reminder)";
   const shown = text.length > 80 ? `${text.slice(0, 79)}…` : text;
-  return `⏰ \`${task.id}\` · <t:${ts}:R>${payload?.repeat ? ` · 🔁 ${payload.repeat}` : ""}${payload?.jumpUrl ? ` · [message](${payload.jumpUrl})` : ""}\n-# ${shown.replace(/\n/g, " ")}`;
+  return `⏰ \`${task.id}\` · <t:${ts}:f> (<t:${ts}:R>)${payload?.repeat ? ` · 🔁 ${payload.repeat}` : ""}${payload?.jumpUrl ? ` · [message](${payload.jumpUrl})` : ""}\n-# ${shown.replace(/\n/g, " ")}`;
 }
 
 export interface NewReminder {

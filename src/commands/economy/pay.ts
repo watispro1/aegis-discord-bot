@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { SlashCommandBuilder, InteractionContextType, MessageFlags, type AutocompleteInteraction, type ChatInputCommandInteraction } from "discord.js";
 import type { Command } from "../../types/discord";
 import { economy } from "../../services/economyService";
@@ -37,7 +38,7 @@ export const command: Command = {
     // Anti-alt: require Discord account age + server tenure before sending coins.
     const accountAge = payAccountAgeRefusal(interaction.user.createdTimestamp, Date.now(), cfg.payMinAccountDays);
     if (accountAge) {
-      return interaction.reply({ content: `❌ Your Discord account must be at least ${cfg.payMinAccountDays} day(s) old to send coins. You can pay ${waitText(accountAge.readyAt)}.`, flags: MessageFlags.Ephemeral });
+      return interaction.reply({ content: `❌ Your Discord account must be at least ${plural(cfg.payMinAccountDays, "day")} old to send coins. You can pay ${waitText(accountAge.readyAt)}.`, flags: MessageFlags.Ephemeral });
     }
     const sender = await interaction.guild!.members.fetch(interaction.user.id).catch(() => null);
     const tenure = payTenureRefusal(sender?.joinedTimestamp ?? null, Date.now(), cfg.payMinMemberHours);

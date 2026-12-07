@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
@@ -140,7 +141,7 @@ export const command: Command = {
           .setColor(0xFEE75C)
           .setTitle(`⚠️ Warnings — ${target.tag}`)
           .setDescription(lines.join("\n\n"))
-          .setFooter({ text: `Page ${page + 1}/${totalPages} • ${warnings.length} total warning(s)` })
+          .setFooter({ text: `Page ${page + 1}/${totalPages} • ${plural(warnings.length, "warning")} in total` })
           .setTimestamp();
       }
 
@@ -162,7 +163,7 @@ export const command: Command = {
           .setColor(0xE67E22)
           .setTitle(`📋 Mod Cases — ${target.tag}`)
           .setDescription(lines.join("\n\n"))
-          .setFooter({ text: `Page ${page + 1}/${totalPages} • ${caseCountText} case(s) • /case view case_id:<id> for details` })
+          .setFooter({ text: `Page ${page + 1}/${totalPages} • ${caseCountText} ${caseCountText === "1" ? "case" : "cases"} • /case view case_id:<id> for details` })
           .setTimestamp();
       }
 

@@ -1,3 +1,5 @@
+import { plural } from "../../utils/format";
+import { confirmationExpiredText } from "../../utils/confirmation";
 import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
@@ -203,8 +205,8 @@ export const command: Command = {
       const plan = planPurge(scanned, criteria, amount, Date.now());
       const toDelete = plan.toDelete.map((c) => c.message);
       const skippedNote = [
-        plan.tooOld > 0 ? `${plan.tooOld} matching message(s) are 14+ days old and can't be bulk-deleted` : null,
-        plan.pinnedSkipped > 0 ? `${plan.pinnedSkipped} pinned message(s) left alone` : null,
+        plan.tooOld > 0 ? `${plural(plan.tooOld, "matching message")} ${plan.tooOld === 1 ? "is" : "are"} 14+ days old and can't be bulk-deleted` : null,
+        plan.pinnedSkipped > 0 ? `${plural(plan.pinnedSkipped, "pinned message")} left alone` : null,
       ].filter(Boolean).join(" · ");
 
       if (toDelete.length === 0) {
@@ -234,7 +236,7 @@ export const command: Command = {
         .setColor(COLORS.danger)
         .setTitle("🗑️ Purge Preview")
         .setDescription(
-          `Found **${toDelete.length}** message(s) matching your filter (scanned ${scanned.length}).\n` +
+          `Found **${plural(toDelete.length, "message")}** matching your filter (scanned ${scanned.length}).\n` +
           (skippedNote ? `-# ${skippedNote}\n` : "") + `\n` +
           `**Sample (up to 5):**\n${sampleMessages.join("\n")}`
         )
@@ -242,7 +244,7 @@ export const command: Command = {
           { name: "📌 Channel",  value: `<#${channel.id}>`, inline: true },
           { name: "🔍 Filter",   value: `\`${FILTER_LABELS[filter]}\`${keyword ? ` — \`${keyword}\`` : ""}`, inline: true },
           { name: "👤 User",     value: target ? `<@${target.id}>` : "All users", inline: true },
-          { name: "🗑️ To Delete", value: `**${toDelete.length}** message(s)`, inline: true },
+          { name: "🗑️ To Delete", value: `**${plural(toDelete.length, "message")}**`, inline: true },
         )
         .setFooter(footer(`Confirm within 30 seconds · purges of ${PURGE_CONFIRM_ABOVE} or fewer skip this step`))
         .setTimestamp();
@@ -250,7 +252,7 @@ export const command: Command = {
       const previewRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder()
           .setCustomId("purge_confirm")
-          .setLabel(`Delete ${toDelete.length} message(s)`)
+          .setLabel(`Delete ${plural(toDelete.length, "message")}`)
           .setStyle(ButtonStyle.Danger)
           .setEmoji("🗑️"),
         new ButtonBuilder()
@@ -280,7 +282,7 @@ export const command: Command = {
 
       collector.on("end", safeListener("purge collector end", async (_, stopReason) => {
         if (stopReason === "time") {
-          await interaction.editReply({ content: "⏰ Purge confirmation timed out.", embeds: [], components: [] }).catch(() => null);
+          await interaction.editReply({ content: confirmationExpiredText(interaction.commandName, 30_000), embeds: [], components: [] }).catch(() => null);
         }
       }));
     } catch (err) {

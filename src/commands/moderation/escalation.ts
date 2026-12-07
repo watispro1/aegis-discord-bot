@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { logger } from "../../utils/logger";
 import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits, EmbedBuilder, MessageFlags } from "discord.js";
 import { Command } from "../../types/discord";
@@ -80,7 +81,7 @@ export const command: Command = {
           .setTitle("⚡ Escalation Configuration")
           .addFields(
             { name: "Status", value: escalation.enabled ? "✅ Enabled" : "❌ Disabled", inline: true },
-            { name: "Warning expiry", value: escalation.warnExpiryDays ? `${escalation.warnExpiryDays} day(s)` : "Never", inline: true },
+            { name: "Warning expiry", value: escalation.warnExpiryDays ? plural(escalation.warnExpiryDays, "day") : "Never", inline: true },
             { name: "Thresholds", value: lines.join("\n").slice(0, 1024), inline: false },
           );
         await interaction.editReply({ embeds: [embed] });
@@ -133,7 +134,7 @@ export const command: Command = {
         await updateGuildConfig(guildId, { escalation: { ...escalation, warnExpiryDays } });
         await interaction.editReply(
           warnExpiryDays
-            ? `✅ Warnings now stop counting toward escalation after **${warnExpiryDays} day(s)**. They stay on record until removed.`
+            ? `✅ Warnings now stop counting toward escalation after **${plural(warnExpiryDays, "day")}**. They stay on record until removed.`
             : "✅ Warnings no longer expire for escalation; every active warning counts.",
         );
         return;
@@ -149,7 +150,7 @@ export const command: Command = {
           .map(t => `• ${t.atWarnings} warnings → ${ACTION_LABELS[t.action] ?? t.action}`)
           .join("\n");
         const answer = await requestConfirmation(interaction, {
-          content: `Remove all **${escalation.thresholds.length}** escalation threshold(s)?\n${summary}\n\nWarnings will no longer trigger automatic actions until you add new ones.`.slice(0, 2000),
+          content: `Remove all **${plural(escalation.thresholds.length, "escalation threshold")}**?\n${summary}\n\nWarnings will no longer trigger automatic actions until you add new ones.`.slice(0, 2000),
           confirmLabel: "Clear thresholds",
         });
         if (answer !== "confirmed") return;

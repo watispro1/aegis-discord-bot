@@ -4,6 +4,7 @@
  * confirm privately and then run the same guarded actions as /use and
  * /shop sell.
  */
+import { plural } from "../utils/format";
 import {
   ActionRowBuilder, EmbedBuilder, StringSelectMenuBuilder,
   type ChatInputCommandInteraction, type MessageActionRowComponentBuilder, type User,
@@ -66,7 +67,7 @@ export async function runInventory(interaction: ChatInputCommandInteraction, cfg
         .setColor(COLORS.brand)
         .setAuthor({ name: `${user.displayName ?? user.username}'s inventory`, iconURL: user.displayAvatarURL() })
         .setDescription(page.length ? page.map(e => inventoryLine(cfg, e)).join("\n") : "Nothing here yet. Browse the shop with `/shop view`.")
-        .setFooter(footer(`${count.toLocaleString("en-US")} item(s)${worth > 0 ? ` · sells for ${formatCoins(cfg, worth)} in total` : ""}${info.totalPages > 1 ? ` · Page ${info.page + 1} of ${info.totalPages}` : ""}`));
+        .setFooter(footer(`${plural(count, "item")}${worth > 0 ? ` · sells for ${formatCoins(cfg, worth)} in total` : ""}${info.totalPages > 1 ? ` · Page ${info.page + 1} of ${info.totalPages}` : ""}`));
       if (page.length && self) {
         embed.addFields({ name: "Use or sell", value: `Pick from the menus below, or run \`/use\` and \`/shop sell\`. Selling returns ${cfg.shopSellPercent}% of the price${cfg.shopSellPercent > 0 ? "" : " (selling is off)"}.` });
       }

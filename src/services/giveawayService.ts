@@ -1,4 +1,5 @@
 /** Giveaway engine: timers, the Enter button, ending and rerolling (split from commands/community/giveaway.ts). */
+import { plural } from "../utils/format";
 import { safeListener } from "../utils/safeListener";
 import { moduleEnabled, moduleOffMessage } from "../services/moduleSwitches";
 import { logger } from "../utils/logger";
@@ -183,7 +184,7 @@ export async function handleGiveawayButton(interaction: ButtonInteraction): Prom
 
   if (interaction.customId === "giveaway_entrants") {
     await interaction.reply({
-      content: `👥 **${giveaway.entrants?.length ?? 0}** member(s) have entered this giveaway.`,
+      content: `👥 **${plural(giveaway.entrants?.length ?? 0, "member")}** ${(giveaway.entrants?.length ?? 0) === 1 ? "has" : "have"} entered this giveaway.`,
       flags: MessageFlags.Ephemeral,
     });
     return;

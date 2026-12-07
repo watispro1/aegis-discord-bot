@@ -1,3 +1,6 @@
+import { historyLine, memberHistoryCounts } from "../../services/memberHistory";
+import { userWithId, whenText } from "../../utils/format";
+import { confirmationExpiredText } from "../../utils/confirmation";
 import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter, noticeFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
@@ -146,7 +149,8 @@ export const command: Command = {
       )
       .addFields(
         { name: "👤 Member",     value: `${target.user.tag} (<@${target.user.id}>)`, inline: false },
-        { name: "⏳ Duration",   value: `**${durationLabel}** (expires <t:${Math.floor(until.getTime() / 1000)}:R>)`, inline: false },
+        { name: "⏳ Duration",   value: `**${durationLabel}** (would end ${whenText(until)})`, inline: false },
+        ...(alreadyTimedOut ? [{ name: "⏱️ Current timeout", value: `Ends ${whenText(target.communicationDisabledUntil!)}`, inline: false }] : []),
         { name: "📝 Reason",     value: reason, inline: false },
         { name: "🔕 Silent",     value: silent ? "Yes" : "No", inline: true },
         { name: "🛡️ Moderator", value: interaction.user.tag, inline: true },
@@ -179,7 +183,7 @@ export const command: Command = {
 
     collector.on("collect", (i) => void guardCollect("timeout", i, async () => {
       if (i.customId === "timeout_cancel") {
-        await i.update({ content: "❌ Timeout cancelled.", embeds: [], components: [] });
+        await i.update({ content: `Cancelled. ${target.user.tag} was not timed out.`, embeds: [], components: [], allowedMentions: { parse: [] } });
         return;
       }
 
@@ -225,16 +229,18 @@ export const command: Command = {
           delivered = (await target.user.send({ embeds: [dmEmbed] }).catch(softFail(`Timeout notice DM to ${target.id}`, "debug"))) !== null;
         }
 
+        const historyText = historyLine(await memberHistoryCounts(guildId, target.id));
         const resultEmbed = new EmbedBuilder()
           .setColor(COLORS.warn)
           .setTitle("⏱️ Member Timed Out")
           .setThumbnail(target.user.displayAvatarURL())
           .addFields(
             { name: "👤 Member",     value: `${target.user.tag} (<@${target.user.id}>)`, inline: false },
-            { name: "⏳ Duration",   value: `**${durationLabel}** (expires <t:${Math.floor(until.getTime() / 1000)}:R>)`, inline: false },
+            { name: "⏳ Duration",   value: `**${durationLabel}** (ends ${whenText(until)})`, inline: false },
             { name: "📝 Reason",     value: reason, inline: false },
             { name: "🛡️ Moderator", value: interaction.user.tag, inline: true },
             { name: "🔕 DM Sent",   value: dmSentLabel(dmOutcome(silent, delivered)), inline: true },
+            ...(historyText ? [{ name: "🗂️ History", value: historyText, inline: false }] : []),
             ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
           )
           .setFooter(caseFooter(caseId))
@@ -260,19 +266,20 @@ export const command: Command = {
         await sendGuildLog(interaction.client, guildId, {
           title: "⏱️ Member Timed Out",
           color: COLORS.warn,
-          description: `**User:** ${target.user.tag} (<@${target.user.id}>)\n**Duration:** ${durationLabel}\n**Until:** <t:${Math.floor(until.getTime() / 1000)}:R>\n**Reason:** ${reason}\n**Moderator:** ${interaction.user.tag}${proof ? `\n**Proof:** ${proof.url}` : ""}`,
+          description: `**User:** ${userWithId(target.user)}\n**Duration:** ${durationLabel}\n**Until:** ${whenText(until)}\n**Reason:** ${reason}\n**Moderator:** ${userWithId(interaction.user)}${proof ? `\n**Proof:** ${proof.url}` : ""}${!silent && !delivered ? "\n**DM:** not delivered (their DMs are closed)" : ""}`,
+          ...(caseId ? { footer: { text: `Case ${caseId} · User ID ${target.id}` } } : {}),
         }, "modActions", [modLogRow(guildId, target.id, caseId)]);
 
         attachTimeoutActions({ interaction, resultMsg, target, guildId, caseId, appliedAt, resultEmbed });
       } catch (err) {
         logger.error(`Failed to timeout user ${target.user.id} in guild ${guildId}`, err);
-        await i.editReply({ content: "❌ Failed to timeout the member. Check my permissions.", embeds: [], components: [] });
+        await i.editReply({ content: `❌ Discord refused the timeout. Aegis needs **Timeout Members** (Server Settings → Roles), and its highest role must be above **@${target.roles.highest.name}**, ${target.user.tag}'s highest role. Run \`/diagnostics\` to check.`, embeds: [], components: [], allowedMentions: { parse: [] } });
       }
     }));
 
     collector.on("end", safeListener("timeout collector end", async (_, stopReason) => {
       if (stopReason === "time") {
-        await interaction.editReply({ content: "⏰ Timeout confirmation timed out.", embeds: [], components: [] }).catch(() => null);
+        await interaction.editReply({ content: confirmationExpiredText(interaction.commandName, 30_000), embeds: [], components: [] }).catch(() => null);
       }
     }));
   },

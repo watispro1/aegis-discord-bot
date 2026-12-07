@@ -64,6 +64,7 @@ export function registerServerLogs(client: Client): void {
       url: msg.url,
       before: oldMessage.partial ? null : (oldMessage.content ?? ""),
       after: msg.content ?? "",
+      messageId: msg.id,
     }), "messageEdits").catch(warn("edit"));
   }));
 

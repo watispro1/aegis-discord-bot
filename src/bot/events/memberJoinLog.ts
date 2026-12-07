@@ -1,7 +1,9 @@
 /**
  * The "📥 Member Joined" log entry, with alt-account and returning-member hints.
  */
-import type { Client, GuildMember } from "discord.js";
+import { userHistoryButton } from "../../services/modLogLinks";
+import { formatNumber } from "../../utils/format";
+import { ActionRowBuilder, ButtonBuilder, type Client, type GuildMember } from "discord.js";
 import { ModerationCaseModel, WarningModel } from "../../database/mongo";
 import { getGuildConfig } from "../../services/configuration";
 import { isLogCategoryOn, sendGuildLog } from "../../services/logging";
@@ -48,6 +50,8 @@ export async function logMemberJoin(client: Client, member: GuildMember): Promis
       });
 
   const avatarUrl = user.displayAvatarURL?.();
+  // A returning member with a record gets a one-click link to it.
+  const hasRecord = prior.warnings > 0 || Object.values(prior.cases).some(n => n > 0);
   const created = Math.floor(user.createdTimestamp / 1000);
   await sendGuildLog(client, guildId, {
     title: user.bot ? "🤖 Bot Added" : "📥 Member Joined",
@@ -56,11 +60,12 @@ export async function logMemberJoin(client: Client, member: GuildMember): Promis
     thumbnail: avatarUrl ? { url: avatarUrl } : undefined,
     fields: [
       { name: "Account Created", value: `<t:${created}:D> (<t:${created}:R>)`, inline: true },
-      { name: "Member Count", value: String(member.guild.memberCount), inline: true },
+      { name: "Member Count", value: formatNumber(member.guild.memberCount), inline: true },
       { name: "User ID", value: user.id, inline: true },
       ...(risk.hints.length
         ? [{ name: risk.level === "high" ? "🚩 Worth a look" : "Heads-up", value: `${risk.hints.join("\n")}\n-# Hints only; nothing was done automatically. \`/infractions\` shows the full record.`.slice(0, 1024), inline: false }]
         : []),
     ],
-  }, "memberJoins");
+    footer: { text: `User ID: ${user.id}` },
+  }, "memberJoins", hasRecord ? [new ActionRowBuilder<ButtonBuilder>().addComponents(userHistoryButton(guildId, user.id))] : undefined);
 }

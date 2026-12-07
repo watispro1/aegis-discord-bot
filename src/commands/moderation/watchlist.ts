@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
 import {
@@ -233,7 +234,7 @@ export const command: Command = {
 
       const embed = new EmbedBuilder()
         .setColor(0x5865F2)
-        .setTitle(`🕵️ Your Ghost-Watch List — ${entries.length} member(s)`)
+        .setTitle(`🕵️ Your Ghost-Watch List — ${plural(entries.length, "member")}`)
         .setDescription(fitLines(lines, entries.length))
         .setFooter({ text: "Alerts go to your DMs (and the watch's alert channel, if set). Members are never notified." })
         .setTimestamp();

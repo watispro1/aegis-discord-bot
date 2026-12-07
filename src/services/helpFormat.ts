@@ -140,3 +140,40 @@ export function appsSectionText(menus: Iterable<Pick<ContextMenu, "description" 
   const note = inGuild ? "" : "\n*These work in servers, not in DMs.*";
   return truncate(lines.join("\n") + note, 1_000);
 }
+
+/** Edit distance between two short strings (command names). */
+function editDistance(a: string, b: string): number {
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0];
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = prev[j];
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = tmp;
+    }
+  }
+  return prev[b.length];
+}
+
+/**
+ * "Did you mean" names for a mistyped command: close spellings first
+ * ("wran" → warn), then names that share the typed prefix. Pure.
+ */
+export function closestCommandNames(query: string, names: readonly string[], max = 3): string[] {
+  const q = query.trim().toLowerCase().replace(/^\//, "").split(/\s+/)[0] ?? "";
+  if (!q) return [];
+  const limit = Math.max(1, Math.floor(q.length / 3));
+  return names
+    .map(n => ({ n, d: editDistance(q, n), prefix: n.startsWith(q.slice(0, 2)) }))
+    .filter(x => x.d <= limit || (q.length >= 3 && x.n.includes(q)))
+    .sort((a, b) => a.d - b.d || Number(b.prefix) - Number(a.prefix) || a.n.localeCompare(b.n))
+    .slice(0, max)
+    .map(x => x.n);
+}
+
+/** One subcommand's options as manual lines, for /help command:"case view". Pure. */
+export function subcommandOptionLines(options: ReadonlyArray<{ name: string; description: string; required?: boolean }>): string {
+  if (!options.length) return "No options";
+  return options.map(o => `• \`${o.name}\`${o.required ? " *(required)*" : ""}: ${o.description}`).join("\n");
+}

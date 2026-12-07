@@ -16,7 +16,7 @@ import { Command } from "../../types/discord";
 import { isSendableChannel } from "../../utils/channels";
 import { sendGuildLog } from "../../services/logging";
 import { GiveawayModel } from "../../database/mongo";
-import { parseFriendlyDuration } from "../../utils/duration";
+import { durationProblem, parseFriendlyDuration } from "../../utils/duration";
 import { truncate } from "../../utils/safeText";
 import { bonusLines, giveawayPickerFilter, giveawayRoleProblem, requirementLines } from "../../services/giveawayEntry";
 import { buildDurationSuggestions } from "../../utils/moderationPresets";
@@ -202,8 +202,11 @@ export const command: Command = {
       const extraLines = bonusLines({ boosterMultiplier: boosterMult, ...bonus });
 
       const durationSec = parseFriendlyDuration(durationRaw);
-      if (!durationSec || durationSec < GIVEAWAY_BOUNDS.minSeconds) {
-        return interaction.reply({ content: "❌ I couldn't read that duration. Try `30m`, `2h`, `1d 12h` or `3 days` (minimum 10 seconds).", flags: MessageFlags.Ephemeral });
+      if (!durationSec) {
+        return interaction.reply({ content: `❌ ${durationProblem(durationRaw, "`30m`, `2h`, `1d 12h` or `3 days`")}`, flags: MessageFlags.Ephemeral });
+      }
+      if (durationSec < GIVEAWAY_BOUNDS.minSeconds) {
+        return interaction.reply({ content: "❌ A giveaway must run for at least 10 seconds.", flags: MessageFlags.Ephemeral });
       }
       if (durationSec > GIVEAWAY_BOUNDS.maxSeconds) {
         return interaction.reply({ content: "❌ Giveaway duration cannot exceed 30 days.", flags: MessageFlags.Ephemeral });

@@ -1,3 +1,6 @@
+import { historyLine, memberHistoryCounts } from "../../services/memberHistory";
+import { userWithId } from "../../utils/format";
+import { confirmationExpiredText } from "../../utils/confirmation";
 import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter, noticeFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
@@ -231,6 +234,7 @@ export const command: Command = {
             modTag: interaction.user.tag,
           });
 
+          const historyText = historyLine(await memberHistoryCounts(guildId, target.id));
           const resultEmbed = new EmbedBuilder()
             .setColor(COLORS.caution)
             .setTitle("👢 Member Kicked")
@@ -240,6 +244,7 @@ export const command: Command = {
               { name: "📝 Reason",     value: finalReason, inline: false },
               { name: "🛡️ Moderator", value: interaction.user.tag, inline: true },
               { name: "🔕 DM Sent",   value: dmSentLabel(dm), inline: true },
+              ...(historyText ? [{ name: "🗂️ History", value: historyText, inline: false }] : []),
               ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
             )
             .setFooter(caseFooter(caseId))
@@ -254,18 +259,19 @@ export const command: Command = {
           await sendGuildLog(interaction.client, guildId, {
             title: "👢 Member Kicked",
             color: COLORS.caution,
-            description: `**User:** ${target.user.tag} (<@${target.user.id}>)\n**Reason:** ${finalReason}\n**Moderator:** ${interaction.user.tag}\n**DM Sent:** ${dmSentText(dm)}${proof ? `\n**Proof:** ${proof.url}` : ""}`,
+            description: `**User:** ${userWithId(target.user)}\n**Reason:** ${finalReason}\n**Moderator:** ${userWithId(interaction.user)}\n**DM Sent:** ${dmSentText(dm)}${proof ? `\n**Proof:** ${proof.url}` : ""}`,
+            ...(caseId ? { footer: { text: `Case ${caseId} · User ID ${target.id}` } } : {}),
           }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
         } catch (err) {
           logger.error(`Failed to kick user ${target.user.id} in guild ${guildId}`, err);
-          await i.editReply({ content: "❌ Failed to kick the member. Check my permissions and role hierarchy.", embeds: [], components: [] }).catch(() => null);
+          await i.editReply({ content: `❌ Discord refused the kick. Aegis needs **Kick Members** (Server Settings → Roles), and its highest role must be above **@${target.roles.highest.name}**, ${target.user.tag}'s highest role. Run \`/diagnostics\` to check.`, embeds: [], components: [], allowedMentions: { parse: [] } }).catch(() => null);
         }
       }
     }));
 
     collector.on("end", safeListener("kick collector end", async (_, stopReason) => {
       if (stopReason === "time") {
-        await interaction.editReply({ content: "⏰ Kick confirmation timed out.", embeds: [], components: [] }).catch(() => null);
+        await interaction.editReply({ content: confirmationExpiredText(interaction.commandName, 30_000), embeds: [], components: [] }).catch(() => null);
       }
     }));
   },

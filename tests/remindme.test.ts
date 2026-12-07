@@ -35,5 +35,5 @@ test("remindme: the jump link survives encode/decode and shows in the list", () 
   assert.equal(round?.jumpUrl, payload.jumpUrl);
   assert.equal(decodePersonalReminder(JSON.stringify({ ...payload, jumpUrl: "javascript:alert(1)" }))?.jumpUrl, undefined);
   const line = reminderListLine({ id: "abc", executeAt: new Date(10_000), payload: encodePersonalReminder({ ...payload, repeat: "daily" }) });
-  assert.equal(line, "⏰ `abc` · <t:10:R> · 🔁 daily · [message](https://discord.com/channels/1/2/3)\n-# check this");
+  assert.equal(line, "⏰ `abc` · <t:10:f> (<t:10:R>) · 🔁 daily · [message](https://discord.com/channels/1/2/3)\n-# check this");
 });

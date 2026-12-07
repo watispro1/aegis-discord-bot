@@ -1,3 +1,5 @@
+import { plural } from "../../utils/format";
+import { confirmationExpiredText } from "../../utils/confirmation";
 import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
@@ -235,7 +237,7 @@ export const command: Command = {
           const resultEmbed = new EmbedBuilder()
             .setColor(0xED4245)
             .setTitle("🔒 Server Lockdown Active")
-            .setDescription(`**${locked}** channel(s) have been locked. Members cannot send messages until the lockdown is lifted.${serverLockWarning({ locked, skipped, failed })}`)
+            .setDescription(`**${plural(locked, "channel")}** ${locked === 1 ? "has" : "have"} been locked. Members cannot send messages until the lockdown is lifted.${serverLockWarning({ locked, skipped, failed })}`)
             .addFields(
               { name: "📝 Reason",     value: reason, inline: false },
               { name: "🛡️ Moderator", value: interaction.user.tag, inline: true },
@@ -258,7 +260,7 @@ export const command: Command = {
 
       confirmCollector.on("end", safeListener("lock collector end", async (_, stopReason) => {
         if (stopReason === "time") {
-          await interaction.editReply({ content: "⏰ Lockdown confirmation timed out.", embeds: [], components: [] }).catch(() => null);
+          await interaction.editReply({ content: confirmationExpiredText(interaction.commandName, 20_000), embeds: [], components: [] }).catch(() => null);
         }
       }));
 

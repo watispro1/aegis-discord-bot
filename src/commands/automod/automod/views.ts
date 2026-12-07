@@ -4,6 +4,7 @@
  * existing words, domains and invite codes, warnings about permissions Aegis
  * lacks for a rule's action, and case-insensitive word lookup.
  */
+import { plural } from "../../../utils/format";
 import { PermissionFlagsBits } from "discord.js";
 import type { AutomodConfig, AutomodRuleKey } from "../../../services/automod";
 import { RULE_LABELS } from "../../../services/automodSettings";
@@ -21,9 +22,9 @@ export function ruleSummary(cfg: AutomodConfig, key: AutomodRuleKey): string {
   const state = rule.enabled ? "✅ on" : "❌ off";
   const action = `${ACTION_LABELS[rule.action] ?? rule.action}${rule.action === "timeout" ? ` (${cfg.timeoutMinutes} min)` : ""}`;
   const detail: Record<AutomodRuleKey, string> = {
-    words: `${cfg.words.list.length} word(s)`,
-    links: `${cfg.links.allowedDomains.length} allowed domain(s)`,
-    invites: `${cfg.invites.allowedCodes.length} allowed invite(s)`,
+    words: plural(cfg.words.list.length, "word"),
+    links: plural(cfg.links.allowedDomains.length, "allowed domain"),
+    invites: plural(cfg.invites.allowedCodes.length, "allowed invite"),
     mentions: `limit ${cfg.mentions.threshold}`,
     spam: `${cfg.spam.maxMessages} msg / ${cfg.spam.windowSeconds}s`,
     duplicates: `${cfg.duplicates.maxRepeats} copies / ${cfg.duplicates.windowSeconds}s`,
@@ -31,13 +32,13 @@ export function ruleSummary(cfg: AutomodConfig, key: AutomodRuleKey): string {
     emoji: `over ${cfg.emoji.maxEmoji} emoji${cfg.emoji.zalgo ? ", zalgo" : ""}`,
   };
   const exempt = (rule.exemptRoleIds?.length ?? 0) + (rule.exemptChannelIds?.length ?? 0);
-  return `**${RULE_LABELS[key]}:** ${state} · ${detail[key]} · ${action}${exempt ? ` · ${exempt} own exemption(s)` : ""}`;
+  return `**${RULE_LABELS[key]}:** ${state} · ${detail[key]} · ${action}${exempt ? ` · ${plural(exempt, "own exemption")}` : ""}`;
 }
 
 /** The "Now:" line after a change to `group` (or the timeout length when group is null). */
 export function afterChangeLine(cfg: AutomodConfig, group: string | null): string {
   if (isRuleKey(group)) return `\n> Now: ${ruleSummary(cfg, group)}`;
-  return `\n> Now: timeouts last **${cfg.timeoutMinutes} minute(s)**.`;
+  return `\n> Now: timeouts last **${plural(cfg.timeoutMinutes, "minute")}**.`;
 }
 
 /** Server-wide permissions a rule's action needs from Aegis. */

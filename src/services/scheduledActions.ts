@@ -1,4 +1,5 @@
 /** What the scheduler does for reminders, channel unlocks and timed unbans (split from schedulerRunner.ts). */
+import { plural } from "../utils/format";
 import { decodeScheduledPayload } from "./scheduledPayload";
 import { buildEmbedFromSpec } from "./embedSpec";
 import { Client, TextChannel, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
@@ -110,7 +111,7 @@ export async function performChannelUnlock(client: Client, task: ScheduledTask):
   await sendGuildLog(client, task.guildId, {
     title: "🔓 Auto-Unlock",
     color: 0x57F287,
-    description: `**Channel:** <#${channel.id}> was automatically unlocked after ${durationMinutes} minute(s).\n**Original Moderator:** ${moderatorTag}`,
+    description: `**Channel:** <#${channel.id}> was automatically unlocked after ${plural(durationMinutes, "minute")}.\n**Original Moderator:** ${moderatorTag}`,
   }, "modActions").catch(err => logger.warn(`Task ${task.id}: auto-unlock log failed`, err));
 
   if (isSendableChannel(channel)) {

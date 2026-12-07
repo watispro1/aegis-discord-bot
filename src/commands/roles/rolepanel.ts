@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import {
   ChannelType,
   PermissionFlagsBits,
@@ -239,7 +240,7 @@ export const command: Command = {
         .then((cfg) => cfg.roles.maxRolesPerPanel)
         .catch(() => MAX_ROLES_PER_PANEL);
       if (rolesInput.length > maxRoles) {
-        await modalResponse.editReply(`❌ This server allows at most ${maxRoles} role(s) per panel.`);
+        await modalResponse.editReply(`❌ This server allows at most ${plural(maxRoles, "role")} per panel.`);
         return;
       }
 

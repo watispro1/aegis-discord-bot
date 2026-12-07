@@ -282,7 +282,7 @@ test("the join log moved out of client.ts and skips lookups when the category is
   assert.match(src("src/bot/client.ts"), /logMemberJoin\(client, member\)\.catch\(/);
   const s = src("src/bot/events/memberJoinLog.ts");
   assert.match(s, /isLogCategoryOn\(config\.logCategories, "memberJoins"\)/);
-  assert.match(s, /"memberJoins"\);/);
+  assert.match(s, /"memberJoins"[,)]/);
 });
 
 // ── /massban ─────────────────────────────────────────────────────────────────

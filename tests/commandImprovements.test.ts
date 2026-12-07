@@ -368,7 +368,7 @@ test("/escalation clear asks first; cancel keeps thresholds, confirm removes the
         assert.equal(thresholdWrites.length, 1);
         assert.match(text(calls.at(-1)!.payload), /cleared/);
       }
-      assert.ok(calls.some(c => /Remove all \*\*1\*\* escalation threshold/.test(text(c.payload))));
+      assert.ok(calls.some(c => /Remove all \*\*1 escalation threshold\*\*/.test(text(c.payload))));
     }
   } finally {
     load.mock.restore();

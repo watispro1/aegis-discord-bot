@@ -3,7 +3,7 @@
  * out, what re-adding a role does, the persisted task payload, and what the
  * expiry task does when it fires. No Discord or Mongo imports.
  */
-import { formatDurationLong, parseFriendlyDuration } from "../utils/duration";
+import { durationProblem, formatDurationLong, parseFriendlyDuration } from "../utils/duration";
 
 export const TEMP_ROLE_MIN_SECONDS = 60;
 export const TEMP_ROLE_MAX_SECONDS = 365 * 86_400;
@@ -20,7 +20,7 @@ export const TEMP_ROLE_PRESETS = [
 export function parseTempRoleDuration(raw: string | null): { ok: true; seconds: number } | { ok: false; error: string } {
   const text = raw?.trim() ?? "";
   const seconds = text ? parseFriendlyDuration(text) : null;
-  if (seconds === null) return { ok: false, error: "❌ I couldn't read that duration. Try `2h`, `7d`, `2 weeks` or `1d 12h`." };
+  if (seconds === null) return { ok: false, error: `❌ ${durationProblem(text, "`2h`, `7d`, `2 weeks` or `1d 12h`")}` };
   if (seconds < TEMP_ROLE_MIN_SECONDS || seconds > TEMP_ROLE_MAX_SECONDS) {
     return { ok: false, error: `❌ A temporary role must last between ${formatDurationLong(TEMP_ROLE_MIN_SECONDS)} and ${formatDurationLong(TEMP_ROLE_MAX_SECONDS)}.` };
   }

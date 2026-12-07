@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { handleReasonAutocomplete } from "../../utils/moderationPresets";
 /**
  * /massban: ban up to 50 pasted user IDs at once (raid clean-up), with the
@@ -107,7 +108,7 @@ export const command: Command = {
           .addFields(
             { name: "Reason", value: truncate(reason, 1024) },
             { name: "Will be banned", value: idList(plan.ban) },
-            { name: "Messages deleted", value: `${deleteDays} day(s)`, inline: true },
+            { name: "Messages deleted", value: deleteDays ? plural(deleteDays, "day") : "None", inline: true },
             ...(skipNote ? [{ name: "Skipped", value: truncate(skipNote, 1024), inline: true }] : []),
             ...(capNote ? [{ name: "Over the limit", value: capNote }] : []),
           ),
@@ -145,7 +146,7 @@ export const command: Command = {
       moderatorId: interaction.user.id,
       action: "ban" as const,
       reason,
-      details: `Mass ban of ${banned.length} | Deleted messages: ${deleteDays} day(s)`,
+      details: `Mass ban of ${banned.length} | Deleted messages: ${plural(deleteDays, "day")}`,
     })));
 
     const lateSkips = summarizeSkips(fresh.skipped);
@@ -164,7 +165,7 @@ export const command: Command = {
       await sendGuildLog(interaction.client, guild.id, {
         title: `🔨 Mass Ban (${banned.length})`,
         color: 0xED4245,
-        description: `**Moderator:** ${interaction.user.tag} (<@${interaction.user.id}>)\n**Reason:** ${truncate(reason, 400)}\n**Messages deleted:** ${deleteDays} day(s)`,
+        description: `**Moderator:** ${interaction.user.tag} (<@${interaction.user.id}>)\n**Reason:** ${truncate(reason, 400)}\n**Messages deleted:** ${plural(deleteDays, "day")}`,
         fields: [
           { name: "Banned", value: idList(banned) },
           ...(failed.length ? [{ name: "Failed", value: idList(failed) }] : []),
