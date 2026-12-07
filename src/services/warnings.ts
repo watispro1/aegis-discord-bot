@@ -1,6 +1,6 @@
 import { WarningModel } from "../database/mongo";
 import { noteTrustChange } from "./trustHooks";
-import { getRustClient } from "../database/rustClient";
+import { getAegisDbClient } from "../database/aegisDbClient";
 import { mirrorToAegis } from "./aegisMirror";
 
 export interface Warning {
@@ -39,7 +39,7 @@ export async function addWarning(
   void mirrorToAegis({
     key: `warn:${guildId}:${userId}`,
     label: `createWarning ${guildId}/${warnRef}`,
-    run: () => getRustClient().createWarning(guildId, {
+    run: () => getAegisDbClient().createWarning(guildId, {
       warn_ref: warnRef,
       user_id: userId,
       mod_id: moderatorId,

@@ -112,12 +112,12 @@ export const ENV_SCHEMA: readonly EnvRule[] = [
   { name: "MONGO_URI", description: "MongoDB connection string", required: true, check: v => (/^mongodb(\+srv)?:\/\//.test(v) ? null : "must start with mongodb:// or mongodb+srv://") },
   {
     name: "AEGIS_DB_ENABLED",
-    description: "AegisDB mirror switch: true (default) or false to run on MongoDB only",
+    description: "AegisDB mirror switch: true to run the mirror, false (default) to run on MongoDB only",
     check: aegisDbEnabledProblem,
   },
   {
     name: "AEGIS_BACKEND_SECRET",
-    description: "AegisDB shared secret (required outside development unless AEGIS_DB_ENABLED=false; AegisDB refuses to start without it)",
+    description: "AegisDB shared secret (required outside development when AEGIS_DB_ENABLED=true; AegisDB refuses to start without it)",
     required: env => !isDev(env) && aegisDbEnabled(env),
   },
   {

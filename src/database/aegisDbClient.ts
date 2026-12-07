@@ -8,27 +8,27 @@
  * - HTTP: only for an external AegisDB, named by `baseUrl` or AEGIS_BACKEND_URL.
  *
  * With neither, calls throw "AegisDB unavailable"; the mirror queue retries
- * and the bot keeps working on MongoDB. With AEGIS_DB_ENABLED=false the
+ * and the bot keeps working on MongoDB. While AegisDB is off (the default; AEGIS_DB_ENABLED=true turns it on) the
  * mirror never calls this client at all (services/aegisMirror.ts).
  */
 import { aegisDbEnabled, externalBackendUrl, getAegisDbEngine } from "./aegisDb";
 import type { AegisDbEngine } from "./aegisDb/engine";
 import * as ops from "./aegisDb/operations";
 
-export interface RustClientConfig {
+export interface AegisDbClientConfig {
   baseUrl?: string;
   secret?: string;
   timeoutMs?: number;
 }
 
-export interface RustHealthResponse {
+export interface AegisDbHealthResponse {
   status: string;
   service: string;
   version: string;
   uptime_seconds: number;
 }
 
-export interface RustCaseRecord {
+export interface AegisDbCaseRecord {
   case_id: number;
   case_ref?: string;
   guild_id: string;
@@ -45,7 +45,7 @@ export interface RustCaseRecord {
   revoked_reason?: string;
 }
 
-export interface RustEconomyRecord {
+export interface AegisDbEconomyRecord {
   guild_id: string;
   user_id: string;
   wallet: number;
@@ -64,13 +64,13 @@ function jsonCopy<T>(value: T): T {
   return value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T);
 }
 
-export class AegisRustClient {
+export class AegisDbClient {
   /** "" when no external backend is configured: in-process engine only. */
   private baseUrl: string;
   private secret: string;
   private timeoutMs: number;
 
-  constructor(config: RustClientConfig = {}) {
+  constructor(config: AegisDbClientConfig = {}) {
     this.baseUrl = (config.baseUrl ?? externalBackendUrl()).replace(/\/+$/, "");
     this.secret = config.secret ?? process.env.AEGIS_BACKEND_SECRET ?? "";
     this.timeoutMs = config.timeoutMs ?? 5000;
@@ -89,7 +89,7 @@ export class AegisRustClient {
     if (!engine) {
       throw new Error(aegisDbEnabled()
         ? "AegisDB unavailable: in-process engine not running and AEGIS_BACKEND_URL not set"
-        : "AegisDB is turned off (AEGIS_DB_ENABLED=false)");
+        : "AegisDB is turned off (set AEGIS_DB_ENABLED=true to use it)");
     }
     return engine;
   }
@@ -145,8 +145,8 @@ export class AegisRustClient {
   }
 
   /** Health probe */
-  async health(): Promise<RustHealthResponse> {
-    return this.call<RustHealthResponse>((db) => ops.health(db), "/health");
+  async health(): Promise<AegisDbHealthResponse> {
+    return this.call<AegisDbHealthResponse>((db) => ops.health(db), "/health");
   }
 
   /** Database telemetry & collection metrics */
@@ -179,7 +179,7 @@ export class AegisRustClient {
   async getCases(
     guildId: string,
     options: { userId?: string; action?: string; limit?: number; skip?: number } = {},
-  ): Promise<{ guild_id: string; total: number; skip: number; limit: number; cases: RustCaseRecord[] }> {
+  ): Promise<{ guild_id: string; total: number; skip: number; limit: number; cases: AegisDbCaseRecord[] }> {
     const params = new URLSearchParams();
     if (options.userId) params.set("user_id", options.userId);
     if (options.action) params.set("action", options.action);
@@ -212,16 +212,16 @@ export class AegisRustClient {
       reason: string;
       duration_ms?: number;
     },
-  ): Promise<RustCaseRecord> {
-    return this.call<RustCaseRecord>((db) => ops.createCase(db, guildId, jsonCopy(data)), `/api/guilds/${encodeURIComponent(guildId)}/cases`, {
+  ): Promise<AegisDbCaseRecord> {
+    return this.call<AegisDbCaseRecord>((db) => ops.createCase(db, guildId, jsonCopy(data)), `/api/guilds/${encodeURIComponent(guildId)}/cases`, {
       method: "POST",
       body: JSON.stringify(data),
     });
   }
 
   /** Fetch economy account */
-  async getEconomy(guildId: string, userId: string): Promise<RustEconomyRecord> {
-    return this.call<RustEconomyRecord>(
+  async getEconomy(guildId: string, userId: string): Promise<AegisDbEconomyRecord> {
+    return this.call<AegisDbEconomyRecord>(
       (db) => ops.getEconomy(db, guildId, userId),
       `/api/guilds/${encodeURIComponent(guildId)}/economy/${encodeURIComponent(userId)}`,
     );
@@ -232,8 +232,8 @@ export class AegisRustClient {
     guildId: string,
     userId: string,
     payload: { kind: string; amount: number; description?: string },
-  ): Promise<RustEconomyRecord> {
-    return this.call<RustEconomyRecord>(
+  ): Promise<AegisDbEconomyRecord> {
+    return this.call<AegisDbEconomyRecord>(
       (db) => ops.transactEconomy(db, guildId, userId, jsonCopy(payload)),
       `/api/guilds/${encodeURIComponent(guildId)}/economy/${encodeURIComponent(userId)}/transact`,
       {
@@ -277,8 +277,8 @@ export class AegisRustClient {
     guildId: string,
     caseId: string,
     payload: Record<string, unknown>,
-  ): Promise<RustCaseRecord | null> {
-    return this.call<RustCaseRecord | null>(
+  ): Promise<AegisDbCaseRecord | null> {
+    return this.call<AegisDbCaseRecord | null>(
       (db) => ops.patchCase(db, guildId, caseId, jsonCopy(payload)),
       `/api/guilds/${encodeURIComponent(guildId)}/cases/${encodeURIComponent(caseId)}`,
       { method: "PATCH", body: JSON.stringify(payload) },
@@ -309,14 +309,12 @@ export class AegisRustClient {
   }
 }
 
-let defaultClient: AegisRustClient | null = null;
+let defaultClient: AegisDbClient | null = null;
 
-export function getRustClient(): AegisRustClient {
+export function getAegisDbClient(): AegisDbClient {
   if (!defaultClient) {
-    defaultClient = new AegisRustClient();
+    defaultClient = new AegisDbClient();
   }
   return defaultClient;
 }
 
-export const AegisDbClient = AegisRustClient;
-export const getAegisDbClient = getRustClient;

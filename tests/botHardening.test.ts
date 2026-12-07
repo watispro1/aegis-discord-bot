@@ -36,7 +36,7 @@ test("env: a minimal development env is valid", () => {
 });
 
 test("env: every missing or invalid variable is reported in one error", () => {
-  const bad = { DISCORD_APPLICATION_ID: "nope", MONGO_URI: "postgres://x", PORT: "99999", LOG_FORMAT: "xml", BOT_ENV: "production" };
+  const bad = { DISCORD_APPLICATION_ID: "nope", MONGO_URI: "postgres://x", PORT: "99999", LOG_FORMAT: "xml", BOT_ENV: "production", AEGIS_DB_ENABLED: "true" };
   let err: unknown;
   try { validateEnv(bad); } catch (e) { err = e; }
   assert.ok(err instanceof EnvValidationError);
@@ -47,10 +47,13 @@ test("env: every missing or invalid variable is reported in one error", () => {
   assert.doesNotMatch((err as Error).message, /postgres:\/\/x|99999/);
 });
 
-test("env: AEGIS_BACKEND_SECRET is required only outside development/test", () => {
-  assert.deepEqual(envProblems({ ...BASE, BOT_ENV: "test" }), []);
-  assert.ok(envProblems({ ...BASE, BOT_ENV: "production" }).some(p => p.startsWith("AEGIS_BACKEND_SECRET")));
-  assert.deepEqual(envProblems({ ...BASE, BOT_ENV: "production", AEGIS_BACKEND_SECRET: "s".repeat(32) }), []);
+test("env: AEGIS_BACKEND_SECRET is required only outside development/test, with the AegisDB mirror on", () => {
+  const on = { ...BASE, AEGIS_DB_ENABLED: "true" };
+  assert.deepEqual(envProblems({ ...on, BOT_ENV: "test" }), []);
+  assert.ok(envProblems({ ...on, BOT_ENV: "production" }).some(p => p.startsWith("AEGIS_BACKEND_SECRET")));
+  assert.deepEqual(envProblems({ ...on, BOT_ENV: "production", AEGIS_BACKEND_SECRET: "s".repeat(32) }), []);
+  // Mirror off (the default): production needs no AegisDB secret.
+  assert.deepEqual(envProblems({ ...BASE, BOT_ENV: "production" }), []);
 });
 
 test("env: the dashboard session secret is required once the dashboard client secret is set", () => {

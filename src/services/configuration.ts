@@ -1,7 +1,7 @@
 import { GuildConfigModel, LegacyPluginSettingsModel } from "../database/mongo";
 import { TtlCache } from "../utils/ttlCache";
 import { logger } from "../utils/logger";
-import { getRustClient } from "../database/rustClient";
+import { getAegisDbClient } from "../database/aegisDbClient";
 import { mirrorToAegis } from "./aegisMirror";
 import {
   DISCORD_ID, asRecord, guildConfigSetPaths, normalizeGuildConfig, normalizeMaxRolesPerPanel,
@@ -151,7 +151,7 @@ export function createGuildConfigService(store: GuildConfigStore, ttlMs = GUILD_
       label: `saveGuildConfig ${guildId}`,
       // Each save is the whole config, so a newer one replaces older queued ones.
       supersedes: true,
-      run: () => getRustClient().saveGuildConfig(guildId, snapshot),
+      run: () => getAegisDbClient().saveGuildConfig(guildId, snapshot),
     });
     return structuredClone(config);
   }

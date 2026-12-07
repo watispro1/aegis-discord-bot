@@ -9,8 +9,11 @@ import { DirLockError } from "../src/database/aegisDb/dirLock";
 import { TS_LOCK_FILE, TS_WAL_FILE } from "../src/database/aegisDb/wal";
 import { getAegisDbEngine, stopAegisBackend } from "../src/database/aegisDb";
 import { constantTimeEquals, isDevEnvironment } from "../src/database/aegisDb/auth";
-import { AegisRustClient, getRustClient } from "../src/database/rustClient";
+import { AegisDbClient, getAegisDbClient } from "../src/database/aegisDbClient";
 import { drainMirrorQueue, mirrorQueueStats, resetMirrorQueue } from "../src/services/aegisMirror";
+
+// These tests exercise the AegisDB mirror, which is off by default since 4.2.0.
+process.env.AEGIS_DB_ENABLED = "true";
 
 const G = "200000000000000001";
 const U = "200000000000000002";
@@ -212,7 +215,7 @@ test("auth: no CORS, redacted /metrics, refuses to start without a secret outsid
 });
 
 test("ping is side-effect free: an unreachable backend is just false", async () => {
-  const client = new AegisRustClient({ baseUrl: "http://127.0.0.1:1", timeoutMs: 500 });
+  const client = new AegisDbClient({ baseUrl: "http://127.0.0.1:1", timeoutMs: 500 });
   assert.equal(await client.ping(), false);
   assert.equal(getAegisDbEngine(), null, "ping never starts the embedded backend");
 });
@@ -221,7 +224,7 @@ test("dual-write: a Mongo failure records nothing in AegisDB", async () => {
   const { ModerationCaseModel } = await import("../src/database/mongo");
   const { addModerationCase } = await import("../src/services/moderationCases");
   const create = mock.method(ModerationCaseModel, "create", async () => { throw new Error("mongo down"); });
-  const mirror = mock.method(getRustClient(), "createCase", async () => ({}) as never);
+  const mirror = mock.method(getAegisDbClient(), "createCase", async () => ({}) as never);
   try {
     const id = await addModerationCase({ guildId: G, userId: U, moderatorId: M, action: "warn", reason: "r" });
     assert.equal(id, null);
@@ -242,7 +245,7 @@ test("dual-write: an AegisDB failure is queued and retried with the Mongo id, ta
   });
   let attempts = 0;
   const payloads: Record<string, unknown>[] = [];
-  const mirror = mock.method(getRustClient(), "createCase", async (_g: string, data: Record<string, unknown>) => {
+  const mirror = mock.method(getAegisDbClient(), "createCase", async (_g: string, data: Record<string, unknown>) => {
     attempts++;
     payloads.push(data);
     if (attempts === 1) throw new Error("ECONNREFUSED");

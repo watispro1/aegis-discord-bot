@@ -7,8 +7,11 @@ import express from "express";
 import { AegisDbEngine } from "../src/database/aegisDb/engine";
 import { AegisDbServer } from "../src/database/aegisDb/server";
 import { startAegisBackend, stopAegisBackend } from "../src/database/aegisDb";
-import { AegisRustClient } from "../src/database/rustClient";
+import { AegisDbClient } from "../src/database/aegisDbClient";
 import { registerApiRoutes } from "../src/web/apiRoutes";
+
+// These tests exercise the AegisDB mirror, which is off by default since 4.2.0.
+process.env.AEGIS_DB_ENABLED = "true";
 
 const TEST_DB_DIR = path.join(os.tmpdir(), `aegis-ts-db-${process.pid}`);
 const G = "100000000000000101";
@@ -64,7 +67,7 @@ test("AegisDbServer: full REST API endpoints", async () => {
   assert.equal(await server.start(), "serving");
 
   try {
-    const client = new AegisRustClient({ baseUrl: `http://127.0.0.1:${server.port()}`, secret: "secret99" });
+    const client = new AegisDbClient({ baseUrl: `http://127.0.0.1:${server.port()}`, secret: "secret99" });
 
     // Health
     const health = await client.health();
@@ -80,7 +83,7 @@ test("AegisDbServer: full REST API endpoints", async () => {
     assert.equal(stats.status, "ok");
 
     // Wrong secret is refused on the protected API
-    const intruder = new AegisRustClient({ baseUrl: `http://127.0.0.1:${server.port()}`, secret: "nope" });
+    const intruder = new AegisDbClient({ baseUrl: `http://127.0.0.1:${server.port()}`, secret: "nope" });
     await assert.rejects(() => intruder.stats(), /401/);
 
     // Guild Config
@@ -133,7 +136,7 @@ test("AegisDbServer: full REST API endpoints", async () => {
   }
 });
 
-test("Website endpoints report rustBackend as healthy when native backend is present", async () => {
+test("Website endpoints report aegisDb as healthy when native backend is present", async () => {
   cleanTestDir();
   await startAegisBackend({ port: 0, secret: "secret98", dataPath: TEST_DB_DIR });
 
@@ -152,14 +155,15 @@ test("Website endpoints report rustBackend as healthy when native backend is pre
   try {
     const healthRes = await fetch(`http://127.0.0.1:${port}/health`);
     assert.equal(healthRes.status, 200);
-    const healthJson = await healthRes.json() as { status: string; rustBackend?: boolean };
+    const healthJson = await healthRes.json() as { status: string; aegisDb?: boolean; rustBackend?: boolean };
     assert.equal(healthJson.status, "ok");
+    assert.equal(healthJson.aegisDb, true);
     assert.equal(healthJson.rustBackend, true);
 
     const statsRes = await fetch(`http://127.0.0.1:${port}/api/stats`);
     assert.equal(statsRes.status, 200);
-    const statsJson = await statsRes.json() as { rustBackend?: { healthy: boolean } };
-    assert.equal(statsJson.rustBackend?.healthy, true);
+    const statsJson = await statsRes.json() as { aegisDb?: { healthy: boolean } };
+    assert.equal(statsJson.aegisDb?.healthy, true);
 
     // Without the admin secret only a yes/no health answer comes back.
     const backendStatsRes = await fetch(`http://127.0.0.1:${port}/api/backend/stats`);

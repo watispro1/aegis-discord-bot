@@ -12,6 +12,9 @@ import {
 import { deleteDataResult } from "../src/commands/config/kit/deleteData";
 import { memoryModels, type MemoryModel } from "./helpers/memoryGuildModels";
 
+// These tests exercise the AegisDB mirror, which is off by default since 4.2.0.
+process.env.AEGIS_DB_ENABLED = "true";
+
 // B starts with A's digits, so a prefix match on A would wrongly hit B.
 const A = "111111111111111111";
 const B = "1111111111111111112";

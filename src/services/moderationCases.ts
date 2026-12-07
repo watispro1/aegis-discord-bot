@@ -3,7 +3,7 @@ import { ModerationCaseModel, WarningModel } from "../database/mongo";
 import { noteIncidentCase } from "./incidentHooks";
 import { noteTrustChange } from "./trustHooks";
 import { logger } from "../utils/logger";
-import { getRustClient } from "../database/rustClient";
+import { getAegisDbClient } from "../database/aegisDbClient";
 import { MODERATION_ACTIONS } from "../database/aegisDb/validation";
 import { mirrorToAegis } from "./aegisMirror";
 
@@ -45,7 +45,7 @@ function mirrorCase(id: string, input: ModerationCaseInput): Promise<void> {
   return mirrorToAegis({
     key: `case:${input.guildId}`,
     label: `createCase ${input.guildId}/${id}`,
-    run: () => getRustClient().createCase(input.guildId, {
+    run: () => getAegisDbClient().createCase(input.guildId, {
       case_ref: id,
       target_id: input.userId,
       target_tag: input.targetTag,
@@ -63,7 +63,7 @@ function mirrorCasePatch(guildId: string, caseId: string, payload: Record<string
     key: `case:${guildId}`,
     label: `${what} ${guildId}/${caseId}`,
     run: async () => {
-      const updated = await getRustClient().patchCase(guildId, caseId, payload);
+      const updated = await getAegisDbClient().patchCase(guildId, caseId, payload);
       if (!updated) throw new Error("case not in AegisDB yet");
     },
   });

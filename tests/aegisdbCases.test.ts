@@ -8,7 +8,10 @@ import { AegisDbEngine } from "../src/database/aegisDb/engine";
 import { AegisDbServer } from "../src/database/aegisDb/server";
 import { getAegisDbEngine, startAegisBackend, stopAegisBackend } from "../src/database/aegisDb";
 import * as ops from "../src/database/aegisDb/operations";
-import { AegisRustClient } from "../src/database/rustClient";
+import { AegisDbClient } from "../src/database/aegisDbClient";
+
+// These tests exercise the AegisDB mirror, which is off by default since 4.2.0.
+process.env.AEGIS_DB_ENABLED = "true";
 
 const G = "300000000000000001";
 const G2 = "300000000000000002";
@@ -184,7 +187,7 @@ test("concurrency: two interleaved inserts get distinct ids", async () => {
 test("in-process client: with a local engine and no AEGIS_BACKEND_URL, no HTTP is used", async () => {
   await withEnv({ AEGIS_BACKEND_URL: undefined }, async () => {
     await startAegisBackend({ port: 0, secret: SECRET, dataPath: tmpDir("inproc") });
-    const client = new AegisRustClient();
+    const client = new AegisDbClient();
     assert.equal(client.transport(), "in-process");
     const fetchSpy = mock.method(globalThis, "fetch");
     try {
@@ -221,7 +224,7 @@ test("external backend: AEGIS_BACKEND_URL routes calls over HTTP and skips the l
   await withEnv({ AEGIS_BACKEND_URL: `http://127.0.0.1:${external.port()}`, AEGIS_BACKEND_SECRET: SECRET }, async () => {
     assert.equal(await startAegisBackend(), null, "no local engine when an external URL is configured");
     assert.equal(getAegisDbEngine(), null);
-    const client = new AegisRustClient();
+    const client = new AegisDbClient();
     assert.equal(client.transport(), "http");
     const fetchSpy = mock.method(globalThis, "fetch");
     try {
@@ -238,7 +241,7 @@ test("external backend: AEGIS_BACKEND_URL routes calls over HTTP and skips the l
 
 test("no engine and no external URL: calls fail fast and ping is false", async () => {
   await withEnv({ AEGIS_BACKEND_URL: undefined }, async () => {
-    const client = new AegisRustClient();
+    const client = new AegisDbClient();
     assert.equal(client.transport(), "unavailable");
     assert.equal(await client.ping(), false);
     await assert.rejects(() => client.createCase(G, { target_id: U, mod_id: M, action: "warn", reason: "" }), /unavailable/);

@@ -2,9 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import express from "express";
-import { AegisRustClient } from "../src/database/rustClient";
+import { AegisDbClient } from "../src/database/aegisDbClient";
 import { aegisDbState, buildStatusPayload, overallState, type StatusInput } from "../src/web/statusData";
 import { registerApiRoutes } from "../src/web/apiRoutes";
+
+// These tests exercise the AegisDB mirror, which is off by default since 4.2.0.
+process.env.AEGIS_DB_ENABLED = "true";
 
 const NOW = Date.parse("2026-11-01T14:00:00Z");
 
@@ -58,7 +61,7 @@ test("buildStatusPayload: includes AegisDB when aegisDbHealthy is provided", () 
   assert.equal(pDegraded.components.find((c) => c.id === "aegisdb")?.state, "degraded");
 });
 
-test("AegisRustClient: createWarning, patchCase, and ping", async () => {
+test("AegisDbClient: createWarning, patchCase, and ping", async () => {
   let warningPayload: Record<string, unknown> = {};
   let patchedPayload: Record<string, unknown> = {};
 
@@ -92,7 +95,7 @@ test("AegisRustClient: createWarning, patchCase, and ping", async () => {
   const port = (server.address() as { port: number }).port;
 
   try {
-    const client = new AegisRustClient({ baseUrl: `http://127.0.0.1:${port}` });
+    const client = new AegisDbClient({ baseUrl: `http://127.0.0.1:${port}` });
 
     const isAlive = await client.ping();
     assert.equal(isAlive, true);
@@ -114,7 +117,7 @@ test("AegisRustClient: createWarning, patchCase, and ping", async () => {
   }
 });
 
-test("registerApiRoutes: /api/stats includes rustBackend status", async () => {
+test("registerApiRoutes: /api/stats includes aegisDb status (and the rustBackend alias)", async () => {
   const app = express();
   registerApiRoutes(app, {
     online: () => true,
@@ -130,14 +133,16 @@ test("registerApiRoutes: /api/stats includes rustBackend status", async () => {
   try {
     const res = await fetch(`http://127.0.0.1:${port}/api/stats`);
     assert.equal(res.status, 200);
-    const body = await res.json() as { rustBackend?: { healthy: boolean } };
-    assert.ok(body.rustBackend);
-    assert.equal(typeof body.rustBackend.healthy, "boolean");
+    const body = await res.json() as { aegisDb?: { healthy: boolean }; rustBackend?: { healthy: boolean } };
+    assert.ok(body.aegisDb);
+    assert.equal(typeof body.aegisDb.healthy, "boolean");
+    assert.deepEqual(body.rustBackend, body.aegisDb);
 
     const healthRes = await fetch(`http://127.0.0.1:${port}/health`);
     assert.equal(healthRes.status, 200);
-    const healthBody = await healthRes.json() as { rustBackend?: boolean; database?: boolean };
-    assert.equal(typeof healthBody.rustBackend, "boolean");
+    const healthBody = await healthRes.json() as { aegisDb?: boolean; rustBackend?: boolean; database?: boolean };
+    assert.equal(typeof healthBody.aegisDb, "boolean");
+    assert.equal(healthBody.rustBackend, healthBody.aegisDb);
     assert.equal(healthBody.database, true);
   } finally {
     server.close();

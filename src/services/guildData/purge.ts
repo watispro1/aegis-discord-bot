@@ -9,7 +9,7 @@
  */
 import { aegisDbEnabled, externalBackendUrl, getAegisDbEngine } from "../../database/aegisDb";
 import { purgeAegisGuild, type AegisEngineLike, type AegisSweepResult } from "../../database/aegisDb/guildData";
-import { getRustClient } from "../../database/rustClient";
+import { getAegisDbClient } from "../../database/aegisDbClient";
 import { dropMirrorJobsForGuild } from "../aegisMirror";
 import { dropGuildActivity } from "../memberActivity";
 import { cancelGuildRechecks } from "../lowTrustSync";
@@ -59,7 +59,7 @@ export interface AegisRemote {
 
 /** The external AegisDB this process writes to, or null when it uses the in-process engine. */
 export function configuredAegisRemote(): AegisRemote | null {
-  return externalBackendUrl() ? getRustClient() : null;
+  return externalBackendUrl() ? getAegisDbClient() : null;
 }
 
 export interface PurgeDeps {
@@ -128,7 +128,7 @@ async function purgeAegisStore(guildId: string, deps: PurgeDeps): Promise<StoreR
     const engine = deps.aegis();
     if (engine) return { store: "aegisdb", deleted: purgeAegisGuild(engine, guildId) };
     const remote = deps.aegisRemote?.() ?? null;
-    if (!remote) return { store: "aegisdb", deleted: 0, skipped: aegisDbEnabled() ? "not running in this process" : "turned off (AEGIS_DB_ENABLED=false)" };
+    if (!remote) return { store: "aegisdb", deleted: 0, skipped: aegisDbEnabled() ? "not running in this process" : "turned off (AEGIS_DB_ENABLED is not true)" };
     const res = await remote.purgeGuild(guildId);
     if (!res) return { store: "aegisdb", deleted: 0, error: "the external AegisDB does not support server deletion; update it" };
     return { store: "aegisdb", deleted: Number(res.deleted) || 0 };

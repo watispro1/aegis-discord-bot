@@ -140,7 +140,7 @@ const purgeEpoch = new Map<string, number>();
 /**
  * Runs a mirror write now, or queues it behind earlier writes for the same
  * key. Resolves when the first attempt finished (or was queued); never rejects.
- * Does nothing (the job is not run or queued) when AEGIS_DB_ENABLED=false.
+ * Does nothing (the job is not run or queued) while AegisDB is off (AEGIS_DB_ENABLED not true, the default).
  */
 export async function mirrorToAegis(job: MirrorJob): Promise<void> {
   if (!aegisDbEnabled()) {
@@ -252,7 +252,7 @@ export interface MirrorQueueStats {
   superseded: number;
   succeeded: number;
   failedAttempts: number;
-  /** Mirror writes not attempted because AEGIS_DB_ENABLED=false. */
+  /** Mirror writes not attempted because AegisDB is off (AEGIS_DB_ENABLED not true). */
   skipped: number;
   /** Whether the mirror is on (AEGIS_DB_ENABLED). */
   enabled: boolean;
@@ -284,7 +284,7 @@ export function mirrorQueueStats(now = Date.now()): MirrorQueueStats {
  * failure 2m ago: createCase …". Pure apart from reading the stats.
  */
 export function describeMirrorHealth(stats: MirrorQueueStats = mirrorQueueStats(), now = Date.now()): string {
-  if (stats.enabled === false) return "off (AEGIS_DB_ENABLED=false); MongoDB only";
+  if (stats.enabled === false) return "off (AEGIS_DB_ENABLED is not true); MongoDB only";
   const parts: string[] = [];
   if (stats.pending) parts.push(`${stats.pending} pending (oldest ${Math.round(stats.oldestPendingMs / 1000)}s)`);
   if (stats.inFlight) parts.push(`${stats.inFlight} in flight`);

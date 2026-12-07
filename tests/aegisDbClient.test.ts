@@ -1,9 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
-import { AegisRustClient } from "../src/database/rustClient";
+import { AegisDbClient } from "../src/database/aegisDbClient";
 
-test("AegisRustClient: health, stats and compact endpoints", async () => {
+// These tests exercise the AegisDB mirror, which is off by default since 4.2.0.
+process.env.AEGIS_DB_ENABLED = "true";
+
+test("AegisDbClient: health, stats and compact endpoints", async () => {
   let receivedSecret = "";
   const server = http.createServer((req, res) => {
     receivedSecret = req.headers["x-aegis-secret"] as string;
@@ -26,7 +29,7 @@ test("AegisRustClient: health, stats and compact endpoints", async () => {
   const port = (server.address() as { port: number }).port;
 
   try {
-    const client = new AegisRustClient({
+    const client = new AegisDbClient({
       baseUrl: `http://127.0.0.1:${port}`,
       secret: "test-secret-123",
     });
@@ -47,7 +50,7 @@ test("AegisRustClient: health, stats and compact endpoints", async () => {
   }
 });
 
-test("AegisRustClient: guild config and cases roundtrip", async () => {
+test("AegisDbClient: guild config and cases roundtrip", async () => {
   let storedConfig: Record<string, unknown> = {};
   const server = http.createServer((req, res) => {
     if (req.url === "/api/guilds/g123/config" && req.method === "PUT") {
@@ -83,7 +86,7 @@ test("AegisRustClient: guild config and cases roundtrip", async () => {
   const port = (server.address() as { port: number }).port;
 
   try {
-    const client = new AegisRustClient({ baseUrl: `http://127.0.0.1:${port}` });
+    const client = new AegisDbClient({ baseUrl: `http://127.0.0.1:${port}` });
 
     // 404 returns null
     const notFound = await client.getGuildConfig("g404");
@@ -103,7 +106,7 @@ test("AegisRustClient: guild config and cases roundtrip", async () => {
   }
 });
 
-test("AegisRustClient: economy and leaderboard", async () => {
+test("AegisDbClient: economy and leaderboard", async () => {
   const server = http.createServer((req, res) => {
     if (req.url === "/api/guilds/g1/economy/u1" && req.method === "GET") {
       res.writeHead(200, { "Content-Type": "application/json" });
@@ -124,7 +127,7 @@ test("AegisRustClient: economy and leaderboard", async () => {
   const port = (server.address() as { port: number }).port;
 
   try {
-    const client = new AegisRustClient({ baseUrl: `http://127.0.0.1:${port}` });
+    const client = new AegisDbClient({ baseUrl: `http://127.0.0.1:${port}` });
     const eco = await client.getEconomy("g1", "u1");
     assert.equal(eco.wallet, 500);
 

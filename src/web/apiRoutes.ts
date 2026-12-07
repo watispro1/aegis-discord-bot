@@ -5,7 +5,7 @@ import { buildCatalog, catalogStats, getCommand } from "./catalog";
 import { secretMatches } from "./securityHeaders";
 import { createHealthCheck } from "./health";
 import { mirrorQueueStats } from "../services/aegisMirror";
-import { getRustClient } from "../database/rustClient";
+import { getAegisDbClient } from "../database/aegisDbClient";
 import { aegisDbEnabled, getAegisDbEngine } from "../database/aegisDb";
 import { isAuthorized } from "../database/aegisDb/auth";
 import type { Stats } from "./pages";
@@ -23,34 +23,34 @@ export interface ApiRouteDeps {
  * Started by the web server (startWebServer), not by route registration, so
  * registering routes in tests leaves no timers or network calls behind.
  */
-let rustBackendUp = false;
-let rustProbeTimer: ReturnType<typeof setInterval> | null = null;
+let aegisDbUp = false;
+let aegisDbProbeTimer: ReturnType<typeof setInterval> | null = null;
 
 export function startBackendProbe(): void {
-  // AEGIS_DB_ENABLED=false: there is nothing to probe.
-  if (rustProbeTimer || !aegisDbEnabled()) return;
+  // AegisDB off (AEGIS_DB_ENABLED not true, the default): nothing to probe.
+  if (aegisDbProbeTimer || !aegisDbEnabled()) return;
   const probe = async () => {
-    rustBackendUp = await getRustClient().ping().catch(() => false);
+    aegisDbUp = await getAegisDbClient().ping().catch(() => false);
   };
   void probe();
-  rustProbeTimer = setInterval(() => void probe(), 15_000);
-  rustProbeTimer.unref?.();
+  aegisDbProbeTimer = setInterval(() => void probe(), 15_000);
+  aegisDbProbeTimer.unref?.();
 }
 
 export function stopBackendProbe(): void {
-  if (rustProbeTimer) clearInterval(rustProbeTimer);
-  rustProbeTimer = null;
+  if (aegisDbProbeTimer) clearInterval(aegisDbProbeTimer);
+  aegisDbProbeTimer = null;
 }
 
 /**
  * Whether the AegisDB store answers: the embedded engine is open, or the last
- * probe of the remote one succeeded. Always false when AEGIS_DB_ENABLED=false;
+ * probe of the remote one succeeded. Always false while AegisDB is off;
  * callers check aegisDbEnabled() first so a turned-off store is not reported
  * as a failing one.
  */
 export function backendHealthy(): boolean {
   if (!aegisDbEnabled()) return false;
-  return rustBackendUp || getAegisDbEngine() !== null;
+  return aegisDbUp || getAegisDbEngine() !== null;
 }
 
 /** The public /health view of the mirror queue: numbers only, no job labels or error text. */
@@ -72,7 +72,9 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
       status: reading.status,
       gateway: reading.gateway,
       database: reading.database,
-      rustBackend: reading.rustBackend,
+      aegisDb: reading.aegisDb,
+      // Deprecated alias of aegisDb, kept so existing monitors keep working.
+      rustBackend: reading.aegisDb,
       version: deps.version,
       uptime: Math.floor(stats.uptime / 1000),
       guilds: stats.guilds,
@@ -101,6 +103,8 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
       users: stats.users,
       commands: stats.commands,
       catalog: cs,
+      aegisDb: { healthy: isUp, enabled: aegisDbEnabled() },
+      // Deprecated alias of aegisDb, kept so existing monitors keep working.
       rustBackend: { healthy: isUp, enabled: aegisDbEnabled() },
     });
   });
@@ -126,7 +130,7 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
       return;
     }
     try {
-      const data = await getRustClient().stats();
+      const data = await getAegisDbClient().stats();
       res.json({ ok: true, healthy: true, ...data });
     } catch (err) {
       logger.debug("AegisDB stats probe failed:", err);

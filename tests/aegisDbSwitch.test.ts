@@ -1,6 +1,6 @@
 /**
- * AEGIS_DB_ENABLED (4.0.1): on unless set to "false", so existing deploys are
- * unchanged. When off, the in-process AegisDB mirror is skipped entirely and
+ * AEGIS_DB_ENABLED: added in 4.0.1 (on unless "false"); since 4.2.0 off
+ * unless set to true/1/on/yes. When off, the in-process AegisDB mirror is skipped entirely and
  * every caller copes, since MongoDB stays authoritative.
  */
 import { afterEach, test } from "node:test";
@@ -11,7 +11,7 @@ import express from "express";
 import { aegisDbEnabled, aegisDbEnabledProblem } from "../src/config/aegisDbSwitch";
 import { envProblems } from "../src/config/env";
 import { externalBackendUrl, getAegisDbEngine, startAegisBackend } from "../src/database/aegisDb";
-import { AegisRustClient } from "../src/database/rustClient";
+import { AegisDbClient } from "../src/database/aegisDbClient";
 import { describeMirrorHealth, mirrorQueueStats, mirrorToAegis, resetMirrorQueue } from "../src/services/aegisMirror";
 import { configuredAegisRemote } from "../src/services/guildData/purge";
 import { backendHealthy, registerApiRoutes, startBackendProbe, stopBackendProbe } from "../src/web/apiRoutes";
@@ -40,26 +40,28 @@ const BASE_ENV = {
   NODE_ENV: "production",
 };
 
-test("AEGIS_DB_ENABLED: on by default and for anything but an explicit off value", () => {
-  assert.equal(aegisDbEnabled({}), true, "unset → on (backward compatible)");
-  assert.equal(aegisDbEnabled({ AEGIS_DB_ENABLED: "" }), true);
+test("AEGIS_DB_ENABLED: off by default, on only for an explicit on value", () => {
+  assert.equal(aegisDbEnabled({}), false, "unset → off");
+  assert.equal(aegisDbEnabled({ AEGIS_DB_ENABLED: "" }), false);
+  assert.equal(aegisDbEnabled({ AEGIS_DB_ENABLED: "maybe" }), false, "junk is off (and rejected at startup)");
   for (const on of ["true", "TRUE", "1", "yes", "on", " true "]) assert.equal(aegisDbEnabled({ AEGIS_DB_ENABLED: on }), true, on);
   for (const off of ["false", "FALSE", " false ", "0", "off", "no"]) assert.equal(aegisDbEnabled({ AEGIS_DB_ENABLED: off }), false, off);
 });
 
 test("AEGIS_DB_ENABLED: validated at startup; with it off the AegisDB secret is no longer required", () => {
   assert.equal(aegisDbEnabledProblem("false"), null);
-  assert.equal(aegisDbEnabledProblem("maybe"), "must be true or false");
+  assert.match(aegisDbEnabledProblem("maybe") ?? "", /^must be true or false .*got "maybe"/);
   assert.ok(envProblems({ ...BASE_ENV, AEGIS_DB_ENABLED: "maybe", AEGIS_BACKEND_SECRET: "s" }).some(p => p.startsWith("AEGIS_DB_ENABLED (")));
-  // On (default): production still needs the secret, as before.
-  assert.ok(envProblems({ ...BASE_ENV }).some(p => p.startsWith("AEGIS_BACKEND_SECRET (missing")));
-  // Off: no secret needed.
+  // On: production still needs the secret.
+  assert.ok(envProblems({ ...BASE_ENV, AEGIS_DB_ENABLED: "true" }).some(p => p.startsWith("AEGIS_BACKEND_SECRET (missing")));
+  // Off (explicitly or by default): no secret needed.
   assert.ok(!envProblems({ ...BASE_ENV, AEGIS_DB_ENABLED: "false" }).some(p => p.startsWith("AEGIS_BACKEND_SECRET")));
+  assert.ok(!envProblems({ ...BASE_ENV }).some(p => p.startsWith("AEGIS_BACKEND_SECRET")));
 });
 
 test("AEGIS_DB_ENABLED: documented in env.ts, README, DEPLOYMENT.md and .env.example", () => {
   assert.match(read("src/config/env.ts"), /name: "AEGIS_DB_ENABLED"/);
-  assert.match(read("README.md"), /AEGIS_DB_ENABLED=false/);
+  assert.match(read("README.md"), /AEGIS_DB_ENABLED=true/);
   assert.match(read("DEPLOYMENT.md"), /`AEGIS_DB_ENABLED`/);
   assert.match(read(".env.example"), /^AEGIS_DB_ENABLED=$/m);
 });
@@ -85,11 +87,19 @@ test("off: mirror writes are skipped (not run, not queued) and the health line s
   assert.equal(stats.failedAttempts, 0);
   assert.equal(stats.skipped, 2);
   assert.equal(stats.enabled, false);
-  assert.match(describeMirrorHealth(stats), /^off \(AEGIS_DB_ENABLED=false\)/);
+  assert.match(describeMirrorHealth(stats), /^off \(AEGIS_DB_ENABLED is not true\)/);
 });
 
-test("on (default): mirror writes still run", async () => {
+test("unset (default): mirror writes are skipped", async () => {
   delete process.env.AEGIS_DB_ENABLED;
+  let ran = 0;
+  await mirrorToAegis({ key: "case:g", label: "createCase", run: () => { ran++; return Promise.resolve(); } });
+  assert.equal(ran, 0);
+  assert.equal(mirrorQueueStats().enabled, false);
+});
+
+test("on (AEGIS_DB_ENABLED=true): mirror writes run", async () => {
+  process.env.AEGIS_DB_ENABLED = "true";
   let ran = 0;
   await mirrorToAegis({ key: "case:g", label: "createCase", run: () => { ran++; return Promise.resolve(); } });
   assert.equal(ran, 1);
@@ -99,7 +109,7 @@ test("on (default): mirror writes still run", async () => {
 
 test("off: a direct client call explains that AegisDB is turned off", async () => {
   process.env.AEGIS_DB_ENABLED = "false";
-  await assert.rejects(new AegisRustClient().health(), /turned off \(AEGIS_DB_ENABLED=false\)/);
+  await assert.rejects(new AegisDbClient().health(), /turned off \(set AEGIS_DB_ENABLED=true to use it\)/);
 });
 
 test("off: /health, /api/stats and /api/backend/stats report it as off, not as down; status page drops the component", async () => {
@@ -120,9 +130,11 @@ test("off: /health, /api/stats and /api/backend/stats report it as off, not as d
     const health = await (await fetch(`http://127.0.0.1:${port}/health`)).json() as Record<string, unknown>;
     assert.equal(health.status, "ok");
     assert.equal(health.aegisDbEnabled, false);
-    assert.ok(!("rustBackend" in health), "no rustBackend reading for a store that is off");
-    const stats = await (await fetch(`http://127.0.0.1:${port}/api/stats`)).json() as { rustBackend: { healthy: boolean; enabled: boolean } };
-    assert.deepEqual(stats.rustBackend, { healthy: false, enabled: false });
+    assert.ok(!("aegisDb" in health), "no aegisDb reading for a store that is off");
+    assert.ok(!("rustBackend" in health), "nor its old rustBackend alias");
+    const stats = await (await fetch(`http://127.0.0.1:${port}/api/stats`)).json() as { aegisDb: { healthy: boolean; enabled: boolean }; rustBackend: unknown };
+    assert.deepEqual(stats.aegisDb, { healthy: false, enabled: false });
+    assert.deepEqual(stats.rustBackend, stats.aegisDb, "old key kept as an alias");
     const backend = await (await fetch(`http://127.0.0.1:${port}/api/backend/stats`)).json() as Record<string, unknown>;
     assert.deepEqual(backend, { ok: true, healthy: false, enabled: false });
   } finally {

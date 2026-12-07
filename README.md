@@ -252,17 +252,18 @@ dashboard are served by the same process.
 dashboard read and write lives there.
 
 **AegisDB** (`src/database/aegisDb`, a TypeScript key-value engine with a
-write-ahead log) is a secondary store. It runs inside the bot process, and the
-bot mirrors moderation cases, warnings and config snapshots into it after each
+write-ahead log) is an optional secondary store, off by default. When turned on
+it runs inside the bot process, and the bot mirrors moderation cases, warnings and config snapshots into it after each
 MongoDB write succeeds, calling it directly rather than over HTTP. If AegisDB is
 unavailable the bot keeps working: mirror writes are retried briefly and then
 dropped, MongoDB still has everything, and the status page shows AegisDB as
 degraded. Its data directory is `AEGIS_DB_PATH` (default `./data/aegis-db`); see
 [`DEPLOYMENT.md`](./DEPLOYMENT.md) for its settings and backups.
 
-Set `AEGIS_DB_ENABLED=false` to run without AegisDB: the bot then opens no engine,
+AegisDB is off unless `AEGIS_DB_ENABLED=true`: by default the bot opens no engine,
 mirrors nothing and keeps everything in MongoDB alone, which saves the engine's
-memory on small hosts. Unset (or `true`) keeps the mirror on, as before.
+memory on small hosts (production runs this way). Set `AEGIS_DB_ENABLED=true` (and
+`AEGIS_BACKEND_SECRET` outside development) to turn the mirror on.
 
 ## Deploying to FadeHost
 

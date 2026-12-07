@@ -5,13 +5,16 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { AegisDbServer } from "../src/database/aegisDb/server";
-import { AegisRustClient } from "../src/database/rustClient";
+import { AegisDbClient } from "../src/database/aegisDbClient";
 import { MEMORY_GUILD_STORES } from "../src/services/guildData/registry";
 import { purgeGuildData, type AegisRemote, type PurgeDeps } from "../src/services/guildData/purge";
 import { onceUntilSuccess, storedGuildIds, sweepRetention } from "../src/services/guildData/retention";
 import { queueMissingGuilds, type PendingPurgeStore } from "../src/services/guildData/departures";
 import { deleteDataResult } from "../src/commands/config/kit/deleteData";
 import { memoryModels } from "./helpers/memoryGuildModels";
+
+// These tests exercise the AegisDB mirror, which is off by default since 4.2.0.
+process.env.AEGIS_DB_ENABLED = "true";
 
 const A = "111111111111111111";
 const B = "222222222222222222";
@@ -25,13 +28,13 @@ after(async () => {
   for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
 });
 
-async function externalAegis(): Promise<{ server: AegisDbServer; client: AegisRustClient }> {
+async function externalAegis(): Promise<{ server: AegisDbServer; client: AegisDbClient }> {
   const dataPath = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-codex-"));
   dirs.push(dataPath);
   const server = new AegisDbServer({ port: 0, secret: SECRET, dataPath });
   servers.push(server);
   await server.start();
-  return { server, client: new AegisRustClient({ baseUrl: `http://127.0.0.1:${server.port()}`, secret: SECRET }) };
+  return { server, client: new AegisDbClient({ baseUrl: `http://127.0.0.1:${server.port()}`, secret: SECRET }) };
 }
 
 function deps(models = memoryModels(), remote: AegisRemote | null = null): PurgeDeps {

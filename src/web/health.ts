@@ -17,7 +17,8 @@ export interface HealthReading {
   status: HealthState;
   gateway: boolean;
   database: boolean;
-  rustBackend?: boolean;
+  /** AegisDB mirror answers; absent when AEGIS_DB_ENABLED is off. */
+  aegisDb?: boolean;
 }
 
 export interface HealthCheckOptions {
@@ -38,20 +39,20 @@ export function createHealthCheck(o: HealthCheckOptions) {
     arg4?: number | boolean,
   ): HealthReading {
     let nowMs = Date.now();
-    let rustBackend: boolean | undefined = undefined;
+    let aegisDb: boolean | undefined = undefined;
 
     if (typeof arg3 === "number") {
       nowMs = arg3;
-      if (typeof arg4 === "boolean") rustBackend = arg4;
+      if (typeof arg4 === "boolean") aegisDb = arg4;
     } else if (typeof arg3 === "boolean") {
-      rustBackend = arg3;
+      aegisDb = arg3;
       if (typeof arg4 === "number") nowMs = arg4;
     }
 
     const base = {
       gateway,
       database,
-      ...(rustBackend !== undefined ? { rustBackend } : {}),
+      ...(aegisDb !== undefined ? { aegisDb } : {}),
     };
 
     if (gateway && database) {

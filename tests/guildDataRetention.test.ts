@@ -8,6 +8,9 @@ import { MONGO_GUILD_STORES } from "../src/services/guildData/registry";
 import { sweepRetention } from "../src/services/guildData/retention";
 import { memoryModels } from "./helpers/memoryGuildModels";
 
+// These tests exercise the AegisDB mirror, which is off by default since 4.2.0.
+process.env.AEGIS_DB_ENABLED = "true";
+
 const G = "222222222222222222";
 const DAY = 86_400_000;
 const NOW = Date.parse("2026-11-28T12:00:00Z");

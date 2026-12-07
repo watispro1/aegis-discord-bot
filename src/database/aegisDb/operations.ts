@@ -2,7 +2,7 @@
  * AegisDB operations as plain functions.
  *
  * Both the HTTP router (routes.ts / routesEconomy.ts) and the in-process
- * client (rustClient.ts, when this process owns the engine) call these, so the
+ * client (aegisDbClient.ts, when this process owns the engine) call these, so the
  * bot never makes a loopback HTTP request to itself. Each returns the HTTP
  * status and JSON body the REST API would answer with.
  *

@@ -84,9 +84,9 @@ async function main(): Promise<void> {
 
   await loadCommands();
 
-  // AEGIS_DB_ENABLED=false skips the in-process AegisDB mirror entirely (MongoDB stays authoritative).
+  // The AegisDB mirror runs only with AEGIS_DB_ENABLED=true (off by default; MongoDB stays authoritative).
   if (aegisDbEnabled()) await startAegisBackend().catch((err) => logger.error("AegisDB start error:", err));
-  else logger.info("AegisDB mirror off (AEGIS_DB_ENABLED=false); MongoDB only.");
+  else logger.info("AegisDB mirror off (the default; set AEGIS_DB_ENABLED=true to turn it on); MongoDB only.");
 
   // Start the web server before registering commands so Fly's health check
   // passes while Discord's API is slow.

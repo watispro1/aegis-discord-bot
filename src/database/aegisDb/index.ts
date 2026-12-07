@@ -16,7 +16,7 @@ export { aegisDbEnabled };
 
 /**
  * The external AegisDB the bot should use over HTTP, or "" to use the
- * in-process engine. Always "" when AEGIS_DB_ENABLED=false turns AegisDB off.
+ * in-process engine. Always "" while AegisDB is off (AEGIS_DB_ENABLED not true, the default).
  */
 export function externalBackendUrl(env: NodeJS.ProcessEnv = process.env): string {
   if (!aegisDbEnabled(env)) return "";
@@ -26,7 +26,7 @@ export function externalBackendUrl(env: NodeJS.ProcessEnv = process.env): string
 /**
  * Opens the in-process AegisDB engine once per process (plus its optional HTTP
  * listener for outside tools). Skipped, returning null, when no explicit
- * config is given and either AEGIS_DB_ENABLED=false turns AegisDB off or
+ * config is given and either AegisDB is off (the default; AEGIS_DB_ENABLED=true turns it on) or
  * AEGIS_BACKEND_URL points the bot at an external AegisDB.
  * Throws (and stays stopped) when the secret is missing outside development or
  * the data directory is locked by another process; the bot keeps running on

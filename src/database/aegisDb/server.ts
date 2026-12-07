@@ -3,7 +3,7 @@
  *
  * The engine (which locks the data directory and replays the WAL) is opened
  * first; that alone is what the bot needs, because the bot calls the engine in
- * process (see rustClient.ts) rather than over loopback HTTP. The HTTP
+ * process (see aegisDbClient.ts) rather than over loopback HTTP. The HTTP
  * listener on 127.0.0.1 is only for outside tools: if its port is taken the
  * engine keeps running without it. A data directory locked by another live
  * process is an error (DirLockError) and leaves this process without AegisDB.

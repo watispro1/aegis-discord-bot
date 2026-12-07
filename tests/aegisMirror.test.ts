@@ -9,6 +9,9 @@ import {
   MIRROR_MAX_ATTEMPTS,
 } from "../src/services/aegisMirror";
 
+// These tests exercise the AegisDB mirror, which is off by default since 4.2.0.
+process.env.AEGIS_DB_ENABLED = "true";
+
 afterEach(() => resetMirrorQueue());
 
 function deferred(): { promise: Promise<void>; resolve(): void; reject(err: Error): void } {
