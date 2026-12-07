@@ -6,9 +6,10 @@
  * With neither it says "Coming soon". Billing wording is shared with the other
  * pages through ./billingCopy.
  */
-import { PREMIUM_GRACE_DAYS, PREMIUM_LIMITS, PREMIUM_PRICE_LABEL, num } from "../../config/premium";
+import { PREMIUM_GRACE_DAYS, PREMIUM_PRICE_LABEL } from "../../config/premium";
 import { SUPPORT_SERVER_INVITE } from "../layout";
 import { type SiteConfig, breadcrumb, escapeHtml as esc, faqBlock, page } from "./shared";
+import { limitRowsHtml } from "./pricing";
 import {
   DISCORD_BILLING_HTML,
   HOW_TO_PAY_ON_WEBSITE_HTML,
@@ -23,9 +24,6 @@ import {
 export function renderPremium(cfg: SiteConfig, offer: DiscordPremiumOffer | null, webCheckout = false): string {
   const inDiscord = offer !== null;
   const onSale = inDiscord || webCheckout;
-  const rows = Object.values(PREMIUM_LIMITS)
-    .map(l => `<tr><td>${esc(l.label)}</td><td>${num(l.free)}</td><td><strong>${num(l.premium)}</strong></td></tr>`)
-    .join("\n          ");
   const cta = premiumCtaHtml(offer, webCheckout);
   const supportUrl = cfg.supportUrl || SUPPORT_SERVER_INVITE;
   const howTo = [
@@ -66,11 +64,10 @@ export function renderPremium(cfg: SiteConfig, offer: DiscordPremiumOffer | null
   <section aria-labelledby="adds-h">
     <h2 id="adds-h">What Premium adds</h2>
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>Limit</th><th>Free</th><th>Premium</th></tr></thead>
+      <table class="limits-table">
+        <thead><tr><th scope="col">Limit</th><th scope="col">Free</th><th scope="col">Premium</th></tr></thead>
         <tbody>
-          ${rows}
-          <tr><td>Premium badge in <code class="inline">/help</code> and on the dashboard</td><td>—</td><td><strong>Yes</strong></td></tr>
+          ${limitRowsHtml()}
         </tbody>
       </table>
     </div>

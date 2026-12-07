@@ -106,7 +106,7 @@ export function renderWhy(cfg: SiteConfig): string {
 </div>`;
   return page(cfg, {
     title: "Why Aegis | Aegis",
-    description: "Why pick Aegis for Discord moderation: reversible actions, an explainable Trust Score, exact Incident Mode restore, no Administrator permission, free, and records that expire.",
+    description: "Why Aegis for Discord moderation: reversible actions, an explainable Trust Score, exact Incident Mode restore, no Administrator permission, free.",
     path: "/why",
     body,
   });

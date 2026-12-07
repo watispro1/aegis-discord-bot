@@ -1,5 +1,6 @@
 import { siteBaseUrl } from "../../config/links";
 import {
+  CHANGE_KINDS,
   getChangelog,
   getDashboardChangelog,
   getFrameworkChangelog,
@@ -109,6 +110,7 @@ export function releaseBlock(r: ChangelogRelease, opts: { latest?: boolean; prev
         <h2 class="release-title" id="${id}-title"><a href="#${id}">${escapeHtml(label)}</a></h2>
         ${opts.latest ? `<span class="release-latest">Newest</span>` : ""}
         ${r.date ? `<time class="release-date" datetime="${escapeHtml(r.date)}">${fmtDate(r.date)}</time>` : `<span class="release-pending">Coming soon</span>`}
+        <button class="copy-btn release-copy" type="button" data-js-only data-copy-link="#${id}" aria-label="Copy a link to ${escapeHtml(label)}">Copy link</button>
       </header>
       ${summary.length
         ? `<ul class="release-short">\n        ${summary.map(i => `<li>${i}</li>`).join("\n        ")}\n      </ul>`
@@ -140,9 +142,38 @@ function versionNav(log: Changelog): string {
       </div>`).join("\n      ");
 }
 
-/** Search box and show/hide all. Needs JavaScript, so hidden without it. */
+const KIND_LABEL: Record<ChangeKind, string> = {
+  added: "Added", changed: "Changed", fixed: "Fixed", security: "Security",
+  removed: "Removed", deprecated: "Deprecated", known: "Known issues", other: "Other",
+};
+
+/** "Show only" change types with how many changes of each the whole log has (empty types left out). */
+export function kindOptions(log: Changelog): { kind: ChangeKind; label: string; count: number }[] {
+  const totals = new Map<ChangeKind, number>();
+  for (const r of log.releases) {
+    for (const [kind, n] of Object.entries(releaseCounts(r).byKind) as [ChangeKind, number][]) {
+      totals.set(kind, (totals.get(kind) ?? 0) + n);
+    }
+  }
+  return CHANGE_KINDS.filter(k => (totals.get(k) ?? 0) > 0).map(k => ({ kind: k, label: KIND_LABEL[k], count: totals.get(k) ?? 0 }));
+}
+
+/** Search box, change-type filter, version jump and show/hide all. Needs JavaScript, so hidden without it. */
 function toolbar(log: Changelog): string {
   const count = log.releases.length;
+  const kinds = kindOptions(log);
+  const pickers = `<div class="cl-pickers">
+      ${kinds.length > 1 ? `<label for="cl-type">Show</label>
+      <select class="cl-select" id="cl-type" aria-controls="cl-releases">
+        <option value="all">All changes</option>
+        ${kinds.map(k => `<option value="${k.kind}">${escapeHtml(k.label)} (${k.count.toLocaleString("en-US")})</option>`).join("\n        ")}
+      </select>` : ""}
+      <label for="cl-jump">Go to</label>
+      <select class="cl-select" id="cl-jump">
+        <option value="">Pick a version…</option>
+        ${log.releases.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.version)}${r.date ? ` · ${fmtDate(r.date, { year: "numeric", month: "short", day: "numeric" })}` : ""}</option>`).join("\n        ")}
+      </select>
+    </div>`;
   return `<div class="cl-toolbar" data-js-only>
     <div class="release-search">
       <div class="search">
@@ -154,6 +185,7 @@ function toolbar(log: Changelog): string {
       </div>
       <button class="btn ghost sm" type="button" data-cl-expand aria-pressed="false">Expand all</button>
     </div>
+    ${pickers}
     <span class="cmd-count" id="cl-count" role="status" aria-live="polite">${plural(count, "release")}</span>
   </div>
   <p class="empty-state" id="cl-empty" hidden><strong>Nothing matches.</strong> Try a shorter word, or <button class="linklike" type="button" data-cl-clear>clear the search</button>.</p>`;

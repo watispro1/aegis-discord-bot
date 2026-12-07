@@ -5,11 +5,15 @@ export const jsWidgets = String.raw`  /* ── Troubleshooting filter ───
     var issues = Array.prototype.slice.call(document.querySelectorAll('.issue'));
     var issueGroups = Array.prototype.slice.call(document.querySelectorAll('.issue-group'));
     var helpEmpty = document.getElementById('help-empty');
-    helpSearch.addEventListener('input', debounce(function () {
+    var helpCount = document.getElementById('help-count');
+    /* Filters by every word, in any order ("role automod" finds a fix that mentions both); ?q= keeps it shareable. */
+    var filterHelp = function (fromUser) {
       var q = helpSearch.value.trim().toLowerCase();
+      var words = q ? q.split(/\s+/) : [];
       var shown = 0;
       issues.forEach(function (issue) {
-        var match = !q || issue.textContent.toLowerCase().indexOf(q) !== -1;
+        var text = issue.textContent.toLowerCase();
+        var match = words.every(function (w) { return text.indexOf(w) !== -1; });
         issue.hidden = !match;
         if (match) shown++;
       });
@@ -17,16 +21,54 @@ export const jsWidgets = String.raw`  /* ── Troubleshooting filter ───
         group.hidden = !group.querySelector('.issue:not([hidden])');
       });
       if (helpEmpty) helpEmpty.hidden = shown !== 0;
-    }, 80));
+      if (helpCount) helpCount.textContent = q ? (shown === 1 ? '1 fix matches' : shown + ' fixes match') : issues.length + ' fixes';
+      if (fromUser && window.history && window.history.replaceState) {
+        try {
+          var url = new URL(window.location.href);
+          if (q) url.searchParams.set('q', helpSearch.value.trim()); else url.searchParams.delete('q');
+          window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+        } catch (e) {}
+      }
+    };
+    helpSearch.addEventListener('input', debounce(function () { filterHelp(true); }, 80));
+    helpSearch.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && helpSearch.value) {
+        e.preventDefault();
+        helpSearch.value = '';
+        filterHelp(true);
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('[data-help-clear]')) return;
+      e.preventDefault();
+      helpSearch.value = '';
+      filterHelp(true);
+      helpSearch.focus();
+    });
+    try {
+      var helpStart = (new URLSearchParams(window.location.search).get('q') || '').slice(0, 100);
+      if (helpStart) helpSearch.value = helpStart;
+    } catch (e) {}
+    filterHelp(false);
   }
 
-  /* FAQ: one answer open at a time */
+  /* FAQ: one answer open at a time; #faq-… links open (and keep) that answer */
   var faqs = document.querySelectorAll('[data-faq] details');
   for (var f = 0; f < faqs.length; f++) {
     faqs[f].addEventListener('toggle', function (e) {
       if (!e.target.open) return;
       for (var j = 0; j < faqs.length; j++) if (faqs[j] !== e.target) faqs[j].open = false;
     });
+  }
+  var openFaqFromHash = function () {
+    var id = (window.location.hash || '').slice(1);
+    if (id.indexOf('faq-') !== 0) return;
+    var el = document.getElementById(id);
+    if (el && el.tagName === 'DETAILS') el.open = true;
+  };
+  if (faqs.length) {
+    openFaqFromHash();
+    window.addEventListener('hashchange', openFaqFromHash);
   }
 
   /* Table of contents: mark the section in view, drive the section pager */
@@ -155,7 +197,19 @@ export const jsWidgets = String.raw`  /* ── Troubleshooting filter ───
         showToast('Checked just now');
       });
     }
-    setInterval(refresh, 30000);
+    /* Only while the tab is visible; a tab coming back to the front catches up at once. */
+    var lastLive = Date.now();
+    setInterval(function () {
+      if (document.hidden) return;
+      lastLive = Date.now();
+      refresh();
+    }, 30000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && Date.now() - lastLive > 30000) {
+        lastLive = Date.now();
+        refresh();
+      }
+    });
   }
 })();
 `;

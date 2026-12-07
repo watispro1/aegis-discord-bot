@@ -37,6 +37,8 @@ export const jsChangelog = String.raw`  /* ── Changelog ──────�
     var clExpand = clRoot.querySelector('[data-cl-expand]');
     var clKind = 'all';
     var clQuery = '';
+    var clType = document.getElementById('cl-type');
+    var clJump = document.getElementById('cl-jump');
 
     var plural = function (n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); };
 
@@ -45,7 +47,7 @@ export const jsChangelog = String.raw`  /* ── Changelog ──────�
       try {
         var url = new URL(window.location.href);
         if (clQuery) url.searchParams.set('q', clQuery); else url.searchParams.delete('q');
-        url.searchParams.delete('type');
+        if (clKind !== 'all') url.searchParams.set('type', clKind); else url.searchParams.delete('type');
         history.replaceState(history.state, '', url.pathname + url.search + url.hash);
       } catch (e) {}
     };
@@ -97,7 +99,7 @@ export const jsChangelog = String.raw`  /* ── Changelog ──────�
       var el = document.getElementById(id);
       var rel = el && el.closest ? el.closest('.release') : null;
       if (!rel) return;
-      if (rel.hidden) { clQuery = ''; clSearch.value = ''; clKind = 'all'; applyChangelog(true); }
+      if (rel.hidden) { clQuery = ''; clSearch.value = ''; clKind = 'all'; if (clType) clType.value = 'all'; applyChangelog(true); }
       var body = rel.querySelector('.release-body');
       if (body && !body.open) {
         body.open = true;
@@ -132,15 +134,39 @@ export const jsChangelog = String.raw`  /* ── Changelog ──────�
       clSearch.value = '';
       clQuery = '';
       clKind = 'all';
+      if (clType) clType.value = 'all';
       applyChangelog(true);
       clSearch.focus();
     });
+    if (clType) {
+      clType.addEventListener('change', function () {
+        clKind = clType.value || 'all';
+        applyChangelog(true);
+      });
+    }
+    if (clJump) {
+      clJump.addEventListener('change', function () {
+        var id = clJump.value;
+        if (!id) return;
+        if (window.location.hash === '#' + id) openTarget();
+        else window.location.hash = id;
+        var target = document.getElementById(id);
+        var title = target ? target.querySelector('.release-title a') : null;
+        if (title) title.focus({ preventScroll: true });
+        clJump.value = '';
+      });
+    }
     window.addEventListener('hashchange', openTarget);
 
     try {
       var clParams = new URLSearchParams(window.location.search);
       var startQ = (clParams.get('q') || '').slice(0, 100);
       if (startQ) { clSearch.value = startQ; clQuery = startQ.trim().toLowerCase(); }
+      var startType = (clParams.get('type') || '').replace(/[^a-z]/g, '');
+      if (clType && startType && clType.querySelector('option[value="' + startType + '"]')) {
+        clKind = startType;
+        clType.value = startType;
+      }
     } catch (e) {}
     if (clQuery || clKind !== 'all') applyChangelog(false);
     openTarget();

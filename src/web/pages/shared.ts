@@ -112,9 +112,22 @@ export function breadcrumb(label: string): string {
   return `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span>${label}</span></nav>`;
 }
 
+/** "Is Aegis really free?" -> "faq-is-aegis-really-free", for linking straight to one answer. */
+export function faqId(question: string): string {
+  const slug = question.toLowerCase().replace(/&[a-z]+;/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+  return `faq-${slug || "item"}`;
+}
+
 export function faqBlock(items: { q: string; a: string }[]): string {
+  const seen = new Set<string>();
+  const ids = items.map(item => {
+    let id = faqId(item.q);
+    for (let n = 2; seen.has(id); n++) id = `${faqId(item.q)}-${n}`;
+    seen.add(id);
+    return id;
+  });
   return `<div class="accordion" data-faq>
-    ${items.map(item => `<details class="acc">
+    ${items.map((item, i) => `<details class="acc" id="${ids[i]}">
       <summary>${escapeHtml(item.q)}</summary>
       <div class="acc-body">${item.a}</div>
     </details>`).join("\n    ")}

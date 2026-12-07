@@ -124,6 +124,15 @@ export const statusScript = String.raw`
     }
   }
 
+  /* The tab title carries the state, so a pinned or background tab shows an outage at a glance. */
+  var BASE_TITLE = document.title;
+  var TITLE_PREFIX = { operational: '', degraded: '⚠ Degraded · ', major_outage: '✕ Outage · ', maintenance: 'Maintenance · ' };
+  function syncTitle(status) {
+    var prefix = Object.prototype.hasOwnProperty.call(TITLE_PREFIX, status) ? TITLE_PREFIX[status] : '';
+    document.title = prefix + BASE_TITLE;
+  }
+  syncTitle(root.getAttribute('data-status') || 'operational');
+
   var lastOk = Date.now();
   var serverUpdated = Date.parse((q('[data-status-updated] time') || { getAttribute: function () { return ''; } }).getAttribute('datetime') || '');
   if (!isNaN(serverUpdated)) lastOk = Math.min(Date.now(), serverUpdated);
@@ -134,6 +143,7 @@ export const statusScript = String.raw`
     if (banner) banner.className = 'status-banner ' + cls;
     setIcon(q('[data-status-glyph] svg'), cls);
     text(q('[data-status-headline]'), s.headline);
+    syncTitle(s.status);
     text(q('[data-status-summary]'), summary(s.components) + ' · v' + s.metrics.version);
     var upd = q('[data-status-updated] time');
     if (upd) upd.setAttribute('datetime', s.updatedAt);
@@ -201,7 +211,13 @@ export const statusScript = String.raw`
         var banner = q('[data-status-banner]');
         if (banner && banner.className.indexOf('is-stale') === -1) banner.className += ' is-stale';
         var stale = q('[data-status-stale]');
-        if (stale) stale.hidden = false;
+        if (stale) {
+          stale.hidden = false;
+          /* A dropped connection on this side is not an Aegis outage: say which it is. */
+          stale.textContent = navigator.onLine === false
+            ? 'Your device is offline, so this page cannot check right now. The values below are from the last successful check; it checks again when you are back online.'
+            : 'Could not reach the status API on the last check. The values below are from the last successful check; retrying automatically.';
+        }
       })
       .then(function () {
         busy = false;
@@ -227,6 +243,7 @@ export const statusScript = String.raw`
     }
     render();
   }, 1000);
+  window.addEventListener('online', function () { if (!paused) refresh(); });
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && !paused && Date.now() - lastOk > PERIOD * 1000) refresh();
   });

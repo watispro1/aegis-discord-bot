@@ -272,8 +272,9 @@ export function renderTroubleshooting(cfg: SiteConfig): string {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           </span>
           <label class="visually-hidden" for="help-search">Filter problems</label>
-          <input id="help-search" type="search" placeholder="Filter: permissions, automod, Premium…" autocomplete="off" spellcheck="false" maxlength="100">
+          <input id="help-search" type="search" placeholder="Filter: permissions, automod, Premium…" autocomplete="off" spellcheck="false" maxlength="100" aria-describedby="help-count">
         </div>
+        <span class="cmd-count" id="help-count" role="status" aria-live="polite"></span>
       </div>
 
       <div id="help-issue-list">
@@ -281,7 +282,7 @@ export function renderTroubleshooting(cfg: SiteConfig): string {
       </div>
       <div id="help-empty" class="empty-state" hidden>
         <strong>Nothing matches.</strong>
-        Ask in the <a href="${supportHref(cfg)}" rel="noopener noreferrer">support server</a> and include the output of /diagnostics.
+        <button class="linklike" type="button" data-help-clear>Clear the filter</button>, try the <a href="/docs">guides</a>, or ask in the <a href="${supportHref(cfg)}" rel="noopener noreferrer">support server</a> and include the output of /diagnostics.
       </div>
 
       <section class="help-ask" aria-labelledby="ask-title">
