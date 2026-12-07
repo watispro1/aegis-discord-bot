@@ -105,3 +105,14 @@ test("more Discord refusals are explained in plain words, with fix links", () =>
   assert.match(describeCommandError({ code: 50035 }, "/embed", "AE-AAAAAA").message, /too long/);
   assert.equal(describeCommandError({ code: 50035 }, "/x", "AE-AAAAAA").expected, true);
 });
+
+test("server log entries carry copyable IDs and readable channel types", async () => {
+  const { channelTypeLabel, channelChanges, voiceEmbed, editLogEmbed, bulkDeleteEmbed } = await import("../src/services/logFormat");
+  assert.equal(channelTypeLabel("GuildText"), "Text");
+  assert.equal(channelTypeLabel("PublicThread"), "Public thread");
+  assert.equal(channelTypeLabel("GuildAnnouncement"), "Announcement");
+  assert.deepEqual(channelChanges({ id: "1", name: "a", type: "GuildText", rateLimitPerUser: 0 }, { id: "1", name: "a", type: "GuildText", rateLimitPerUser: 90 }), ["**Slowmode:** off → 1 minute 30 seconds"]);
+  assert.equal(voiceEmbed("a", "5", { kind: "move", from: "1", to: "2" }, 0).footer?.text, "User ID: 5");
+  assert.match(editLogEmbed({ authorTag: "a", authorId: "5", channelId: "1", url: "u", before: "x", after: "y", messageId: "77" }).footer!.text, /Message ID: 77/);
+  assert.match(bulkDeleteEmbed({ channelId: "9", total: 1500, cached: 1500, authors: 2 }).description!, /1,500/);
+});

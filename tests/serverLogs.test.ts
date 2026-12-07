@@ -36,7 +36,7 @@ test("bulk delete transcript is oldest first, marks unknown authors and respects
   ]);
   assert.ok(text.indexOf("first") < text.indexOf("second"));
   assert.match(text, /Unknown author/);
-  assert.match(text, /\[1 attachment\(s\)\]/);
+  assert.match(text, /\[1 attachment\]/);
   const capped = bulkDeleteTranscript("general", Array.from({ length: 50 }, (_, i) => ({ createdAt: i, authorTag: "x", authorId: "1", content: "y".repeat(100), attachments: 0 })), 500);
   assert.ok(capped.length < 700);
   assert.match(capped, /cut to fit/);

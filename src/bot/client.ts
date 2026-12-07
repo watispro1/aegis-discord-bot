@@ -1,3 +1,4 @@
+import { deleteLogEmbed } from "../services/logFormat";
 import { applyLowTrustRole, purgeGuildTrustData } from "../services/trustService";
 import { leavePurgeAt, mongoPendingPurges } from "../services/guildData/departures";
 import { Client, Partials, Collection, Events, GuildMember, Message, TextChannel, ActivityType, PresenceUpdateStatus } from "discord.js";
@@ -33,7 +34,6 @@ import { touchTicketActivity } from "../services/ticketActivity";
 import { isObfuscatedChannel } from "../utils/channels";
 import { DEFAULT_ALLOWED_MENTIONS } from "./mentions";
 import { isContentEdit } from "./eventFilters";
-import { codeBlock } from "../utils/safeText";
 import { shouldLogMessageDelete, isDuplicateEvent } from "../services/deletedMessages";
 import { incidentService, joinActionable } from "../services/incidentDiscord";
 import { recordMemberFlow } from "../services/memberFlow";
@@ -259,15 +259,15 @@ export function setupEvents(client: Client): void {
       );
     }
 
-    await sendGuildLog(client, message.guildId, {
-      title: "🗑️ Message Deleted",
-      color: 0xE74C3C,
-      description: [
-        `**Author:** ${message.author ? `${message.author.tag} (<@${message.author.id}>)` : "Unknown (message was not cached)"}`,
-        `**Channel:** <#${message.channelId}>`,
-        message.content ? `\n**Content:**\n${codeBlock(message.content, 920)}` : "",
-      ].join("\n"),
-    }, "messageDeletes");
+    await sendGuildLog(client, message.guildId, deleteLogEmbed({
+      guildId: message.guildId,
+      channelId: message.channelId,
+      messageId: message.id,
+      author: message.author ? { tag: message.author.tag, id: message.author.id } : null,
+      content: message.content ?? null,
+      createdAt: message.createdTimestamp || null,
+      attachments: [...(message.attachments?.values() ?? [])].map(a => a.name),
+    }), "messageDeletes");
   }));
 
   // Member Join

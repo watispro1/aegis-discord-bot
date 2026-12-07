@@ -3,6 +3,8 @@
  * role and nickname changes, voice moves, channel changes). The gateway
  * handlers in bot/events/serverLogs.ts only gather the inputs.
  */
+import { formatDurationLong } from "../utils/duration";
+import { formatNumber, plural } from "../utils/format";
 import type { APIEmbedField, EmbedData } from "discord.js";
 import { codeBlock, truncate } from "../utils/safeText";
 
@@ -33,6 +35,8 @@ export function editLogEmbed(input: {
   url: string;
   before: string | null;
   after: string;
+  /** The edited message's ID, shown in the footer so it can be copied. */
+  messageId?: string;
 }): LogEmbed {
   const fields: APIEmbedField[] = [];
   if (input.before === null) {
@@ -49,7 +53,7 @@ export function editLogEmbed(input: {
     color: 0xF1C40F,
     description: `**Author:** ${input.authorTag} (<@${input.authorId}>)\n**Channel:** <#${input.channelId}> · [Jump to message](${input.url})`,
     fields,
-    footer: { text: `User ID: ${input.authorId}` },
+    footer: { text: `User ID: ${input.authorId}${input.messageId ? ` · Message ID: ${input.messageId}` : ""}` },
   };
 }
 
@@ -63,12 +67,12 @@ export interface TranscriptLine {
 
 /** Plain-text transcript for the bulk-delete log attachment, oldest first. */
 export function bulkDeleteTranscript(channelName: string, lines: readonly TranscriptLine[], maxBytes = 1_000_000): string {
-  const header = `Bulk delete in #${channelName}: ${lines.length} message(s)\n\n`;
+  const header = `Bulk delete in #${channelName}: ${plural(lines.length, "message")}\n\n`;
   const out = [header];
   let size = header.length;
   for (const l of [...lines].sort((x, y) => x.createdAt - y.createdAt)) {
     const who = l.authorTag ? `${l.authorTag} (${l.authorId})` : "Unknown author (not cached)";
-    const extra = l.attachments ? ` [${l.attachments} attachment(s)]` : "";
+    const extra = l.attachments ? ` [${plural(l.attachments, "attachment")}]` : "";
     const row = `[${new Date(l.createdAt).toISOString()}] ${who}: ${l.content.replace(/\r?\n/g, "\n    ")}${extra}\n`;
     if (size + row.length > maxBytes) { out.push("... transcript cut to fit Discord's file size limit\n"); break; }
     out.push(row);
@@ -84,10 +88,11 @@ export function bulkDeleteEmbed(input: { channelId: string; total: number; cache
     color: 0xE74C3C,
     description: [
       `**Channel:** <#${input.channelId}>`,
-      `**Messages:** ${input.total}${uncached ? ` (${uncached} not cached, so their text is missing)` : ""}`,
-      `**Authors:** ${input.authors}`,
+      `**Messages:** ${formatNumber(input.total)}${uncached ? ` (${formatNumber(uncached)} not cached, so their text is missing)` : ""}`,
+      `**Authors:** ${formatNumber(input.authors)}`,
       input.cached ? "The attached file has the text of every cached message." : "",
     ].filter(Boolean).join("\n"),
+    footer: { text: `Channel ID: ${input.channelId}` },
   };
 }
 
@@ -152,9 +157,10 @@ export function voiceMove(rawFrom: string | null, rawTo: string | null, isHidden
 
 export function voiceEmbed(userTag: string, userId: string, move: VoiceMove, nowMs = Date.now()): LogEmbed {
   const who = `${userTag} (<@${userId}>)`;
-  if (move.kind === "join") return { title: "🔊 Joined Voice", color: 0x57F287, description: `${who} joined <#${move.to}> at ${ts(nowMs)}` };
-  if (move.kind === "leave") return { title: "🔇 Left Voice", color: 0xE67E22, description: `${who} left <#${move.from}> at ${ts(nowMs)}` };
-  return { title: "🔀 Moved Voice Channel", color: 0x3498DB, description: `${who} moved from <#${move.from}> to <#${move.to}>` };
+  const footer = { text: `User ID: ${userId}` };
+  if (move.kind === "join") return { title: "🔊 Joined Voice", color: 0x57F287, description: `${who} joined <#${move.to}> at ${ts(nowMs)}`, footer };
+  if (move.kind === "leave") return { title: "🔇 Left Voice", color: 0xE67E22, description: `${who} left <#${move.from}> at ${ts(nowMs)}`, footer };
+  return { title: "🔀 Moved Voice Channel", color: 0x3498DB, description: `${who} moved from <#${move.from}> to <#${move.to}> at ${ts(nowMs)}`, footer };
 }
 
 export interface ChannelSnapshot {
@@ -173,9 +179,16 @@ export function channelChanges(before: ChannelSnapshot, after: ChannelSnapshot):
   if (before.name !== after.name) lines.push(`**Name:** #${truncate(before.name, 100)} → #${truncate(after.name, 100)}`);
   if ((before.topic ?? "") !== (after.topic ?? "")) lines.push(`**Topic:** ${truncate(before.topic || "none", 200)} → ${truncate(after.topic || "none", 200)}`);
   if (Boolean(before.nsfw) !== Boolean(after.nsfw)) lines.push(`**Age-restricted:** ${after.nsfw ? "on" : "off"}`);
-  if ((before.rateLimitPerUser ?? 0) !== (after.rateLimitPerUser ?? 0)) lines.push(`**Slowmode:** ${before.rateLimitPerUser ?? 0}s → ${after.rateLimitPerUser ?? 0}s`);
+  const rate = (s: number | undefined) => (s ? formatDurationLong(s) : "off");
+  if ((before.rateLimitPerUser ?? 0) !== (after.rateLimitPerUser ?? 0)) lines.push(`**Slowmode:** ${rate(before.rateLimitPerUser)} → ${rate(after.rateLimitPerUser)}`);
   if ((before.parentId ?? null) !== (after.parentId ?? null)) lines.push(`**Category:** ${before.parentId ? `<#${before.parentId}>` : "none"} → ${after.parentId ? `<#${after.parentId}>` : "none"}`);
   return lines;
+}
+
+/** "GuildText" → "Text", "GuildAnnouncement" → "Announcement", "PublicThread" → "Public thread". Pure. */
+export function channelTypeLabel(type: string): string {
+  const t = type.replace(/^Guild/, "");
+  return t.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/ (\w)/g, (_m, c: string) => ` ${c.toLowerCase()}`) || type;
 }
 
 export function channelEmbed(kind: "create" | "delete" | "update", channel: ChannelSnapshot, changes: string[] = []): LogEmbed {
@@ -185,7 +198,7 @@ export function channelEmbed(kind: "create" | "delete" | "update", channel: Chan
   return {
     title,
     color,
-    description: [`**Channel:** ${ref}`, `**Type:** ${channel.type}`, ...changes].join("\n"),
+    description: [`**Channel:** ${ref}`, `**Type:** ${channelTypeLabel(channel.type)}`, ...(channel.parentId && kind !== "update" ? [`**Category:** <#${channel.parentId}>`] : []), ...changes].join("\n"),
     footer: { text: `Channel ID: ${channel.id}` },
   };
 }
@@ -227,4 +240,35 @@ export function fitLogEmbed<T extends { title?: string; description?: string; fi
     + (out.fields ?? []).reduce((n, f) => n + f.name.length + f.value.length, 0);
   if (size > 6000 && out.description) out.description = truncate(out.description, Math.max(200, out.description.length - (size - 6000)));
   return out;
+}
+
+/**
+ * The "Message Deleted" entry: author with ID, channel, when it was sent, a
+ * link to the conversation around it, attachments, and the text. Pure.
+ */
+export function deleteLogEmbed(input: {
+  guildId: string;
+  channelId: string;
+  messageId: string;
+  author: { tag: string; id: string } | null;
+  content: string | null;
+  createdAt: number | null;
+  attachments: string[];
+}): LogEmbed {
+  const around = `https://discord.com/channels/${input.guildId}/${input.channelId}/${input.messageId}`;
+  const files = input.attachments.length
+    ? `**Attachments:** ${truncate(input.attachments.map(n => n.replace(/[[\]`]/g, "")).join(", "), 300)}`
+    : "";
+  return {
+    title: "🗑️ Message Deleted",
+    color: 0xE74C3C,
+    description: [
+      `**Author:** ${input.author ? `${input.author.tag} (<@${input.author.id}>)` : "Unknown (message was not cached)"}`,
+      `**Channel:** <#${input.channelId}> · [Jump to where it was](${around})`,
+      input.createdAt ? `**Sent:** ${ts(input.createdAt)}` : "",
+      files,
+      input.content ? `\n**Content:**\n${codeBlock(input.content, 920)}` : "",
+    ].filter(Boolean).join("\n"),
+    footer: { text: `${input.author ? `User ID: ${input.author.id} · ` : ""}Message ID: ${input.messageId}` },
+  };
 }
