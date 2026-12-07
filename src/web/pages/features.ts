@@ -86,7 +86,7 @@ export function renderFeatures(cfg: SiteConfig): string {
 </div>`;
   return page(cfg, {
     title: "Features | Aegis",
-    description: "Moderation and cases, automod, Incident Mode, Trust Score, tickets and appeals, community tools, a web dashboard and a public status page in the Aegis Discord bot.",
+    description: "What the Aegis Discord bot does: cases, automod, Incident Mode, Trust Score, tickets, appeals, community tools and a web dashboard.",
     path: "/features",
     body,
   });

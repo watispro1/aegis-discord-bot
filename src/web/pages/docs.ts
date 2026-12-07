@@ -370,7 +370,7 @@ ${article}
   return page(cfg, {
     title: "Docs | Aegis",
     description:
-      "Set up the Aegis Discord bot and use every feature: moderation and cases, automod, appeals, logging, tickets, verification, community tools, the dashboard, permissions and hidden channels.",
+      "Set up the Aegis Discord bot and use every feature: moderation, automod, appeals, logging, tickets, verification, the dashboard and permissions.",
     path: "/docs",
     body,
   });

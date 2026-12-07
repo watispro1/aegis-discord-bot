@@ -99,7 +99,7 @@ export function renderRefunds(cfg: SiteConfig, offer: DiscordPremiumOffer | null
 
   return page(cfg, {
     title: "Refund and Cancellation Policy | Aegis",
-    description: "Aegis Premium refund and cancellation policy: Discord handles subscriptions bought in Discord; website payments (Stripe) can be refunded within 14 days and cancelled from the dashboard.",
+    description: "Aegis Premium refunds: Discord handles subscriptions bought in Discord; website payments can be refunded within 14 days and cancelled on the dashboard.",
     path: "/refunds",
     body,
   });

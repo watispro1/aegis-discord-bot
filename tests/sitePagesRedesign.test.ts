@@ -74,7 +74,7 @@ test("home: every feature card points at a real /features anchor and the copy bu
 
 test("commands: filters parse safely and match like the client script", () => {
   const cats = [...new Set(buildCatalog().map(c => c.category))];
-  assert.deepEqual(parseCommandFilter(undefined, cats), { q: "", cat: "all", access: "all", subs: false, auto: false });
+  assert.deepEqual(parseCommandFilter(undefined, cats), { q: "", cat: "all", access: "all", subs: false, auto: false, premium: false });
   const f = parseCommandFilter({ q: ["  ban ", "x"], cat: "nope", access: "root", subs: "1", auto: "0" }, cats);
   assert.equal(f.q, "ban");
   assert.equal(f.cat, "all", "unknown category falls back to all");
@@ -86,7 +86,7 @@ test("commands: filters parse safely and match like the client script", () => {
   const ban = getCommand("ban")!;
   assert.equal(commandAccess(ban), "moderator");
   assert.ok(matchesFilter(ban, { ...f, q: "/BAN", subs: false }), "leading slash and case ignored");
-  assert.ok(!matchesFilter(ban, { q: "", cat: "all", access: "admin", subs: false, auto: false }));
+  assert.ok(!matchesFilter(ban, { q: "", cat: "all", access: "admin", subs: false, auto: false, premium: false }));
   const config = getCommand("config");
   if (config) assert.equal(commandAccess(config), "admin");
 });
@@ -95,7 +95,7 @@ test("commands: the query string filters the page server-side, so it works witho
   const all = buildCatalog();
   const html = renderCommands(cfg, { q: "ban", access: "moderator" });
   assertCspClean(html, "commands filtered");
-  const expected = all.filter(c => matchesFilter(c, { q: "ban", cat: "all", access: "moderator", subs: false, auto: false }));
+  const expected = all.filter(c => matchesFilter(c, { q: "ban", cat: "all", access: "moderator", subs: false, auto: false, premium: false }));
   assert.ok(expected.length > 0);
   const visible = [...html.matchAll(/<details class="cmd-card"[^>]*>/g)].filter(m => !/\shidden>/.test(m[0]));
   assert.equal(visible.length, expected.length, "only matching cards are visible");

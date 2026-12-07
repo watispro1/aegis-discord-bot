@@ -19,18 +19,23 @@ export const jsCommands = String.raw`  /* ── Copy buttons ([data-copy] text,
     };
 
     var fallback = function () {
+      var ta = null;
       try {
-        var ta = document.createElement('textarea');
+        ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand('copy');
+        var ok = document.execCommand('copy');
         document.body.removeChild(ta);
+        if (ok === false) throw new Error('copy refused');
         done();
-      } catch (err) {}
+      } catch (err) {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        showToast('Could not copy. Select the text and press Ctrl+C (⌘C on a Mac).');
+      }
     };
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -73,7 +78,7 @@ export const jsCommands = String.raw`  /* ── Copy buttons ([data-copy] text,
     var PINS_KEY = 'aegis-command-pins';
     var activeCat = 'all';
     var activeAccess = 'all';
-    var flags = { pinned: false, subs: false, autocomplete: false };
+    var flags = { pinned: false, subs: false, autocomplete: false, premium: false };
     var chips = filterBar ? Array.prototype.slice.call(filterBar.querySelectorAll('.tab')) : [];
     var accessChips = accessBar ? Array.prototype.slice.call(accessBar.querySelectorAll('[data-access]')) : [];
     var flagChips = accessBar ? Array.prototype.slice.call(accessBar.querySelectorAll('[data-flag]')) : [];
@@ -96,7 +101,11 @@ export const jsCommands = String.raw`  /* ── Copy buttons ([data-copy] text,
       try { localStorage.setItem(PINS_KEY, JSON.stringify(pins)); } catch (err) {}
     };
 
+    var pinCountEl = document.querySelector('[data-pin-count]');
     var syncPins = function () {
+      if (pinCountEl) {
+        pinCountEl.textContent = String(pins.filter(function (n) { return names.indexOf(n) !== -1; }).length);
+      }
       var buttons = document.querySelectorAll('[data-pin]');
       Array.prototype.forEach.call(buttons, function (b) {
         var name = b.getAttribute('data-pin') || '';
@@ -174,6 +183,7 @@ export const jsCommands = String.raw`  /* ── Copy buttons ([data-copy] text,
         if (flags.pinned) url.searchParams.set('pinned', '1'); else url.searchParams.delete('pinned');
         if (flags.subs) url.searchParams.set('subs', '1'); else url.searchParams.delete('subs');
         if (flags.autocomplete) url.searchParams.set('auto', '1'); else url.searchParams.delete('auto');
+        if (flags.premium) url.searchParams.set('premium', '1'); else url.searchParams.delete('premium');
         window.history.replaceState(null, '', url.pathname + url.search + url.hash);
       } catch (e) {}
     };
@@ -203,18 +213,26 @@ export const jsCommands = String.raw`  /* ── Copy buttons ([data-copy] text,
       var visible = 0;
       var visibleGroups = {};
 
+      var catCounts = {};
+      var allCount = 0;
       cards.forEach(function (card) {
         var haystack = card.getAttribute('data-search') || '';
         var cat = card.getAttribute('data-category') || '';
         var access = card.getAttribute('data-access') || 'everyone';
         var name = card.getAttribute('data-name') || '';
         var q = query.charAt(0) === '/' ? query.slice(1) : query;
-        var show = (!q || haystack.indexOf(q) !== -1) &&
-          (activeCat === 'all' || cat === activeCat) &&
+        /* Everything but the category, so each category chip can say how many match there. */
+        var matchesRest = (!q || haystack.indexOf(q) !== -1) &&
           (activeAccess === 'all' || access === activeAccess) &&
           (!flags.pinned || isPinned(name)) &&
           (!flags.subs || card.getAttribute('data-subs') === '1') &&
-          (!flags.autocomplete || card.getAttribute('data-autocomplete') === '1');
+          (!flags.autocomplete || card.getAttribute('data-autocomplete') === '1') &&
+          (!flags.premium || card.getAttribute('data-premium') === '1');
+        if (matchesRest) {
+          catCounts[cat] = (catCounts[cat] || 0) + 1;
+          allCount++;
+        }
+        var show = matchesRest && (activeCat === 'all' || cat === activeCat);
         card.hidden = !show;
         if (show) {
           visible++;
@@ -227,10 +245,25 @@ export const jsCommands = String.raw`  /* ── Copy buttons ([data-copy] text,
         group.hidden = !visibleGroups[group.getAttribute('data-cmd-group')];
       });
 
+      chips.forEach(function (chip) {
+        var n = chip.querySelector('.n');
+        if (!n) return;
+        var key = chip.getAttribute('data-cat') || 'all';
+        var count = key === 'all' ? allCount : (catCounts[key] || 0);
+        n.textContent = String(count);
+        chip.classList.toggle('is-empty', count === 0 && key !== activeCat);
+      });
+
       if (countEl) countEl.textContent = visible === 1 ? '1 command' : visible + ' commands';
       var empty = document.getElementById('cmd-empty');
       if (empty) empty.hidden = visible !== 0;
-      if (visible === 0) showSuggestions(query);
+      if (visible === 0) {
+        if (flags.pinned && !pins.length && suggestEl) {
+          suggestEl.textContent = 'You have not pinned any commands yet. Press ★ on a command to keep it at hand here.';
+        } else {
+          showSuggestions(query);
+        }
+      }
     };
 
     var selectChip = function (chip) {
@@ -244,7 +277,7 @@ export const jsCommands = String.raw`  /* ── Copy buttons ([data-copy] text,
       search.value = '';
       activeCat = 'all';
       activeAccess = 'all';
-      flags = { pinned: false, subs: false, autocomplete: false };
+      flags = { pinned: false, subs: false, autocomplete: false, premium: false };
       syncControls();
       apply();
       syncUrl();
@@ -435,6 +468,7 @@ export const jsCommands = String.raw`  /* ── Copy buttons ([data-copy] text,
       flags.pinned = params.get('pinned') === '1';
       flags.subs = params.get('subs') === '1';
       flags.autocomplete = params.get('auto') === '1';
+      flags.premium = params.get('premium') === '1';
     }
     syncControls();
     syncPins();

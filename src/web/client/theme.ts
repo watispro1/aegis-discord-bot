@@ -71,6 +71,32 @@ export const jsTheme = String.raw`
     if (open) closeThemePicker(open, true);
   });
 
+  /* Arrow keys move through the theme options; Home/End jump to the ends. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+    var t = document.activeElement;
+    var picker = t && t.closest ? t.closest('.theme-picker') : null;
+    if (!picker) return;
+    var opts = Array.prototype.slice.call(picker.querySelectorAll('[data-set-theme]'));
+    if (!opts.length) return;
+    e.preventDefault();
+    if (t.tagName === 'SUMMARY') {
+      picker.setAttribute('open', '');
+      var on = picker.querySelector('[data-set-theme][aria-pressed="true"]');
+      (on || opts[0]).focus();
+      return;
+    }
+    var at = opts.indexOf(t);
+    var next = e.key === 'Home' ? 0 : e.key === 'End' ? opts.length - 1
+      : e.key === 'ArrowDown' ? (at + 1) % opts.length : (at - 1 + opts.length) % opts.length;
+    opts[next].focus();
+  });
+
+  /* A theme picked in another tab applies here too. */
+  window.addEventListener('storage', function (e) {
+    if (e.key === STORAGE_KEY) syncTheme();
+  });
+
   if (window.matchMedia) {
     try {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {

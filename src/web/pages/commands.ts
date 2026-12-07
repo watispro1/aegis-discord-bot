@@ -1,7 +1,7 @@
 import { siteBaseUrl } from "../../config/links";
 import { buildCatalog, groupByCategory, catalogStats, type CommandInfo, type OptionInfo, type SubcommandInfo } from "../catalog";
 import { examplesFor, examplesForPath } from "../commandExamples";
-import { type CommandAccess, commandAccess, commandSearchText, filterHref, hasAutocomplete, matchesFilter, parseCommandFilter } from "./commandFilter";
+import { type CommandAccess, commandAccess, commandSearchText, filterHref, hasAutocomplete, hasPremiumLimit, matchesFilter, parseCommandFilter, premiumNotes } from "./commandFilter";
 import { type SiteConfig, breadcrumb, endNote, escapeHtml, fmtNum, jsonLd, page, statStrip } from "./shared";
 
 /* Commands */
@@ -116,7 +116,7 @@ function subcommandBlocks(cmd: CommandInfo, examples: string[]): string {
 
 const ACCESS_LABEL: Record<CommandAccess, string> = { everyone: "Everyone", moderator: "Moderator", admin: "Admin" };
 
-export { commandAccess, commandSearchText, matchesFilter, parseCommandFilter, type CommandAccess, type CommandFilter } from "./commandFilter";
+export { commandAccess, commandSearchText, hasPremiumLimit, matchesFilter, parseCommandFilter, premiumNotes, type CommandAccess, type CommandFilter } from "./commandFilter";
 
 const current = (on: boolean) => (on ? ` aria-current="true"` : "");
 
@@ -134,8 +134,9 @@ function commandCard(cmd: CommandInfo, catalog: CommandInfo[], hidden: boolean):
   const auto = hasAutocomplete(cmd);
   const topLevelExamples = cmd.subcommands.length ? [] : examples;
   const access = commandAccess(cmd);
+  const premium = premiumNotes(cmd.name);
 
-  return `<details class="cmd-card" id="${anchor}" data-category="${escapeHtml(cmd.category)}" data-name="${name}" data-access="${access}" data-subs="${cmd.subcommands.length ? "1" : "0"}" data-autocomplete="${auto ? "1" : "0"}" data-search="${escapeHtml(commandSearchText(cmd))}"${hidden ? " hidden" : ""}>
+  return `<details class="cmd-card" id="${anchor}" data-category="${escapeHtml(cmd.category)}" data-name="${name}" data-access="${access}" data-subs="${cmd.subcommands.length ? "1" : "0"}" data-autocomplete="${auto ? "1" : "0"}" data-premium="${premium.length ? "1" : "0"}" data-search="${escapeHtml(commandSearchText(cmd))}"${hidden ? " hidden" : ""}>
   <summary>
     <a class="cmd-anchor" href="#${anchor}" aria-label="Link to /${name}">#</a>
     <span class="cmd-slash" data-cmd-name>/${name}</span>
@@ -144,12 +145,14 @@ function commandCard(cmd: CommandInfo, catalog: CommandInfo[], hidden: boolean):
       ${permBadge(cmd)}
       ${cmd.subcommands.length ? `<span class="tag">${cmd.subcommands.length} sub</span>` : ""}
       ${auto ? `<span class="tag">autocomplete</span>` : ""}
+      ${premium.length ? `<span class="tag tag-premium" title="Aegis Premium raises a limit here">✦ Premium</span>` : ""}
     </span>
     <button class="cmd-pin" type="button" data-pin="${name}" data-js-only aria-pressed="false" aria-label="Pin /${name}" title="Pin to the top of this page">★</button>
     <span class="cmd-chevron" aria-hidden="true"></span>
   </summary>
   <div class="cmd-body">
     ${commandFacts(cmd)}
+    ${premium.length ? `<p class="cmd-premium-note"><strong>✦ With <a href="/pricing">Aegis Premium</a>:</strong> ${premium.map(escapeHtml).join("; ")}. Everything else stays free.</p>` : ""}
     <div>
       <div class="cmd-section-title">Usage</div>
       ${synopsis(cmd)}
@@ -182,9 +185,12 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
   const cat = groupByCategory(catalog);
   const s = catalogStats();
   const f = parseCommandFilter(query, cat.map(g => g.category));
-  const filtering = f.q !== "" || f.cat !== "all" || f.access !== "all" || f.subs || f.auto;
+  const filtering = f.q !== "" || f.cat !== "all" || f.access !== "all" || f.subs || f.auto || f.premium;
   const shown = new Set(catalog.filter(c => matchesFilter(c, f)).map(c => c.name));
   const accessCount = (a: CommandAccess) => catalog.filter(c => commandAccess(c) === a).length;
+  const subsCount = catalog.filter(c => c.subcommands.length > 0).length;
+  const autoCount = catalog.filter(hasAutocomplete).length;
+  const premiumCount = catalog.filter(hasPremiumLimit).length;
 
   const filterChips = [
     `<a class="tab" href="${filterHref({ ...f, cat: "all" })}" data-cat="all"${current(f.cat === "all")}>All<span class="n">${s.commands}</span></a>`,
@@ -274,10 +280,10 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
           <div class="search">
             <span class="icon" aria-hidden="true">${searchIcon}</span>
             <label class="visually-hidden" for="cmd-search">Search commands</label>
-            <input id="cmd-search" name="q" type="search" value="${escapeHtml(f.q)}" placeholder="Filter by name, option or permission" autocomplete="off" spellcheck="false" maxlength="100" aria-describedby="cmd-keys" aria-controls="cmd-list">
+            <input id="cmd-search" name="q" type="search" value="${escapeHtml(f.q)}" placeholder="Filter by name, option or permission" autocomplete="off" spellcheck="false" maxlength="100" aria-describedby="cmd-keys" aria-controls="cmd-list" aria-keyshortcuts="/">
             <span class="hint" aria-hidden="true" data-js-only><kbd>/</kbd></span>
           </div>
-          ${hidden("cat", f.cat, f.cat !== "all")}${hidden("access", f.access, f.access !== "all")}${hidden("subs", "1", f.subs)}${hidden("auto", "1", f.auto)}
+          ${hidden("cat", f.cat, f.cat !== "all")}${hidden("access", f.access, f.access !== "all")}${hidden("subs", "1", f.subs)}${hidden("auto", "1", f.auto)}${hidden("premium", "1", f.premium)}
           <button class="btn sm nojs-only" type="submit">Search</button>
           <span class="cmd-count" id="cmd-count" role="status" aria-live="polite">${countText}</span>
           <button class="copy-btn" type="button" id="cmd-expand" data-js-only aria-pressed="false">Expand all</button>
@@ -291,9 +297,10 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
         <nav class="tabs cmd-tabs-secondary" id="cmd-access" aria-label="Filter by access and features">
       ${accessChips}
           <span class="tabs-sep" aria-hidden="true"></span>
-          <a class="tab" href="${filterHref(f)}" data-flag="pinned" data-js-only>★ Pinned</a>
-          <a class="tab" href="${filterHref({ ...f, subs: !f.subs })}" data-flag="subs"${current(f.subs)}>Has subcommands</a>
-          <a class="tab" href="${filterHref({ ...f, auto: !f.auto })}" data-flag="autocomplete"${current(f.auto)}>Autocomplete</a>
+          <a class="tab" href="${filterHref(f)}" data-flag="pinned" data-js-only>★ Pinned<span class="n" data-pin-count>0</span></a>
+          <a class="tab" href="${filterHref({ ...f, subs: !f.subs })}" data-flag="subs"${current(f.subs)}>Has subcommands<span class="n">${subsCount}</span></a>
+          <a class="tab" href="${filterHref({ ...f, auto: !f.auto })}" data-flag="autocomplete"${current(f.auto)}>Autocomplete<span class="n">${autoCount}</span></a>
+          <a class="tab" href="${filterHref({ ...f, premium: !f.premium })}" data-flag="premium"${current(f.premium)} title="Commands with a limit Aegis Premium raises">✦ Premium limits<span class="n">${premiumCount}</span></a>
         </nav>
       </div>
 

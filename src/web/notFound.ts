@@ -8,20 +8,27 @@ export interface Suggestion {
   label: string;
 }
 
-/** Levenshtein distance, capped early once it exceeds `max`. */
+/**
+ * Edit distance where swapping two neighbouring letters counts as one edit
+ * ("bna" -> "ban"), capped early once it exceeds `max`.
+ */
 export function editDistance(a: string, b: string, max = 99): number {
   if (a === b) return 0;
   if (Math.abs(a.length - b.length) > max) return max + 1;
+  let before: number[] = [];
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     const cur = [i];
     let rowMin = i;
     for (let j = 1; j <= b.length; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
-      if (cur[j] < rowMin) rowMin = cur[j];
+      let d = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, before[j - 2] + 1);
+      cur[j] = d;
+      if (d < rowMin) rowMin = d;
     }
     if (rowMin > max) return max + 1;
+    before = prev;
     prev = cur;
   }
   return prev[b.length];
@@ -76,6 +83,41 @@ export function suggestPages(
   const name = last.replace(/^\//, "");
   if (name && commandNames.includes(name)) {
     add({ href: `/commands#cmd-${name}`, label: `/${name} in the command reference` });
+  }
+  return out;
+}
+
+/** The last path segment as a search word ("/docs/auto-mod" -> "auto mod"), or "" when it is not word-like. */
+export function searchWordFromPath(rawPath: string): string {
+  const last = normalisePath(rawPath).split("/").filter(Boolean).pop() ?? "";
+  if (!/^[a-z][a-z0-9_-]{1,31}$/.test(last)) return "";
+  return last.replace(/[-_]+/g, " ").trim();
+}
+
+/**
+ * Extra guesses the route table cannot make: a docs section named in the path
+ * (`/docs/automod`, `/automod-guide` -> `/docs#automod`) and a command one or
+ * two letters off (`/commands/bna` -> `/ban`).
+ */
+export function extraSuggestions(rawPath: string, docAnchors: string[], commandNames: string[]): Suggestion[] {
+  const path = normalisePath(rawPath);
+  if (path.length > 120) return [];
+  const out: Suggestion[] = [];
+  const segments = path.split("/").filter(Boolean);
+  const last = segments[segments.length - 1] ?? "";
+  if (!last) return out;
+
+  const word = last.replace(/-(guide|docs?|help)$/, "");
+  const anchor = docAnchors.find(a => a === word) ?? docAnchors.find(a => a.replace(/-/g, "") === word.replace(/-/g, ""));
+  if (anchor) out.push({ href: `/docs#${anchor}`, label: `The ${anchor.replace(/-/g, " ")} guide` });
+
+  if (!commandNames.includes(last) && last.length >= 3) {
+    const near = commandNames
+      .map(n => ({ n, d: editDistance(last, n, 2) }))
+      .filter(x => x.d > 0 && x.d <= (last.length <= 4 ? 1 : 2))
+      .sort((a, b) => a.d - b.d || a.n.localeCompare(b.n))
+      .slice(0, 2);
+    for (const { n } of near) out.push({ href: `/commands#cmd-${n}`, label: `/${n} in the command reference` });
   }
   return out;
 }

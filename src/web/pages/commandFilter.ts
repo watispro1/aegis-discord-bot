@@ -4,7 +4,39 @@
  * without JavaScript) and mirrored by the client script.
  */
 import type { CommandInfo } from "../catalog";
+import { PREMIUM_LIMITS, num, type PremiumLimitKey } from "../../config/premium";
 import { escapeHtml } from "./shared";
+
+/** Commands whose caps Aegis Premium raises, keyed by command name (see src/config/premium.ts). */
+const PREMIUM_COMMAND_LIMITS: Record<string, PremiumLimitKey[]> = {
+  autoresponder: ["autoresponders"],
+  shop: ["shopItems"],
+  modmail: ["modmailSnippets", "modmailTranscriptDays"],
+  automod: ["automodWords", "automodAllowlist"],
+  case: ["caseHistory"],
+  quests: ["dailyQuests"],
+  transactions: ["transactionHistory"],
+  daily: ["dailyBonusPercent"],
+};
+
+/** Premium perks that are not a number: extra leaderboard categories. */
+const PREMIUM_COMMAND_EXTRAS: Record<string, string> = {
+  leaderboard: "Two extra categories: gambling and messages",
+};
+
+/** "Autoresponders: 100 instead of 50" lines for one command; empty when Premium changes nothing about it. */
+export function premiumNotes(name: string): string[] {
+  const lines = (PREMIUM_COMMAND_LIMITS[name] ?? []).map(key => {
+    const l = PREMIUM_LIMITS[key];
+    return `${l.label}: ${num(l.premium)} instead of ${num(l.free)}`;
+  });
+  if (PREMIUM_COMMAND_EXTRAS[name]) lines.push(PREMIUM_COMMAND_EXTRAS[name]);
+  return lines;
+}
+
+export function hasPremiumLimit(cmd: CommandInfo): boolean {
+  return premiumNotes(cmd.name).length > 0;
+}
 
 export type CommandAccess = "everyone" | "moderator" | "admin";
 
@@ -43,9 +75,11 @@ export interface CommandFilter {
   access: CommandAccess | "all";
   subs: boolean;
   auto: boolean;
+  /** Only commands whose limits Premium raises. */
+  premium: boolean;
 }
 
-const NO_FILTER: CommandFilter = { q: "", cat: "all", access: "all", subs: false, auto: false };
+const NO_FILTER: CommandFilter = { q: "", cat: "all", access: "all", subs: false, auto: false, premium: false };
 
 function first(v: unknown): string {
   if (Array.isArray(v)) return first(v[0]);
@@ -64,6 +98,7 @@ export function parseCommandFilter(query: Record<string, unknown> | undefined, c
     access: access === "everyone" || access === "moderator" || access === "admin" ? access : "all",
     subs: first(query.subs) === "1",
     auto: first(query.auto) === "1",
+    premium: first(query.premium) === "1",
   };
 }
 
@@ -78,7 +113,8 @@ export function matchesFilter(cmd: CommandInfo, f: CommandFilter): boolean {
     (f.cat === "all" || cmd.category === f.cat) &&
     (f.access === "all" || commandAccess(cmd) === f.access) &&
     (!f.subs || cmd.subcommands.length > 0) &&
-    (!f.auto || hasAutocomplete(cmd));
+    (!f.auto || hasAutocomplete(cmd)) &&
+    (!f.premium || hasPremiumLimit(cmd));
 }
 
 /** A /commands URL for a filter state (already escaped for an attribute). */
@@ -89,6 +125,7 @@ export function filterHref(f: CommandFilter): string {
   if (f.access !== "all") p.set("access", f.access);
   if (f.subs) p.set("subs", "1");
   if (f.auto) p.set("auto", "1");
+  if (f.premium) p.set("premium", "1");
   const qs = p.toString();
   return escapeHtml(`/commands${qs ? `?${qs}` : ""}`);
 }

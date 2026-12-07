@@ -18,15 +18,41 @@ import {
   type DiscordPremiumOffer,
 } from "./billingCopy";
 
+type Limit = (typeof PREMIUM_LIMITS)[keyof typeof PREMIUM_LIMITS];
+
+/** A limit's value as people read it: "25%" for the percent bonus, "None" for a zero. */
+export function limitText(key: string, value: number): string {
+  if (key.endsWith("Percent")) return value === 0 ? "None" : `+${num(value)}%`;
+  return num(value);
+}
+
+/** How much more Premium gives: "2×" or "2.5×" for clean ratios, "+2" otherwise, "new" when the free tier has none. */
+export function limitGain(l: Limit): string {
+  if (l.free === 0) return "new";
+  const ratio = l.premium / l.free;
+  if (Number.isInteger(ratio * 2)) return `${ratio}×`;
+  return `+${num(l.premium - l.free)}`;
+}
+
+/**
+ * The free-versus-Premium table rows, read from PREMIUM_LIMITS so the pricing
+ * and Premium pages can never drift from the limits the bot enforces.
+ */
+export function limitRowsHtml(): string {
+  const rows = (Object.entries(PREMIUM_LIMITS) as [string, Limit][]).map(([key, l]) =>
+    `<tr><td>${esc(l.label)}</td><td>${limitText(key, l.free)}</td><td><strong>${limitText(key, l.premium)}</strong> <span class="limit-x">${limitGain(l)}</span></td></tr>`);
+  rows.push(`<tr><td>Extra <code class="inline">/leaderboard</code> categories</td><td>&mdash;</td><td><strong>2</strong> <span class="limit-x">gambling, messages</span></td></tr>`);
+  rows.push(`<tr><td>✦ Premium badge in <code class="inline">/help</code> &amp; dashboard</td><td>&mdash;</td><td><strong>Yes</strong></td></tr>`);
+  return rows.join("\n          ");
+}
+
 export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null, webCheckout = false): string {
   const inDiscord = offer !== null;
   const onSale = inDiscord || webCheckout;
   const supportUrl = cfg.supportUrl || SUPPORT_SERVER_INVITE;
   const inviteUrl = safeUrl(cfg.inviteUrl);
 
-  const limitRows = Object.values(PREMIUM_LIMITS)
-    .map(l => `<tr><td>${esc(l.label)}</td><td>${num(l.free)}</td><td><strong>${num(l.premium)}</strong></td></tr>`)
-    .join("\n          ");
+  const L = PREMIUM_LIMITS;
 
   const premiumCta = premiumCtaHtml(offer, webCheckout);
   const howTo = [
@@ -70,9 +96,10 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
           <li>&#10003; <strong>Full economy &amp; leveling:</strong> shop, streaks, gamble, leaderboards</li>
           <li>&#10003; <strong>Starboard, giveaways, polls &amp; suggestions</strong></li>
           <li>&#10003; <strong>Web dashboard:</strong> OAuth2 sign-in, case management, settings</li>
-          <li>&#10003; Up to <strong>50 autoresponders</strong></li>
-          <li>&#10003; Up to <strong>50 economy shop items</strong></li>
-          <li>&#10003; Up to <strong>50 ModMail snippets</strong></li>
+          <li>&#10003; Up to <strong>${num(L.autoresponders.free)} autoresponders</strong></li>
+          <li>&#10003; Up to <strong>${num(L.shopItems.free)} economy shop items</strong></li>
+          <li>&#10003; Up to <strong>${num(L.modmailSnippets.free)} ModMail snippets</strong></li>
+          <li>&#10003; Up to <strong>${num(L.automodWords.free)} automod blocked words</strong></li>
         </ul>
       </div>
       <div>
@@ -85,17 +112,18 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
     <div class="pricing-card recommended">
       <div class="pricing-tag">${tag}</div>
       <div>
-        <span class="pill ok">✦ Premium</span> <span class="pill${onSale ? "" : " warn"}">${esc(tag)}</span>
+        <span class="pill ok">✦ Premium</span>
         <h2 class="pricing-price">${esc(PREMIUM_PRICE_LABEL)}</h2>
         <p class="faint">For larger servers that need doubled limits. ${onSale ? (inDiscord && webCheckout ? "Subscribe in Discord or pay on the website." : inDiscord ? "Sold as a Discord in-app subscription." : "Sold on the website.") : "Not on sale yet."}</p>
         <ul class="pricing-features">
           <li>&#10003; <strong>Everything in Free included</strong></li>
-          <li>&#10003; <strong>100 Autoresponders</strong> (2&times; limit)</li>
-          <li>&#10003; <strong>100 Economy shop items</strong> (2&times; limit)</li>
-          <li>&#10003; <strong>100 ModMail snippets</strong> (2&times; limit)</li>
-          <li>&#10003; <strong>1,000 automod blocked words</strong> and 100 allowed links or invites per list</li>
-          <li>&#10003; <strong>Longer case history</strong> and 10,000-case CSV exports</li>
-          <li>&#10003; <strong>ModMail transcripts kept 180 days</strong> instead of 90</li>
+          <li>&#10003; <strong>${num(L.autoresponders.premium)} Autoresponders</strong> (${limitGain(L.autoresponders)} limit)</li>
+          <li>&#10003; <strong>${num(L.shopItems.premium)} Economy shop items</strong> (${limitGain(L.shopItems)} limit)</li>
+          <li>&#10003; <strong>${num(L.modmailSnippets.premium)} ModMail snippets</strong> (${limitGain(L.modmailSnippets)} limit)</li>
+          <li>&#10003; <strong>${num(L.automodWords.premium)} automod blocked words</strong> and ${num(L.automodAllowlist.premium)} allowed links or invites per list</li>
+          <li>&#10003; <strong>${num(L.caseHistory.premium)} cases per member</strong> in <code class="inline">/case user</code> and ${num(L.caseExport.premium)}-case CSV exports</li>
+          <li>&#10003; <strong>ModMail transcripts kept ${num(L.modmailTranscriptDays.premium)} days</strong> instead of ${num(L.modmailTranscriptDays.free)}</li>
+          <li>&#10003; <strong>+${num(L.dailyBonusPercent.premium)}% <code class="inline">/daily</code> coins</strong>, ${num(L.dailyQuests.premium)} daily quests and two extra leaderboards</li>
           <li>&#10003; <strong>✦ Premium badge</strong> in <code class="inline">/help</code> and dashboard</li>
           <li>&#10003; <strong>Cancel anytime:</strong> in your Discord settings, or on the dashboard if you paid on the website</li>
           <li>&#10003; Supports Aegis&#39;s hosting, uptime &amp; development</li>
@@ -111,7 +139,8 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
     <h2 id="limits-table-h">Quantitative limit comparison</h2>
     <p>Every feature stays free. Premium only raises these server-wide capacities:</p>
     <div class="table-wrap">
-      <table>
+      <table class="limits-table">
+        <caption>Numbers come straight from the limits the bot enforces. Going back to free deletes nothing.</caption>
         <thead>
           <tr>
             <th scope="col">Feature Limit</th>
@@ -120,12 +149,7 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
           </tr>
         </thead>
         <tbody>
-          ${limitRows}
-          <tr>
-            <td>✦ Premium badge in <code class="inline">/help</code> &amp; dashboard</td>
-            <td>&mdash;</td>
-            <td><strong>Yes</strong></td>
-          </tr>
+          ${limitRowsHtml()}
         </tbody>
       </table>
     </div>

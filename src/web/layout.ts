@@ -198,6 +198,9 @@ export function layout(o: LayoutOptions): string {
   }).join("\n        ");
 
   const year = new Date().getFullYear();
+  /* Footer link that says which page you are on (exact match only, so "/dashboard" is not current on its changelog). */
+  const flink = (href: string, label: string) =>
+    `<li><a href="${href}"${o.current === href ? ' aria-current="page"' : ""}>${label}</a></li>`;
 
   const siteNav = `<nav class="nav" aria-label="Main">
   <div class="wrap nav-inner">
@@ -213,7 +216,7 @@ export function layout(o: LayoutOptions): string {
     </ul>
     <div class="nav-actions">
       ${themePicker()}
-      <button class="icon-btn site-search-trigger" type="button" aria-label="Search pages and commands (Ctrl K)" aria-haspopup="dialog" aria-controls="site-search-dialog" title="Search (Ctrl K)">
+      <button class="icon-btn site-search-trigger" type="button" aria-label="Search pages and commands (Ctrl K)" aria-haspopup="dialog" aria-controls="site-search-dialog" aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl K)">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <kbd>Ctrl K</kbd>
       </button>
@@ -241,34 +244,34 @@ export function layout(o: LayoutOptions): string {
         <h2 class="footer-title">Use Aegis</h2>
         <ul>
           <li><a href="${inviteUrl}">Add to Discord</a></li>
-          <li><a href="/dashboard">Open dashboard</a></li>
-          <li><a href="/features">Features</a></li>
-          <li><a href="/commands">Commands</a></li>
-          <li><a href="/pricing">Pricing</a></li>
+          ${flink("/dashboard", "Open dashboard")}
+          ${flink("/features", "Features")}
+          ${flink("/commands", "Commands")}
+          ${flink("/pricing", "Pricing")}
+          ${flink("/premium", "Aegis Premium")}
         </ul>
       </div>
       <div class="footer-col">
         <h2 class="footer-title">Get help</h2>
         <ul>
-          <li><a href="/docs">Guides</a></li>
-          <li><a href="/troubleshooting">Fix a problem</a></li>
-          <li><a href="/status">Is Aegis working?</a></li>
+          ${flink("/docs", "Guides")}
+          ${flink("/troubleshooting", "Fix a problem")}
+          ${flink("/status", "Is Aegis working?")}
           <li><a href="${supportUrl}" rel="noopener noreferrer">Support server</a></li>
-          <li><a href="${supportUrl}" rel="noopener noreferrer">Report a bug</a></li>
+          ${flink("/security", "Report a security issue")}
         </ul>
       </div>
       <div class="footer-col">
         <h2 class="footer-title">About</h2>
         <ul>
-          <li><a href="/changelog">What's new</a></li>
-          <li><a href="/dashboard/changelog">Dashboard updates</a></li>
-          <li><a href="/changelog/framework">Framework updates</a></li>
-          <li><a href="/roadmap">What's next</a></li>
-          <li><a href="/why">Why Aegis</a></li>
-          <li><a href="/privacy">Privacy Policy</a></li>
-          <li><a href="/terms">Terms of Service</a></li>
-          <li><a href="/security">Security</a></li>
-          <li><a href="/refunds">Refund Policy</a></li>
+          ${flink("/changelog", "What's new")}
+          ${flink("/dashboard/changelog", "Dashboard updates")}
+          ${flink("/changelog/framework", "Framework updates")}
+          ${flink("/roadmap", "What's next")}
+          ${flink("/why", "Why Aegis")}
+          ${flink("/privacy", "Privacy Policy")}
+          ${flink("/terms", "Terms of Service")}
+          ${flink("/refunds", "Refund Policy")}
         </ul>
       </div>
     </div>
@@ -300,6 +303,7 @@ ${o.noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="ro
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aegis">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${canonical}">
@@ -310,7 +314,8 @@ ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">
 <meta name="twitter:card" content="${ogImage ? "summary_large_image" : "summary"}">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${description}">
-${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">` : ""}
+${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">
+<meta name="twitter:image:alt" content="Aegis: a moderation bot for Discord">` : ""}
 
 <link rel="icon" href="/assets/favicon.svg${v}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/favicon.svg${v}">
@@ -335,17 +340,18 @@ ${o.app ? "" : siteNav}
     </div>
     <div class="site-search-input-wrap">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-      <input id="site-search-input" type="search" autocomplete="off" placeholder="ban, automod, tickets…" aria-describedby="site-search-help">
+      <input id="site-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="ban, automod, tickets…" aria-describedby="site-search-help" role="combobox" aria-expanded="true" aria-controls="site-search-results" aria-autocomplete="list">
       <kbd>Esc</kbd>
     </div>
-    <p class="site-search-help" id="site-search-help">Type two characters or more. ↑/↓ to move, Enter to open, Esc to close.</p>
-    <div class="site-search-results" id="site-search-results" role="listbox" aria-live="polite"></div>
+    <p class="site-search-help" id="site-search-help">Type two characters or more. ↑/↓ to move, Enter to open (Ctrl+Enter in a new tab), Esc to close.</p>
+    <div class="site-search-results" id="site-search-results" role="listbox" aria-label="Search results"></div>
+    <p class="visually-hidden" id="site-search-status" role="status" aria-live="polite"></p>
   </section>
 </div>
 
 <div id="toast-container"></div>
 
-${o.app ? o.body : `<main id="main">\n${o.body}\n</main>`}
+${o.app ? o.body : `<main id="main" tabindex="-1">\n${o.body}\n</main>`}
 
 ${o.app ? "" : siteFooter}
 

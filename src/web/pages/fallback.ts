@@ -1,5 +1,7 @@
 /** 404 page and legacy route aliases. (The 404 suggestion logic lives in ../notFound.ts.) */
-import { getCommand } from "../catalog";
+import { buildCatalog, getCommand } from "../catalog";
+import { extraSuggestions, searchWordFromPath } from "../notFound";
+import { docAnchors } from "./docsData";
 import { SUPPORT_SERVER_INVITE } from "../layout";
 import { icon, iconSprite, type IconId } from "./icons";
 import { type SiteConfig, endNote, escapeHtml, page, safeUrl } from "./shared";
@@ -25,11 +27,20 @@ export function renderNotFound(
   requestedPath = "",
 ): string {
   const path = String(requestedPath ?? "").slice(0, 120);
-  const suggest = suggestions.length
+  /* Add docs-section and near-command guesses to the route guesses, without repeats. */
+  const merged = [...suggestions];
+  if (path) {
+    for (const extra of extraSuggestions(path, docAnchors(), buildCatalog().map(c => c.name))) {
+      if (merged.length >= 4) break;
+      if (!merged.some(s => s.href === extra.href)) merged.push(extra);
+    }
+  }
+  const searchWord = path ? searchWordFromPath(path) : "";
+  const suggest = merged.length
     ? `<section class="nf-suggest" aria-labelledby="nf-suggest-title">
     <h2 id="nf-suggest-title">Did you mean</h2>
     <ul class="suggest">
-      ${suggestions.map(s => `<li><a href="${safeUrl(s.href)}">${escapeHtml(s.label)}</a> <span class="faint">${escapeHtml(s.href)}</span></li>`).join("\n      ")}
+      ${merged.map(s => `<li><a href="${safeUrl(s.href)}">${escapeHtml(s.label)}</a> <span class="faint">${escapeHtml(s.href)}</span></li>`).join("\n      ")}
     </ul>
   </section>`
     : "";
@@ -56,7 +67,7 @@ export function renderNotFound(
     <h2 id="nf-search-title">Search the commands</h2>
     <form class="notfound-search" role="search" action="/commands" method="get">
       <label class="visually-hidden" for="notfound-q">Search commands</label>
-      <input id="notfound-q" name="q" type="search" placeholder="Search commands, e.g. ban" autocomplete="off" spellcheck="false" maxlength="100">
+      <input id="notfound-q" name="q" type="search" value="${escapeHtml(searchWord)}" placeholder="Search commands, e.g. ban" autocomplete="off" spellcheck="false" maxlength="100">
       <button class="btn" type="submit">Search commands</button>
     </form>
     <p class="muted">Works without JavaScript. With it, press <kbd>Ctrl</kbd> <kbd>K</kbd> to search every page and command.</p>
@@ -70,7 +81,7 @@ export function renderNotFound(
     </ul>
     <p><a class="text-link" href="/">&larr; Back to the home page</a></p>
   </section>
-  ${endNote(cfg, cfg.supportUrl ? "Still lost? Ask in the support server or open an issue on GitHub." : "Still lost? Open an issue on GitHub.")}
+  ${endNote(cfg, "Still lost? Ask in the support server and we will point you the right way.")}
 </div>`;
 
   return page(cfg, {
