@@ -57,13 +57,13 @@ test("activity adds to the score and is explained", () => {
 
   const why = explainTrust(active);
   assert.equal(why.length, 5);
-  assert.ok(why.some((l) => l.includes("1,200 message(s)")));
+  assert.ok(why.some((l) => l.includes("1,200 messages")));
 });
 
 test("explainTrust reports uncapped warning/case counts", () => {
   const p = calculateTrustProfile({ accountCreatedAt: new Date(NOW - 10 * DAY), joinedAt: null, warnings: 9, cases: 7, now: NOW });
   const why = explainTrust(p);
-  assert.ok(why.some((l) => l.startsWith("9 active warning(s): -30")));
-  assert.ok(why.some((l) => l.startsWith("7 timeout/kick/ban case(s): -20")));
+  assert.ok(why.some((l) => l.startsWith("9 active warnings: -30")));
+  assert.ok(why.some((l) => l.startsWith("7 timeout/kick/ban cases: -20")));
   assert.ok(why.some((l) => l.includes("Not in the server")));
 });

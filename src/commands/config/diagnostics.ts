@@ -1,3 +1,6 @@
+import { isPremiumQuick } from "../../services/premium";
+import { fitLines } from "../../utils/safeText";
+import { plural, troubleshootingUrl, TroubleshootingTopic } from "../../utils/format";
 import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits, PermissionsBitField, EmbedBuilder, MessageFlags } from "discord.js";
 import { Command } from "../../types/discord";
 import { getGuildConfig } from "../../services/configuration";
@@ -31,6 +34,28 @@ export function invitePermissionReport(have: Pick<PermissionsBitField, "has">): 
   return { lines: detailed.length <= 1024 ? detailed : render(false), missing };
 }
 
+/**
+ * Where Aegis's highest role sits, for /diagnostics: how many roles members
+ * can hold are above it (Aegis can't moderate anyone holding one). Pure.
+ */
+export function rolePositionReport(botTop: { name: string; position: number }, roles: ReadonlyArray<{ name: string; position: number; managed: boolean; id: string }>, everyoneId: string): { line: string; above: string[] } {
+  const above = roles
+    .filter(r => r.id !== everyoneId && !r.managed && r.position > botTop.position)
+    .sort((a, b) => b.position - a.position)
+    .map(r => r.name);
+  if (!above.length) return { line: `✅ **@${botTop.name}** is above every member role, so Aegis can moderate anyone but the owner.`, above };
+  const shown = above.slice(0, 5).map(n => `@${n}`).join(", ");
+  return {
+    line: `⚠️ ${plural(above.length, "role")} ${above.length === 1 ? "is" : "are"} above **@${botTop.name}** (${shown}${above.length > 5 ? ", …" : ""}). Aegis can't ban, kick, time out or change roles for members who hold ${above.length === 1 ? "it" : "them"}.`,
+    above,
+  };
+}
+
+/** A recommendation with a link to the troubleshooting section that explains the fix. Pure. */
+export function recommendation(text: string, topic?: TroubleshootingTopic): string {
+  return topic ? `• ${text} [How to fix](${troubleshootingUrl(topic)})` : `• ${text}`;
+}
+
 export const command: Command = {
   data: new SlashCommandBuilder()
     .setName("diagnostics")
@@ -51,9 +76,10 @@ export const command: Command = {
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-    const [guildConfig, automodConfig, starboard, tickets, verification] = await Promise.all([
+    const [guildConfig, automodConfig, starboard, tickets, verification, premium] = await Promise.all([
       getGuildConfig(guild.id), getAutomodConfig(guild.id),
       getStarboardConfig(guild.id).catch(() => null), getTicketSettings(guild.id).catch(() => null), getVerificationConfig(guild.id).catch(() => null),
+      isPremiumQuick(guild.id),
     ]);
     const channels = configuredChannels({ guild: guildConfig, starboard, ticketLogChannelId: tickets?.logChannelId ?? null, verification });
     const [channelProblems, modmailStatus] = await Promise.all([
@@ -111,6 +137,11 @@ export const command: Command = {
       : "❌ All rules disabled";
 
     const ping = Math.round(interaction.client.ws.ping);
+    const roleReport = rolePositionReport(
+      { name: botMember.roles.highest.name, position: botMember.roles.highest.position },
+      [...guild.roles.cache.values()].map(r => ({ id: r.id, name: r.name, position: r.position, managed: r.managed })),
+      guild.id,
+    );
     const commandsSynced = commands.size;
     const embedColor = missingPermissions ? COLORS.danger : (channelProblems.length || !guildConfig.loggingEnabled ? COLORS.warn : COLORS.ok);
 
@@ -122,12 +153,14 @@ export const command: Command = {
       .setTimestamp()
       .addFields(
         { name: "Bot Permissions", value: permissionsCheck, inline: false },
-        { name: "📡 Gateway Ping", value: `\`${ping}ms\``, inline: true },
+        { name: "📡 Gateway Ping", value: `\`${ping}ms\`${ping > 500 ? " ⚠️ slow" : ""}`, inline: true },
         { name: "📚 Commands Loaded", value: `**${commandsSynced}** slash commands`, inline: true },
         { name: "Logging Channel", value: loggingStatus, inline: true },
         { name: "Welcome Channel", value: welcomeStatus, inline: true },
         { name: "Welcome Role", value: welcomeRoleStatus, inline: true },
         { name: "Automod", value: automodStatus, inline: false },
+        { name: "Role position", value: roleReport.line.slice(0, 1024), inline: false },
+        { name: "Premium", value: premium ? "✨ Active on this server" : "Free plan · `/premium` shows what it adds", inline: true },
         {
           name: "Channel access",
           value: channels.length === 0
@@ -141,25 +174,36 @@ export const command: Command = {
 
     const recommendations: string[] = [];
     if (missingPermissions) {
-      recommendations.push(`• Give Aegis's role ${missingFlags.map(f => `**${permissionName(f)}**`).join(", ")} (Server Settings → Roles → Aegis), or open the invite again for this server: ${guildInviteLink(guild.id)}`);
+      recommendations.push(recommendation(`Give Aegis's role ${missingFlags.map(f => `**${permissionName(f)}**`).join(", ")} (Server Settings → Roles → Aegis), or approve them with the button below.`, "hierarchy"));
+    }
+    if (roleReport.above.length) {
+      recommendations.push(recommendation(`Drag **@${botMember.roles.highest.name}** above the roles it should moderate (Server Settings → Roles).`, "hierarchy"));
     }
     if (guildConfig.loggingEnabled && !guildConfig.loggingChannelId) {
-      recommendations.push("• Logging is on but has no channel. Pick one with `/logging channel`.");
+      recommendations.push(recommendation("Logging is on but has no channel. Pick one with `/logging channel`.", "logging"));
     } else if (!guildConfig.loggingEnabled || !guildConfig.loggingChannelId) {
-      recommendations.push("• Set up a logging channel using `/logging channel`.");
+      recommendations.push(recommendation("Set up a logging channel using `/logging channel`.", "logging"));
+    } else if (loggingStatus.startsWith("⚠️")) {
+      recommendations.push(recommendation("Fix the logging channel shown above, or entries are dropped.", "logging"));
     }
     if (channelProblems.length) {
-      recommendations.push("• Fix the channels under **Channel access**. From 16 November 2026 Discord hides channels from bots without **View Channel**, so Aegis stops seeing them entirely.");
+      recommendations.push(recommendation("Fix the channels under **Channel access**. From 16 November 2026 Discord hides channels from bots without **View Channel**, so Aegis stops seeing them entirely.", "hierarchy"));
     }
     if (modmailStatus?.startsWith("⚠️")) {
-      recommendations.push("• Give Aegis the permissions listed under **ModMail staff channel**, or members' DMs can't reach staff.");
+      recommendations.push(recommendation("Give Aegis the permissions listed under **ModMail staff channel**, or members' DMs can't reach staff.", "tickets"));
+    }
+    if (welcomeRoleStatus.startsWith("⚠️")) {
+      recommendations.push(recommendation("Fix the welcome role: it was deleted or sits above Aegis's role, so new members don't get it.", "hierarchy"));
     }
     if (!automodRules.length) {
-      recommendations.push("• Enable some automod features using `/automod <rule> toggle`.");
+      recommendations.push(recommendation("Enable some automod features using `/automod <rule> toggle`.", "automod"));
+    }
+    if (ping > 500) {
+      recommendations.push(recommendation(`Discord is answering slowly right now (${ping}ms). Commands may lag; check the status page if it lasts.`));
     }
 
     if (recommendations.length > 0) {
-      embed.addFields({ name: "Recommendations", value: recommendations.join("\n"), inline: false });
+      embed.addFields({ name: `Recommendations (${recommendations.length})`, value: fitLines(recommendations, recommendations.length, 1024), inline: false });
     } else {
       embed.addFields({ name: "Recommendations", value: "✅ Everything looks good!", inline: false });
     }
@@ -167,6 +211,7 @@ export const command: Command = {
     const links = new ActionRowBuilder<ButtonBuilder>().addComponents(
       dashboardButton(guild.id, ""),
       ...(missingPermissions ? [new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Approve missing permissions").setURL(guildInviteLink(guild.id))] : []),
+      new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Troubleshooting").setEmoji("🧰").setURL(troubleshootingUrl()),
     );
     await interaction.editReply({ embeds: [embed], components: [links] });
   },
