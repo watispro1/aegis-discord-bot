@@ -41,6 +41,19 @@ export function casesQuery(filter: CaseFilter, page: number): string {
   return s ? `?${s}` : "";
 }
 
+/** The filter in words, for the "nothing matches" line: "type ban, member 123…, from 2026-01-01". */
+export function describeFilter(filter: CaseFilter): string {
+  const parts = [
+    filter.type ? `type ${filter.type}` : "",
+    filter.userId ? `member ${filter.userId}` : "",
+    filter.moderatorId ? `moderator ${filter.moderatorId}` : "",
+    filter.from ? `from ${filter.from}` : "",
+    filter.to ? `to ${filter.to}` : "",
+    filter.query ? `reason containing "${filter.query}"` : "",
+  ].filter(Boolean);
+  return parts.length ? `this filter (${parts.join(", ")})` : "this filter";
+}
+
 /** The most-used case types, offered as one-click filters above the full filter form. */
 export const QUICK_TYPES = ["warn", "timeout", "kick", "ban", "unban"] as const;
 
@@ -94,7 +107,7 @@ export function renderCases(
   </details>
   ${result.total ? exportLine(ctx, `${base}/export.csv${casesQuery({ ...filter, per: undefined }, 1)}`, result.total) : ""}
   ${result.items.length ? caseTable(ctx, result.items, "Cases matching the filter") : (filtered
-    ? emptyState("Nothing matches.", "No case fits this filter. Try a wider date range or another type.", { label: "Clear the filter", href: base }, { icon: "⌕" })
+    ? emptyState("Nothing matches.", `No case fits ${esc(describeFilter(filter))}. Try a wider date range or another type.`, { label: "Clear the filter", href: base }, { icon: "⌕" })
     : emptyState("No cases yet.", "Cases appear here when someone is warned, timed out, kicked or banned with Aegis.", { label: "Set up automod", href: `/dashboard/${g.id}/settings/automod` }, { icon: "▤", secondary: { label: "Escalation rules", href: `/dashboard/${g.id}/settings/escalation` } }))}
   ${pager}`,
   });

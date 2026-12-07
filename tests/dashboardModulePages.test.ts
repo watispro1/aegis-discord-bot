@@ -88,7 +88,7 @@ test("module pages render summary strips and list tools without inline code", ()
     channels, roles: [], noticeCode: null,
   });
   assert.ok(mm.includes("ModMail is on but has no staff channel"));
-  assert.ok(mm.includes('data-confirm="Unblock this member?'));
+  assert.match(mm, /data-confirm="Unblock [^"?]+\? They can open ModMail/);
   for (const html of [ar, au, empty, cases, appeals, mm]) assert.doesNotMatch(html, NO_INLINE);
 });
 

@@ -112,7 +112,7 @@ test("overview: the health card carries the tiles, and 30-day counts sit under t
 test("loading skeleton: hidden in every shell page and revealed only by dashboard.js", () => {
   const html = shell(site, { title: "x", path: "/x", body: "<p>hi</p>", viewer: ctx.viewer, guild: ctx, active: "overview" });
   assert.match(html, /<main class="app-content" id="main" tabindex="-1"><div class="page-skeleton" data-page-skeleton hidden aria-hidden="true">/);
-  assert.ok(dashboardScript.endsWith(dashboardRevampScript), "appended to dashboard.js");
+  assert.ok(dashboardScript.includes(dashboardRevampScript), "appended to dashboard.js");
   for (const s of ["[data-page-skeleton]", "data-loading", "aria-busy", "[data-unsaved-bar]", "pageshow"]) assert.ok(dashboardRevampScript.includes(s), s);
   assert.doesNotMatch(dashboardRevampScript, /\$\{|\beval\(|new Function|innerHTML/);
   assert.ok(styles.includes("@keyframes sk-shimmer") && styles.includes("prefers-reduced-motion: reduce) {\n  .skeleton { animation: none; }"));

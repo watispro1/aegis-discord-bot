@@ -15,6 +15,7 @@ import { actionBadgeClass } from "../src/web/dashboard/views/overviewParts";
 import { auditGroup, auditLabel } from "../src/web/dashboard/views/activity";
 import { ACTIVITY_CSV_COLUMNS, activityToCsv } from "../src/web/dashboard/activityCsv";
 import { pagerNav } from "../src/web/dashboard/views/parts";
+import { describeFilter } from "../src/web/dashboard/views/cases";
 import { searchQuery } from "../src/web/dashboard/extrasValidation";
 import { premiumSource } from "../src/web/dashboard/views/premium";
 import { discordChannelHref, discordUserLink, shell, notice } from "../src/web/dashboard/views/layout";
@@ -279,4 +280,17 @@ test("activity: CSV export of the change log, itself recorded", async () => {
   const page = await (await get(`/dashboard/${GUILD}/activity`)).text();
   assert.match(page, /activity\/export\.csv/);
   assert.match(page, /Exported this activity log as CSV/);
+});
+
+test("an unknown page inside a server gets a dashboard 404 with the way back", async () => {
+  const res = await get(`/dashboard/${GUILD}/no-such-page/at-all`);
+  assert.equal(res.status, 404);
+  const html = await res.text();
+  assert.match(html, /No such dashboard page/);
+  assert.match(html, new RegExp(`href="/dashboard/${GUILD}" data-error-server`));
+});
+
+test("cases: an empty filtered list says which filter matched nothing", () => {
+  assert.equal(describeFilter({ type: "ban", userId: USER, moderatorId: null, page: 1, from: "2026-01-01", query: "spam" }), `this filter (type ban, member ${USER}, from 2026-01-01, reason containing "spam")`);
+  assert.equal(describeFilter({ type: null, userId: null, moderatorId: null, page: 1 }), "this filter");
 });

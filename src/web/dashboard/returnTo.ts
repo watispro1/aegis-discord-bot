@@ -22,7 +22,11 @@ export function safeReturnPath(raw: unknown): string | null {
   const value = raw.trim();
   if (!value || value.length > RETURN_PATH_MAX) return null;
   if (!value.startsWith("/dashboard/")) return null;
-  if (/[\u0000-\u001f\u007f\\\s]/.test(value)) return null;
+  // Control characters, backslashes and whitespace never appear in a path Aegis builds.
+  for (const ch of value) {
+    const code = ch.charCodeAt(0);
+    if (code < 0x20 || code === 0x7f || ch === "\\" || /\s/.test(ch)) return null;
+  }
   if (value.includes("//")) return null;
   const [path, ...rest] = value.split("#");
   if (rest.length) return null;

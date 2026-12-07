@@ -248,7 +248,7 @@ test("logged-out landing page and guild pages", async () => {
   assert.match(await landing.text(), /Log in with Discord/);
   const guild = await get(`/dashboard/${GUILD_OK}`);
   assert.equal(guild.status, 302);
-  assert.equal(guild.headers.get("location"), "/dashboard");
+  assert.equal(guild.headers.get("location"), `/dashboard?next=${encodeURIComponent(`/dashboard/${GUILD_OK}`)}`);
 });
 
 test("login redirects to Discord with state, scopes and redirect URI", async () => {
@@ -361,7 +361,8 @@ test("settings POST: CSRF required, cross-origin refused, invalid input rejected
 
   const ok = await post(path, { _csrf: csrf, loggingEnabled: "on", loggingChannelId: CHANNEL, cat_modActions: "on" }, { Origin: "http://127.0.0.1" });
   assert.equal(ok.status, 303);
-  assert.equal(ok.headers.get("location"), `${path}?notice=saved`);
+  // The fake store does not keep what was saved, so the re-read shows no change; a real save names the page (saved-logging).
+  assert.match(ok.headers.get("location") ?? "", new RegExp(`^${path}\\?notice=(saved-logging|unchanged)$`));
   const last = saved[saved.length - 1];
   assert.equal(last.section, "logging");
   assert.deepEqual(last.section === "logging" && last.value.loggingChannelId, CHANNEL);

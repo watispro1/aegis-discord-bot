@@ -9,8 +9,8 @@
  */
 import express, { type NextFunction, type Request, type Response, type Router } from "express";
 import { logger } from "../../utils/logger";
-import { renderNotConfigured, type Viewer } from "./views";
-import { DATABASE_RETRY_AFTER_SECONDS, createRouteKit, isDatabaseUnavailable, type DashboardDeps } from "./routes/context";
+import { renderError, renderNotConfigured, type Viewer } from "./views";
+import { DATABASE_RETRY_AFTER_SECONDS, createRouteKit, isDatabaseUnavailable, type DashboardDeps, type GuildLocals } from "./routes/context";
 import { registerAuthRoutes } from "./routes/auth";
 import { registerPickerRoutes } from "./routes/picker";
 import { registerCaseRoutes } from "./routes/cases";
@@ -89,6 +89,19 @@ export function createDashboardRouter(deps: DashboardDeps): Router {
   registerCommunityRoutes(router, kit);
 
   const { fail } = kit;
+
+  // An unknown page inside a server (an old bookmark, a typo): a dashboard 404
+  // that keeps the way back to that server, instead of the public site's 404.
+  router.get("/:guildId/{*rest}", ...kit.guildGet, (req, res) => {
+    const { ctx } = res.locals.dash as GuildLocals;
+    kit.send(res, renderError(deps.site, {
+      status: 404,
+      title: "No such dashboard page",
+      message: "This server has no dashboard page at that address. It may have moved; use the menu or Ctrl+K to find it.",
+      viewer: ctx.viewer,
+      serverHref: `/dashboard/${ctx.guild.id}`,
+    }), 404);
+  });
   // Errors inside the dashboard get a plain page; details stay in the server log.
   router.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     const status = typeof (err as { status?: unknown })?.status === "number" ? (err as { status: number }).status : 500;

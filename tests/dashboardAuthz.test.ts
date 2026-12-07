@@ -108,7 +108,8 @@ test("signed out: every POST route answers 401 and every server page redirects t
     const res = method === "get" ? await fetch(url, { redirect: "manual" }) : await fetch(url, form({ ...bodyFor(path), _csrf: "x" }, null));
     if (method === "get") {
       assert.equal(res.status, 302, `GET ${path}`);
-      assert.equal(res.headers.get("location"), "/dashboard", `GET ${path}`);
+      // Signed out: the landing page, which logs in and comes back to the page asked for.
+      assert.match(res.headers.get("location") ?? "", /^\/dashboard(\?next=%2Fdashboard%2F\d{17,20}[^&]*)?$/, `GET ${path}`);
     } else {
       assert.equal(res.status, 401, `POST ${path}`);
     }

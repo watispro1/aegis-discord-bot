@@ -37,11 +37,11 @@ function ticketTable(ctx: GuildContext, id: string, rows: ModmailTicketRow[], cl
   return `${tools}<div class="table-wrap"><table class="case-table" id="${id}"${pagedTable(15)}><caption class="visually-hidden">${closed ? "Closed conversations" : "Open conversations"}</caption>
     <thead><tr><th scope="col">Member</th><th scope="col">${closed ? "Closed" : "Opened"}</th><th scope="col">Messages</th><th scope="col">${closed ? "Reason" : "Thread"}</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
     <tbody>${rows.map(r => `<tr${rowAttrs(null, { when: (closed ? r.closedAt ?? r.createdAt : r.createdAt).getTime(), messages: r.messageCount })}>
-      <td data-label="Member">${person(ctx, r.userId)} ${copyId(r.userId)}</td>
+      <td data-label="Member"><a class="person-link" href="/dashboard/${g}/members/${esc(r.userId)}" title="Open their member page">${person(ctx, r.userId)}</a> ${copyId(r.userId)}</td>
       <td data-label="${closed ? "Closed" : "Opened"}">${relTime(closed ? r.closedAt : r.createdAt)}</td>
       <td data-label="Messages">${r.messageCount}</td>
       <td data-label="${closed ? "Reason" : "Thread"}">${closed ? esc(r.closeReason ?? "—") : `<a href="https://discord.com/channels/${g}/${esc(r.threadId)}" rel="noopener">Open in Discord</a>`}</td>
-      <td data-label="Actions" class="cell-actions-td"><a class="btn sm ghost" href="/dashboard/${g}/modmail/${esc(r.id)}">${closed ? "Transcript" : "Read so far"}</a>${closed ? ` <a class="btn sm ghost" href="/dashboard/${g}/modmail/${esc(r.id)}/transcript.txt" download aria-label="Download the transcript with ${esc(ctx.nameOf(r.userId) ?? r.userId)} as text">.txt</a>` : ""}</td></tr>`).join("")}</tbody></table></div>${rows.length > 1 ? listFoot(id) : ""}`;
+      <td data-label="Actions" class="cell-actions-td"><a class="btn sm ghost" href="/dashboard/${g}/modmail/${esc(r.id)}">${closed ? "Transcript" : "Read so far"}<span class="visually-hidden"> of the conversation with ${esc(ctx.nameOf(r.userId) ?? r.userId)}</span></a>${closed ? ` <a class="btn sm ghost" href="/dashboard/${g}/modmail/${esc(r.id)}/transcript.txt" download aria-label="Download the transcript with ${esc(ctx.nameOf(r.userId) ?? r.userId)} as text">.txt</a>` : ""}</td></tr>`).join("")}</tbody></table></div>${rows.length > 1 ? listFoot(id) : ""}`;
 }
 
 export function renderModmail(cfg: SiteConfig, ctx: GuildContext, o: { overview: ModmailOverview; channels: ChannelOption[]; roles: RoleOption[]; noticeCode: string | null; state?: FormState }): string {

@@ -43,10 +43,10 @@ export function renderAppeals(
   const rows = result.items.map(a => `<tr${rowAttrs(a.appealText ? "submitted" : "waiting", { filed: a.createdAt.getTime() })}>
       <td data-label="Filed">${relTime(a.createdAt)}</td>
       <td data-label="Code"><a class="case-link" href="${base}/${esc(a.code)}">${esc(a.code)}</a> ${copyId(a.code, "Copy appeal code")} ${appealTag(a.status)}</td>
-      <td data-label="Member">${personId(ctx, a.userId)}</td>
+      <td data-label="Member"><a class="person-link" href="/dashboard/${esc(g.id)}/members/${esc(a.userId)}" title="Open their member page">${person(ctx, a.userId)}</a> ${copyId(a.userId, "Copy user ID")}</td>
       <td data-label="Banned by">${person(ctx, a.moderatorId)}</td>
       <td data-label="Statement">${a.appealText ? esc(a.appealText.length > 120 ? a.appealText.slice(0, 117) + "…" : a.appealText) : `<span class="faint">Not submitted yet</span>`}</td>
-      <td data-label="Actions" class="cell-actions-td"><a class="btn sm${a.status === "pending" && a.appealText ? "" : " ghost"}" href="${base}/${esc(a.code)}">${a.status === "pending" && a.appealText ? "Review" : "Open"}</a></td>
+      <td data-label="Actions" class="cell-actions-td"><a class="btn sm${a.status === "pending" && a.appealText ? "" : " ghost"}" href="${base}/${esc(a.code)}">${a.status === "pending" && a.appealText ? "Review" : "Open"}<span class="visually-hidden"> appeal ${esc(a.code)}</span></a></td>
     </tr>`).join("");
 
   return shell(cfg, {

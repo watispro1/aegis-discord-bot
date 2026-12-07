@@ -7,7 +7,7 @@ import { escapeHtml as esc, type SiteConfig } from "../../pages";
 import type { CaseRecord } from "../data";
 import type { MemberProfile, MemberRecords, SearchHit } from "../extras";
 import { TIMEOUT_CHOICES } from "../extrasValidation";
-import { type GuildContext, copyId, csrfField, discordUserLink, emptyState, idCode, notice, person, relTime, relTimeOr } from "./layout";
+import { type GuildContext, copyId, copyLink, csrfField, discordUserLink, emptyState, idCode, notice, person, relTime, relTimeOr } from "./layout";
 import { errorSummary, modulePage } from "./parts";
 import { helpPanel, listFoot, listTools, pagedTable, pill, rowAttrs, sectionJump, summaryStrip } from "./moduleKit";
 
@@ -99,7 +99,7 @@ export function renderMember(cfg: SiteConfig, ctx: GuildContext, o: { member: Me
   return modulePage(cfg, ctx, {
     active: "members",
     title: name,
-    lead: `${idCode(m.id, "Copy user ID")}${m.bot ? ' <span class="tag">bot</span>' : ""}${m.inServer ? "" : ' <span class="tag warn">not in server</span>'} ${discordUserLink(m.id, "Open in Discord")} <a class="text-link" href="/dashboard/${esc(ctx.guild.id)}/cases?user=${esc(m.id)}">All their cases</a>`,
+    lead: `${copyLink(`/dashboard/${ctx.guild.id}/members/${m.id}`, "Copy link")} ${idCode(m.id, "Copy user ID")}${m.bot ? ' <span class="tag">bot</span>' : ""}${m.inServer ? "" : ' <span class="tag warn">not in server</span>'} ${discordUserLink(m.id, "Open in Discord")} <a class="text-link" href="/dashboard/${esc(ctx.guild.id)}/cases?user=${esc(m.id)}">All their cases</a>`,
     path: base,
     body: `${notice(o.noticeCode)}
   ${stats}
