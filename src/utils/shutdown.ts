@@ -27,6 +27,8 @@ export interface ShutdownOptions {
 }
 
 export const DEFAULT_SHUTDOWN_TIMEOUT_MS = 10_000;
+/** A step slower than this is named in the log, so a slow shutdown points at its cause. */
+export const SLOW_STEP_MS = 2_000;
 
 export type ShutdownResult = "clean" | "errors" | "timeout";
 
@@ -45,19 +47,26 @@ export function createShutdown(options: ShutdownOptions): (signal: string) => Pr
       log.info(`received ${signal} while already shutting down; ignoring`);
       return running;
     }
-    log.info(`received ${signal}, shutting down`);
+    log.info(`received ${signal}, shutting down (${options.steps.length} steps, ${timeoutMs}ms deadline)`);
+    const startedAt = Date.now();
+    let current: string | null = null;
+    const failedSteps: string[] = [];
 
     const work = (async (): Promise<ShutdownResult> => {
-      let failed = false;
       for (const step of options.steps) {
+        current = step.name;
+        const stepStart = Date.now();
         try {
           await step.run();
         } catch (err) {
-          failed = true;
+          failedSteps.push(step.name);
           log.warn(`shutdown step "${step.name}" failed:`, err);
         }
+        const took = Date.now() - stepStart;
+        if (took >= SLOW_STEP_MS) log.warn(`shutdown step "${step.name}" took ${took}ms`);
       }
-      return failed ? "errors" : "clean";
+      current = null;
+      return failedSteps.length ? "errors" : "clean";
     })();
 
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -68,7 +77,10 @@ export function createShutdown(options: ShutdownOptions): (signal: string) => Pr
 
     running = Promise.race([work, deadline]).then((result) => {
       if (timer) clearTimeout(timer);
-      if (result === "timeout") log.error(`shutdown did not finish within ${timeoutMs}ms; exiting anyway`);
+      const took = Date.now() - startedAt;
+      if (result === "timeout") log.error(`shutdown did not finish within ${timeoutMs}ms (stuck at "${current ?? "?"}"); exiting anyway`);
+      else if (result === "errors") log.warn(`shutdown finished in ${took}ms with ${failedSteps.length} failed step(s): ${failedSteps.join(", ")}`);
+      else log.info(`shutdown finished cleanly in ${took}ms`);
       exit(result === "timeout" ? 1 : 0);
       return result;
     });

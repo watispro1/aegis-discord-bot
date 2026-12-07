@@ -1,5 +1,35 @@
 import mongoose from "mongoose";
 import { logger } from "../utils/logger";
+import { mongoConnectHint } from "../utils/startupHints";
+
+let unwatchConnection: (() => void) | null = null;
+
+/**
+ * Logs when the driver loses and regains MongoDB after startup, so a gap in
+ * the bot's behaviour can be matched to a database outage. Wired once.
+ */
+export function watchConnection(
+  conn: Pick<typeof mongoose.connection, "on" | "off"> = mongoose.connection,
+  log: Pick<typeof logger, "info" | "warn"> = logger,
+): () => void {
+  let lostAt: number | null = null;
+  const onLost = () => {
+    if (lostAt !== null) return;
+    lostAt = Date.now();
+    log.warn("MongoDB connection lost; the driver keeps retrying. Commands that need the database fail until it is back.");
+  };
+  const onBack = () => {
+    const gone = lostAt === null ? null : Math.round((Date.now() - lostAt) / 1000);
+    lostAt = null;
+    log.info(`MongoDB connection restored${gone === null ? "" : ` after ${gone}s`}.`);
+  };
+  conn.on("disconnected", onLost);
+  conn.on("reconnected", onBack);
+  return () => {
+    conn.off("disconnected", onLost);
+    conn.off("reconnected", onBack);
+  };
+}
 
 export async function connectDatabase(): Promise<void> {
   const uri = process.env.MONGO_URI;
@@ -13,13 +43,18 @@ export async function connectDatabase(): Promise<void> {
     mongoose.set("strictQuery", false);
     await mongoose.connect(uri);
     logger.info("connected to mongodb");
+    unwatchConnection ??= watchConnection();
   } catch (error) {
-    logger.error("Failed to connect to MongoDB:", error);
+    const hint = mongoConnectHint(error);
+    logger.error(`Failed to connect to MongoDB${hint ? ` (${hint})` : ""}:`, error);
     process.exit(1);
   }
 }
 
 export async function closeDatabase(): Promise<void> {
+  // A planned close is not an outage: stop the "connection lost" warning firing.
+  unwatchConnection?.();
+  unwatchConnection = null;
   await mongoose.disconnect();
   logger.info("Closed MongoDB connection.");
 }

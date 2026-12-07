@@ -35,6 +35,7 @@ export const SECRET_ENV_KEYS = [
   "TOPGG_WEBHOOK_AUTH",
   "STRIPE_SECRET_KEY",
   "STRIPE_WEBHOOK_SECRET",
+  "AEGIS_BACKEND_SECRET",
 ] as const;
 
 const PATTERNS: Array<[RegExp, string]> = [

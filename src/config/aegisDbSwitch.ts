@@ -26,5 +26,5 @@ export function aegisDbEnabled(env: Env = process.env): boolean {
 /** Validation for a set AEGIS_DB_ENABLED: null when fine, else the problem. */
 export function aegisDbEnabledProblem(value: string): string | null {
   const v = value.trim().toLowerCase();
-  return ON.has(v) || OFF.has(v) ? null : `must be true or false (also accepted: 1/0, on/off, yes/no), got "${value.trim()}"`;
+  return ON.has(v) || OFF.has(v) ? null : "must be true or false (also accepted: 1/0, on/off, yes/no)";
 }

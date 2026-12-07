@@ -50,7 +50,7 @@ test("AEGIS_DB_ENABLED: off by default, on only for an explicit on value", () =>
 
 test("AEGIS_DB_ENABLED: validated at startup; with it off the AegisDB secret is no longer required", () => {
   assert.equal(aegisDbEnabledProblem("false"), null);
-  assert.match(aegisDbEnabledProblem("maybe") ?? "", /^must be true or false .*got "maybe"/);
+  assert.equal(aegisDbEnabledProblem("maybe"), "must be true or false (also accepted: 1/0, on/off, yes/no)");
   assert.ok(envProblems({ ...BASE_ENV, AEGIS_DB_ENABLED: "maybe", AEGIS_BACKEND_SECRET: "s" }).some(p => p.startsWith("AEGIS_DB_ENABLED (")));
   // On: production still needs the secret.
   assert.ok(envProblems({ ...BASE_ENV, AEGIS_DB_ENABLED: "true" }).some(p => p.startsWith("AEGIS_BACKEND_SECRET (missing")));

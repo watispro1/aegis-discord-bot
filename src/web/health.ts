@@ -10,7 +10,7 @@ export const HEALTH_STARTUP_GRACE_MS = 120_000;
 /** A dependency must stay down this long before the check fails. */
 export const HEALTH_DOWN_TOLERANCE_MS = 60_000;
 
-export type HealthState = "ok" | "starting" | "degraded" | "down";
+export type HealthState = "ok" | "starting" | "degraded" | "down" | "stopping";
 
 export interface HealthReading {
   httpStatus: 200 | 503;

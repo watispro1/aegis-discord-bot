@@ -82,7 +82,7 @@ export function missingStripeSettings(env: Env = process.env): string[] {
   return out;
 }
 
-import { discordPremiumOffer, type DiscordPremiumOffer } from "./discordSku";
+import { discordPremiumOffer } from "./discordSku";
 
 /**
  * Non-fatal notes about a partial Stripe setup, for the startup log: when some
@@ -120,18 +120,6 @@ export function webCheckoutEnabled(env: Env = process.env): boolean {
  */
 export function premiumOffered(env: Env = process.env): boolean {
   return discordPremiumOffer(env) !== null || webCheckoutEnabled(env);
-}
-
-/** Where Premium can be bought right now. Each route is null/false when it isn't configured. */
-export interface PremiumPurchaseOptions {
-  /** The Discord in-app subscription, or null without the SKU and application ID. */
-  discord: DiscordPremiumOffer | null;
-  /** Whether Stripe web checkout is on. */
-  web: boolean;
-}
-
-export function premiumPurchaseOptions(env: Env = process.env): PremiumPurchaseOptions {
-  return { discord: discordPremiumOffer(env), web: webCheckoutEnabled(env) };
 }
 
 /**

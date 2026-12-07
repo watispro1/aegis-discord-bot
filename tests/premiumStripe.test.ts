@@ -7,7 +7,7 @@ import { applyStripeEvent, entitlementActive, graceEndsAt, parseStripeEvent, pri
 import { memoryPremiumStore } from "../src/services/premiumStore";
 import { handleStripeEvent, isPremium, premiumLimit, setPremiumStore } from "../src/services/premium";
 import { registerStripeWebhook, STRIPE_WEBHOOK_PATH } from "../src/web/stripeWebhook";
-import { readStripeConfig, missingStripeSettings, premiumOffered, premiumPageAvailable, premiumPurchaseOptions, stripeEnvWarnings, webCheckoutEnabled } from "../src/config/stripe";
+import { readStripeConfig, missingStripeSettings, premiumOffered, premiumPageAvailable, stripeEnvWarnings, webCheckoutEnabled } from "../src/config/stripe";
 import { PREMIUM_GRACE_DAYS, PREMIUM_LIMITS, limitValue } from "../src/config/premium";
 
 const SECRET = "whsec_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
@@ -424,19 +424,13 @@ test("web checkout follows the Stripe config: on with all four valid values, off
   assert.equal(webCheckoutEnabled({ ...FULL_STRIPE, STRIPE_PUBLISHABLE_KEY: "pk_test_51Hx" }), false, "mixed live/test: off");
 });
 
-test("Premium is offered by either route; purchase options report each one", () => {
+test("Premium is offered by either route", () => {
   assert.equal(premiumOffered(DISCORD_ENV), true);
   assert.equal(premiumOffered(FULL_STRIPE), true);
   assert.equal(premiumOffered({ ...DISCORD_ENV, ...FULL_STRIPE }), true);
   assert.equal(premiumOffered({}), false);
   assert.equal(premiumOffered({ DISCORD_PREMIUM_SKU_ID: "123456789012345678" }), false, "no store link without the app ID");
   assert.equal(premiumOffered({ DISCORD_APPLICATION_ID: "223456789012345678" }), false, "no SKU, nothing to sell");
-  assert.deepEqual(premiumPurchaseOptions({}), { discord: null, web: false });
-  assert.equal(premiumPurchaseOptions(FULL_STRIPE).web, true);
-  assert.equal(premiumPurchaseOptions(FULL_STRIPE).discord, null);
-  const both = premiumPurchaseOptions({ ...DISCORD_ENV, ...FULL_STRIPE });
-  assert.equal(both.web, true);
-  assert.equal(both.discord?.skuId, "123456789012345678");
   assert.equal(premiumPageAvailable(DISCORD_ENV), true);
   assert.equal(premiumPageAvailable({}), false);
 });

@@ -1,5 +1,5 @@
 // First import: loads .env (outside production) before any module reads process.env.
-import { validateEnv, EnvValidationError } from "./config/env";
+import { validateEnv, envWarnings, EnvValidationError } from "./config/env";
 import { safeListener } from "./utils/safeListener";
 import { Events, REST, Routes } from "discord.js";
 import { loadCommands, commands } from "./commands/loader";
@@ -22,6 +22,10 @@ import { stopWatchlistSync } from "./services/watchlistCache";
 import { stopIncidentService } from "./services/incidentDiscord";
 import { createFatalHandler, effectiveExitCode } from "./utils/fatal";
 import { aegisFramework, startFramework } from "./framework/aegis";
+import { VERSION } from "./version";
+import { webCheckoutEnabled } from "./config/stripe";
+import { discordPremiumOffer } from "./config/discordSku";
+import { commandRegistrationHint, discordLoginHint, formatStartupSummary } from "./utils/startupHints";
 
 // Set by main() once the environment has been validated.
 let TOKEN = "";
@@ -78,28 +82,40 @@ async function main(): Promise<void> {
   APPLICATION_ID = env.DISCORD_APPLICATION_ID;
   TEST_GUILD_ID = env.DISCORD_TEST_GUILD_ID;
 
-  logger.info("starting aegis");
+  logger.info(formatStartupSummary({
+    version: VERSION,
+    node: process.version,
+    mode: env.BOT_ENV,
+    dashboard: env.dashboardEnabled,
+    aegisDb: aegisDbEnabled(),
+    webCheckout: webCheckoutEnabled(),
+    discordPremium: discordPremiumOffer() !== null,
+  }));
+  for (const warning of envWarnings()) logger.warn(`Config: ${warning}`);
 
   await connectDatabase();
 
   await loadCommands();
 
   // The AegisDB mirror runs only with AEGIS_DB_ENABLED=true (off by default; MongoDB stays authoritative).
-  if (aegisDbEnabled()) await startAegisBackend().catch((err) => logger.error("AegisDB start error:", err));
+  if (aegisDbEnabled()) {
+    await startAegisBackend().catch((err) => logger.error("AegisDB did not start; continuing on MongoDB only (mirror writes are retried, then dropped):", err));
+  }
   else logger.info("AegisDB mirror off (the default; set AEGIS_DB_ENABLED=true to turn it on); MongoDB only.");
 
   // Start the web server before registering commands so Fly's health check
   // passes while Discord's API is slow.
   const client = createClient();
   setupEvents(client);
-  startWebServer(client);
+  const web = startWebServer(client);
 
   try {
     await registerCommands();
     statusMonitor().setRegistration(true, commands.size);
   } catch (err) {
     statusMonitor().setRegistration(false, commands.size);
-    logger.error("Failed to register slash commands:", err);
+    const hint = commandRegistrationHint(err);
+    logger.error(`Failed to register slash commands${hint ? ` (${hint})` : ""}:`, err);
     // Keep booting: the commands are usually still registered from the last run.
   }
 
@@ -140,6 +156,8 @@ async function main(): Promise<void> {
     // Exit 1 when a fatal error started (or joined) the shutdown, so Fly sees a crash.
     exit: (code) => process.exit(effectiveExitCode(code, process.exitCode)),
     steps: [
+      // First: /health answers 503 "stopping" and the site stops taking new connections.
+      { name: "web server", run: () => web.stop() },
       { name: "scheduler", run: () => shutdownScheduler() },
       { name: "retention sweep", run: () => stopRetentionSweep() },
       { name: "framework plugins", run: () => aegisFramework.unload() },
@@ -167,7 +185,13 @@ async function main(): Promise<void> {
   process.on("uncaughtException",  err => onFatal("uncaughtException", err));
   process.on("unhandledRejection", err => onFatal("unhandledRejection", err));
 
-  await client.login(TOKEN);
+  try {
+    await client.login(TOKEN);
+  } catch (err) {
+    const hint = discordLoginHint(err);
+    if (hint) throw new Error(hint, { cause: err });
+    throw err;
+  }
 }
 
 main().catch(err => {

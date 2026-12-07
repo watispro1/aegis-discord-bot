@@ -70,6 +70,10 @@ function isHttpUrl(v: string): boolean {
   }
 }
 
+function isPort(v: string): boolean {
+  return /^\d+$/.test(v) && Number(v) > 0 && Number(v) < 65536;
+}
+
 /** True when BOT_ENV (else NODE_ENV) says development or test; same rule AegisDB uses. */
 function isDev(env: Env): boolean {
   const mode = env.BOT_ENV || env.NODE_ENV || "";
@@ -116,6 +120,17 @@ export const ENV_SCHEMA: readonly EnvRule[] = [
     check: aegisDbEnabledProblem,
   },
   {
+    name: "AEGIS_BACKEND_URL",
+    description: "external AegisDB URL (normally unset)",
+    // Ignored while AegisDB is off, so only checked when it is on.
+    check: (v, env) => (!aegisDbEnabled(env) || isHttpUrl(v) ? null : "must be an http(s) URL such as http://other-host:4000"),
+  },
+  {
+    name: "AEGIS_DB_PORT",
+    description: "port of AegisDB's local HTTP API",
+    check: (v, env) => (!aegisDbEnabled(env) || isPort(v) ? null : "must be a port number (1-65535)"),
+  },
+  {
     name: "AEGIS_BACKEND_SECRET",
     description: "AegisDB shared secret (required outside development when AEGIS_DB_ENABLED=true; AegisDB refuses to start without it)",
     required: env => !isDev(env) && aegisDbEnabled(env),
@@ -142,16 +157,24 @@ export const ENV_SCHEMA: readonly EnvRule[] = [
     check: v => (SNOWFLAKE.test(v) || v.toLowerCase() === "off" ? null : "must be a Discord channel ID or off"),
   },
   { name: "RELEASE_ANNOUNCE_ROLE_ID", description: "role pinged by release posts", check: v => (SNOWFLAKE.test(v) ? null : "must be a Discord role ID") },
-  { name: "PORT", description: "web server port", check: v => (/^\d+$/.test(v) && Number(v) > 0 && Number(v) < 65536 ? null : "must be a port number") },
+  { name: "PORT", description: "web server port", check: v => (isPort(v) ? null : "must be a port number (1-65535)") },
   { name: "LOG_LEVEL", description: "log level", check: oneOf("debug", "info", "warn", "error") },
   { name: "LOG_FORMAT", description: "log format", check: oneOf("json", "pretty") },
   { name: "TRUST_PROXY", description: "Express trust proxy setting", check: trustProxyProblem },
   { name: "TRUSTED_PROXY_HEADER", description: "client IP header set by the proxy", check: trustedProxyHeaderProblem },
 ];
 
+/** Where every variable is explained; named in the startup error. */
+export const ENV_DOCS_HINT = "See DEPLOYMENT.md, \"Environment Variables Reference\", or .env.example.";
+
 export class EnvValidationError extends Error {
   constructor(readonly problems: readonly string[]) {
-    super(`Invalid environment (${problems.length} problem${problems.length === 1 ? "" : "s"}): ${problems.join("; ")}`);
+    // One problem per line so a long list stays readable in the host's log viewer.
+    super(
+      `Invalid environment (${problems.length} problem${problems.length === 1 ? "" : "s"}); fix all of them before restarting:\n` +
+      problems.map(p => `  - ${p}`).join("\n") +
+      `\n${ENV_DOCS_HINT}`,
+    );
     this.name = "EnvValidationError";
   }
 }
@@ -172,6 +195,38 @@ export function envProblems(env: Env = process.env, schema: readonly EnvRule[] =
   // Stripe is deliberately absent: a missing or partial STRIPE_* set only keeps web
   // checkout off (the web server logs stripeEnvWarnings), it never stops the bot from starting.
   return problems;
+}
+
+/**
+ * Non-fatal notes for the startup log: values the bot quietly falls back from
+ * or ignores, so a typo does not go unnoticed. Never includes secret values.
+ */
+export function envWarnings(env: Env = process.env): string[] {
+  const out: string[] = [];
+  const botEnv = clean(env.BOT_ENV).toLowerCase();
+  if (botEnv && !["development", "production", "test"].includes(botEnv)) {
+    out.push(`BOT_ENV is "${clean(env.BOT_ENV)}"; expected development, production or test (treated as production)`);
+  }
+  if (clean(env.NODE_ENV) === "production" && (botEnv === "development" || botEnv === "test")) {
+    out.push(`NODE_ENV is production but BOT_ENV is ${botEnv}; development rules apply (AegisDB secret not required)`);
+  }
+  const store = clean(env.RATE_LIMIT_STORE).toLowerCase();
+  if (store && store !== "memory" && store !== "mongo") out.push(`RATE_LIMIT_STORE is "${clean(env.RATE_LIMIT_STORE)}"; expected memory or mongo (using memory)`);
+  for (const name of ["SUPPORT_SERVER_URL", "BOT_INVITE_URL"] as const) {
+    const v = clean(env[name]);
+    if (v && !isHttpUrl(v)) out.push(`${name} is not an http(s) URL; using the default`);
+  }
+  if (clean(env.BOT_INVITE_URL).startsWith("http://")) out.push("BOT_INVITE_URL must be https; using the site's /invite redirect");
+  const legacy = clean(env.LEGACY_HOSTS);
+  if (legacy) {
+    const bad = legacy.split(",").map(h => h.trim()).filter(h => h && !/^[a-z0-9.-]+(:\d+)?$/i.test(h));
+    if (bad.length) out.push(`LEGACY_HOSTS: ignoring ${bad.length} entr${bad.length === 1 ? "y" : "ies"} that are not hostnames (no scheme or path)`);
+  }
+  if (!aegisDbEnabled(env)) {
+    const ignored = ["AEGIS_BACKEND_URL", "AEGIS_DB_PORT", "AEGIS_DB_PATH"].filter(k => clean(env[k]));
+    if (ignored.length) out.push(`${ignored.join(", ")} set but AegisDB is off, so ignored; set AEGIS_DB_ENABLED=true to use ${ignored.length === 1 ? "it" : "them"}`);
+  }
+  return out;
 }
 
 export interface BotEnv {

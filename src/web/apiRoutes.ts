@@ -5,6 +5,7 @@ import { buildCatalog, catalogStats, getCommand } from "./catalog";
 import { secretMatches } from "./securityHeaders";
 import { createHealthCheck } from "./health";
 import { mirrorQueueStats } from "../services/aegisMirror";
+import { retentionSweepStatus } from "../services/guildData/retention";
 import { getAegisDbClient } from "../database/aegisDbClient";
 import { aegisDbEnabled, getAegisDbEngine } from "../database/aegisDb";
 import { isAuthorized } from "../database/aegisDb/auth";
@@ -53,6 +54,20 @@ export function backendHealthy(): boolean {
   return aegisDbUp || getAegisDbEngine() !== null;
 }
 
+/**
+ * Set once graceful shutdown begins: /health then answers 503 "stopping" so a
+ * proxy or uptime monitor stops sending traffic before the process exits.
+ */
+let stopping = false;
+
+export function markStopping(value = true): void {
+  stopping = value;
+}
+
+export function isStopping(): boolean {
+  return stopping;
+}
+
 /** The public /health view of the mirror queue: numbers only, no job labels or error text. */
 export function publicMirrorStats(): { pending: number; inFlight: number; dropped: number; superseded: number; oldestPendingMs: number } {
   const { pending, inFlight, dropped, superseded, oldestPendingMs } = mirrorQueueStats();
@@ -67,9 +82,10 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
     const enabled = aegisDbEnabled();
     // A turned-off AegisDB is left out of the reading rather than reported as down.
     const reading = health(deps.online(), deps.databaseReady(), enabled ? backendHealthy() : undefined);
+    const httpStatus = stopping ? 503 : reading.httpStatus;
     res.setHeader("Cache-Control", "no-store");
-    res.status(reading.httpStatus).json({
-      status: reading.status,
+    res.status(httpStatus).json({
+      status: stopping ? "stopping" : reading.status,
       gateway: reading.gateway,
       database: reading.database,
       aegisDb: reading.aegisDb,
@@ -77,6 +93,8 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
       rustBackend: reading.aegisDb,
       version: deps.version,
       uptime: Math.floor(stats.uptime / 1000),
+      startedAt: new Date(deps.startedAt).toISOString(),
+      memoryMb: Math.round(process.memoryUsage().rss / 1_048_576),
       guilds: stats.guilds,
       users: stats.users,
       commands: stats.commands,
@@ -84,6 +102,7 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
       // AegisDB write-mirror backlog: counts only (failure text stays in /developer stats).
       aegisDbMirror: publicMirrorStats(),
       aegisDbEnabled: enabled,
+      retention: retentionSweepStatus(),
     });
   });
 

@@ -51,7 +51,10 @@ import { mongoDashboardExtras } from "./dashboard/extrasMongo";
 import { dashboardScript } from "./dashboard/client";
 import { securityHeaders } from "./securityHeaders";
 import { databaseConnected } from "../services/statusMonitor";
-import { backendHealthy, registerApiRoutes, startBackendProbe } from "./apiRoutes";
+import { backendHealthy, markStopping, registerApiRoutes, startBackendProbe, stopBackendProbe } from "./apiRoutes";
+import { listenErrorHint } from "../utils/startupHints";
+import type { Server } from "node:http";
+import { closeServer } from "./closeServer";
 import { aegisDbEnabled } from "../config/aegisDbSwitch";
 import { registerStripeWebhook } from "./stripeWebhook";
 import { missingStripeSettings, premiumOffered, readStripeConfig, stripeEnvWarnings, webCheckoutEnabled } from "../config/stripe";
@@ -174,9 +177,17 @@ const SUGGESTABLE = [
 export interface WebServerOptions {
   /** Defaults to the mongoose connection state. */
   databaseReady?: () => boolean;
+  /** Called when the port cannot be opened (after logging why). Defaults to exiting with code 1. */
+  onListenError?: (err: Error) => void;
 }
 
-export function startWebServer(client: Client, opts: WebServerOptions = {}) {
+export interface WebServerHandle {
+  server: Server;
+  /** Graceful stop: /health turns 503 "stopping", new connections are refused, open ones get WEB_DRAIN_MS. */
+  stop(): Promise<void>;
+}
+
+export function startWebServer(client: Client, opts: WebServerOptions = {}): WebServerHandle {
   // main() starts AegisDB before the web server; here we only watch its health.
   startBackendProbe();
   const app = express();
@@ -332,7 +343,25 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}) {
   // Last resort: never send a stack trace or error message to the client.
   app.use(siteErrorHandler);
 
-  app.listen(PORT, () => {
+  // Express 5 passes a listen error (port taken, not allowed) to this callback.
+  const server = app.listen(PORT, (err?: Error) => {
+    if (err) {
+      const hint = listenErrorHint(err, PORT);
+      if (hint) logger.error(`Website could not listen on port ${PORT}: ${hint}`);
+      else logger.error(`Website could not listen on port ${PORT}:`, err);
+      // Without the site the host's health check fails anyway; exit so it restarts a clean process.
+      (opts.onListenError ?? (() => process.exit(1)))(err);
+      return;
+    }
     logger.info(`Website listening on port ${PORT} (${ROUTES.length} pages, build ${ASSET_VERSION})`);
   });
+
+  return {
+    server,
+    async stop() {
+      markStopping();
+      stopBackendProbe();
+      await closeServer(server);
+    },
+  };
 }
