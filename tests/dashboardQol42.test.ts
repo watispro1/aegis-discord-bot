@@ -64,6 +64,8 @@ test("error page links: retry for a page load that may work again, back to the f
   assert.deepEqual(errorPageLinks(req("GET", `/dashboard/${GUILD}/cases`), 503), { retryHref: `/dashboard/${GUILD}/cases`, serverHref: `/dashboard/${GUILD}` });
   assert.deepEqual(errorPageLinks(req("GET", `/dashboard/${GUILD}/cases/export.csv`), 429), { serverHref: `/dashboard/${GUILD}` });
   assert.deepEqual(errorPageLinks(req("GET", `/dashboard/${GUILD}/nope`), 404), {});
+  assert.deepEqual(errorPageLinks(req("GET", `/dashboard/${GUILD}`), 403), {}, "no way back into a server you can't open");
+  assert.deepEqual(errorPageLinks(req("GET", `/dashboard/${GUILD}/modmail/abc/transcript.txt`), 503), { serverHref: `/dashboard/${GUILD}` });
   assert.deepEqual(errorPageLinks(req("POST", `/dashboard/${GUILD}/settings/logging`, `http://x/dashboard/${GUILD}/settings/logging`), 403),
     { backHref: `/dashboard/${GUILD}/settings/logging`, serverHref: `/dashboard/${GUILD}` });
   assert.deepEqual(errorPageLinks(undefined, 500), {});

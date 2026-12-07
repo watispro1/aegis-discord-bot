@@ -129,9 +129,10 @@ export function errorPageLinks(req: Request | undefined, status: number): { retr
   }
   const retryable = status === 429 || status >= 500;
   const safe = safeReturnPath(path);
-  if (retryable && req.method === "GET" && safe && !/\.csv(\?|$)/.test(safe)) out.retryHref = safe;
+  if (retryable && req.method === "GET" && safe && !/\.(csv|txt)(\?|$)/.test(safe)) out.retryHref = safe;
   const m = /^\/dashboard\/(\d{17,20})(?:[/?]|$)/.exec(path);
-  if (m && status !== 404) out.serverHref = `/dashboard/${m[1]}`;
+  // Not for a 404 (the server may be gone) or a refused page load (no access to that server).
+  if (m && status !== 404 && !(status === 403 && req.method === "GET")) out.serverHref = `/dashboard/${m[1]}`;
   return out;
 }
 
