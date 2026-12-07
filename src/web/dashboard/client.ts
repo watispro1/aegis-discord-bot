@@ -8,6 +8,7 @@ import { dashboardTrustPagesScript } from "./clientTrustPages";
 import { dashboardCommunityPagesScript } from "./clientCommunityPages";
 import { dashboardRefreshScript } from "./clientRefresh";
 import { dashboardRevampScript } from "./clientRevamp";
+import { dashboardPolishScript } from "./clientPolish";
 
 /**
  * Script served from /assets/dashboard.js. Plain ES5, progressive only: every
@@ -65,9 +66,12 @@ const baseScript = String.raw`
     var text = dialog.querySelector('[data-confirm-text]');
     if (text) text.textContent = message;
     dialog.returnValue = '';
+    var opener = document.activeElement;
     var done = function () {
       dialog.removeEventListener('close', done);
       if (dialog.returnValue === 'ok') onYes();
+      /* Cancelled: focus goes back to the button that asked, not the top of the page. */
+      else if (opener && opener.focus && document.contains(opener)) opener.focus();
     };
     dialog.addEventListener('close', done);
     dialog.showModal();
@@ -155,4 +159,4 @@ const baseScript = String.raw`
 `;
 
 /** Everything served from /assets/dashboard.js: the original helpers, then the app shell's. */
-export const dashboardScript = baseScript + dashboardAppScript + dashboardPaletteScript + dashboardQolScript + dashboardRedesignScript + dashboardModulePagesScript + dashboardModulesScript + dashboardTrustPagesScript + dashboardCommunityPagesScript + dashboardRefreshScript + dashboardRevampScript;
+export const dashboardScript = baseScript + dashboardAppScript + dashboardPaletteScript + dashboardQolScript + dashboardRedesignScript + dashboardModulePagesScript + dashboardModulesScript + dashboardTrustPagesScript + dashboardCommunityPagesScript + dashboardRefreshScript + dashboardRevampScript + dashboardPolishScript;

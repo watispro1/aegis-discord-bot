@@ -7,7 +7,7 @@ import { escapeHtml as esc, type SiteConfig } from "../../pages";
 import type { CaseRecord } from "../data";
 import type { MemberProfile, MemberRecords, SearchHit } from "../extras";
 import { TIMEOUT_CHOICES } from "../extrasValidation";
-import { type GuildContext, copyId, csrfField, emptyState, idCode, notice, person, relTime, relTimeOr } from "./layout";
+import { type GuildContext, copyId, copyLink, csrfField, discordUserLink, emptyState, idCode, notice, person, relTime, relTimeOr } from "./layout";
 import { errorSummary, modulePage } from "./parts";
 import { helpPanel, listFoot, listTools, pagedTable, pill, rowAttrs, sectionJump, summaryStrip } from "./moduleKit";
 
@@ -78,11 +78,11 @@ export function renderMember(cfg: SiteConfig, ctx: GuildContext, o: { member: Me
   const quick = m.owner
     ? `<p class="muted">This is the server owner; no moderation action can be taken on them.</p>`
     : `${errorSummary(o.errors ?? {}, "f-act-")}
-    <form class="dash-form" method="post" action="${base}/action" novalidate data-confirm="Take this action? It is posted to the mod log and recorded as a case.">
+    <form class="dash-form" method="post" action="${base}/action" novalidate data-confirm="${esc(`Apply this action to ${m.globalName ?? m.username}? It is posted to the mod log and recorded as a case.`)}" data-confirm-template="${esc(`{action}: ${m.globalName ?? m.username}? It is posted to the mod log and recorded as a case.`)}" data-confirm-select="f-act-action">
       ${csrfField(ctx.viewer)}
       <div class="field"><label for="f-act-action">Action</label><select id="f-act-action" name="action">${actions.map(([value, label, ok]) => `<option value="${value}"${v.action === value ? " selected" : ""}${ok ? "" : " disabled"}>${label}${ok ? "" : " (not available)"}</option>`).join("")}</select></div>
-      <div class="field"><label for="f-act-minutes">Timeout length</label><select id="f-act-minutes" name="minutes">${TIMEOUT_CHOICES.map(([mins, label]) => `<option value="${mins}"${String(mins) === (v.minutes ?? "60") ? " selected" : ""}>${label}</option>`).join("")}</select><span class="field-help">Only used for a timeout.</span></div>
-      <div class="field"><label for="f-act-reason">Reason</label><input type="text" id="f-act-reason" name="reason" maxlength="400" required value="${esc(v.reason ?? "")}"${o.errors?.reason ? ' aria-invalid="true"' : ""}>${o.errors?.reason ? `<span class="field-error">${esc(o.errors.reason)}</span>` : ""}</div>
+      <div class="field"><label for="f-act-minutes">Timeout length</label><select id="f-act-minutes" name="minutes" data-only-when="f-act-action=timeout">${TIMEOUT_CHOICES.map(([mins, label]) => `<option value="${mins}"${String(mins) === (v.minutes ?? "60") ? " selected" : ""}>${label}</option>`).join("")}</select><span class="field-help">Only used for a timeout.</span></div>
+      <div class="field"><label for="f-act-reason">Reason</label><input type="text" id="f-act-reason" name="reason" maxlength="400" data-count-max="400" required aria-required="true" value="${esc(v.reason ?? "")}"${o.errors?.reason ? ' aria-invalid="true"' : ""}>${o.errors?.reason ? `<span class="field-error">${esc(o.errors.reason)}</span>` : ""}</div>
       <button class="btn danger" type="submit">Apply</button>
       <p class="field-help">Every action asks you to confirm first. Kicks and bans can't be undone from here; revoke a ban from its case.</p>
       <p class="field-help">Checked against your highest role and Aegis's, the same as the slash commands. Needs the matching permission (Moderate Members, Kick Members or Ban Members).</p>
@@ -99,7 +99,7 @@ export function renderMember(cfg: SiteConfig, ctx: GuildContext, o: { member: Me
   return modulePage(cfg, ctx, {
     active: "members",
     title: name,
-    lead: `${idCode(m.id, "Copy user ID")}${m.bot ? ' <span class="tag">bot</span>' : ""}${m.inServer ? "" : ' <span class="tag warn">not in server</span>'}`,
+    lead: `${copyLink(`/dashboard/${ctx.guild.id}/members/${m.id}`, "Copy link")} ${idCode(m.id, "Copy user ID")}${m.bot ? ' <span class="tag">bot</span>' : ""}${m.inServer ? "" : ' <span class="tag warn">not in server</span>'} ${discordUserLink(m.id, "Open in Discord")} <a class="text-link" href="/dashboard/${esc(ctx.guild.id)}/cases?user=${esc(m.id)}">All their cases</a>`,
     path: base,
     body: `${notice(o.noticeCode)}
   ${stats}
@@ -132,9 +132,10 @@ export function renderSearch(cfg: SiteConfig, ctx: GuildContext, o: { q: string;
     lead: "Find cases by ID, member ID or reason; members by name or ID; and dashboard pages.",
     path: `${base}/search`,
     body: `${searchForm(base, o.q, "Case ID, member, reason or page")}
-    ${!o.q ? "" : o.hits.length ? groups.map(([kind, title]) => {
+    ${/^\d{17,20}$/.test(o.q) ? `<p class="callout search-id" data-search-id>That looks like a user ID. <a class="text-link" href="${base}/members/${esc(o.q)}">Open their member page</a> · <a class="text-link" href="${base}/cases?user=${esc(o.q)}">Their cases</a> · <a class="text-link" href="${base}/cases?moderator=${esc(o.q)}">Cases they handled</a></p>` : ""}
+    ${!o.q ? "" : o.hits.length ? `<p class="faint" role="status">${o.hits.length} result${o.hits.length === 1 ? "" : "s"} for “${esc(o.q)}”.</p>${groups.map(([kind, title]) => {
       const hits = o.hits.filter(h => h.kind === kind);
-      return hits.length ? `<h2>${title}</h2><ul class="search-hits">${hits.map(h => `<li><a href="${esc(h.href)}">${esc(h.label)}</a> <span class="faint">${esc(h.detail)}</span></li>`).join("")}</ul>` : "";
-    }).join("") : emptyState("Nothing found.", "Try a full case ID, a user ID, or a word from a case reason.")}`,
+      return hits.length ? `<h2>${title} <span class="faint">(${hits.length})</span></h2><ul class="search-hits">${hits.map(h => `<li><a href="${esc(h.href)}">${esc(h.label)}</a> <span class="faint">${esc(h.detail)}</span></li>`).join("")}</ul>` : "";
+    }).join("")}` : emptyState("Nothing found.", "Try a full case ID, a user ID, or a word from a case reason.", { label: "Look up a member instead", href: `${base}/members?q=${encodeURIComponent(o.q)}` })}`,
   });
 }

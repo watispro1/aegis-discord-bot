@@ -22,11 +22,17 @@ export const dashboardPaletteScript = String.raw`
       var title = group ? group.querySelector('.nav-group-title') : null;
       items.push({ label: (a.textContent || '').replace(/\s+/g, ' ').trim(), group: title ? title.textContent : 'Servers', href: a.getAttribute('href') });
     }
+    /* Pages opened recently (dashboard.js keeps up to 6), offered first while the box is empty. */
+    var recent = [];
+    try { recent = JSON.parse(localStorage.getItem('aegis.dash.recent') || '[]'); } catch (e) { recent = []; }
+    if (!Array.isArray(recent)) recent = [];
+    recent = recent.filter(function (r) { return r && typeof r.href === 'string' && /^\/dashboard\//.test(r.href) && r.href !== window.location.pathname && typeof r.label === 'string'; })
+      .slice(0, 5).map(function (r) { return { label: r.label, group: 'Recent', href: r.href }; });
     var shown = [];
     var active = 0;
     function render() {
       var q = input.value.toLowerCase().trim();
-      shown = items.filter(function (it) { return !q || it.label.toLowerCase().indexOf(q) !== -1 || it.group.toLowerCase().indexOf(q) !== -1; }).slice(0, 12);
+      shown = (q ? [] : recent).concat(items.filter(function (it) { return !q || it.label.toLowerCase().indexOf(q) !== -1 || it.group.toLowerCase().indexOf(q) !== -1; })).slice(0, q ? 12 : 15);
       if (q && search) shown.push({ label: 'Search cases and members for "' + input.value.trim() + '"', group: 'Search', href: search.getAttribute('action') + '?q=' + encodeURIComponent(input.value.trim()) });
       if (active >= shown.length) active = Math.max(0, shown.length - 1);
       while (list.firstChild) list.removeChild(list.firstChild);

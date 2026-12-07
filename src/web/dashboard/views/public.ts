@@ -2,7 +2,8 @@ import { escapeHtml as esc, type SiteConfig } from "../../pages";
 import type { OAuthGuild } from "../permissions";
 import { guildIconUrl, isDiscordCdnUrl } from "../cdn";
 import { fmtNum, statStrip } from "../../pages/shared";
-import { type Viewer, csrfField, head, notice, shell } from "./layout";
+import { type Viewer, csrfField, fmtDate, head, notice, shell } from "./layout";
+import { loginHref, safeReturnPath } from "../returnTo";
 
 /* Public pages */
 
@@ -20,13 +21,18 @@ export function renderNotConfigured(cfg: SiteConfig): string {
   });
 }
 
-export function renderLanding(cfg: SiteConfig, error: string | null): string {
+export function renderLanding(cfg: SiteConfig, error: string | null, next: string | null = null): string {
   const errors: Record<string, string> = {
     denied: "Discord login was cancelled. Nothing was shared.",
     state: "That login link expired or was opened in a different browser. Try again from this page.",
     discord: "Discord did not complete the login. Try again in a minute.",
   };
   const message = error && errors[error] ? `<div class="notice bad" role="alert"><p>${esc(errors[error])}</p></div>` : "";
+  // Came from a dashboard link while signed out (or the session ended): say so, and come back there after login.
+  const back = safeReturnPath(next);
+  const resume = back && !message
+    ? `<div class="notice" role="status" data-login-resume><p>Log in to continue. You'll go straight back to the page you were opening.</p></div>`
+    : "";
   const facts: Array<[string, string, string]> = [
     ["◎", "Only what it needs", `Your Discord username and the list of servers you are in. Aegis asks for the <code class="inline">identify</code> and <code class="inline">guilds</code> scopes only. It cannot read your messages or act as you.`],
     ["◷", "Seven-day sessions", "A session cookie keeps you signed in for up to 7 days. Logging out deletes the session."],
@@ -47,8 +53,8 @@ export function renderLanding(cfg: SiteConfig, error: string | null): string {
       <span class="eyebrow">Aegis dashboard</span>
       <h1>Manage your server from the web</h1>
       <p class="lead">See every warning and ban, and change Aegis settings without typing commands. Log in with Discord. You need the Manage Server permission in that server.</p>
-      ${message}
-      <div class="btn-row"><a class="btn" href="/dashboard/login">Log in with Discord</a><a class="btn ghost" href="/docs">Read the guides</a></div>
+      ${message}${resume}
+      <div class="btn-row"><a class="btn" href="${esc(loginHref(back))}">Log in with Discord</a><a class="btn ghost" href="/docs">Read the guides</a></div>
       <p class="faint landing-fine">Details are in the <a href="/privacy#discord-login">privacy policy</a>. By logging in you accept the <a href="/terms">terms</a>.</p>
     </div>
     <ol class="landing-steps" aria-label="How it works">
@@ -81,11 +87,31 @@ export function errorHints(status: number): { label: string; hints: string[] } {
 
 export function renderError(
   cfg: SiteConfig,
-  o: { status: number; title: string; message: string; viewer?: Viewer; action?: { label: string; href: string; external?: boolean } },
+  o: {
+    status: number; title: string; message: string; viewer?: Viewer; action?: { label: string; href: string; external?: boolean };
+    /** Same page again, for errors a second try may fix (a dashboard path only). */
+    retryHref?: string;
+    /** The server's overview, when the error happened inside one. */
+    serverHref?: string;
+    /** The page a refused form was sent from. */
+    backHref?: string;
+    /** When the error happened, shown so it can be quoted to support. Defaults to now. */
+    at?: Date;
+  },
 ): string {
   const action = o.action
     ? `<a class="btn" href="${esc(o.action.href)}"${o.action.external ? ' rel="noopener noreferrer" target="_blank"' : ""}>${esc(o.action.label)}</a>`
     : "";
+  const retryPath = safeReturnPath(o.retryHref);
+  const retry = retryPath ? `<a class="btn${action ? " ghost" : ""}" href="${esc(retryPath)}" data-error-retry>Try again</a>` : "";
+  const backPath = safeReturnPath(o.backHref);
+  const back = backPath ? `<a class="btn${action || retry ? " ghost" : ""}" href="${esc(backPath)}" data-error-back>Back to the form</a>` : "";
+  const serverPath = safeReturnPath(o.serverHref);
+  const server = serverPath ? `<a class="btn ghost" href="${esc(serverPath)}" data-error-server>Back to this server</a>` : "";
+  const support = o.status >= 500 && cfg.supportUrl && /^https:\/\//.test(cfg.supportUrl)
+    ? `<a class="btn ghost" href="${esc(cfg.supportUrl)}" rel="noopener noreferrer" data-error-support>Ask in the support server</a>`
+    : "";
+  const when = o.status >= 500 ? `<p class="faint dash-error-time" data-error-time>Error time: ${esc(fmtDate(o.at ?? new Date()))}. Mention it if you ask for help.</p>` : "";
   const info = errorHints(o.status);
   const status = Number.isInteger(o.status) && o.status >= 100 && o.status <= 599 ? String(o.status) : "";
   const hints = info.hints.length
@@ -100,7 +126,8 @@ export function renderError(
     <div class="dash-error-code" aria-hidden="true"><span>${esc(status || "!")}</span><small>${esc(info.label)}</small></div>
     <div class="dash-error-body">
       ${head(o.title, esc(o.message))}
-      <div class="btn-row">${action}<a class="btn ghost" href="/dashboard">Back to your servers</a><a class="btn ghost" href="/status">Service status</a></div>
+      <div class="btn-row">${action}${retry}${back}${server}<a class="btn ghost" href="/dashboard">Back to your servers</a><a class="btn ghost" href="/status">Service status</a>${support}</div>
+      ${when}
       ${hints}
     </div>
   </section>`,

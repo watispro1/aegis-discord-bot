@@ -8,6 +8,7 @@ import { escapeHtml as esc } from "../../pages";
 import { THEME_OPTIONS, betaBadge } from "../../layout";
 import type { Viewer } from "./layout";
 import { isDiscordCdnUrl } from "../cdn";
+import { relTime } from "./layout";
 
 function avatar(viewer: Viewer, shown: string): string {
   const url = viewer.avatarUrl;
@@ -27,6 +28,7 @@ export function userMenu(viewer: Viewer): string {
       <div class="user-panel">
         <div class="user-panel-head">${avatar(viewer, shown)}<p>Signed in as <strong>${esc(shown)}</strong> <span class="faint">(${esc(viewer.username)})</span></p></div>
         <p class="user-panel-links"><a href="/dashboard">Your servers</a> · <a href="/dashboard/changelog">What's new</a></p>
+        ${typeof viewer.sessionEndsAt === "number" && Number.isFinite(viewer.sessionEndsAt) ? `<p class="faint user-session" data-user-session>Signed in until ${relTime(new Date(viewer.sessionEndsAt))} unless you keep using the dashboard.</p>` : ""}
         <div class="user-theme-picker" role="group" aria-label="Theme">
           <span class="faint">Theme</span>
           ${themes}
@@ -35,7 +37,7 @@ export function userMenu(viewer: Viewer): string {
           <input type="hidden" name="_csrf" value="${esc(viewer.csrf)}">
           <button class="btn ghost sm" type="submit">Log out</button>
         </form>
-        <form method="post" action="/dashboard/logout-all">
+        <form method="post" action="/dashboard/logout-all" data-confirm="Sign out everywhere? Every browser and device signed in to the dashboard as you is signed out, this one included.">
           <input type="hidden" name="_csrf" value="${esc(viewer.csrf)}">
           <button class="btn ghost sm" type="submit">Sign out everywhere</button>
         </form>
@@ -45,9 +47,11 @@ export function userMenu(viewer: Viewer): string {
 
 /** Shared page furniture: toasts, the unsaved-changes bar and the dialogs. */
 export const APP_CHROME = `<div class="nav-progress" data-nav-progress aria-hidden="true"></div>
+  <div class="session-bar" data-session-bar hidden role="status" aria-live="polite"><p data-session-text></p><a class="btn sm" href="/dashboard/login" data-session-login>Log in again</a></div>
+  <div class="offline-bar" data-offline-bar hidden role="status" aria-live="polite"><p>You're offline. Saving won't work until your connection is back; nothing you typed is lost.</p></div>
   <div class="toast-region" data-toasts aria-live="polite" aria-atomic="false"></div>
   <div class="unsaved-bar" data-unsaved-bar hidden role="region" aria-label="Unsaved changes">
-    <span class="unsaved-text"><span class="unsaved-dot" aria-hidden="true"></span>You have unsaved changes <span class="unsaved-count" data-unsaved-count></span></span>
+    <span class="unsaved-text"><span class="unsaved-dot" aria-hidden="true"></span>You have unsaved changes <span class="unsaved-count" data-unsaved-count></span><span class="unsaved-fields" data-unsaved-fields></span></span>
     <span class="btn-row"><button class="btn ghost sm" type="button" data-unsaved-reset>Discard</button><button class="btn sm" type="button" data-unsaved-save>Save <kbd class="unsaved-kbd">Ctrl S</kbd></button></span>
   </div>
   <dialog class="palette" data-palette aria-label="Jump to a page">
@@ -60,9 +64,12 @@ export const APP_CHROME = `<div class="nav-progress" data-nav-progress aria-hidd
     <h2 id="shortcuts-h">Keyboard shortcuts</h2>
     <dl class="shortcut-list">
       <div><dt><kbd>Ctrl</kbd> <kbd>K</kbd> / <kbd>⌘</kbd> <kbd>K</kbd></dt><dd>Jump to a page or search cases</dd></div>
-      <div><dt><kbd>/</kbd></dt><dd>Focus the table filter on this page</dd></div>
+      <div><dt><kbd>/</kbd></dt><dd>Focus the table filter on this page, or the search box</dd></div>
       <div><dt><kbd>Ctrl</kbd> <kbd>S</kbd> / <kbd>⌘</kbd> <kbd>S</kbd></dt><dd>Save the form you changed</dd></div>
       <div><dt><kbd>G</kbd> then <kbd>O</kbd> / <kbd>S</kbd> / <kbd>C</kbd> / <kbd>A</kbd> / <kbd>M</kbd></dt><dd>Go to Overview, Settings, Cases, Activity or Members</dd></div>
+      <div><dt><kbd>G</kbd> then <kbd>P</kbd> / <kbd>L</kbd> / <kbd>U</kbd> / <kbd>I</kbd></dt><dd>Go to Appeals, Logging, Automod or Incident Mode</dd></div>
+      <div><dt><kbd>G</kbd> then <kbd>H</kbd></dt><dd>Go to your server list</dd></div>
+      <div><dt><kbd>N</kbd> / <kbd>P</kbd></dt><dd>Next or previous page of a list (older or newer)</dd></div>
       <div><dt><kbd>[</kbd></dt><dd>Collapse or expand the sidebar</dd></div>
       <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
       <div><dt><kbd>Esc</kbd></dt><dd>Close dialogs and menus</dd></div>

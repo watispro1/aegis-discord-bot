@@ -3,14 +3,17 @@ import type { AuditEntry } from "../audit";
 import { SECTION_TITLES, SETTINGS_SECTIONS, type SettingsSection } from "../validation";
 import { type GuildContext, copyId, emptyState, head, relTime, shell } from "./layout";
 import { pagerNav } from "./parts";
+import { ACTIVITY_EXPORT_MAX } from "../activityCsv";
 import { countBy, helpPanel, listFoot, listTools, pagedTable, rowAttrs, summaryStrip } from "./moduleKit";
 
 const AUDIT_GROUPS: Array<[RegExp, string]> = [
   [/^settings\.|^modules\.|^module\./, "Settings"],
-  [/^case\.|^cases\.|^member\.|^appeal\.|^watchlist\./, "Moderation"],
+  [/^case\.|^cases\.|^member\.|^appeal\.|^watchlist\.|^modmail\.(block|unblock|transcript)/, "Moderation"],
   [/^panel\.|^announce\.|^automation\.|^autoresponder\./, "Messages"],
   [/^giveaway\.|^suggestion\.|^economy\./, "Community"],
   [/^incident\.|^trust\./, "Safety"],
+  [/^modmail\.|^digest\.|^onboarding\./, "Settings"],
+  [/^activity\./, "Moderation"],
 ];
 
 /** The filter chip an audit action belongs to. */
@@ -28,6 +31,15 @@ const AUDIT_LABELS: Record<string, string> = {
   "settings.automod.discord.sync": "Synced Discord AutoMod rules",
   "settings.automod.discord.remove": "Removed Aegis's Discord AutoMod rules",
   "cases.export": "Exported cases as CSV",
+  "activity.export": "Exported this activity log as CSV",
+  "member.warn": "Warned a member",
+  "member.timeout": "Timed out a member",
+  "member.untimeout": "Removed a member's timeout",
+  "member.kick": "Kicked a member",
+  "member.ban": "Banned a member",
+  "modmail.block": "Blocked a member from ModMail",
+  "modmail.unblock": "Unblocked a member from ModMail",
+  "modmail.transcript.download": "Downloaded a ModMail transcript",
   "onboarding.dismiss": "Hid the Get started checklist",
   "case.revoke": "Revoked a case",
   "case.revoke+unban": "Revoked a ban and unbanned",
@@ -92,7 +104,7 @@ export function renderActivity(
   const current = Math.min(page, pages);
   const rows = result.items.map(e => `<tr${rowAttrs(auditGroup(e.action), { when: e.createdAt.getTime(), who: e.username.toLowerCase() })}>
       <td data-label="When">${relTime(e.createdAt)}</td>
-      <td data-label="Who">${esc(e.username)} <span class="faint">${esc(e.userId)}</span> ${copyId(e.userId, "Copy user ID")}</td>
+      <td data-label="Who"><a class="person-link" href="/dashboard/${esc(g.id)}/members/${esc(e.userId)}" title="Open their member page">${esc(e.username)} <span class="faint">${esc(e.userId)}</span></a> ${copyId(e.userId, "Copy user ID")}</td>
       <td data-label="What">${esc(auditLabel(e.action))}${e.target ? ` <code class="inline">${esc(e.target)}</code> ${copyId(e.target, "Copy")}` : ""}</td>
       <td data-label="Details">${e.summary ? esc(e.summary) : `<span class="faint">No field changed</span>`}</td>
     </tr>`).join("");
@@ -113,6 +125,7 @@ export function renderActivity(
     active: "activity",
     body: `${head("Dashboard activity", "Every change made through this dashboard for this server, newest first. Kept for 180 days. Changes made with slash commands are in your log channel instead.", [["Servers", "/dashboard"], [g.name, `/dashboard/${g.id}`], ["Activity", null]])}
   ${result.items.length ? stats : ""}
+  ${result.total ? `<p class="muted"><a class="text-link" href="${base}/export.csv" download>Download the newest ${Math.min(result.total, ACTIVITY_EXPORT_MAX).toLocaleString("en-US")} change${Math.min(result.total, ACTIVITY_EXPORT_MAX) === 1 ? "" : "s"} as CSV</a></p>` : ""}
   ${result.items.length ? `${listTools("audit-table", {
     search: "Filter this page by person, action or detail",
     chips: groups.length > 1 ? groups : undefined,

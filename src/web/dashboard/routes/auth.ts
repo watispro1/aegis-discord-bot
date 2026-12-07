@@ -5,17 +5,23 @@ import { authorizeUrl, exchangeCode, fetchUser, fetchUserGuilds, revokeToken } f
 import { SESSION_TTL_MS, STATE_TTL_MS, createOAuthState, parseCookies, randomToken, signSessionId, verifyOAuthState, verifySessionCookie } from "../security";
 import { renderLanding } from "../views";
 import { type Authed, type RouteKit } from "./context";
+import { HOST_RETURN_COOKIE, RETURN_COOKIE, safeReturnPath } from "../returnTo";
 
 export function registerAuthRoutes(router: Router, k: RouteKit): void {
   const { deps, cfg, now, fetchImpl, secret, authLimit, postLimit, form, send, cookie, names, clearLegacySession, loadSession, requireSession, requireCsrf } = k;
   const STATE_COOKIE = names.state;
   const SESSION_COOKIE = names.session;
+  // The page to come back to after login; __Host- on https like the other cookies.
+  const NEXT_COOKIE = cfg.secureCookies ? HOST_RETURN_COOKIE : RETURN_COOKIE;
 
   /* Auth */
 
-  router.get("/login", authLimit, (_req, res) => {
+  router.get("/login", authLimit, (req, res) => {
     const { state, cookie: stateCookie } = createOAuthState(secret, now());
     res.append("Set-Cookie", cookie(STATE_COOKIE, stateCookie, STATE_TTL_MS));
+    // Remember where to send them back to (a dashboard path only), for as long as the login may take.
+    const back = safeReturnPath(req.query.next);
+    res.append("Set-Cookie", cookie(NEXT_COOKIE, back ?? "", back ? STATE_TTL_MS : 0));
     res.redirect(302, authorizeUrl(cfg, state));
   });
 
@@ -69,7 +75,10 @@ export function registerAuthRoutes(router: Router, k: RouteKit): void {
       logger.info(`Dashboard: user ${user.id} signed in`);
       res.append("Set-Cookie", [clearState, cookie(SESSION_COOKIE, signSessionId(secret, sessionId), SESSION_TTL_MS)]);
       if (cfg.secureCookies) res.append("Set-Cookie", clearLegacySession());
-      res.redirect(302, "/dashboard");
+      // Back to the page they were trying to open, re-checked here; else the server list.
+      const back = safeReturnPath(cookies[NEXT_COOKIE]);
+      if (cookies[NEXT_COOKIE] !== undefined) res.append("Set-Cookie", cookie(NEXT_COOKIE, "", 0));
+      res.redirect(302, back ?? "/dashboard");
     } catch (err) {
       next(err);
     }

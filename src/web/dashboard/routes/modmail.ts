@@ -6,6 +6,7 @@ import { modmailValues, renderModmail, renderTranscript } from "../views/modmail
 import type { FormBody } from "../validation";
 import { type GuildLocals, type RouteKit } from "./context";
 import { limitValue } from "../../../config/premium";
+import { transcriptText } from "../../../services/modmailLogic";
 
 export function registerModmailRoutes(router: Router, k: RouteKit): void {
   const { deps, extras, send, fail, logAudit, noticeParam, validationContext, rolesFor, guildGet, guildPost, embedPost } = k;
@@ -26,6 +27,23 @@ export function registerModmailRoutes(router: Router, k: RouteKit): void {
       const t = /^[0-9a-f]{24}$/i.test(id) ? await extras.modmail.transcript(ctx.guild.id, id) : null;
       if (!t) return fail(res, 404, "Transcript not found", `It may have been deleted (transcripts are kept for ${limitValue("modmailTranscriptDays", ctx.premium === true)} days after closing), or the link is wrong.`, ctx.viewer);
       send(res, renderTranscript(deps.site, ctx, t));
+    } catch (err) { next(err); }
+  });
+
+  // The transcript as a plain-text file, for keeping past the retention period or attaching to a report.
+  router.get("/:guildId/modmail/:ticketId/transcript.txt", k.exportLimit, ...guildGet, async (req, res, next) => {
+    try {
+      const ctx = locals(res);
+      const id = String(req.params.ticketId ?? "");
+      const t = /^[0-9a-f]{24}$/i.test(id) ? await extras.modmail.transcript(ctx.guild.id, id) : null;
+      if (!t) return fail(res, 404, "Transcript not found", "It may have been deleted, or the link is wrong.", ctx.viewer);
+      const header = `ModMail conversation with ${t.userTag} (${t.userId}) in ${ctx.guild.name}\nOpened ${t.createdAt.toISOString()}${t.closedAt ? `, closed ${t.closedAt.toISOString()}` : ", still open"}${t.closeReason ? `\nClose reason: ${t.closeReason}` : ""}`;
+      await logAudit(ctx, "modmail.transcript.download", t.userId, `transcript ${t.id}`);
+      res.status(200)
+        .type("text/plain; charset=utf-8")
+        .setHeader("Content-Disposition", `attachment; filename="aegis-modmail-${t.userId}-${t.createdAt.toISOString().slice(0, 10)}.txt"`)
+        .setHeader("Cache-Control", "private, no-store")
+        .send(transcriptText(t.lines, header));
     } catch (err) { next(err); }
   });
 

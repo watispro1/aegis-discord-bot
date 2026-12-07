@@ -15,7 +15,7 @@ import { discordAutomodCard, type DiscordAutomodCardState } from "./discordAutom
 import { starboardTopPanel, type StarboardTopView } from "./starboardTop";
 import { GOODBYE_MESSAGE_MAX } from "../../../services/configuration";
 import { moduleDocsHref, moduleMeta } from "../moduleDataCatalog";
-import { Form, MULTI_FIELDS, ROLE_PICKER_HELP, type FormState, channelOptions, settingsValues, channelPickerEmptyNote, channelPicks, hiddenChannelNote, missingNote, roleOptions, rolePickerEmptyNote, rolePicks } from "./form";
+import { Form, MESSAGE_TOKENS, insertButtons, MULTI_FIELDS, ROLE_PICKER_HELP, type FormState, channelOptions, settingsValues, channelPickerEmptyNote, channelPicks, hiddenChannelNote, missingNote, roleOptions, rolePickerEmptyNote, rolePicks } from "./form";
 
 const LOG_CATEGORY_DESCRIPTIONS: Record<string, string> = {
   modActions: "Warnings, timeouts, kicks, bans, unbans, and automod enforcement actions.",
@@ -87,6 +87,7 @@ function sectionForm(
         ${f.textarea("welcomeMessage", "Message", WELCOME_MESSAGE_MAX,
           `Placeholders: <code class="inline">{user}</code> mentions them, <code class="inline">{username}</code>, <code class="inline">{server}</code>, <code class="inline">{count}</code> is the member count.`,
           ` data-welcome-input data-sample-user="${esc(sample.username)}" data-sample-server="${esc(sample.serverName)}" data-sample-count="${sample.memberCount}"`)}
+        ${insertButtons("f-welcomeMessage", MESSAGE_TOKENS)}
         <p class="field-help" id="welcome-preview-label">Preview, with you as the new member:</p>
         <div class="preview" data-welcome-preview aria-live="polite" aria-labelledby="welcome-preview-label">${esc(welcomePreview(f.str("welcomeMessage"), sample))}</div>
       </fieldset>
@@ -106,6 +107,7 @@ function sectionForm(
         ${f.checkbox("goodbyeEnabled", "Post a message when someone leaves", "Nobody is pinged: {user} shows their name as plain text.")}
         ${f.select("goodbyeChannelId", "Channel", channelOptions(channels, "No channel"))}
         ${f.textarea("goodbyeMessage", "Message", GOODBYE_MESSAGE_MAX, "Leave blank to send only the embed.")}
+        ${insertButtons("f-goodbyeMessage", MESSAGE_TOKENS)}
         ${f.checkbox("ge_on", "Send an embed with it")}
       </fieldset>
       ${embedBuilder(f, "ge_", { legend: "Goodbye embed", sample: { ...templateSample(ctx), user: ctx.viewer.username }, contentKey: "goodbyeMessage" })}`;

@@ -19,14 +19,25 @@ export function permissionNote(missing: string | null): string {
     : "";
 }
 
-export function pagerNav(base: string, query: (page: number) => string, page: number, pages: number, total: number, noun: string): string {
+export function pagerNav(base: string, query: (page: number) => string, page: number, pages: number, total: number, noun: string, o: { hidden?: Record<string, string> } = {}): string {
   if (pages <= 1) return `<p class="muted">${total.toLocaleString("en-US")} ${noun}${total === 1 ? "" : "s"}.</p>`;
+  const link = (p: number, label: string, rel: string, key: string) =>
+    `<a class="btn ghost sm" href="${base}${esc(query(p))}"${rel ? ` rel="${rel}"` : ""} data-pager="${key}">${label}</a>`;
+  // "Go to page": a plain GET form, so it works without JavaScript; the filter rides along as hidden fields.
+  const hidden = Object.entries(o.hidden ?? {}).filter(([k]) => k !== "page")
+    .map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join("");
+  const jump = pages > 2
+    ? `<form class="pager-jump" method="get" action="${base}" novalidate>${hidden}<label for="pager-page">Page</label><input id="pager-page" name="page" type="number" min="1" max="${pages}" step="1" inputmode="numeric" value="${page}" required><button class="btn ghost sm" type="submit">Go</button></form>`
+    : "";
   return `<nav class="pager" aria-label="Pages">
       <span>Page ${page} of ${pages}, ${total.toLocaleString("en-US")} ${noun}s</span>
       <span class="btn-row">
-        ${page > 1 ? `<a class="btn ghost sm" href="${base}${esc(query(page - 1))}" rel="prev">Newer</a>` : ""}
-        ${page < pages ? `<a class="btn ghost sm" href="${base}${esc(query(page + 1))}" rel="next">Older</a>` : ""}
+        ${page > 2 ? link(1, "Newest", "", "first") : ""}
+        ${page > 1 ? link(page - 1, "Newer", "prev", "prev") : ""}
+        ${page < pages ? link(page + 1, "Older", "next", "next") : ""}
+        ${page < pages - 1 ? link(pages, "Oldest", "", "last") : ""}
       </span>
+      ${jump}
     </nav>`;
 }
 

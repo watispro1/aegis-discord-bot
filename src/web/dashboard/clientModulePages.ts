@@ -38,6 +38,12 @@ export const dashboardModulePagesScript = String.raw`
       more.hidden = rest <= 0;
       more.textContent = 'Show ' + Math.min(rest, s.size || rest) + ' more (' + rest + ' hidden)';
     }
+    var allBtn = doc.querySelector('[data-all-for="' + id + '"]');
+    if (allBtn) {
+      var hiddenRows = matched - visible;
+      allBtn.hidden = hiddenRows <= (s.size || 0);
+      allBtn.textContent = 'Show all ' + matched;
+    }
     var empty = doc.querySelector('[data-list-empty="' + id + '"]');
     if (empty) empty.hidden = matched > 0;
     var count = doc.querySelector('[data-filter-count="' + id + '"]');
@@ -51,6 +57,16 @@ export const dashboardModulePagesScript = String.raw`
       if (!s) return;
       s.limit += s.size || 20;
       refresh(btn.getAttribute('data-more-for'));
+    });
+  });
+
+  /* "Show all": every matching row at once (shown only when more than one "Show more" is left). */
+  all('[data-all-for]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-all-for'), s = state(id);
+      if (!s) return;
+      s.limit = Infinity;
+      refresh(id);
     });
   });
 

@@ -1,9 +1,12 @@
+import { SECTION_TITLES, isSettingsSection } from "../settingsValidation";
+
 /** Notice texts for ?notice= codes. Unknown codes show nothing. Shown as a banner and, with JavaScript, a toast. */
 export const NOTICES: Record<string, { text: string; bad?: boolean }> = {
   "premium-thanks": { text: "Thanks! Premium turns on as soon as the payment is confirmed, usually within a few seconds. Reload this page to check." },
   "premium-already": { text: "This server already has Premium, so no new checkout was started." },
   "premium-portal-failed": { text: "The Stripe billing portal could not be opened just now. Nothing changed. Try again in a minute.", bad: true },
   saved: { text: "Saved. Aegis uses the new settings from now on." },
+  unchanged: { text: "Nothing had changed, so there was nothing to save." },
   reason: { text: "Reason updated. The change was posted to your log channel if logging is on." },
   revoked: { text: "Marked as revoked. It stays in the record but no longer counts toward totals or escalation." },
   "already-revoked": { text: "That record was already revoked, or it no longer exists.", bad: true },
@@ -72,3 +75,21 @@ export const NOTICES: Record<string, { text: string; bad?: boolean }> = {
   "economy-item-missing": { text: "That item was already removed.", bad: true },
   "economy-adjusted": { text: "Balance changed. It was logged here, in Activity and in your mod log." },
 };
+
+/**
+ * The notice for a code, including the per-page ones built from a settings
+ * section: "saved-logging" ("Logging settings saved."), "on-starboard" /
+ * "off-starboard" for the module switch, and "unchanged" when a save had no
+ * change in it. Unknown codes give undefined (nothing is shown).
+ */
+export function noticeFor(code: string | null | undefined): { text: string; bad?: boolean } | undefined {
+  if (!code) return undefined;
+  if (Object.prototype.hasOwnProperty.call(NOTICES, code)) return NOTICES[code];
+  const m = /^(saved|on|off)-([a-z]+)$/.exec(code);
+  if (m && isSettingsSection(m[2])) {
+    const title = SECTION_TITLES[m[2]];
+    if (m[1] === "saved") return { text: `${title} settings saved. Aegis uses them from now on.` };
+    return { text: `${title} turned ${m[1]}.${m[1] === "off" ? " Its settings are kept for when you turn it back on." : ""}` };
+  }
+  return undefined;
+}

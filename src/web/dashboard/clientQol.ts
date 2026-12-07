@@ -9,20 +9,54 @@ export const dashboardQolScript = String.raw`
   var doc = document;
   function typing(t) { return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); }
 
+  /* Screen readers hear "Copied" (or the failure) from one polite live region. */
+  var said = null;
+  function say(text) {
+    if (!said) {
+      said = doc.createElement('p');
+      said.className = 'visually-hidden';
+      said.setAttribute('aria-live', 'polite');
+      said.setAttribute('data-copy-status', '');
+      doc.body.appendChild(said);
+    }
+    said.textContent = '';
+    setTimeout(function () { said.textContent = text; }, 30);
+  }
+
   doc.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('button[data-copy]') : null;
+    var btn = e.target && e.target.closest ? e.target.closest('button[data-copy], button[data-copy-href]') : null;
     if (!btn) return;
-    var text = btn.getAttribute('data-copy') || '';
-    var done = function () {
-      var old = btn.textContent;
+    /* data-copy-href copies this site's full address for a path (a link to share with other staff). */
+    var href = btn.getAttribute('data-copy-href');
+    var text = href !== null ? window.location.origin + href : (btn.getAttribute('data-copy') || '');
+    var label = btn.querySelector('span');
+    var show = function (mark, aria, ms) {
+      /* Swap the button's content for the mark and put the same nodes back after,
+         so an icon-only button keeps its icon (setting textContent used to drop it). */
+      var target = label || btn;
+      if (target.__aegisCopyKids) return;
+      var kids = Array.prototype.slice.call(target.childNodes);
+      target.__aegisCopyKids = kids;
       var oldAria = btn.getAttribute('aria-label');
-      btn.textContent = '✓';
-      btn.setAttribute('aria-label', 'Copied');
+      kids.forEach(function (k) { target.removeChild(k); });
+      target.appendChild(doc.createTextNode(mark));
+      btn.setAttribute('aria-label', aria);
       setTimeout(function () {
-        btn.textContent = old;
+        while (target.firstChild) target.removeChild(target.firstChild);
+        kids.forEach(function (k) { target.appendChild(k); });
+        target.__aegisCopyKids = null;
         if (oldAria !== null) btn.setAttribute('aria-label', oldAria);
         else btn.removeAttribute('aria-label');
-      }, 1200);
+      }, ms);
+    };
+    var done = function () {
+      show(label ? 'Copied' : '✓', 'Copied', 1200);
+      say(href !== null ? 'Link copied.' : 'Copied ' + text + '.');
+    };
+    var failed = function () {
+      show(label ? 'Copy failed' : '!', 'Copy failed', 2500);
+      btn.setAttribute('title', 'Copying was blocked by the browser. Select the text and copy it with Ctrl+C.');
+      say('Copying failed. Select the text and copy it with Control C.');
     };
     var fallback = function () {
       try {
@@ -33,10 +67,10 @@ export const dashboardQolScript = String.raw`
         ta.style.opacity = '0';
         doc.body.appendChild(ta);
         ta.select();
-        doc.execCommand('copy');
+        var ok = doc.execCommand('copy');
         doc.body.removeChild(ta);
-        done();
-      } catch (err) {}
+        if (ok) done(); else failed();
+      } catch (err) { failed(); }
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, fallback);
@@ -111,8 +145,9 @@ export const dashboardQolScript = String.raw`
     if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '?') { e.preventDefault(); openShortcuts(); }
     else if (e.key === '/') {
-      var f = doc.querySelector('.table-search');
-      if (f) { e.preventDefault(); f.focus(); }
+      /* The page's table filter first; else the top search box (or the page's own search form). */
+      var f = doc.querySelector('.table-search:not([hidden])') || doc.querySelector('#dash-q, #top-q');
+      if (f) { e.preventDefault(); f.focus(); if (f.select) f.select(); }
     }
   });
 })();

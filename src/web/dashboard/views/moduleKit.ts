@@ -86,7 +86,8 @@ export function rowAttrs(chip: string | null, sort: Record<string, string | numb
 export function listFoot(id: string, emptyText = "Nothing matches. Clear the search or pick another filter."): string {
   const i = esc(id);
   return `<p class="muted list-empty" data-list-empty="${i}" hidden>${esc(emptyText)}</p>
-  <button type="button" class="btn ghost sm list-more" data-more-for="${i}" hidden>Show more</button>`;
+  <button type="button" class="btn ghost sm list-more" data-more-for="${i}" hidden>Show more</button>
+  <button type="button" class="btn ghost sm list-more" data-all-for="${i}" hidden>Show all</button>`;
 }
 
 /** Table attributes for "show more" paging in the browser; every row is still sent. */

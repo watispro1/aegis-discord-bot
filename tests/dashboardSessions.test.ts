@@ -27,7 +27,7 @@ test("a session works until its absolute expiry, then the browser is treated as 
   h.clock.now = (await h.sessions.get(s.id, 0))!.expiresAt.getTime();
   const res = await page(s.cookie);
   assert.equal(res.status, 302);
-  assert.equal(res.headers.get("location"), "/dashboard");
+  assert.match(res.headers.get("location") ?? "", /^\/dashboard\?next=%2Fdashboard%2F/);
   const post = await fetch(`${h.base}/dashboard/${GUILD_A}/onboarding/dismiss`, form({ _csrf: s.csrf }, s.cookie));
   assert.equal(post.status, 401, "an expired session can't save anything");
 });
@@ -82,7 +82,8 @@ test("sign out everywhere: needs CSRF, ends every session of this account and no
 test("the account menu offers sign out everywhere with this session's CSRF token", async () => {
   const s = await h.session(USER);
   const html = await (await page(s.cookie)).text();
-  const formHtml = html.match(/<form method="post" action="\/dashboard\/logout-all">[\s\S]*?<\/form>/)?.[0] ?? "";
+  const formHtml = html.match(/<form method="post" action="\/dashboard\/logout-all"[^>]*>[\s\S]*?<\/form>/)?.[0] ?? "";
+  assert.match(formHtml, /data-confirm="Sign out everywhere\?/, "asks before signing out every device");
   assert.ok(formHtml.includes(`value="${s.csrf}"`), "carries the CSRF token");
   assert.match(formHtml, /Sign out everywhere/);
 });

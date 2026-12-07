@@ -146,7 +146,7 @@ test("every module page needs a session, and a server the viewer can manage", as
   for (const [path] of PAGES) {
     const res = await get(`/dashboard/${GUILD}${path}`, false);
     assert.equal(res.status, 302, path);
-    assert.equal(res.headers.get("location"), "/dashboard");
+    assert.equal(res.headers.get("location"), `/dashboard?next=${encodeURIComponent(`/dashboard/${GUILD}${path}`)}`);
     const other = await get(`/dashboard/${GUILD_NO_ACCESS}${path}`);
     assert.equal(other.status, 403, `${path} on a server without Manage Server`);
   }
