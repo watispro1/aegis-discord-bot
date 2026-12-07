@@ -1,4 +1,5 @@
 /** The /automod status card and its quick-toggle buttons. */
+import { plural } from "../../../utils/format";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from "discord.js";
 import type { AutomodConfig, AutomodRuleKey } from "../../../services/automod";
 import { perRuleExemptionLines } from "../../../services/automodExempt";
@@ -27,13 +28,13 @@ export function buildStatusPayload(cfg: AutomodConfig): { embed: EmbedBuilder; r
   const exemptRoles = cfg.exemptRoleIds.map(id => `<@&${id}>`).join(", ") || "None";
   const exemptChannels = cfg.exemptChannelIds.map(id => `<#${id}>`).join(", ") || "None";
   const domains = cfg.links.allowedDomains.length ? ` · Allowed: ${cfg.links.allowedDomains.slice(0, 8).join(", ")}${cfg.links.allowedDomains.length > 8 ? ` +${cfg.links.allowedDomains.length - 8}` : ""}` : "";
-  const codes = cfg.invites.allowedCodes.length ? ` · ${cfg.invites.allowedCodes.length} allowed code(s)` : "";
+  const codes = cfg.invites.allowedCodes.length ? ` · ${plural(cfg.invites.allowedCodes.length, "allowed code")}` : "";
   const perRule = perRuleExemptionLines(cfg);
 
   const embed = new EmbedBuilder()
     .setColor(0x5865F2)
     .setTitle("🛡️ Automod Settings")
-    .setDescription(`Use the buttons to switch rules on or off. Timeouts last **${cfg.timeoutMinutes} minute(s)** (\`/automod timeout\`).`)
+    .setDescription(`Use the buttons to switch rules on or off. Timeouts last **${plural(cfg.timeoutMinutes, "minute")}** (\`/automod timeout\`).`)
     .addFields(
       { name: "🔤 Blocked Words", value: `${onOff(cfg.words.enabled)} (${cfg.words.list.length} words) · \`${cfg.words.action}\``, inline: false },
       { name: "🔗 Links", value: `${onOff(cfg.links.enabled)} · \`${cfg.links.action}\`${domains}`.slice(0, 1024), inline: false },

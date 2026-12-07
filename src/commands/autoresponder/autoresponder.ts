@@ -1,3 +1,4 @@
+import { pluralWord } from "../../utils/format";
 import {
   PermissionFlagsBits,
   SlashCommandBuilder,
@@ -298,7 +299,7 @@ export const command: Command = {
         perPage: 10,
         color: 0x34495E,
         ephemeral: true,
-        note: `${list.length} of ${await premiumLimit(interaction.guild.id, "autoresponders")} autoresponder(s)${serverOff ? " · switched off server-wide" : ""}`,
+        note: `${list.length} of ${await premiumLimit(interaction.guild.id, "autoresponders")} ${pluralWord(list.length, "autoresponder")}${serverOff ? " · switched off server-wide" : ""}`,
       });
       return;
     }

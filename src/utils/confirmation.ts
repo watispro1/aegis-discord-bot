@@ -25,6 +25,13 @@ export function confirmationIds(interactionId: string): ConfirmationIds {
   return { yes: `confirm_yes_${interactionId}`, no: `confirm_no_${interactionId}` };
 }
 
+/** What an expired prompt turns into: says why, that nothing happened, and how to start over. */
+export function confirmationExpiredText(commandName: string | null | undefined, timeoutMs = CONFIRMATION_TIMEOUT_MS): string {
+  const secs = Math.round(timeoutMs / 1000);
+  const again = commandName ? ` Run \`/${commandName}\` again when you're ready.` : "";
+  return `⏱️ This confirmation expired after ${secs} seconds with no answer, so nothing was changed.${again}`;
+}
+
 /** The Confirm / Cancel row. The confirm button is red because the action cannot be undone. */
 export function confirmationRow(ids: ConfirmationIds, confirmLabel = "Confirm"): ActionRowBuilder<ButtonBuilder> {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -88,7 +95,7 @@ export async function requestConfirmation(
     });
   } catch {
     await interaction
-      .editReply({ content: "⏱️ No answer, so nothing was changed.", embeds: [], components: [] })
+      .editReply({ content: confirmationExpiredText(interaction.commandName, p.timeoutMs ?? CONFIRMATION_TIMEOUT_MS), embeds: [], components: [] })
       .catch(() => null);
     return "timeout";
   }

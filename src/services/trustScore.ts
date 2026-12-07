@@ -1,3 +1,4 @@
+import { plural } from "../utils/format";
 /**
  * Pure trust-score maths used by /trust user. The command fetches active
  * warning and infraction counts plus message activity, then hands everything
@@ -162,16 +163,16 @@ export function explainTrust(p: TrustProfile): string[] {
     },
     {
       weight: -b.warningPenalty,
-      text: p.counts.warnings > 0 ? `${p.counts.warnings} active warning(s): ${b.warningPenalty}` : "No active warnings: −0",
+      text: p.counts.warnings > 0 ? `${plural(p.counts.warnings, "active warning")}: ${b.warningPenalty}` : "No active warnings: −0",
     },
     {
       weight: -b.casePenalty,
-      text: p.counts.cases > 0 ? `${p.counts.cases} timeout/kick/ban case(s): ${b.casePenalty}` : "No timeouts, kicks or bans: −0",
+      text: p.counts.cases > 0 ? `${plural(p.counts.cases, "timeout/kick/ban case")}: ${b.casePenalty}` : "No timeouts, kicks or bans: −0",
     },
     {
       weight: b.activity,
       text: p.counts.messages > 0
-        ? `${p.counts.messages.toLocaleString("en-US")} message(s), last active ${p.lastActiveLabel}: +${b.activity}`
+        ? `${plural(p.counts.messages, "message")}, last active ${p.lastActiveLabel}: +${b.activity}`
         : "No tracked messages yet: +0",
     },
   ];

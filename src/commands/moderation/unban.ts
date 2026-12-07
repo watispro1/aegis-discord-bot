@@ -1,3 +1,4 @@
+import { confirmationExpiredText } from "../../utils/confirmation";
 import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
@@ -149,7 +150,7 @@ export const command: Command = {
 
       collector.on("end", safeListener("unban collector end", async (_, stopReason) => {
         if (stopReason === "time") {
-          await interaction.editReply({ content: "⏰ Unban confirmation timed out.", embeds: [], components: [] }).catch(() => null);
+          await interaction.editReply({ content: confirmationExpiredText(interaction.commandName, 30_000), embeds: [], components: [] }).catch(() => null);
         }
       }));
     } catch (err) {

@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { logger } from "../../utils/logger";
 import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits, EmbedBuilder, MessageFlags } from "discord.js";
 import { Command } from "../../types/discord";
@@ -92,7 +93,7 @@ export const command: Command = {
         content:
           `Clear ${describeWarningRecords(counts)} for **${target.tag}** (<@${target.id}>)?\n` +
           "They are deleted for good and stop counting toward escalation and the trust score. A case is logged.",
-        confirmLabel: `Clear ${counts.total} ${counts.revoked === 0 ? "warning(s)" : "record(s)"}`,
+        confirmLabel: `Clear ${plural(counts.total, counts.revoked === 0 ? "warning" : "record")}`,
       });
       if (answer !== "confirmed") return;
 

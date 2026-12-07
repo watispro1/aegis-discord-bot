@@ -1,3 +1,4 @@
+import { plural } from "../utils/format";
 import { getMemberTrust, getTrustConfig, subjectFromMember } from "./trustService";
 import { linkFilterApplies, type TrustConfig } from "./trustEngine";
 import { noteIncidentDeletes } from "./incidentHooks";
@@ -258,8 +259,8 @@ async function enforceAutomod(
         return false;
       });
       if (ok) {
-        await addModerationCase({ guildId: message.guildId, userId: message.author.id, moderatorId: botId, action: "timeout", reason, details: `Automod, ${timeoutMinutes} minute(s)`, targetTag: message.author.tag, durationMs: timeoutMinutes * 60_000 });
-        outcome = `Timed out for ${timeoutMinutes} minute(s)`;
+        await addModerationCase({ guildId: message.guildId, userId: message.author.id, moderatorId: botId, action: "timeout", reason, details: `Automod, ${plural(timeoutMinutes, "minute")}`, targetTag: message.author.tag, durationMs: timeoutMinutes * 60_000 });
+        outcome = `Timed out for ${plural(timeoutMinutes, "minute")}`;
       } else {
         outcome = "Timeout failed (check my Moderate Members permission and role position)";
       }
@@ -288,7 +289,7 @@ async function enforceAutomod(
       fields: [
         { name: "User ID", value: message.author.id, inline: true },
         ...(outcome ? [{ name: "Result", value: outcome, inline: true }] : []),
-        ...(decision.suppressed > 0 ? [{ name: "Folded in", value: `${decision.suppressed} earlier hit(s) during the last cooldown were deleted without a log entry`, inline: false }] : []),
+        ...(decision.suppressed > 0 ? [{ name: "Folded in", value: `${plural(decision.suppressed, "earlier hit")} during the last cooldown ${decision.suppressed === 1 ? "was" : "were"} deleted without a log entry`, inline: false }] : []),
       ],
       footer: { text: followUpNote },
     }, "modActions");

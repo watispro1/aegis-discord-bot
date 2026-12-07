@@ -4,6 +4,7 @@
  * halves stay readable; used after the confirm click and for small purges
  * that skip the preview.
  */
+import { plural } from "../../../utils/format";
 import {
   EmbedBuilder,
   type ButtonInteraction,
@@ -69,7 +70,7 @@ export async function finishPurge(ctx: PurgeRunContext): Promise<void> {
     moderatorId: interaction.user.id,
     action: "purge",
     reason: ctx.reason,
-    details: `Channel: #${channel.name || channel.id} | Deleted ${deletedCount} message(s) [Filter: ${ctx.filter}]`,
+    details: `Channel: #${channel.name || channel.id} | Deleted ${plural(deletedCount, "message")} [Filter: ${ctx.filter}]`,
   });
 
   const filterLine = `${ctx.filterText}${ctx.targetId ? ` + from <@${ctx.targetId}>` : ""}`;

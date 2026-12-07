@@ -8,6 +8,7 @@
  * asks for it since 3.16.0; servers that added Aegis earlier may not have it,
  * so each subcommand says how to grant it.
  */
+import { plural } from "../../../utils/format";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, EmbedBuilder, MessageFlags, type ChatInputCommandInteraction, type Message } from "discord.js";
 import { requestConfirmation } from "../../../utils/confirmation";
 import { runNativeForGuild, type NativeOutcome, type NativeSource } from "../../../services/discordAutomod/service";
@@ -50,7 +51,7 @@ async function status(interaction: ChatInputCommandInteraction): Promise<void> {
       .setColor(0x5865F2)
       .setTitle(`🛡️ Discord AutoMod rules made by Aegis (${lines.length})`)
       .setDescription((lines.length ? lines.join("\n") : "None yet. Run `/automod discord setup` to create the recommended set.").slice(0, 4000))
-      .setFooter({ text: `${OFFLINE_NOTE}${others ? ` ${others} other rule(s) here were made by people or other apps; Aegis leaves them alone.` : ""}`.slice(0, 2048) });
+      .setFooter({ text: `${OFFLINE_NOTE}${others ? ` ${plural(others, "other rule")} here were made by people or other apps; Aegis leaves them alone.` : ""}`.slice(0, 2048) });
     if (state.lastSyncAt) embed.addFields({ name: "Last change", value: `<t:${Math.floor(state.lastSyncAt.getTime() / 1000)}:R>${state.lastError ? ` · ${state.lastError.slice(0, 200)}` : ""}` });
     await interaction.editReply({ embeds: [embed], components: [dashboardRow(guild.id, PAGE)], allowedMentions: { parse: [] } });
   } catch (err) {

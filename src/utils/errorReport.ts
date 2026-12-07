@@ -9,6 +9,7 @@
  * "something went wrong". Pure apart from the random ID; unit-tested.
  */
 import { randomBytes } from "node:crypto";
+import { troubleshootingUrl } from "./format";
 
 const ID_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // no 0/O or 1/I, easy to read back
 
@@ -43,6 +44,15 @@ export const DISCORD_ERROR_CODES = {
   cannotDm: 50007,
   missingPermissions: 50013,
   tooOld: 50034,
+  invalidFormBody: 50035,
+  threadArchived: 50083,
+  maxPinsReached: 30003,
+  maxRolesReached: 30005,
+  maxReactions: 30010,
+  maxChannels: 30013,
+  rateLimitedResource: 20028,
+  cannotEditOtherUser: 50005,
+  invalidChannelType: 50024,
 } as const;
 
 export interface CommandErrorReport {
@@ -71,10 +81,11 @@ export function describeCommandError(err: unknown, label: string, errorId: strin
     case C.missingPermissions:
       return known(
         `❌ Discord refused part of \`${label}\` because Aegis is missing a permission here, or the target is above Aegis's highest role. ` +
-          "Check Aegis's role (Server Settings → Roles) and this channel's permission overrides, then run `/diagnostics`.",
+          "Check Aegis's role (Server Settings → Roles) and this channel's permission overrides, then run `/diagnostics`.\n" +
+          `Step-by-step fix: <${troubleshootingUrl("hierarchy")}>`,
       );
     case C.missingAccess:
-      return known(`❌ Aegis can't see a channel \`${label}\` needed. Give Aegis **View Channel** there (channel settings → Permissions).`);
+      return known(`❌ Aegis can't see a channel \`${label}\` needed. Give Aegis **View Channel** there (channel settings → Permissions).\nStep-by-step fix: <${troubleshootingUrl("hierarchy")}>`);
     case C.cannotDm:
       return known("❌ That member doesn't accept DMs from Aegis (their privacy settings block it), so the message couldn't be delivered.");
     case C.unknownMember:
@@ -91,6 +102,24 @@ export function describeCommandError(err: unknown, label: string, errorId: strin
       return known("❌ Aegis can't reach this server any more.");
     case C.tooOld:
       return known("❌ Discord only lets bots bulk-delete messages younger than 14 days.");
+    case C.invalidFormBody:
+      return known(`❌ Discord rejected what \`${label}\` tried to send, usually because some text was too long or a link was invalid. Shorten the text you entered and try again.`);
+    case C.threadArchived:
+      return known("❌ That thread is archived. Open it (send a message or unarchive it) and try again.");
+    case C.maxPinsReached:
+      return known("❌ This channel already has the most pins Discord allows (50). Unpin one first.");
+    case C.maxRolesReached:
+      return known("❌ This server already has the most roles Discord allows (250). Delete an unused role first.");
+    case C.maxReactions:
+      return known("❌ That message already has the most different reactions Discord allows (20).");
+    case C.maxChannels:
+      return known("❌ This server already has the most channels Discord allows (500). Delete an unused channel first.");
+    case C.rateLimitedResource:
+      return known("❌ Discord is rate-limiting that change (for example renaming a channel more than twice in 10 minutes). Wait a few minutes and try again.");
+    case C.cannotEditOtherUser:
+      return known("❌ Aegis can only edit its own messages. Pick a message Aegis posted.");
+    case C.invalidChannelType:
+      return known(`❌ \`${label}\` doesn't work in this kind of channel. Try it in a regular text channel.`);
     default:
       return {
         message: `❌ Something went wrong running \`${label}\`. It's been logged. If it keeps happening, share the error ID with the Aegis support server.${idLine}`,

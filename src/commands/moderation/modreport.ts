@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
 import {
@@ -97,7 +98,7 @@ async function buildTopOffendersEmbed(guildId: string, period: Period): Promise<
   const lines = offenders.length === 0
     ? ["*No infractions in this period — great moderation!* 🎉"]
     : offenders.map((o, i) =>
-        `**${i + 1}.** <@${o._id}> — **${o.count}** action(s)\n\`${miniBar(o.count, maxCount)}\``
+        `**${i + 1}.** <@${o._id}> — **${plural(o.count, "action")}**\n\`${miniBar(o.count, maxCount)}\``
       );
 
   return new EmbedBuilder()
@@ -124,7 +125,7 @@ async function buildTopModeratorsEmbed(guildId: string, period: Period): Promise
     ? ["*No moderation activity in this period.*"]
     : moderators.map((m, i) => {
         const medal = ["🥇", "🥈", "🥉"][i] ?? `**${i + 1}.**`;
-        return `${medal} <@${m._id}> — **${m.count}** action(s)\n\`${miniBar(m.count, maxCount)}\``;
+        return `${medal} <@${m._id}> — **${plural(m.count, "action")}**\n\`${miniBar(m.count, maxCount)}\``;
       });
 
   return new EmbedBuilder()
@@ -161,12 +162,12 @@ async function buildAutomodEmbed(guildId: string, period: Period): Promise<Embed
   const ruleLines = ruleBreakdown.length === 0
     ? "*No automod hits in this period.*"
     : ruleBreakdown
-        .map(r => `${ruleEmoji[r._id] ?? "▪️"} **${capitalize(r._id)}**: ${r.count} hit(s)\n\`${miniBar(r.count, maxRuleCount)}\``)
+        .map(r => `${ruleEmoji[r._id] ?? "▪️"} **${capitalize(r._id)}**: ${plural(r.count, "hit")}\n\`${miniBar(r.count, maxRuleCount)}\``)
         .join("\n");
 
   const userLines = topUsers.length === 0
     ? "*No repeat offenders.*"
-    : topUsers.map((u, i) => `**${i + 1}.** <@${u._id}> — ${u.count} hit(s)`).join("\n");
+    : topUsers.map((u, i) => `**${i + 1}.** <@${u._id}> — ${plural(u.count, "hit")}`).join("\n");
 
   return new EmbedBuilder()
     .setColor(0xFEE75C)

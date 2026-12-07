@@ -1,4 +1,5 @@
 /** /rolepanel list and delete, plus the panel-ID autocomplete. */
+import { plural } from "../../../utils/format";
 import { EmbedBuilder, MessageFlags, PermissionFlagsBits, type AutocompleteInteraction, type ChatInputCommandInteraction, type Guild } from "discord.js";
 import { getRolePanels, deleteRolePanel, type RolePanel } from "../../../services/rolePanelService";
 import { rankChoices, shortAge } from "../../../utils/autocomplete";
@@ -11,7 +12,7 @@ type PanelSummary = Pick<RolePanel, "id" | "title" | "channelId" | "roles" | "pa
 /** Autocomplete entry: title, role count and age shown, ID sent. Pure. */
 export function panelChoice(p: PanelSummary, now = Date.now()) {
   return {
-    name: `${p.title} · ${p.roles.length} role(s)${p.createdAt ? ` · ${shortAge(p.createdAt, now)}` : ""} · ${p.id}`,
+    name: `${p.title} · ${plural(p.roles.length, "role")}${p.createdAt ? ` · ${shortAge(p.createdAt, now)}` : ""} · ${p.id}`,
     value: p.id,
     keywords: p.roles.map(r => r.label).join(" "),
   };

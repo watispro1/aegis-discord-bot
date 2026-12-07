@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
@@ -83,7 +84,7 @@ export const command: Command = {
         .setTitle(`🛡️ ${guild.name} — Control Panel`)
         .setColor(COLORS.brand)
         .setThumbnail(guild.iconURL() || null)
-        .setDescription(`Server management overview • Boost Level **${guild.premiumTier}** • ${guild.premiumSubscriptionCount ?? 0} boost(s)`)
+        .setDescription(`Server management overview • Boost Level **${guild.premiumTier}** • ${plural(guild.premiumSubscriptionCount ?? 0, "boost")}`)
         .addFields(
           { name: "👥 Members", value: `**${guild.memberCount.toLocaleString()}**`, inline: true },
           { name: "🛡️ AutoMod Filters", value: `**${automodActive} / ${AUTOMOD_RULE_KEYS.length}** Active`, inline: true },
@@ -248,7 +249,7 @@ export const command: Command = {
           const lines = esc?.thresholds?.length
             ? [...esc.thresholds].sort((a, b) => a.atWarnings - b.atWarnings).map(t => "• **" + t.atWarnings + " warns** → `" + t.action.toUpperCase() + "`" + (t.durationMinutes ? " (" + t.durationMinutes + "m)" : "")).join("\n")
             : "No escalation thresholds configured.";
-          const expiryText = esc?.warnExpiryDays ? (esc.warnExpiryDays + " day(s)") : "Never expire";
+          const expiryText = esc?.warnExpiryDays ? plural(esc.warnExpiryDays, "day") : "Never expire";
           await i.reply({
             content: "⚡ **Auto-Escalation Status for " + guild.name + ":**\n• Status: **" + (esc?.enabled ? "✅ Enabled" : "❌ Disabled") + "**\n• Warn Expiry: **" + expiryText + "**\n\n**Thresholds:**\n" + lines,
             flags: MessageFlags.Ephemeral,

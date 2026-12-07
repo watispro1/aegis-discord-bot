@@ -12,7 +12,7 @@ import {
   type MessageContextMenuCommandInteraction,
 } from "discord.js";
 import { createPersonalReminder, messageReminderText } from "../../../services/personalReminders";
-import { parseFriendlyDuration, formatDurationLong } from "../../../utils/duration";
+import { parseWhen, formatDurationLong } from "../../../utils/duration";
 import { scopedModalId } from "../../../utils/modal";
 import { logger } from "../../../utils/logger";
 
@@ -26,7 +26,7 @@ export async function remindAboutMessage(interaction: MessageContextMenuCommandI
     .setTitle("Remind me about this message")
     .addComponents(
       new ActionRowBuilder<TextInputBuilder>().addComponents(
-        new TextInputBuilder().setCustomId("when").setLabel("When? (e.g. 30m, 2h, 1d 12h, 1 week)").setStyle(TextInputStyle.Short)
+        new TextInputBuilder().setCustomId("when").setLabel("When? (30m, 2h, tomorrow, 9am UTC)").setStyle(TextInputStyle.Short)
           .setRequired(true).setMaxLength(40).setValue("1h"),
       ),
       new ActionRowBuilder<TextInputBuilder>().addComponents(
@@ -43,7 +43,12 @@ export async function remindAboutMessage(interaction: MessageContextMenuCommandI
   if (!submit) return;
 
   const whenRaw = submit.fields.getTextInputValue("when");
-  const durationSec = parseFriendlyDuration(whenRaw) ?? 0;
+  const when = parseWhen(whenRaw);
+  if (!when.ok) {
+    await submit.reply({ content: `❌ ${when.error}`, flags: MessageFlags.Ephemeral });
+    return;
+  }
+  const durationSec = when.seconds;
   const text = messageReminderText(submit.fields.getTextInputValue("note"), {
     content: message.content ?? "",
     authorTag: message.author.tag,
@@ -67,7 +72,7 @@ export async function remindAboutMessage(interaction: MessageContextMenuCommandI
     }
     const ts = Math.floor(result.fireAt.getTime() / 1000);
     await submit.reply({
-      content: `⏰ I'll DM you about [this message](${message.url}) <t:${ts}:R> (in ${formatDurationLong(durationSec)}).\n-# ${text.replace(/\n/g, " ").slice(0, 200)} · ID \`${result.task.id}\` · see /remindme list`,
+      content: `⏰ I'll DM you about [this message](${message.url}) <t:${ts}:f> (in ${formatDurationLong(durationSec)}).\n-# ${text.replace(/\n/g, " ").slice(0, 200)} · ID \`${result.task.id}\` · see /remindme list`,
       flags: MessageFlags.Ephemeral,
       allowedMentions: { parse: [] },
     });

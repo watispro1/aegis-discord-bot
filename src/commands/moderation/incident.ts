@@ -4,6 +4,7 @@
  * records every change so ending it, by hand or on expiry, puts the server
  * back exactly as it was. Manage Server only.
  */
+import { plural } from "../../utils/format";
 import {
   ChannelType, EmbedBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder,
   type AutocompleteInteraction,
@@ -56,7 +57,7 @@ export function describeIncident(rec: IncidentRecord): EmbedBuilder {
     .setDescription(`**Reason:** ${rec.reason}\n${rec.status === "ended" ? "" : `Ends <t:${ends}:R> (<t:${ends}:t>) or with \`/incident end\`.`}`)
     .addFields(
       { name: "Summary", value: summarizeIncident({ startedAt: rec.startedAt, endedAt: rec.endedAt, counts: rec.counts, changes: rec.changes, invitesPaused: rec.invitesPaused, caseIds: rec.caseIds }).join("\n").slice(0, 1024) },
-      { name: "Join gate", value: o.joinGate === "off" ? "Off" : `${o.joinGate === "kick" ? "Kick" : `Time out (${formatMinutes(o.gateTimeoutMinutes)})`} accounts under ${o.minAccountAgeDays} day(s)`, inline: true },
+      { name: "Join gate", value: o.joinGate === "off" ? "Off" : `${o.joinGate === "kick" ? "Kick" : `Time out (${formatMinutes(o.gateTimeoutMinutes)})`} accounts under ${plural(o.minAccountAgeDays, "day")}`, inline: true },
       { name: "Slowmode", value: o.slowmodeSeconds ? `${o.slowmodeSeconds}s` : "Off", inline: true },
     )
     .setFooter({ text: `Incident ${rec.id.slice(0, 8)} · started by ${rec.startedBy.tag}` });
@@ -166,7 +167,7 @@ export const command: Command = {
         return;
       }
       await interaction.editReply({
-        content: `✅ Incident ended. Restored ${result.restored} channel(s).${result.notes.length ? `\n${result.notes.slice(0, 8).map(n => `• ${n}`).join("\n")}` : ""}\nThe full report is in the mod log and on the dashboard.`,
+        content: `✅ Incident ended. Restored ${plural(result.restored, "channel")}.${result.notes.length ? `\n${result.notes.slice(0, 8).map(n => `• ${n}`).join("\n")}` : ""}\nThe full report is in the mod log and on the dashboard.`,
         embeds: [describeIncident(result.incident)],
       });
       return;

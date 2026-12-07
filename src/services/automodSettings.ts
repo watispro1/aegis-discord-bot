@@ -3,6 +3,7 @@
  * reply and limit can be tested without Discord. Each edit returns only the
  * part of the config that changes; updateAutomodConfig merges it.
  */
+import { plural } from "../utils/format";
 import { PREMIUM_LIMITS, num } from "../config/premium";
 import { premiumUpsell } from "./premiumLimits";
 import {
@@ -71,7 +72,7 @@ export function automodEdit(config: AutomodConfig, group: string | null, sub: st
   if (group === null && sub === "timeout") {
     const minutes = input.minutes ?? 0;
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 10_080) return fail("Pick between 1 and 10080 minutes (7 days).");
-    return done({ timeoutMinutes: minutes }, `Rules set to **Delete and timeout** now time members out for **${minutes} minute(s)**.`);
+    return done({ timeoutMinutes: minutes }, `Rules set to **Delete and timeout** now time members out for **${plural(minutes, "minute")}**.`);
   }
   if (!isRuleKey(group)) return fail("Unknown automod setting.");
   const label = RULE_LABELS[group];
@@ -84,7 +85,7 @@ export function automodEdit(config: AutomodConfig, group: string | null, sub: st
   if (sub === "action") {
     const action = input.action;
     if (action !== "delete" && action !== "warn" && action !== "timeout") return fail("Pick delete, warn or timeout.");
-    const extra = action === "timeout" ? ` Members are timed out for ${config.timeoutMinutes} minute(s); change it with \`/automod timeout\`.` : "";
+    const extra = action === "timeout" ? ` Members are timed out for ${plural(config.timeoutMinutes, "minute")}; change it with \`/automod timeout\`.` : "";
     return done(patchRule({ action }), `${label} action set to **${action}**.${extra}`);
   }
 

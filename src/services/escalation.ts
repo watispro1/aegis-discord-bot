@@ -1,3 +1,4 @@
+import { plural } from "../utils/format";
 import { auditReason } from "../utils/safeText";
 import { Client, GuildMember } from "discord.js";
 import { getGuildConfig, type GuildConfig } from "./configuration";
@@ -72,8 +73,8 @@ export async function checkEscalation(
     // when they already left told moderators something that never happened.
     if (!member && threshold.action !== "ban") return { triggered: false };
 
-    const expiryNote = config.escalation.warnExpiryDays ? ` in the last ${config.escalation.warnExpiryDays} day(s)` : "";
-    const reason = `Automated escalation: reached ${totalWarnings} active warning(s)${expiryNote}.`;
+    const expiryNote = config.escalation.warnExpiryDays ? ` in the last ${plural(config.escalation.warnExpiryDays, "day")}` : "";
+    const reason = `Automated escalation: reached ${plural(totalWarnings, "active warning")}${expiryNote}.`;
 
     if (threshold.action === "timeout" && member) {
       const durationMs = (threshold.durationMinutes ?? 60) * 60 * 1000;

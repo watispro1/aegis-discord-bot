@@ -4,6 +4,7 @@
  * Roles (plus View Channel and Send Messages) in each channel, never Manage
  * Channels. Channels where it lacks those are skipped and counted, not failed.
  */
+import { plural } from "../utils/format";
 import { PermissionFlagsBits, type Guild, type GuildBasedChannel } from "discord.js";
 import { isObfuscatedChannel } from "../utils/channels";
 import { lockMissing } from "../permissions/lockPermissions";
@@ -48,7 +49,7 @@ export async function lockServerChannels(guild: Guild, channels: Iterable<GuildB
 /** The warning line under the lockdown result, or "" when every channel locked. */
 export function serverLockWarning(r: ServerLockResult): string {
   const parts: string[] = [];
-  if (r.skipped) parts.push(`${r.skipped} channel(s) skipped: Aegis needs **Manage Roles** (Manage Permissions) and **Send Messages** there`);
-  if (r.failed) parts.push(`${r.failed} channel(s) could not be locked (Discord refused; check Aegis's permissions there)`);
+  if (r.skipped) parts.push(`${plural(r.skipped, "channel")} skipped: Aegis needs **Manage Roles** (Manage Permissions) and **Send Messages** there`);
+  if (r.failed) parts.push(`${plural(r.failed, "channel")} could not be locked (Discord refused; check Aegis's permissions there)`);
   return parts.length ? `\n⚠️ ${parts.join(". ")}.` : "";
 }

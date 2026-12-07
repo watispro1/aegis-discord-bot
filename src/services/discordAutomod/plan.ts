@@ -12,6 +12,7 @@
  * - timeouts only on keyword and mention-spam rules, at most 28 days;
  * - a block message's custom text is at most 150 characters.
  */
+import { plural } from "../../utils/format";
 import type { AutomodConfig, AutomodRuleKey } from "../automod";
 
 export type NativeKind = "presets" | "spam" | "mentions" | "invites" | "words" | "profile";
@@ -172,9 +173,9 @@ function exemptions(config: AutomodConfig, kind: NativeKind, facts: GuildFacts, 
     if (droppedConfigured.length) {
       add(`Discord allows ${LIMITS.exemptRoles} exempt roles per rule, so these exempt roles are not exempt there: ${droppedConfigured.map(id => `<@&${id}>`).join(", ")}.`);
     }
-    if (droppedStaff > 0) add(`${droppedStaff} staff role(s) were left out of Discord's ${LIMITS.exemptRoles}-role exemption list to keep your configured exemptions.`);
+    if (droppedStaff > 0) add(`${plural(droppedStaff, "staff role")} ${droppedStaff === 1 ? "was" : "were"} left out of Discord's ${LIMITS.exemptRoles}-role exemption list to keep your configured exemptions.`);
     if (allChannels.length > channels.length) {
-      add(`Discord allows ${LIMITS.exemptChannels} exempt channels per rule, so ${allChannels.length - channels.length} exempt channel(s) were left out.`);
+      add(`Discord allows ${LIMITS.exemptChannels} exempt channels per rule, so ${plural(allChannels.length - channels.length, "exempt channel")} ${allChannels.length - channels.length === 1 ? "was" : "were"} left out.`);
     }
   }
   return { roles, channels };
@@ -247,7 +248,7 @@ export function buildNativePlan(config: AutomodConfig, settings: NativeSettings,
 
   const keywords = unique(config.words.list.map(toKeyword).filter((k): k is string => k !== null));
   const skipped = config.words.list.length - config.words.list.filter(w => toKeyword(w) !== null).length;
-  if (skipped > 0) notes.push(`${skipped} blocked word(s) were left out of Discord's rules: longer than ${LIMITS.keywordLength - 2} characters or containing "*".`);
+  if (skipped > 0) notes.push(`${plural(skipped, "blocked word")} ${skipped === 1 ? "was" : "were"} left out of Discord's rules: longer than ${LIMITS.keywordLength - 2} characters or containing "*".`);
   if (on.words && keywords.length) {
     const room = LIMITS.keywordRules - keywordRules;
     const parts = chunk(keywords, LIMITS.keywords);

@@ -133,7 +133,7 @@ function precheck(command: Checked, interaction: CommandInteraction): string | n
           `(${interaction.user.id}) in guild ${interaction.guildId ?? "DM"} — missing: ${formatPermissions(missing)}`,
       );
       return (
-        `❌ You are missing the following permission(s): **${formatPermissions(missing)}**. ` +
+        `❌ You are missing the ${missing.length === 1 ? "permission" : "permissions"} **${formatPermissions(missing)}**${interaction.guild?.name ? ` in **${interaction.guild.name.replace(/[*_`~|]/g, "")}**` : ""}. ` +
         "Ask a server admin to add them to one of your roles (Server Settings → Roles), or to allow you in Server Settings → Integrations → Aegis. " +
         `What each one unlocks: ${docsUrl("permissions")}`
       );
@@ -167,7 +167,23 @@ function precheck(command: Checked, interaction: CommandInteraction): string | n
 export function cooldownMessage(label: string, waitSeconds: number, now = Date.now()): string {
   const readyAt = Math.floor(now / 1000) + waitSeconds;
   const shown = label.startsWith("/") ? `\`${label}\`` : `**${label}**`;
-  return `⌛ Please wait **${waitSeconds}s** before using ${shown} again (<t:${readyAt}:R>).`;
+  // A long cooldown reads as "1h 5m" (with the clock time), never "3900s".
+  const clock = waitSeconds >= 60 ? `, at <t:${readyAt}:t>` : "";
+  return `⌛ Please wait **${compactWait(waitSeconds)}** before using ${shown} again (<t:${readyAt}:R>${clock}).`;
+}
+
+/** "45s", "2m 5s", "1h 5m", "2d 3h": the two largest units. */
+export function compactWait(seconds: number): string {
+  let rest = Math.max(1, Math.ceil(seconds));
+  const parts: string[] = [];
+  for (const [unit, size] of [["d", 86_400], ["h", 3600], ["m", 60], ["s", 1]] as const) {
+    if (rest >= size && parts.length < 2) {
+      const n = Math.floor(rest / size);
+      rest -= n * size;
+      parts.push(`${n}${unit}`);
+    } else if (parts.length) break;
+  }
+  return parts.join(" ");
 }
 
 async function run(

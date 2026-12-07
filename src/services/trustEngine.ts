@@ -1,3 +1,4 @@
+import { plural } from "../utils/format";
 /**
  * Trust Score v2: an explainable 0–100 score per member, computed from facts
  * Aegis already has (account age, time in the server, verification, active-day
@@ -150,24 +151,24 @@ export function computeTrust(f: TrustFacts, preset: TrustPreset = "balanced", no
   const days = Math.min(30, Math.max(0, Math.floor(f.activeDays30)));
   const recent = f.lastActiveAt && now - f.lastActiveAt.getTime() <= 7 * DAY ? 2 : 0;
   add("activity", "Message activity", volume + Math.min(10, days / 2) + recent,
-    `${f.messageCount.toLocaleString("en-US")} message(s), active ${days} of the last 30 days`);
+    `${plural(f.messageCount, "message")}, active ${days} of the last 30 days`);
 
   const liveWarnings = f.warnings.filter(x => !x.revoked);
   const warnRaw = Math.min(35, liveWarnings.reduce((s, x) => s + 6 * recencyWeight(x.createdAt, now), 0));
   add("warnings", "Warnings", -warnRaw,
-    liveWarnings.length ? `${liveWarnings.length} warning(s), recent ones weigh more` : "No warnings");
+    liveWarnings.length ? `${plural(liveWarnings.length, "warning")}, recent ones weigh more` : "No warnings");
 
   const liveCases = f.cases.filter(c => !c.revoked && CASE_SEVERITY[c.action] !== undefined && c.action !== "warn");
   const caseRaw = Math.min(40, liveCases.reduce((s, c) => s + CASE_SEVERITY[c.action] * recencyWeight(c.createdAt, now) * (c.active ? 1.5 : 1), 0));
   const activeCount = liveCases.filter(c => c.active).length;
   add("cases", "Moderation cases", -caseRaw,
-    liveCases.length ? `${liveCases.length} timeout/kick/ban case(s)${activeCount ? `, ${activeCount} still in effect` : ""}` : "No timeouts, kicks or bans");
+    liveCases.length ? `${plural(liveCases.length, "timeout/kick/ban case")}${activeCount ? `, ${activeCount} still in effect` : ""}` : "No timeouts, kicks or bans");
 
   const hits = Math.max(0, Math.floor(f.automodHits30));
-  add("automod", "Automod hits", -Math.min(15, hits * 2), hits ? `${hits} automod hit(s) in 30 days` : "No automod hits in 30 days");
+  add("automod", "Automod hits", -Math.min(15, hits * 2), hits ? `${plural(hits, "automod hit")} in 30 days` : "No automod hits in 30 days");
 
   const flags = Math.max(0, Math.floor(f.gateFlags));
-  add("gate", "Incident join gate", -Math.min(20, flags * 10), flags ? `Gated ${flags} time(s) by Incident Mode` : "Never gated by Incident Mode");
+  add("gate", "Incident join gate", -Math.min(20, flags * 10), flags ? `Gated ${plural(flags, "time")} by Incident Mode` : "Never gated by Incident Mode");
 
   const raw = TRUST_BASE + factors.reduce((s, x) => s + x.points, 0);
   const score = f.isBot ? 100 : Math.max(0, Math.min(100, Math.round(raw)));

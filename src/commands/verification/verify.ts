@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import {
   ChannelType,
   PermissionFlagsBits,
@@ -222,7 +223,7 @@ export const command: Command = {
       ].filter(Boolean).join("\n");
       return interaction.reply({
         content: (minutes > 0
-          ? `✅ Members who join from now on will be kicked if they have not verified within **${minutes}** minute(s). Aegis's role must be above theirs.`
+          ? `✅ Members who join from now on will be kicked if they have not verified within **${plural(minutes, "minute")}**. Aegis's role must be above theirs.`
           : "✅ Unverified auto-kick is now **off**. Pending kicks are skipped.") + (notes ? `\n${notes}` : ""),
         flags: MessageFlags.Ephemeral,
         components: [dashboardRow(guildId, "settings/verification")],

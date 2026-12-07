@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import { logger } from "../../utils/logger";
@@ -54,13 +55,13 @@ async function clearWords(interaction: ChatInputCommandInteraction, config: Auto
     return;
   }
   const answer = await requestConfirmation(interaction, {
-    content: `⚠️ Remove all **${count}** blocked word(s)? The blocked words filter stays ${config.words.enabled ? "on" : "off"} but has nothing to catch until you add words again.`,
+    content: `⚠️ Remove all **${plural(count, "blocked word")}**? The blocked words filter stays ${config.words.enabled ? "on" : "off"} but has nothing to catch until you add words again.`,
     confirmLabel: "Remove all words",
   });
   if (answer !== "confirmed") return;
   const saved = await updateAutomodConfig(interaction.guildId!, { words: { list: [] } });
   await interaction.editReply({
-    content: `✅ Removed all ${count} blocked word(s).${afterChangeLine(saved, "words")}`,
+    content: `✅ Removed all ${plural(count, "blocked word")}.${afterChangeLine(saved, "words")}`,
     components: [dashboardRow(interaction.guildId!, PAGE)],
   });
 }

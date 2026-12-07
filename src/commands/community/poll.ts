@@ -14,7 +14,7 @@ import { isSendableChannel } from "../../utils/channels";
 import { registerPoll, renderPollComponents, renderPollEmbed } from "../../services/polls";
 import { logger } from "../../utils/logger";
 import { checkLink } from "../shared/inputChecks";
-import { formatDurationLong, parseFriendlyDuration } from "../../utils/duration";
+import { durationProblem, formatDurationLong, parseFriendlyDuration } from "../../utils/duration";
 import { buildDurationSuggestions } from "../../utils/moderationPresets";
 
 const POLL_DURATION_PRESETS = [
@@ -36,7 +36,7 @@ export function pollDuration(preset: string | null, custom: string | null): { ok
   const typed = custom?.trim();
   if (typed) {
     const seconds = parseFriendlyDuration(typed);
-    if (seconds === null) return { ok: false, error: `\`${typed.slice(0, 40)}\` isn't a length I understand. Try 90m, 6h or 2d 12h.` };
+    if (seconds === null) return { ok: false, error: durationProblem(typed, "`90m`, `6h` or `2d 12h`") };
     if (seconds < POLL_CUSTOM_MIN_SECONDS || seconds > POLL_CUSTOM_MAX_SECONDS) {
       return { ok: false, error: `A poll can run from 1 minute to 30 days; ${formatDurationLong(seconds)} is outside that.` };
     }

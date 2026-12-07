@@ -203,3 +203,28 @@ export function logAttachmentPlan(description: string, fileCount: number, canAtt
   const kept = description.split("\n").filter(line => !/attached file/i.test(line)).join("\n");
   return { description: `${truncate(kept, 4096 - NO_ATTACH_NOTE.length - 1)}\n${NO_ATTACH_NOTE}`, attach: false };
 }
+
+/**
+ * A log embed that Discord will accept: title, description, field names and
+ * values, and the footer cut to their limits, at most 25 fields, and the
+ * Aegis footer when none was set. Without this, one long reason made Discord
+ * refuse the whole entry and the log was silently lost. Pure.
+ */
+export function fitLogEmbed<T extends { title?: string; description?: string; fields?: readonly { name: string; value: string; inline?: boolean }[]; footer?: { text: string } }>(embed: T): T {
+  const out: T = { ...embed };
+  if (out.title) out.title = truncate(out.title, 256);
+  if (out.description) out.description = truncate(out.description, 4096);
+  if (out.fields) {
+    out.fields = out.fields.slice(0, 25).map(f => ({
+      ...f,
+      name: truncate(f.name || "\u200b", 256),
+      value: truncate(f.value || "\u200b", 1024),
+    }));
+  }
+  out.footer = out.footer?.text ? { ...out.footer, text: truncate(out.footer.text, 2048) } : { text: "Aegis" };
+  // Discord also caps the whole embed at 6000 characters; trim the description first.
+  const size = (out.title?.length ?? 0) + (out.description?.length ?? 0) + (out.footer?.text.length ?? 0)
+    + (out.fields ?? []).reduce((n, f) => n + f.name.length + f.value.length, 0);
+  if (size > 6000 && out.description) out.description = truncate(out.description, Math.max(200, out.description.length - (size - 6000)));
+  return out;
+}

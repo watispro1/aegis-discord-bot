@@ -1,5 +1,5 @@
 /** Temp-ban duration presets and parsing for /ban. */
-import { formatDurationLong, parseFriendlyDuration } from "../../../utils/duration";
+import { durationProblem, formatDurationLong, parseFriendlyDuration } from "../../../utils/duration";
 import { TEMP_BAN_MAX_SECONDS, TEMP_BAN_MIN_SECONDS } from "../../../services/timedActions";
 
 export const TEMP_BAN_PRESETS = [
@@ -19,7 +19,7 @@ export function parseBanDuration(raw: string | null): { ok: true; seconds: numbe
   const text = raw?.trim() ?? "";
   if (!text || /^(perm|permanent|forever|never)$/i.test(text)) return { ok: true, seconds: null };
   const seconds = parseFriendlyDuration(text);
-  if (seconds === null) return { ok: false, error: "❌ I couldn't read that duration. Try `12h`, `7d`, `2 weeks` or `1d 12h`, or leave it empty for a permanent ban." };
+  if (seconds === null) return { ok: false, error: `❌ ${durationProblem(text, "`12h`, `7d`, `2 weeks` or `1d 12h`")} Leave it empty for a permanent ban.` };
   if (seconds < TEMP_BAN_MIN_SECONDS || seconds > TEMP_BAN_MAX_SECONDS) {
     return { ok: false, error: `❌ A temporary ban must last between ${formatDurationLong(TEMP_BAN_MIN_SECONDS)} and ${formatDurationLong(TEMP_BAN_MAX_SECONDS)}.` };
   }

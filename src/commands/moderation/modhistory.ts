@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { safeListener } from "../../utils/safeListener";
 import { guardCollect } from "../../utils/collectorGuard";
 import {
@@ -93,7 +94,7 @@ export const command: Command = {
         .setThumbnail(target.displayAvatarURL())
         .setDescription(
           filteredCases.length
-            ? `Showing **${filteredCases.length}** case(s) · Filter: **${filterLabel}** · Page **${page + 1}**/${totalPages()}`
+            ? `Showing **${plural(filteredCases.length, "case")}** · Filter: **${filterLabel}** · Page **${page + 1}**/${totalPages()}`
             : `✅ No moderation cases found${currentFilter !== "all" ? ` for action: **${filterLabel}**` : ""}.`
         )
         .setTimestamp();

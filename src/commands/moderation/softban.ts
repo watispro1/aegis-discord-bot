@@ -1,3 +1,5 @@
+import { plural } from "../../utils/format";
+import { confirmationExpiredText } from "../../utils/confirmation";
 import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter, noticeFooter } from "../../utils/embedStyle";
 import { replyEphemeralPrompt } from "./lib/prompt";
@@ -83,11 +85,11 @@ export const command: Command = {
       .setColor(COLORS.caution)
       .setTitle("⚠️ Softban Confirmation")
       .setThumbnail(target.displayAvatarURL())
-      .setDescription(`You are about to **softban** ${target.tag}: ban, then unban straight away. Their messages from the last ${deleteDays} day(s) are deleted and they can rejoin with an invite.`)
+      .setDescription(`You are about to **softban** ${target.tag}: ban, then unban straight away. Their messages from the last ${plural(deleteDays, "day")} are deleted and they can rejoin with an invite.`)
       .addFields(
         { name: "👤 User", value: `${target.tag} (<@${target.id}>)`, inline: false },
         { name: "📝 Reason", value: reason, inline: false },
-        { name: "🗑️ Msg Deletion", value: `${deleteDays} day(s)`, inline: true },
+        { name: "🗑️ Msg Deletion", value: deleteDays ? plural(deleteDays, "day") : "None", inline: true },
         { name: "🔕 Silent", value: silent ? "Yes, no DM" : "No", inline: true },
       )
       .setFooter(confirmFooter())
@@ -160,7 +162,7 @@ export const command: Command = {
         moderatorId: interaction.user.id,
         action: "softban",
         reason,
-        details: `Deleted messages: ${deleteDays} day(s)${unbanned ? "" : " | Unban failed, still banned"}`,
+        details: `Deleted messages: ${plural(deleteDays, "day")}${unbanned ? "" : " | Unban failed, still banned"}`,
         targetTag: target.tag,
         modTag: interaction.user.tag,
       });
@@ -174,7 +176,7 @@ export const command: Command = {
           { name: "👤 User", value: `${target.tag} (<@${target.id}>)`, inline: false },
           { name: "📝 Reason", value: reason, inline: false },
           { name: "🛡️ Moderator", value: interaction.user.tag, inline: true },
-          { name: "🗑️ Msg Deletion", value: `${deleteDays} day(s)`, inline: true },
+          { name: "🗑️ Msg Deletion", value: deleteDays ? plural(deleteDays, "day") : "None", inline: true },
           { name: "🔕 DM Sent", value: !silent && !member ? "❌ No (not in the server)" : dmSentLabel(dm), inline: true },
           { name: "🔓 Ban", value: unbanNote, inline: false },
         )
@@ -192,7 +194,7 @@ export const command: Command = {
 
     collector.on("end", safeListener("softban collector end", async (_, endReason) => {
       if (endReason === "time") {
-        await interaction.editReply({ content: "⏰ Softban confirmation timed out.", embeds: [], components: [] }).catch(() => null);
+        await interaction.editReply({ content: confirmationExpiredText(interaction.commandName, 30_000), embeds: [], components: [] }).catch(() => null);
       }
     }));
   },

@@ -1,3 +1,4 @@
+import { pluralWord, formatNumber } from "../../utils/format";
 import {
   PermissionFlagsBits,
   SlashCommandBuilder,
@@ -323,7 +324,7 @@ export const command: Command = {
       const attachment = new AttachmentBuilder(buffer, { name: `moderation-export-${interaction.guild.id}.json` });
 
       await interaction.editReply({
-        content: `📊 Exported **${cases.length}** moderation case(s) for ${interaction.guild.name}.`,
+        content: `📊 Exported **${formatNumber(cases.length)}** moderation ${pluralWord(cases.length, "case")} for ${interaction.guild.name}.`,
         files: [attachment],
       });
       return;

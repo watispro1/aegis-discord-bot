@@ -3,7 +3,7 @@ import { getGuildConfig } from "./configuration";
 import { logger } from "../utils/logger";
 import { isObfuscatedChannel, isGuildPostChannel } from "../utils/channels";
 import { isLogCategoryOn } from "./logCategories";
-import { logAttachmentPlan } from "./logFormat";
+import { fitLogEmbed, logAttachmentPlan } from "./logFormat";
 
 export { isLogCategoryOn };
 
@@ -46,7 +46,7 @@ export async function sendGuildLog(
     const me = channel.guild.members.me;
     const plan = logAttachmentPlan(embed.description ?? "", files?.length ?? 0, Boolean(me && channel.permissionsFor(me)?.has(PermissionFlagsBits.AttachFiles)));
     const built = new EmbedBuilder({
-      ...embed,
+      ...fitLogEmbed(embed),
       ...(files?.length ? { description: plan.description } : {}),
       timestamp: new Date().toISOString(),
     });

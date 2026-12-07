@@ -4,6 +4,7 @@
  * timeline that becomes the incident report. Discord and storage come in
  * through IncidentOps and IncidentStore, so the whole flow runs in tests.
  */
+import { plural } from "../utils/format";
 import {
   JoinBurstTracker, joinGateDecision, normalizeIncidentOptions, planIncidentChanges, planRestore, summarizeIncident, formatMinutes,
   type ChannelChange, type ChannelSnapshot, type GateDecision, type IncidentConfig, type IncidentCounts, type IncidentOptions,
@@ -127,7 +128,7 @@ export function createIncidentService(deps: IncidentServiceDeps) {
       await deps.store.saveChanges(rec.id, applied, invitesPaused);
       const slowed = applied.filter(c => c.slowmode).length;
       const locked = applied.filter(c => c.lock).length;
-      await record(guildId, event("change", `Applied: ${slowed} channel(s) slowed, ${locked} locked${invitesPaused ? ", invites paused" : ""}${plan.skipped.length ? `; ${plan.skipped.length} skipped` : ""}`));
+      await record(guildId, event("change", `Applied: ${plural(slowed, "channel")} slowed, ${locked} locked${invitesPaused ? ", invites paused" : ""}${plan.skipped.length ? `; ${plan.skipped.length} skipped` : ""}`));
 
       const endsUnix = Math.floor((startedAt.getTime() + options.durationMinutes * 60_000) / 1000);
       await deps.ops.postModLog(guildId, {
@@ -178,7 +179,7 @@ export function createIncidentService(deps: IncidentServiceDeps) {
     const endedAt = new Date(now());
     const finished = await deps.store.finish(claimed.id, {
       endedAt, endedBy: actor, endReason: reason.slice(0, 512),
-      event: event("end", `${actor ? `Ended by ${actor.tag}` : "Ended automatically"}: ${reason}. Restored ${restored} channel(s)${notes.length ? `, ${notes.length} note(s)` : ""}`, { userId: actor?.id ?? null }),
+      event: event("end", `${actor ? `Ended by ${actor.tag}` : "Ended automatically"}: ${reason}. Restored ${plural(restored, "channel")}${notes.length ? `, ${plural(notes.length, "note")}` : ""}`, { userId: actor?.id ?? null }),
     }) ?? claimed;
 
     const summary = summarizeIncident({ startedAt: finished.startedAt, endedAt, counts: finished.counts, changes: finished.changes, invitesPaused: finished.invitesPaused, caseIds: finished.caseIds });

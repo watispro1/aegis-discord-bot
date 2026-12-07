@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { safeListener } from "../../utils/safeListener";
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, EmbedBuilder, InteractionContextType, MessageFlags, SlashCommandBuilder,
@@ -56,7 +57,7 @@ export const command: Command = {
 
     if (offerCoins > 0) {
       const age = payAccountAgeRefusal(interaction.user.createdTimestamp, Date.now(), cfg.payMinAccountDays);
-      if (age) return interaction.reply({ content: `❌ Your Discord account must be at least ${cfg.payMinAccountDays} day(s) old to send coins (${waitText(age.readyAt)}).`, flags: MessageFlags.Ephemeral });
+      if (age) return interaction.reply({ content: `❌ Your Discord account must be at least ${plural(cfg.payMinAccountDays, "day")} old to send coins (${waitText(age.readyAt)}).`, flags: MessageFlags.Ephemeral });
       const selfMember = await interaction.guild!.members.fetch(interaction.user.id).catch(() => null);
       const tenure = payTenureRefusal(selfMember?.joinedTimestamp ?? null, Date.now(), cfg.payMinMemberHours);
       if (tenure) return interaction.reply({ content: `❌ New members can send coins ${cfg.payMinMemberHours}h after joining (${waitText(tenure.readyAt)}).`, flags: MessageFlags.Ephemeral });

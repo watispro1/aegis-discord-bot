@@ -1,3 +1,4 @@
+import { plural } from "../../utils/format";
 import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, noticeFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
@@ -153,7 +154,7 @@ export const command: Command = {
           { name: "📝 Reason",         value: reason, inline: false },
           { name: "⚖️ Severity",       value: `${sev.emoji} ${sev.label}`, inline: true },
           { name: "🛡️ Moderator",     value: `${interaction.user.tag}`, inline: true },
-          { name: "📊 Total Warnings", value: `**${totalWarnings}** warning(s) on record`, inline: true },
+          { name: "📊 Total Warnings", value: `**${plural(totalWarnings, "warning")}** on record`, inline: true },
           { name: "📬 Member Notice",  value: dmNotice, inline: true },
           ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
         )
