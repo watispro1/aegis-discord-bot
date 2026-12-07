@@ -163,16 +163,16 @@ function toolbar(log: Changelog): string {
   const count = log.releases.length;
   const kinds = kindOptions(log);
   const pickers = `<div class="cl-pickers">
-      ${kinds.length > 1 ? `<label for="cl-type">Show</label>
+      ${kinds.length > 1 ? `<span class="cl-pick"><label for="cl-type">Show</label>
       <select class="cl-select" id="cl-type" aria-controls="cl-releases">
         <option value="all">All changes</option>
         ${kinds.map(k => `<option value="${k.kind}">${escapeHtml(k.label)} (${k.count.toLocaleString("en-US")})</option>`).join("\n        ")}
-      </select>` : ""}
-      <label for="cl-jump">Go to</label>
+      </select></span>` : ""}
+      <span class="cl-pick"><label for="cl-jump">Go to</label>
       <select class="cl-select" id="cl-jump">
         <option value="">Pick a version…</option>
         ${log.releases.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.version)}${r.date ? ` · ${fmtDate(r.date, { year: "numeric", month: "short", day: "numeric" })}` : ""}</option>`).join("\n        ")}
-      </select>
+      </select></span>
     </div>`;
   return `<div class="cl-toolbar" data-js-only>
     <div class="release-search">

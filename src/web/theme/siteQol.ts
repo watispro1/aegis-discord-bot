@@ -53,15 +53,23 @@ main:focus { outline: none; }
 
 /* Changelog: type filter and version jump */
 .cl-pickers { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.cl-pick { display: inline-flex; align-items: center; gap: .4rem; }
 .cl-pickers label { font-size: .85rem; color: var(--muted); }
+/* With JavaScript the "Go to" menu replaces the folded mobile version list. */
+html.js .cl-page .toc-mobile { display: none; }
+@media (max-width: 640px) {
+  .cl-pick { flex: 1 1 100%; }
+  .cl-pick label { min-width: 3.2rem; }
+  .cl-pick .cl-select { flex: 1; min-height: 44px; }
+}
 .cl-select {
   min-height: 36px; max-width: 100%; padding: 0 .55rem; font: 400 .85rem var(--sans); color: var(--text);
   background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r);
 }
 .release-copy { margin-left: .25rem; min-height: 32px; padding: 0 .55rem; font-size: .75rem; }
 
-/* Commands: a category with no match for the current search is dimmed (still clickable) */
-.tab.is-empty { opacity: .55; }
+/* Commands: a category with no match for the current search gets a dashed outline (no fading, so text keeps its contrast) */
+.tab.is-empty { border-style: dashed; }
 
 /* Commands: the Premium tag and its note */
 .tag.tag-premium { color: var(--accent); border-color: var(--accent); }
@@ -77,6 +85,27 @@ main:focus { outline: none; }
 /* In-page jumps (tables of contents, section links) glide unless reduced motion is asked for. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+}
+
+/* Status: on a phone the description column needs the room; the URL is a tap away anyway. */
+@media (max-width: 640px) {
+  .endpoint-copy { display: none; }
+}
+
+/* Paper is white: every theme prints with the Light palette, so a page printed
+   from Dark, Steel or Glass is not light-grey text on white. */
+@media print {
+  html[data-theme] {
+    --bg: #ffffff; --bg-sunk: #f3f2ee; --surface: #ffffff; --text: #1b1b19; --text-2: #3a3a36;
+    --muted: #5d5c57; --faint: #686762; --border: #e2e0da; --border-strong: #cfccc4;
+    --accent: #17695a; --accent-soft: #e5f0ed; --link: #17695a; --code-bg: #f1efea;
+    --ok: #1d7a43; --warn: #9a5b00; --danger: #b3261e; --on-fill: #ffffff;
+    --glass-surface: #ffffff; --glass-raised: #ffffff; --glass-strong: #ffffff;
+    color-scheme: light;
+  }
+  html[data-theme] body { background: #ffffff; }
+  html[data-theme] body::before, html[data-theme] body::after { display: none; }
+  html[data-theme] * { box-shadow: none !important; text-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
 
 @media print {

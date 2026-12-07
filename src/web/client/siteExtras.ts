@@ -120,7 +120,9 @@ export const jsSiteExtras = String.raw`  /* ── Page-wide extras ────
 
   /* Printing: open every folded section first, then fold them back. */
   var printOpened = [];
+  var printingNow = false;
   window.addEventListener('beforeprint', function () {
+    printingNow = true;
     printOpened = Array.prototype.filter.call(document.querySelectorAll('main details:not([open])'), function (d) {
       return !d.closest('[hidden]');
     });
@@ -129,6 +131,8 @@ export const jsSiteExtras = String.raw`  /* ── Page-wide extras ────
   window.addEventListener('afterprint', function () {
     printOpened.forEach(function (d) { d.open = false; });
     printOpened = [];
+    /* Toggle events fire after the fact; let the FAQ's one-at-a-time rule wait until they have. */
+    setTimeout(function () { printingNow = false; }, 0);
   });
 
 `;

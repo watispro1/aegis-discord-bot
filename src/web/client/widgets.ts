@@ -56,7 +56,7 @@ export const jsWidgets = String.raw`  /* ── Troubleshooting filter ───
   var faqs = document.querySelectorAll('[data-faq] details');
   for (var f = 0; f < faqs.length; f++) {
     faqs[f].addEventListener('toggle', function (e) {
-      if (!e.target.open) return;
+      if (!e.target.open || printingNow) return;
       for (var j = 0; j < faqs.length; j++) if (faqs[j] !== e.target) faqs[j].open = false;
     });
   }
