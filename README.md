@@ -1,6 +1,6 @@
 # Aegis
 
-> **Node.js, not Deno:** despite the old `AegisDeno` name (still the package name), Aegis is a Node.js 22 app (TypeScript, discord.js v14, Express, MongoDB).
+> **Node.js, not Deno:** despite the old `AegisDeno` name, Aegis is a Node.js 22 app (TypeScript, discord.js v14, Express, MongoDB).
 
 Aegis is a moderation bot for Discord, run from slash commands. It handles
 warnings, timeouts, bans and the case log behind them, plus automod, Incident

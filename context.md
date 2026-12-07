@@ -1,4 +1,4 @@
-# AegisDeno — Development Context
+# Aegis — Development Context
 
 ## Stack
 
@@ -9,7 +9,7 @@
 - Package manager: npm
 - Web services: Express where required by the existing application
 
-**Do not use Deno or Discordeno.** AegisDeno is a Node.js + TypeScript + discord.js project.
+**Do not use Deno or Discordeno.** Aegis (formerly AegisDeno) is a Node.js + TypeScript + discord.js project.
 
 ## Command Architecture
 
