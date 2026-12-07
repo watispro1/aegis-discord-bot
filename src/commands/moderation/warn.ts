@@ -1,4 +1,5 @@
-import { plural } from "../../utils/format";
+import { historyLine, memberHistoryCounts } from "../../services/memberHistory";
+import { plural, userWithId } from "../../utils/format";
 import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, noticeFooter } from "../../utils/embedStyle";
 import { guardCollect } from "../../utils/collectorGuard";
@@ -121,8 +122,12 @@ export const command: Command = {
       const warning = await addWarning(guildId, target.id, interaction.user.id, reason, proof?.url ?? null);
       const warnId = String(warning._id);
       const issuedAt = Date.now();
-      const warnings = await getWarningsForUser(guildId, target.id);
+      const [warnings, history] = await Promise.all([
+        getWarningsForUser(guildId, target.id),
+        memberHistoryCounts(guildId, target.id),
+      ]);
       const totalWarnings = warnings.length;
+      const historyText = historyLine(history, totalWarnings);
       const sev = SEVERITY_CONFIG[severity] ?? SEVERITY_CONFIG.low;
 
       let dmNotice = silent ? "Disabled (silent)" : "Pending...";
@@ -156,6 +161,7 @@ export const command: Command = {
           { name: "🛡️ Moderator",     value: `${interaction.user.tag}`, inline: true },
           { name: "📊 Total Warnings", value: `**${plural(totalWarnings, "warning")}** on record`, inline: true },
           { name: "📬 Member Notice",  value: dmNotice, inline: true },
+          ...(historyText ? [{ name: "🗂️ History", value: historyText, inline: false }] : []),
           ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
         )
         .setFooter(caseFooter(warnId, "Warning"))
@@ -208,19 +214,19 @@ export const command: Command = {
           }
           const hierarchyOk = await isRoleHierarchyValid(interaction.client, guildId, i.user.id, target.id);
           if (!hierarchyOk) {
-            await i.reply({ content: "❌ You cannot modify warnings for this user due to role hierarchy.", flags: MessageFlags.Ephemeral });
+            await i.reply({ content: await hierarchyRefusalText(interaction.guild!, "you", i.user.id, target.id, "revoke a warning for", target.tag), flags: MessageFlags.Ephemeral });
             return;
           }
           const revoked = await revokeWarning(guildId, warnId, i.user.id);
           if (revoked) {
-            await i.reply({ content: `↩️ Warning \`${warnId}\` was revoked by <@${i.user.id}>. It no longer counts toward totals or escalation.` });
+            await i.reply({ content: `↩️ Warning \`${warnId}\` was revoked by <@${i.user.id}>. It no longer counts toward totals or escalation.`, allowedMentions: { parse: [] } });
             buttons.components[1] = buildUndoButton(`warn_undo_${warnId}`, "done");
             embed.setTitle(`↩️ Warning Revoked — ${sev.label} Severity`).setColor(COLORS.revoked);
             await interaction.editReply({ embeds: [embed], components: [buttons] }).catch(() => null);
             await sendGuildLog(interaction.client, guildId, {
               title: "↩️ Warning Revoked",
               color: COLORS.revoked,
-              description: `**User:** ${target.tag} (<@${target.id}>)\n**Warning ID:** \`${warnId}\`\n**Original reason:** ${reason}\n**Revoked by:** ${i.user.tag}`,
+              description: `**User:** ${userWithId(target)}\n**Warning ID:** \`${warnId}\`\n**Original reason:** ${reason}\n**Revoked by:** ${userWithId(i.user)}`,
             }, "modActions", [modLogRow(guildId, target.id, warnId)]);
           } else {
             await i.reply({ content: "❌ Could not find that warning — it may have already been revoked.", flags: MessageFlags.Ephemeral });
@@ -228,12 +234,16 @@ export const command: Command = {
         } else if (i.customId.startsWith("warn_timeout_")) {
           const hierarchyOk = await isRoleHierarchyValid(interaction.client, guildId, i.user.id, target.id);
           if (!hierarchyOk) {
-            await i.reply({ content: "❌ You cannot timeout this user due to role hierarchy.", flags: MessageFlags.Ephemeral });
+            await i.reply({ content: await hierarchyRefusalText(interaction.guild!, "you", i.user.id, target.id, "time out", target.tag), flags: MessageFlags.Ephemeral });
             return;
           }
           const member = await interaction.guild?.members.fetch(target.id).catch(() => null);
-          if (!member || !member.moderatable) {
-            await i.reply({ content: "❌ Cannot timeout member — they may have left or have higher roles than the bot.", flags: MessageFlags.Ephemeral });
+          if (!member) {
+            await i.reply({ content: "❌ They're no longer in this server, so they can't be timed out.", flags: MessageFlags.Ephemeral });
+            return;
+          }
+          if (!member.moderatable) {
+            await i.reply({ content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "time out", target.tag), flags: MessageFlags.Ephemeral });
             return;
           }
           if (quickTimedOut) {
@@ -251,32 +261,39 @@ export const command: Command = {
           } catch (err) {
             quickTimedOut = false;
             logger.warn(`Quick timeout from warn failed for ${target.id} in ${guildId}`, err);
-            await i.reply({ content: "❌ I couldn't time them out. Check my **Timeout Members** permission and role position.", flags: MessageFlags.Ephemeral });
+            await i.reply({ content: `❌ I couldn't time them out. Aegis needs **Timeout Members** (Server Settings → Roles), and its highest role must be above **@${member.roles.highest.name}**, their highest role.`, flags: MessageFlags.Ephemeral });
             return;
           }
           // The quick timeout left no case or log entry before.
-          await addModerationCase({ guildId, userId: target.id, moderatorId: i.user.id, action: "timeout", reason: `Quick timeout from warning: ${reason}`, details: "Duration: 10m" }).catch(err => logger.warn("Quick timeout case failed:", err));
-          await sendGuildLog(interaction.client, guildId, { title: "⏱️ Quick Timeout (10m)", color: 0xFFA500, description: `**User:** ${target.tag} (<@${target.id}>)\n**Reason:** ${reason}\n**By:** ${i.user.tag}` }, "modActions");
+          const quickCaseId = await addModerationCase({ guildId, userId: target.id, moderatorId: i.user.id, action: "timeout", reason: `Quick timeout from warning: ${reason}`, details: "Duration: 10m" }).catch(err => { logger.warn("Quick timeout case failed:", err); return null; });
+          const quickUntil = Math.floor((Date.now() + 10 * 60 * 1000) / 1000);
+          await sendGuildLog(interaction.client, guildId, { title: "⏱️ Quick Timeout (10m)", color: COLORS.warn, description: `**User:** ${userWithId(target)}\n**Until:** <t:${quickUntil}:f> (<t:${quickUntil}:R>)\n**Reason:** ${reason}\n**By:** ${userWithId(i.user)}\n**From warning:** \`${warnId}\`` }, "modActions", [modLogRow(guildId, target.id, quickCaseId ?? null)]);
           buttons.components[2].setDisabled(true).setLabel("Timed Out (10m)");
           await interaction.editReply({ embeds: [embed], components: [buttons] }).catch(() => null);
-          await i.reply({ content: `⚡ **<@${target.id}>** has been placed in a **10-minute timeout** by <@${i.user.id}>.` });
+          await i.reply({ content: `⚡ **<@${target.id}>** has been placed in a **10-minute timeout** by <@${i.user.id}>, until <t:${quickUntil}:t>.`, allowedMentions: { parse: [] } });
         }
       }));
 
       collector.on("end", safeListener("warn collector end", async () => {
-        await interaction.editReply({ components: [] }).catch(() => null);
+        // The quick actions expire with the undo window; the case link keeps working.
+        await interaction.editReply({ components: [new ActionRowBuilder<ButtonBuilder>().addComponents(
+          new ButtonBuilder().setCustomId(`warn_expired_${warnId}`).setLabel("Quick actions expired · use /case or /timeout").setStyle(ButtonStyle.Secondary).setDisabled(true),
+          caseLinkButton(guildId, warnId),
+        )] }).catch(() => null);
       }));
 
       await sendGuildLog(interaction.client, guildId, {
         title: `${sev.emoji} Warning Issued — ${sev.label}`,
         color: sev.color,
-        description: `**User:** ${target.tag} (<@${target.id}>)\n**Reason:** ${reason}\n**Severity:** ${sev.label}\n**Moderator:** ${interaction.user.tag}\n**Total Warnings:** ${totalWarnings}${proof ? `\n**Proof:** ${proof.url}` : ""}`,
+        description: `**User:** ${userWithId(target)}\n**Reason:** ${reason}\n**Severity:** ${sev.label}\n**Moderator:** ${userWithId(interaction.user)}\n**Total Warnings:** ${totalWarnings}${proof ? `\n**Proof:** ${proof.url}` : ""}${!silent && dmNotice.startsWith("⚠️") ? "\n**DM:** not delivered (their DMs are closed)" : ""}`,
+        footer: { text: `Warning ID ${warnId} · User ID ${target.id}` },
       }, "modActions", [modLogRow(guildId, target.id, warnId)]);
 
       const esc = await checkEscalation(interaction.client, guildId, target.id, interaction.user.id);
       if (esc.triggered) {
         await interaction.followUp({
-          content: `⚡ **Auto-escalation triggered** — reached **${esc.atWarnings}** warnings → **${esc.action}** applied automatically.`,
+          content: `⚡ **Auto-escalation triggered**: <@${target.id}> reached **${plural(esc.atWarnings ?? totalWarnings, "warning")}**, so **${esc.action}** was applied automatically. Change the thresholds with \`/escalation\`.`,
+          allowedMentions: { parse: [] },
         });
       }
     } catch (err) {

@@ -1,4 +1,4 @@
-import { plural } from "../../utils/format";
+import { plural, userWithId } from "../../utils/format";
 import { confirmationExpiredText } from "../../utils/confirmation";
 import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter, noticeFooter } from "../../utils/embedStyle";
@@ -143,7 +143,7 @@ export const command: Command = {
         await actAfterNotice(notice, () => guild.members.ban(target.id, { reason: softbanBanReason(reason, interaction.user.tag), deleteMessageSeconds: deleteSeconds }));
       } catch (err) {
         logger.error(`Softban: could not ban ${target.id} in ${guildId}`, err);
-        await i.editReply({ content: "❌ Failed to softban the user. Check my permissions and role hierarchy.", embeds: [], components: [] }).catch(() => null);
+        await i.editReply({ content: "❌ Discord refused the ban half of the softban, so nothing changed. Aegis needs **Ban Members** (Server Settings → Roles), and its highest role must be above the member's highest role. Run `/diagnostics` to check.", embeds: [], components: [] }).catch(() => null);
         return;
       }
 
@@ -188,7 +188,7 @@ export const command: Command = {
       await sendGuildLog(interaction.client, guildId, {
         title: "🧹 Member Softbanned",
         color: unbanned ? COLORS.caution : COLORS.danger,
-        description: `**User:** ${target.tag} (<@${target.id}>)\n**Reason:** ${reason}\n**Moderator:** ${interaction.user.tag}\n**Msg Deletion:** ${deleteDays}d\n**DM Sent:** ${member ? dmSentText(dm) : "No (not in the server)"}${unbanned ? "" : "\n**Warning:** the ban could not be lifted; they are still banned."}`,
+        description: `**User:** ${userWithId(target)}\n**Reason:** ${reason}\n**Moderator:** ${userWithId(interaction.user)}\n**Msg Deletion:** ${deleteDays ? plural(deleteDays, "day") : "None"}\n**DM Sent:** ${member ? dmSentText(dm) : "No (not in the server)"}${unbanned ? "" : "\n**Warning:** the ban could not be lifted; they are still banned."}`,
       }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
     }));
 

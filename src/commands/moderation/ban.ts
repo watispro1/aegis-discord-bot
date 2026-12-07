@@ -1,4 +1,5 @@
-import { plural } from "../../utils/format";
+import { historyLine, memberHistoryCounts } from "../../services/memberHistory";
+import { plural, userWithId, whenText } from "../../utils/format";
 import { confirmationExpiredText } from "../../utils/confirmation";
 import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter } from "../../utils/embedStyle";
@@ -189,7 +190,7 @@ export const command: Command = {
 
     collector.on("collect", (i) => void guardCollect("ban", i, async () => {
       if (i.customId === "ban_cancel") {
-        await i.update({ content: "❌ Ban cancelled.", embeds: [], components: [] }).catch(() => null);
+        await i.update({ content: `Cancelled. ${target.tag} was not banned.`, embeds: [], components: [], allowedMentions: { parse: [] } }).catch(() => null);
         return;
       }
 
@@ -273,6 +274,7 @@ export const command: Command = {
         // (`silent` means no DMs at all; the code is still shown to the moderator).
         const { appealCode, appealDelivered } = await issueAppealCode({ guild, target, moderatorId: interaction.user.id, reason, silent });
 
+        const historyText = historyLine(await memberHistoryCounts(guildId, target.id));
         const resultEmbed = new EmbedBuilder()
           .setColor(COLORS.danger)
           .setTitle("🔨 Member Banned")
@@ -283,7 +285,8 @@ export const command: Command = {
             { name: "🛡️ Moderator",    value: interaction.user.tag, inline: true },
             { name: "🗑️ Msg Deletion",  value: deleteDays ? plural(deleteDays, "day") : "None", inline: true },
             { name: "🔕 DM Sent",       value: !silent && !member ? "❌ No (not in the server)" : dmSentLabel(dmOutcome(silent, noticeDelivered)), inline: true },
-            { name: "⏳ Length",        value: durationSeconds ? (unbanScheduled ? `${durationLabel} — unbans <t:${Math.floor((bannedAt + durationSeconds * 1000) / 1000)}:R>` : `${durationLabel} — ⚠️ the automatic unban could not be scheduled; unban by hand`) : "Permanent", inline: true },
+            { name: "⏳ Length",        value: durationSeconds ? (unbanScheduled ? `${durationLabel} — unbans ${whenText(bannedAt + durationSeconds * 1000)}` : `${durationLabel} — ⚠️ the automatic unban could not be scheduled; unban by hand`) : "Permanent", inline: true },
+            ...(historyText ? [{ name: "🗂️ History", value: historyText, inline: false }] : []),
             ...(appealCode ? [{ name: "📋 Appeal Code", value: appealFieldText(appealCode, silent, appealDelivered), inline: false }] : []),
             ...(proof ? [{ name: "📎 Proof", value: `[${proof.name}](${proof.url})`, inline: false }] : []),
           )
@@ -300,7 +303,8 @@ export const command: Command = {
         await sendGuildLog(interaction.client, guildId, {
           title: "🔨 Member Banned",
           color: COLORS.danger,
-          description: `**User:** ${target.tag} (<@${target.id}>)\n**Reason:** ${reason}\n**Length:** ${durationLabel}\n**Moderator:** ${interaction.user.tag}\n**Msg Deletion:** ${deleteDays}d${proof ? `\n**Proof:** ${proof.url}` : ""}`,
+          description: `**User:** ${userWithId(target)}\n**Reason:** ${reason}\n**Length:** ${durationSeconds ? `${durationLabel}, until ${whenText(bannedAt + durationSeconds * 1000)}` : "Permanent"}\n**Moderator:** ${userWithId(interaction.user)}\n**Msg Deletion:** ${deleteDays ? plural(deleteDays, "day") : "None"}${proof ? `\n**Proof:** ${proof.url}` : ""}${!silent && member && !noticeDelivered ? "\n**DM:** not delivered (their DMs are closed)" : ""}`,
+          ...(caseId ? { footer: { text: `Case ${caseId} · User ID ${target.id}` } } : {}),
         }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
 
         if (banMsg) {
@@ -338,7 +342,7 @@ export const command: Command = {
             await sendGuildLog(interaction.client, guildId, {
               title: "↩️ Ban Undone",
               color: COLORS.ok,
-              description: `**User:** ${target.tag} (<@${target.id}>)\n**Undone by:** ${bi.user.tag}${caseId ? `\n**Case:** \`${caseId}\`${revoked ? " (marked revoked)" : ""}` : ""}`,
+              description: `**User:** ${userWithId(target)}\n**Undone by:** ${userWithId(bi.user)}${caseId ? `\n**Case:** \`${caseId}\`${revoked ? " (marked revoked)" : ""}` : ""}`,
             }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
             postCollector.stop("undone");
             await bi.editReply({
@@ -349,12 +353,13 @@ export const command: Command = {
 
           postCollector.on("end", safeListener("ban collector end", async (_c, endReason) => {
             if (endReason === "undone") return;
-            await i.editReply({ components: [] }).catch(() => null);
+            // The undo window is over; keep the link to the case.
+            await i.editReply({ components: caseId ? [new ActionRowBuilder<ButtonBuilder>().addComponents(buildUndoButton(`ban_undo_${target.id}`, "expired"), caseLinkButton(guildId, caseId))] : [] }).catch(() => null);
           }));
         }
       } catch (err) {
         logger.error(`Failed to ban user ${target.id} in guild ${guildId}`, err);
-        await i.editReply({ content: "❌ Failed to ban the user. Check my permissions and role hierarchy.", embeds: [], components: [] }).catch(() => null);
+        await i.editReply({ content: "❌ Discord refused the ban. Aegis needs **Ban Members** (Server Settings → Roles), and its highest role must be above the member's highest role. Run `/diagnostics` to check.", embeds: [], components: [] }).catch(() => null);
       }
     }));
 
