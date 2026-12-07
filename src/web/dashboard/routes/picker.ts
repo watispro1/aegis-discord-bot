@@ -7,6 +7,7 @@ import { renderLanding, renderPicker } from "../views";
 import { LAST_GUILD_COOKIE, type RouteKit, type Authed } from "./context";
 import { isSnowflake } from "../permissions";
 import { parseCookies } from "../security";
+import { safeReturnPath } from "../returnTo";
 
 /** Re-fetch the user's guild list on the picker when it is older than this. */
 const GUILD_LIST_MAX_AGE_MS = 10 * 60 * 1000;
@@ -33,7 +34,10 @@ export function registerPickerRoutes(router: Router, k: RouteKit): void {
   router.get("/", pageLimit, async (req, res, next) => {
     try {
       const authed = await loadSession(req);
-      if (!authed) return send(res, renderLanding(deps.site, null));
+      if (!authed) return send(res, renderLanding(deps.site, null, typeof req.query.next === "string" ? req.query.next : null));
+      // Already signed in (say, in another tab): go straight to the page that was asked for.
+      const back = safeReturnPath(req.query.next);
+      if (back) return res.redirect(302, back);
       if (now() - authed.session.guildsFetchedAt.getTime() > GUILD_LIST_MAX_AGE_MS) await refreshGuilds(authed);
       const { manageable, invitable } = partitionGuilds(authed.session.guilds, (id) => deps.bot.hasGuild(id));
       send(res, renderPicker(

@@ -47,10 +47,10 @@ export function renderOverview(cfg: SiteConfig, ctx: GuildContext, data: Overvie
   <section class="ov-glance" aria-labelledby="glance-h">
   <h2 class="visually-hidden" id="glance-h">Last 7 and 30 days</h2>
   <dl class="stat-grid ov-stats">
-    ${statCard("Members", g.memberCount, { icon: "members" })}
+    ${statCard("Members", g.memberCount, { icon: "members", href: `${base}/members` })}
     ${statCard("Cases, 7 days", data.cases7, { icon: "cases", href: `${base}/cases`, note: `${data.cases30.toLocaleString("en-US")} in 30 days` })}
-    ${statCard("Warnings, 7 days", data.warnings7, { icon: "incident", note: `${data.warnings30.toLocaleString("en-US")} in 30 days` })}
-    ${statCard("Open tickets", data.openTicketCount, { icon: "tickets" })}
+    ${statCard("Warnings, 7 days", data.warnings7, { icon: "incident", href: `${base}/cases?type=warn`, note: `${data.warnings30.toLocaleString("en-US")} in 30 days` })}
+    ${statCard("Open tickets", data.openTicketCount, { icon: "tickets", href: `${base}/settings/tickets` })}
     ${statCard("Pending appeals", data.pendingAppeals, { note: data.pendingAppeals > 0 ? "to review" : "", href: `${base}/appeals`, icon: "appeals", tone: data.pendingAppeals > 0 ? "warn" : undefined })}
     ${x ? statCard("Automod hits, 7 days", x.automodHits7, { href: `${base}/settings/automod`, icon: "automod" }) : ""}
   </dl>

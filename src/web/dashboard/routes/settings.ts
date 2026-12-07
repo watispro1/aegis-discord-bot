@@ -141,13 +141,25 @@ export function registerSettingsRoutes(router: Router, k: RouteKit): void {
         ), 400);
       }
       const saved = await deps.data.saveSettings(ctx.guild.id, parsed.value, actorOf(ctx));
+      let changes = "";
       if (saved) {
         const after = await deps.data.loadSettings(ctx.guild.id).catch(() => before);
-        await logAudit(ctx, `settings.${section}`, null, describeChanges(settingsValues(section, before), settingsValues(section, after)));
+        changes = describeChanges(settingsValues(section, before), settingsValues(section, after));
+        await logAudit(ctx, `settings.${section}`, null, changes);
       }
-      res.redirect(303, `/dashboard/${ctx.guild.id}/settings/${section}?notice=${saved ? "saved" : "verification-missing"}`);
+      res.redirect(303, `/dashboard/${ctx.guild.id}/settings/${section}?notice=${settingsNotice(section, saved, changes, (req.body as FormBody | undefined)?._toggle)}`);
     } catch (err) {
       next(err);
     }
   });
+}
+
+/**
+ * Which notice a settings save shows: the module switch says what it turned
+ * on or off, a save with no change says so, and an ordinary save names the page.
+ */
+export function settingsNotice(section: string, saved: boolean, changes: string, toggle: unknown): string {
+  if (!saved) return "verification-missing";
+  if (toggle === "on" || toggle === "off") return `${toggle}-${section}`;
+  return changes ? `saved-${section}` : "unchanged";
 }

@@ -1,7 +1,7 @@
 import { escapeHtml as esc, type SiteConfig } from "../../pages";
 import type { AppealRecord } from "../data";
 import { APPEAL_FILTERS, APPEAL_REVIEW_NOTE_MAX, type AppealFilter } from "../validation";
-import { type GuildContext, copyId, csrfField, emptyState, head, idCode, notice, person, personId, relTime, shell } from "./layout";
+import { type GuildContext, copyId, copyLink, csrfField, discordUserLink, emptyState, head, idCode, notice, person, personId, relTime, shell } from "./layout";
 import { errorSummary, pagerNav, permissionNote } from "./parts";
 import { type Tone, helpPanel, listFoot, listTools, pill, rowAttrs, summaryStrip } from "./moduleKit";
 
@@ -81,7 +81,7 @@ export function renderAppeals(
     <thead><tr><th scope="col">Filed</th><th scope="col">Code</th><th scope="col">Member</th><th scope="col">Banned by</th><th scope="col">Statement</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
     <tbody>${rows}</tbody>
   </table></div>${result.items.length > 1 ? listFoot("appeals-table") : ""}` : emptyState(`No ${filter.status === "all" ? "" : `${filter.status} `}appeals.`, filter.status === "pending" ? "Nothing is waiting for review." : "Try another status.", filter.status === "pending" ? { label: "See all appeals", href: `${base}?status=all` } : { label: "Back to pending", href: base })}
-  ${pagerNav(base, query, page, pages, result.total, "appeal")}`,
+  ${pagerNav(base, query, page, pages, result.total, "appeal", { hidden: filter.status !== "pending" ? { status: filter.status } : {} })}`,
   });
 }
 
@@ -94,6 +94,7 @@ export function renderAppeal(
   const g = ctx.guild;
   const action = `/dashboard/${esc(g.id)}/appeals/${esc(appeal.code)}`;
   const errors = o.errors ?? {};
+  const who = ctx.nameOf(appeal.userId) ?? appeal.userId;
   const review = appeal.status === "pending"
     ? `<section class="panel-card" aria-labelledby="appeal-review-h"><h2 id="appeal-review-h">Review</h2>
   ${errorSummary(errors)}
@@ -106,8 +107,8 @@ export function renderAppeal(
       <span class="field-help" id="note-help">Up to ${APPEAL_REVIEW_NOTE_MAX} characters. Sent to them by DM with the decision, and posted to your log channel.</span>
     </div>
     <div class="btn-row review-buttons" id="f-decision">
-      <button class="btn" type="submit" name="decision" value="approved" data-confirm-button="Approve and unban this member?">Approve and unban</button>
-      <button class="btn danger" type="submit" name="decision" value="denied" data-confirm-button="Deny this appeal? The ban stays.">Deny</button>
+      <button class="btn" type="submit" name="decision" value="approved" data-confirm-button="${esc(`Approve appeal ${appeal.code} and unban ${who}? They are told by DM if their DMs are open.`)}">Approve and unban</button>
+      <button class="btn danger" type="submit" name="decision" value="denied" data-confirm-button="${esc(`Deny appeal ${appeal.code} from ${who}? The ban stays.`)}">Deny</button>
     </div>
   </form>
   </section>`
@@ -126,7 +127,7 @@ export function renderAppeal(
     viewer: ctx.viewer,
     guild: ctx,
     active: "appeals",
-    body: `${head(`Appeal ${appeal.code}`, "", [["Servers", "/dashboard"], [g.name, `/dashboard/${g.id}`], ["Appeals", `/dashboard/${g.id}/appeals`], [appeal.code, null]])}
+    body: `${head(`Appeal ${appeal.code}`, "", [["Servers", "/dashboard"], [g.name, `/dashboard/${g.id}`], ["Appeals", `/dashboard/${g.id}/appeals`], [appeal.code, null]], { actions: copyLink(`/dashboard/${g.id}/appeals/${appeal.code}`, "Copy link to this appeal") })}
   ${notice(o.noticeCode)}
   ${permissionNote(o.missingPermission ?? null)}
   ${summaryStrip([
@@ -137,7 +138,7 @@ export function renderAppeal(
   <section class="panel-card" aria-labelledby="appeal-details-h"><h2 id="appeal-details-h">Details</h2>
   <dl class="detail-list">
     <dt>Code</dt><dd>${idCode(appeal.code, "Copy appeal code")} ${appealTag(appeal.status)}</dd>
-    <dt>Member</dt><dd>${personId(ctx, appeal.userId)} <a class="text-link" href="/dashboard/${esc(g.id)}/cases?user=${esc(appeal.userId)}">Their history</a></dd>
+    <dt>Member</dt><dd>${personId(ctx, appeal.userId)} <a class="text-link" href="/dashboard/${esc(g.id)}/members/${esc(appeal.userId)}">Member page</a> <a class="text-link" href="/dashboard/${esc(g.id)}/cases?user=${esc(appeal.userId)}">Their history</a> ${discordUserLink(appeal.userId)}</dd>
     <dt>Banned by</dt><dd>${personId(ctx, appeal.moderatorId)}</dd>
     <dt>Filed</dt><dd>${relTime(appeal.createdAt)}</dd>
     <dt>Ban reason</dt><dd>${esc(appeal.banReason)}</dd>

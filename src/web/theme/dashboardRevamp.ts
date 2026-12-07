@@ -5,7 +5,9 @@
  * stay visible on every theme. Tokens only, scoped to .app-body; Glass picks
  * the surfaces up from its own rules.
  */
-export const cssDashboardRevamp = String.raw`/* Dashboard revamp */
+import { cssDashboardPolish } from "./dashboardPolish";
+
+const revampCss = String.raw`/* Dashboard revamp */
 
 /* Health tiles: a row under the health card's summary. */
 .ov-health .ov-tiles { grid-column: 1 / -1; }
@@ -113,3 +115,5 @@ export const cssDashboardRevamp = String.raw`/* Dashboard revamp */
   .ov-tile-link { padding-top: .1rem; }
 }
 `;
+// The 4.2 polish rides at the end of this sheet, so theme/index.ts needs no new entry.
+export const cssDashboardRevamp = revampCss + cssDashboardPolish;

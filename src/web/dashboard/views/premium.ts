@@ -21,7 +21,7 @@ import { COMING_SOON, DISCORD_BILLING_HTML, HOW_TO_SUBSCRIBE_HTML, PAY_ON_WEBSIT
 import { safeUrl } from "../../pages/shared";
 import { entitlementActive } from "../../../services/premiumState";
 import { graceEndsAt, type Entitlement } from "../../../services/premiumState";
-import { type GuildContext, type Viewer, csrfField, fmtDate, head, notice, shell } from "./layout";
+import { type GuildContext, type Viewer, csrfField, fmtDate, head, notice, relTime, shell } from "./layout";
 import { modulePage } from "./parts";
 import { pill, summaryStrip } from "./moduleKit";
 import { PREMIUM_ALPHA_LABEL, isAlphaGrant, isPremiumAlpha } from "../../../config/premiumAlpha";
@@ -107,6 +107,13 @@ function benefitsTable(guildId: string): string {
     <tbody>${rows}<tr><td data-label="Limit">Premium badge in /help and on the dashboard</td><td data-label="Free">—</td><td data-label="Premium"><strong>Yes</strong></td><td data-label="Where">Overview</td></tr></tbody></table></div>`;
 }
 
+/** How the server's Premium was obtained, in words: Discord, the website (Stripe) or an alpha grant. */
+export function premiumSource(e: Entitlement): string {
+  if (isAlphaGrant(e)) return "Alpha access from the Aegis team";
+  if (isStripeSubscription(e)) return "The Aegis website (Stripe)";
+  return "Discord";
+}
+
 /** A subscription bought on the website through Stripe (not a Discord entitlement or an alpha grant). */
 export function isStripeSubscription(e: Entitlement | null): boolean {
   return Boolean(e && !e.subscriptionId.startsWith("discord_") && !isAlphaGrant(e) && e.customerId && !e.customerId.startsWith("discord_"));
@@ -171,7 +178,9 @@ export function renderPremiumPage(cfg: SiteConfig, v: PremiumView): string {
     { label: "Status", value: "", html: statusPill(v) },
     { label: "Price", value: `${PREMIUM_PRICE_LABEL} per server` },
     ...(isPremiumAlpha() ? [{ label: "Stage", value: "", html: pill(PREMIUM_ALPHA_LABEL, "warn") }] : []),
-    ...(e?.currentPeriodEnd && v.premium ? [{ label: e.cancelAt ? "Ends" : "Renews", value: fmtDate(e.cancelAt ?? e.currentPeriodEnd) }] : []),
+    ...(e?.currentPeriodEnd && v.premium && !(e.status === "past_due") ? [{ label: e.cancelAt ? "Ends" : "Renews", value: "", html: `${relTime(e.cancelAt ?? e.currentPeriodEnd)}<span class="visually-hidden"> (${esc(fmtDate(e.cancelAt ?? e.currentPeriodEnd))})</span>`, hint: fmtDate(e.cancelAt ?? e.currentPeriodEnd) }] : []),
+    ...(e && v.premium && e.status === "past_due" && graceEndsAt(e) ? [{ label: "Grace period ends", value: "", html: relTime(graceEndsAt(e)!), hint: fmtDate(graceEndsAt(e)!), tone: "warn" as const }] : []),
+    ...(e ? [{ label: "Bought through", value: premiumSource(e), hint: e.createdAt instanceof Date && !Number.isNaN(e.createdAt.getTime()) ? `Since ${fmtDate(e.createdAt).slice(0, 10)}` : undefined }] : []),
   ], "Premium summary");
   const setup = isPremiumAlpha() ? premiumSetupCard({ premium: v.premium, entitlement: e, discord: v.discord, web: Boolean(v.webCheckout), supportUrl: v.supportUrl || supportServerUrl() }) : "";
   const body = `${notice(v.noticeCode)}${stats}${setup}

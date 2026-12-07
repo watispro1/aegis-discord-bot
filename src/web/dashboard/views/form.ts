@@ -149,6 +149,11 @@ export class Form {
     return this.required.has(key) ? ' required aria-required="true"' : "";
   }
 
+  /** A visible "required" mark after the label (screen readers get aria-required instead). */
+  private mark(key: string): string {
+    return this.required.has(key) ? ` <span class="req-mark" aria-hidden="true" title="Required">*</span>` : "";
+  }
+
   str(key: string): string {
     const v = this.state.values[key];
     return typeof v === "string" ? v : "";
@@ -182,7 +187,7 @@ export class Form {
 
   number(key: string, label: string, min: number, max: number, help?: string, extra = ""): string {
     return `<div class="field">
-      <label for="f-${this.px}${key}">${esc(label)}</label>
+      <label for="f-${this.px}${key}">${esc(label)}${this.mark(key)}</label>
       <input type="number" id="f-${this.px}${key}" name="${key}" min="${min}" max="${max}" step="1" inputmode="numeric" value="${esc(this.str(key))}"${this.errAttrs(key, help ? `${this.px}${key}-help` : undefined)}${extra}>
       ${this.errText(key)}${this.help(key, help)}
     </div>`;
@@ -205,7 +210,7 @@ export class Form {
     }
     if (openGroup) html += "</optgroup>";
     return `<div class="field">
-      <label for="f-${this.px}${key}">${esc(label)}</label>
+      <label for="f-${this.px}${key}">${esc(label)}${this.mark(key)}</label>
       <select id="f-${this.px}${key}" name="${key}"${this.errAttrs(key, help ? `${this.px}${key}-help` : undefined)}${extra}${options.length > SEARCHABLE_OPTIONS ? " data-searchable" : ""}>${html}</select>
       ${this.errText(key)}${this.help(key, help)}
     </div>`;
@@ -213,7 +218,7 @@ export class Form {
 
   text(key: string, label: string, max: number, help?: string, extra = ""): string {
     return `<div class="field">
-      <label for="f-${this.px}${key}">${esc(label)}</label>
+      <label for="f-${this.px}${key}">${esc(label)}${this.mark(key)}</label>
       <input type="text" id="f-${this.px}${key}" name="${key}" maxlength="${max}" autocomplete="off" value="${esc(this.str(key))}"${this.errAttrs(key, help ? `${this.px}${key}-help` : undefined)}${extra}>
       ${this.errText(key)}${this.help(key, help)}
     </div>`;
@@ -250,7 +255,7 @@ export class Form {
 
   textarea(key: string, label: string, max: number, help?: string, extra = ""): string {
     return `<div class="field">
-      <label for="f-${this.px}${key}">${esc(label)}</label>
+      <label for="f-${this.px}${key}">${esc(label)}${this.mark(key)}</label>
       <textarea id="f-${this.px}${key}" name="${key}" maxlength="${max}"${this.errAttrs(key, help ? `${this.px}${key}-help` : undefined)}${extra}${extra.includes("data-count-max") ? "" : ` data-count-max="${max}"`}>${esc(this.str(key))}</textarea>
       ${this.errText(key)}${this.help(key, help)}
     </div>`;
@@ -354,3 +359,16 @@ export function missingNote(id: string, list: Array<{ id: string }>, what: strin
 }
 
 export const ACTION_OPTIONS = AUTOMOD_ACTIONS.map(a => ({ value: a, label: a === "delete" ? "Delete the message" : a === "warn" ? "Delete and warn" : "Delete and time out" }));
+
+/**
+ * Buttons that insert a placeholder such as {user} at the cursor of field
+ * #targetId (dashboard.js). Hidden until the script shows them.
+ */
+export function insertButtons(targetId: string, tokens: ReadonlyArray<[string, string]>): string {
+  return `<div class="insert-row" data-insert-for="${esc(targetId)}" hidden><span class="faint">Insert:</span>${tokens.map(([token, help]) => `<button class="btn ghost xs" type="button" data-insert="${esc(token)}" title="${esc(help)}">${esc(token)}</button>`).join("")}</div>`;
+}
+
+/** The placeholders welcome and goodbye messages understand. */
+export const MESSAGE_TOKENS: ReadonlyArray<[string, string]> = [
+  ["{user}", "Mentions the member"], ["{username}", "Their username"], ["{server}", "The server's name"], ["{count}", "The member count"],
+];

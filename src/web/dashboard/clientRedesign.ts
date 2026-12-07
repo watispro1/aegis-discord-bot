@@ -64,18 +64,23 @@ export const dashboardRedesignScript = String.raw`
   if (collapseBtn) collapseBtn.addEventListener('click', function () { setCollapsed(!app.hasAttribute('data-collapsed'), true); });
 
   /* g then key, and [ */
-  var GO = { o: 'overview', s: 'settings', c: 'cases', a: 'activity', m: 'members' };
+  var GO = { o: 'overview', s: 'settings', c: 'cases', a: 'activity', m: 'members', p: 'appeals', l: 'logging', u: 'automod', i: 'incident' };
   var pendingG = 0;
   doc.addEventListener('keydown', function (e) {
     if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (doc.querySelector('dialog[open]')) return;
     var k = (e.key || '').toLowerCase();
     if (k === '[' && collapseBtn && app) { e.preventDefault(); setCollapsed(!app.hasAttribute('data-collapsed'), true); return; }
-    if (pendingG && Date.now() - pendingG < 1500 && GO[k]) {
+    if (pendingG && Date.now() - pendingG < 1500 && (GO[k] || k === 'h')) {
       pendingG = 0;
-      var link = doc.querySelector('[data-nav-key="' + GO[k] + '"]');
+      var link = k === 'h' ? doc.querySelector('.side-logo, .switcher-all a') : doc.querySelector('[data-nav-key="' + GO[k] + '"]');
       if (link) { e.preventDefault(); link.click(); }
       return;
+    }
+    /* n / p: next or previous page of the list on this page (the pager's own links). */
+    if (!(pendingG && Date.now() - pendingG < 1500) && (k === 'n' || k === 'p') && !e.shiftKey) {
+      var pg = doc.querySelector('.pager a[data-pager="' + (k === 'n' ? 'next' : 'prev') + '"]');
+      if (pg) { e.preventDefault(); pg.click(); return; }
     }
     pendingG = k === 'g' ? Date.now() : 0;
   });

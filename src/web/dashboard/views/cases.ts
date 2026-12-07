@@ -2,10 +2,17 @@ import { escapeHtml as esc, type SiteConfig } from "../../pages";
 import type { CaseRecord } from "../data";
 import { CASE_REASON_MAX, CASE_TYPES, CASE_QUERY_MAX, type CaseFilter, CASE_PAGE_SIZES } from "../validation";
 import { PREMIUM_LIMITS, limitValue, num } from "../../../config/premium";
-import { type GuildContext, csrfField, emptyState, head, idCode, notice, person, personId, relTime, shell } from "./layout";
+import { type GuildContext, copyLink, csrfField, discordUserLink, emptyState, head, idCode, notice, person, personId, relTime, shell } from "./layout";
 import { caseTable } from "./overview";
 import { pill, summaryStrip } from "./moduleKit";
-import { errorSummary } from "./parts";
+import { errorSummary, pagerNav } from "./parts";
+
+/** The filter's fields as hidden inputs, so the pager's "Go to page" keeps the filter. */
+function casesHidden(filter: CaseFilter): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of new URLSearchParams(casesQuery({ ...filter }, 1).slice(1))) if (k !== "page") out[k] = v;
+  return out;
+}
 
 /** The CSV download link, capped per server; a free server over the cap is told Premium exports more. */
 export function exportLine(ctx: GuildContext, href: string, total: number): string {
@@ -53,15 +60,7 @@ export function renderCases(
     .concat(CASE_TYPES.map(t => `<option value="${t}"${filter.type === t ? " selected" : ""}>${t}</option>`))
     .join("");
 
-  const pager = result.total > perPage
-    ? `<nav class="pager" aria-label="Pages">
-      <span>Page ${page} of ${pages}, ${result.total.toLocaleString("en-US")} records</span>
-      <span class="btn-row">
-        ${page > 1 ? `<a class="btn ghost sm" href="${base}${esc(casesQuery(filter, page - 1))}" rel="prev">Newer</a>` : ""}
-        ${page < pages ? `<a class="btn ghost sm" href="${base}${esc(casesQuery(filter, page + 1))}" rel="next">Older</a>` : ""}
-      </span>
-    </nav>`
-    : `<p class="muted">${result.total.toLocaleString("en-US")} record${result.total === 1 ? "" : "s"}.</p>`;
+  const pager = pagerNav(base, p => casesQuery(filter, p), page, pages, result.total, "record", { hidden: casesHidden(filter) });
 
   const activeFilters = [filter.type, filter.userId, filter.moderatorId, filter.from, filter.to, filter.query].filter(Boolean).length;
   return shell(cfg, {
@@ -82,10 +81,10 @@ export function renderCases(
   </ul>
   <details class="filter-panel" data-filter-panel data-active-count="${activeFilters}" open>
   <summary class="filter-panel-summary">Filters${activeFilters ? ` <span class="filter-count">${activeFilters} on</span>` : ""}</summary>
-  <form class="filter-bar" method="get" action="${base}" role="search" aria-label="Filter cases">
+  <form class="filter-bar" method="get" action="${base}" role="search" aria-label="Filter cases" novalidate>
     <div><label for="f-type">Type</label><select id="f-type" name="type">${typeOptions}</select></div>
-    <div><label for="f-user">Member ID</label><input id="f-user" name="user" type="text" inputmode="numeric" autocomplete="off" value="${esc(filter.userId ?? "")}" placeholder="123456789012345678"></div>
-    <div><label for="f-mod">Moderator ID</label><input id="f-mod" name="moderator" type="text" inputmode="numeric" autocomplete="off" value="${esc(filter.moderatorId ?? "")}" placeholder="123456789012345678"></div>
+    <div><label for="f-user">Member ID</label><input id="f-user" name="user" type="text" inputmode="numeric" autocomplete="off" pattern="\\d{17,20}" data-pattern-message="A member ID is 17 to 20 digits. Right-click them in Discord → Copy User ID." value="${esc(filter.userId ?? "")}" placeholder="123456789012345678"></div>
+    <div><label for="f-mod">Moderator ID</label><input id="f-mod" name="moderator" type="text" inputmode="numeric" autocomplete="off" pattern="\\d{17,20}" data-pattern-message="A moderator ID is 17 to 20 digits." value="${esc(filter.moderatorId ?? "")}" placeholder="123456789012345678"></div>
     <div><label for="f-per">Per page</label><select id="f-per" name="per">${CASE_PAGE_SIZES.map(n => `<option value="${n}"${(filter.per ?? 25) === n ? " selected" : ""}>${n}</option>`).join("")}</select></div>
     <div><label for="f-from">From (UTC)</label><input id="f-from" name="from" type="date" value="${esc(filter.from ?? "")}"></div>
     <div><label for="f-to">To (UTC)</label><input id="f-to" name="to" type="date" value="${esc(filter.to ?? "")}"></div>
@@ -118,7 +117,7 @@ export function renderCase(
 
   const revoke = record.revoked
     ? `<p class="muted">Revoked${record.revokedBy ? ` by ${person(ctx, record.revokedBy)}` : ""}${record.revokedAt ? `, ${relTime(record.revokedAt)}` : ""}.</p>`
-    : `<form class="dash-action" method="post" action="${action}/revoke" data-confirm="Revoke this ${kind.toLowerCase()}? It stays in the record but stops counting.">
+    : `<form class="dash-action" method="post" action="${action}/revoke" data-confirm="${esc(`Revoke ${kind.toLowerCase()} ${record.id} (${record.action} for ${ctx.nameOf(record.userId) ?? record.userId})? It stays in the record but stops counting.`)}">
       ${csrfField(ctx.viewer)}
       <p class="muted">Revoking keeps the record but stops it counting toward totals, escalation and the trust score.${
         isBanCase ? "" : ` It does not lift a timeout in Discord; use <code class="inline">/removetimeout</code> for that.`
@@ -136,7 +135,7 @@ export function renderCase(
     viewer: ctx.viewer,
     guild: ctx,
     active: "cases",
-    body: `${head(`${kind}: ${record.action}`, "", [["Servers", "/dashboard"], [g.name, `/dashboard/${g.id}`], ["Cases", `/dashboard/${g.id}/cases`], [record.id, null]])}
+    body: `${head(`${kind}: ${record.action}`, "", [["Servers", "/dashboard"], [g.name, `/dashboard/${g.id}`], ["Cases", `/dashboard/${g.id}/cases`], [record.id, null]], { actions: copyLink(`/dashboard/${g.id}/cases/${record.id}`, "Copy link to this case") })}
   ${notice(o.noticeCode)}
   ${summaryStrip([
     { label: "Action", value: record.action },
@@ -147,8 +146,8 @@ export function renderCase(
   <dl class="detail-list">
     <dt>ID</dt><dd>${idCode(record.id, "Copy case ID")}</dd>
     <dt>Action</dt><dd>${esc(record.action)}${record.revoked ? ' <span class="tag warn">revoked</span>' : ""}</dd>
-    <dt>Member</dt><dd>${personId(ctx, record.userId)} <a class="text-link" href="/dashboard/${esc(g.id)}/cases?user=${esc(record.userId)}">Their history</a></dd>
-    <dt>Moderator</dt><dd>${personId(ctx, record.moderatorId)}</dd>
+    <dt>Member</dt><dd>${personId(ctx, record.userId)} <a class="text-link" href="/dashboard/${esc(g.id)}/members/${esc(record.userId)}">Member page</a> <a class="text-link" href="/dashboard/${esc(g.id)}/cases?user=${esc(record.userId)}">Their history</a> ${discordUserLink(record.userId)}</dd>
+    <dt>Moderator</dt><dd>${personId(ctx, record.moderatorId)} <a class="text-link" href="/dashboard/${esc(g.id)}/cases?moderator=${esc(record.moderatorId)}">Their cases</a></dd>
     <dt>When</dt><dd>${relTime(record.createdAt)}</dd>
     <dt>Reason</dt><dd>${esc(record.reason)}</dd>
     ${record.details ? `<dt>Details</dt><dd>${esc(record.details)}</dd>` : ""}

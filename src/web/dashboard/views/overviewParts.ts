@@ -4,21 +4,22 @@
  */
 import { escapeHtml as esc } from "../../pages";
 import type { CaseRecord, OverviewData } from "../data";
-import { type GuildContext, copyId, person, personId, relTime } from "./layout";
+import { type GuildContext, copyId, person, relTime } from "./layout";
 import { enabledAutomodRules } from "../../../services/automod";
 import { type ModuleState, type OverviewModel, moduleStates } from "./overviewModules";
 
 /* Overview */
 
-function actionBadgeClass(action: string): string {
+export function actionBadgeClass(action: string): string {
   const act = action.toLowerCase();
   if (act.includes("softban")) return "tag softban";
+  // "unban" contains "ban": check it first, or lifted bans showed in the ban colour.
+  if (act.includes("unban")) return "tag ok";
   if (act.includes("ban")) return "tag ban";
   if (act.includes("kick")) return "tag kick";
   if (act.includes("timeout") || act.includes("untimeout")) return "tag timeout";
   if (act.includes("warn")) return "tag warning";
   if (act.includes("note")) return "tag note";
-  if (act.includes("unban")) return "tag ok";
   return "tag";
 }
 
@@ -28,9 +29,9 @@ function caseRows(ctx: GuildContext, cases: CaseRecord[]): string {
     .map(c => `<tr>
       <td data-label="When">${relTime(c.createdAt)}</td>
       <td data-label="Action"><a class="case-link" href="/dashboard/${g}/cases/${esc(c.id)}"><span class="${actionBadgeClass(c.action)}">${esc(c.action)}</span></a>${c.revoked ? ' <span class="tag warn">revoked</span>' : ""} ${copyId(c.id, "Copy case ID")}</td>
-      <td data-label="Member">${personId(ctx, c.userId)}</td>
+      <td data-label="Member"><a class="person-link" href="/dashboard/${g}/members/${esc(c.userId)}" title="Open their member page">${person(ctx, c.userId)}</a> ${copyId(c.userId, "Copy user ID")}</td>
       <td data-label="Moderator">${person(ctx, c.moderatorId)}</td>
-      <td data-label="Reason">${esc(c.reason.length > 120 ? c.reason.slice(0, 117) + "…" : c.reason)}</td>
+      <td data-label="Reason"${c.reason.length > 120 ? ` title="${esc(c.reason.slice(0, 1000))}"` : ""}>${esc(c.reason.length > 120 ? c.reason.slice(0, 117) + "…" : c.reason)}</td>
     </tr>`)
     .join("");
 }
@@ -43,7 +44,7 @@ export function caseTable(ctx: GuildContext, cases: CaseRecord[], caption: strin
   </table></div>`;
 }
 
-export interface CheckItem { level: "warn" | "info"; text: string; href?: string }
+export interface CheckItem { level: "warn" | "info"; text: string; href?: string; /** Link text; defaults to "Fix". */ linkLabel?: string }
 
 /** The /diagnostics-style setup checklist. */
 export function setupChecklist(guildId: string, m: OverviewModel): CheckItem[] {
@@ -52,7 +53,7 @@ export function setupChecklist(guildId: string, m: OverviewModel): CheckItem[] {
   const s = m.snapshot;
   const hidden = m.hidden ?? new Set<string>();
   if (m.missingBotPermissions?.length) {
-    items.push({ level: "warn", text: `Aegis's role is missing ${m.missingBotPermissions.join(", ")}. Some modules will fail until it is given in Server Settings → Roles.` });
+    items.push({ level: "warn", text: `Aegis's role is missing ${m.missingBotPermissions.join(", ")}. Some modules will fail until it is given in Server Settings → Roles.`, href: "/docs#permissions-bot", linkLabel: "What Aegis needs" });
   }
   if (s) {
     const configured: Array<[string | null | undefined, string, string]> = [
@@ -72,14 +73,14 @@ export function setupChecklist(guildId: string, m: OverviewModel): CheckItem[] {
     if (!enabledAutomodRules(s.automod).length) items.push({ level: "info", text: "No automod rules are on.", href: `${b}/settings/automod` });
   }
   if (hidden.size > 0) {
-    items.push({ level: "info", text: `${hidden.size} channel${hidden.size === 1 ? " is" : "s are"} hidden from Aegis. From 2026-11-16 Discord hides channels a bot can't view (View Channel); Aegis skips them and never posts there. Give Aegis View Channel in any it should use.` });
+    items.push({ level: "info", text: `${hidden.size} channel${hidden.size === 1 ? " is" : "s are"} hidden from Aegis. From 2026-11-16 Discord hides channels a bot can't view (View Channel); Aegis skips them and never posts there. Give Aegis View Channel in any it should use.`, href: "/docs#hidden-channels", linkLabel: "How to fix" });
   }
   return items;
 }
 
 export function checklistHtml(items: CheckItem[]): string {
   if (!items.length) return `<p class="check-ok">✓ Everything Aegis checks looks good.</p>`;
-  return `<ul class="checklist">${items.map(i => `<li class="${i.level}"><span class="check-icon" aria-hidden="true">${i.level === "warn" ? "!" : "i"}</span><span>${esc(i.text)}${i.href ? ` <a href="${esc(i.href)}">Fix</a>` : ""}</span></li>`).join("")}</ul>`;
+  return `<ul class="checklist">${items.map(i => `<li class="${i.level}"><span class="check-icon" aria-hidden="true">${i.level === "warn" ? "!" : "i"}</span><span>${esc(i.text)}${i.href ? ` <a href="${esc(i.href)}">${esc(i.linkLabel ?? "Fix")}</a>` : ""}</span></li>`).join("")}</ul>`;
 }
 
 /** A 30-day bar chart as plain SVG (no scripts, no external libraries). */

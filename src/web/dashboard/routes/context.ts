@@ -25,6 +25,7 @@ import { isPremium } from "../../../services/premium";
 import { entitlementActive } from "../../../services/premiumState";
 import type { PremiumDeps } from "./premium";
 import type { DiscordAutomodDashboard } from "../discordAutomod";
+import { loginHref, returnPathFromReferer, safeReturnPath } from "../returnTo";
 
 export const CASES_PER_PAGE = 25;
 /** Cookie holding the last server opened (an ID only; access is re-checked on every request). */
@@ -112,6 +113,39 @@ export function isDatabaseUnavailable(err: unknown): boolean {
   return /buffering timed out after|Client must be connected before running operations|Topology is closed/i.test(message);
 }
 
+/**
+ * Extra links for an error page from the request it answers: "Try again" for
+ * a page load that may work on a second try (rate limit, outage, server
+ * error), and "Back to <server>" when the error happened inside a server.
+ */
+export function errorPageLinks(req: Request | undefined, status: number): { retryHref?: string; serverHref?: string; backHref?: string } {
+  if (!req) return {};
+  const path = typeof req.originalUrl === "string" ? req.originalUrl : "";
+  const out: { retryHref?: string; serverHref?: string; backHref?: string } = {};
+  // A refused form: one click back to the page it was sent from (the browser usually keeps what was typed).
+  if (req.method === "POST") {
+    const back = returnPathFromReferer(req.headers?.referer, null);
+    if (back) out.backHref = back;
+  }
+  const retryable = status === 429 || status >= 500;
+  const safe = safeReturnPath(path);
+  if (retryable && req.method === "GET" && safe && !/\.csv(\?|$)/.test(safe)) out.retryHref = safe;
+  const m = /^\/dashboard\/(\d{17,20})(?:[/?]|$)/.exec(path);
+  if (m && status !== 404) out.serverHref = `/dashboard/${m[1]}`;
+  return out;
+}
+
+/**
+ * When a session ends if left alone: at its absolute expiry, or SESSION_IDLE_MS
+ * after it was last used, whichever is sooner. Shown so a page left open can
+ * warn before a save would be refused.
+ */
+export function sessionEndsAt(expiresAt: Date | null | undefined, lastSeenMs: number): number {
+  const idle = lastSeenMs + SESSION_IDLE_MS;
+  const hard = expiresAt instanceof Date && !Number.isNaN(expiresAt.getTime()) ? expiresAt.getTime() : idle;
+  return Math.min(idle, hard);
+}
+
 /** Seconds a client should wait after a database outage before retrying. */
 export const DATABASE_RETRY_AFTER_SECONDS = 30;
 
@@ -125,6 +159,7 @@ function limit(store: RateLimitStore, bucket: string, max: number, deps: Dashboa
         status: 429,
         title: "Too many requests",
         message: rateLimitMessage(req.method, result.retryAfterSeconds),
+        ...errorPageLinks(req, 429),
       }));
     } catch (err) {
       next(err);
@@ -162,7 +197,7 @@ export function createRouteKit(deps: DashboardDeps, cfg: DashboardConfig) {
 
   const send = (res: Response, html: string, status = 200) => res.status(status).type("html").send(html);
   const fail = (res: Response, status: number, title: string, message: string, viewer?: Viewer) =>
-    send(res, renderError(deps.site, { status, title, message, viewer }), status);
+    send(res, renderError(deps.site, { status, title, message, viewer, ...errorPageLinks(res.req, status) }), status);
 
   const names = cookieNames(cfg.secureCookies);
   const cookie = (name: string, value: string, maxAgeMs: number) =>
@@ -219,11 +254,15 @@ export function createRouteKit(deps: DashboardDeps, cfg: DashboardConfig) {
       await deps.sessions.destroy(sessionId).catch(() => undefined);
       return null;
     }
-    if (at - lastSeen >= SESSION_TOUCH_MS) await deps.sessions.touch(sessionId, new Date(at)).catch(() => undefined);
+    const touched = at - lastSeen >= SESSION_TOUCH_MS;
+    if (touched) await deps.sessions.touch(sessionId, new Date(at)).catch(() => undefined);
     return {
       sessionId,
       session,
-      viewer: { userId: session.userId, username: session.username, globalName: session.globalName, csrf: csrfToken(secret, sessionId), avatarUrl: userAvatarUrl(session.userId, session.avatar) },
+      viewer: {
+        userId: session.userId, username: session.username, globalName: session.globalName, csrf: csrfToken(secret, sessionId), avatarUrl: userAvatarUrl(session.userId, session.avatar),
+        sessionEndsAt: sessionEndsAt(session.expiresAt, touched ? at : lastSeen),
+      },
     };
   }
 
@@ -232,12 +271,17 @@ export function createRouteKit(deps: DashboardDeps, cfg: DashboardConfig) {
     try {
       const authed = await loadSession(req);
       if (!authed) {
-        if (req.method === "GET") return res.redirect(302, "/dashboard");
+        // Signed out on a page load: the landing page, which logs in and comes back here.
+        if (req.method === "GET") {
+          const back = safeReturnPath(req.originalUrl);
+          return res.redirect(302, back ? `/dashboard?next=${encodeURIComponent(back)}` : "/dashboard");
+        }
+        // Signed out while sending a form: logging in returns to the page the form was on.
         return send(res, renderError(deps.site, {
           status: 401,
           title: "Signed out",
           message: "Your session ended, so nothing was saved. Log in again, then send the form again.",
-          action: { label: "Log in with Discord", href: "/dashboard/login" },
+          action: { label: "Log in with Discord", href: loginHref(returnPathFromReferer(req.headers.referer, cfg.origin)) },
         }), 401);
       }
       res.locals.dash = authed;

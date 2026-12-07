@@ -75,7 +75,11 @@ export function parseModuleSwitches(body: FormBody): ModuleSwitches {
 /** A search box value: trimmed, at most 64 characters, no control characters. */
 export function searchQuery(query: Record<string, unknown>): string {
   const raw = typeof query.q === "string" ? query.q : "";
-  return raw.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 64);
+  const clean = raw.replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  // A pasted mention (<@123…> or <@!123…>) or profile link means that user's ID; "@name" means name.
+  const mention = /^<@!?(\d{17,20})>$/.exec(clean) ?? /^https:\/\/(?:www\.)?discord(?:app)?\.com\/users\/(\d{17,20})\/?$/.exec(clean);
+  if (mention) return mention[1];
+  return clean.replace(/^@(?=\S)/, "").slice(0, 64);
 }
 
 /** Trust Score settings form. The low-trust role follows the same hierarchy rule as every role picker. */

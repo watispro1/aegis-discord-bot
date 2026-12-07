@@ -4,7 +4,7 @@ import { APP_CHROME, userMenu } from "./appChrome";
 import { escapeHtml as esc, type SiteConfig } from "../../pages";
 import type { GuildSummary, ViewerRoleLimit } from "../botView";
 import { DASHBOARD_VERSION } from "../../../version";
-import { NOTICES } from "./notices";
+import { noticeFor } from "./notices";
 import { isDiscordCdnUrl } from "../cdn";
 import { PREMIUM_ALPHA_LABEL, isPremiumAlpha, premiumDashboardEnabled } from "../../../config/premiumAlpha";
 import { PREMIUM_BADGE } from "../../../config/premium";
@@ -17,6 +17,8 @@ export interface Viewer {
   csrf: string;
   /** Discord CDN avatar URL, when the user has one. */
   avatarUrl?: string | null;
+  /** When this login ends if left alone (ms since epoch), for the expiry warning. */
+  sessionEndsAt?: number;
 }
 
 /** A server in the switcher: one the viewer can manage and Aegis is in. */
@@ -203,7 +205,7 @@ export function shell(cfg: SiteConfig, o: { title: string; path: string; body: s
   const footer = `<p class="muted dash-foot"><span class="dash-foot-v">Dashboard v${esc(DASHBOARD_VERSION)}</span>. <a href="/dashboard/changelog">Dashboard changelog</a>: what changed in the dashboard. <span class="dash-foot-links"><a href="/docs">Docs</a> · <a href="/status">Status</a>${support}</span></p>`;
   let body: string;
   if (o.guild && o.viewer) {
-    body = `<div class="app" data-app data-guild="${esc(o.guild.guild.id)}">
+    body = `<div class="app" data-app data-guild="${esc(o.guild.guild.id)}"${sessionAttr(o.viewer)}>
     ${sidebar(o.guild, o.active ?? "overview")}
     <div class="app-main">
       <header class="app-top">
@@ -227,6 +229,7 @@ export function shell(cfg: SiteConfig, o: { title: string; path: string; body: s
     </div>
   </div>${APP_CHROME}`;
   } else {
+    const ends = o.viewer ? sessionAttr(o.viewer) : "";
     const bar = o.viewer
       ? `<div class="dash-bar">
     <span>Signed in as <strong>${esc(o.viewer.globalName || o.viewer.username)}</strong> <span class="faint">(${esc(o.viewer.username)})</span></span>
@@ -236,11 +239,14 @@ export function shell(cfg: SiteConfig, o: { title: string; path: string; body: s
     </form>
   </div>`
       : "";
-    body = `<div class="wrap">${bar}${o.body}
+    body = `<div class="wrap"${ends}>${bar}${o.body}
   ${footer}</div>${o.viewer ? APP_CHROME : ""}`;
   }
+  // Every server page's tab names the server, so several open tabs can be told apart.
+  const serverName = o.guild?.guild.name;
+  const title = serverName && !o.title.includes(serverName) ? `${o.title}, ${serverName}` : o.title;
   return layout({
-    title: `${o.title} | Aegis dashboard`,
+    title: `${title} | Aegis dashboard`,
     description: "Manage Aegis for your Discord server: moderation cases and settings.",
     path: o.path,
     current: "/dashboard",
@@ -255,6 +261,12 @@ export function shell(cfg: SiteConfig, o: { title: string; path: string; body: s
     app: Boolean(o.guild && o.viewer),
     scripts: o.scripts === false ? "" : `<script src="/assets/dashboard.js${v}" defer></script>${o.extraScripts ?? ""}`,
   });
+}
+
+/** data-session-ends for the expiry warning in dashboard.js, when the session's end is known. */
+function sessionAttr(viewer: Viewer): string {
+  const at = viewer.sessionEndsAt;
+  return typeof at === "number" && Number.isFinite(at) && at > 0 ? ` data-session-ends="${Math.floor(at)}"` : "";
 }
 
 export function csrfField(viewer: Viewer): string {
@@ -293,7 +305,7 @@ export function moduleStatus(on: boolean, label = on ? "Enabled" : "Disabled"): 
 }
 
 export function notice(code: string | null | undefined): string {
-  const n = code ? NOTICES[code] : undefined;
+  const n = noticeFor(code);
   if (!n) return "";
   return `<div class="notice${n.bad ? " bad" : ""}" role="status" data-toast-source${n.bad ? ' data-toast-bad' : ""}><p>${esc(n.text)}</p></div>`;
 }
@@ -357,4 +369,23 @@ export function emptyState(title: string, text: string, action?: EmptyAction, o:
     ? `<span class="empty-actions">${action ? link(action, Boolean(o.secondary) === false) : ""}${o.secondary ? link(o.secondary, true) : ""}</span>`
     : "";
   return `<div class="empty-state"><span class="empty-icon" aria-hidden="true">${esc(o.icon ?? "∅")}</span><div class="empty-body"><strong>${esc(title)}</strong> ${text}${actions}</div></div>`;
+}
+
+/** A link that opens a user's profile in Discord (app or web). Snowflakes only; anything else renders nothing. */
+export function discordUserLink(id: string, label = "Discord profile"): string {
+  return /^\d{17,20}$/.test(id)
+    ? `<a class="text-link discord-link" href="https://discord.com/users/${id}" rel="noopener noreferrer" target="_blank">${esc(label)}<span class="visually-hidden"> (opens Discord)</span></a>`
+    : "";
+}
+
+/** A link to a channel (or a message in it) in Discord. Snowflakes only. */
+export function discordChannelHref(guildId: string, channelId: string, messageId?: string | null): string | null {
+  const ok = (x: string) => /^\d{17,20}$/.test(x);
+  if (!ok(guildId) || !ok(channelId)) return null;
+  return `https://discord.com/channels/${guildId}/${channelId}${messageId && ok(messageId) ? `/${messageId}` : ""}`;
+}
+
+/** A button that copies this page's full address (dashboard.js turns the path into an absolute URL). */
+export function copyLink(path: string, label = "Copy link"): string {
+  return `<button class="btn sm ghost copy-link" type="button" data-copy-href="${esc(path)}">${icon("copy")}<span>${esc(label)}</span></button>`;
 }
