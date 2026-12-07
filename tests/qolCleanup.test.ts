@@ -178,21 +178,25 @@ test("main: the web server is the first shutdown step", () => {
 
 test("closeServer: waits for an in-flight request, then cuts what is still open after the drain time", async () => {
   // A request that finishes inside the drain window completes normally.
-  const quick = http.createServer((_req, res) => { setTimeout(() => res.end("done"), 30); });
+  let enteredQuick!: () => void;
+  const quickEntered = new Promise<void>(r => { enteredQuick = r; });
+  const quick = http.createServer((_req, res) => { enteredQuick(); setTimeout(() => res.end("done"), 30); });
   await new Promise<void>(r => quick.listen(0, "127.0.0.1", () => r()));
   const port = (quick.address() as { port: number }).port;
   const body = fetch(`http://127.0.0.1:${port}/`).then(r => r.text());
-  await new Promise(r => setTimeout(r, 10));
+  await quickEntered;
   await closeServer(quick, 1_000);
   assert.equal(await body, "done");
   assert.equal(quick.listening, false);
 
   // A request that never ends is cut after the drain window.
-  const slow = http.createServer(() => { /* never answers */ });
+  let enteredSlow!: () => void;
+  const slowEntered = new Promise<void>(r => { enteredSlow = r; });
+  const slow = http.createServer(() => { enteredSlow(); /* never answers */ });
   await new Promise<void>(r => slow.listen(0, "127.0.0.1", () => r()));
   const slowPort = (slow.address() as { port: number }).port;
   const hung = fetch(`http://127.0.0.1:${slowPort}/`).catch(() => "cut");
-  await new Promise(r => setTimeout(r, 10));
+  await slowEntered;
   const started = Date.now();
   await closeServer(slow, 50);
   assert.ok(Date.now() - started < 2_000);

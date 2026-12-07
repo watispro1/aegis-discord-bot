@@ -9,6 +9,26 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [2.5.0] - 2026-12-07
+
+### In short
+
+- Signing in now returns you to the dashboard page you were trying to open instead of the server picker.
+- Offline and expired-session banners warn you before you lose unsaved form changes.
+- Refused or missing pages inside a server show an in-server 404 with a back-to-form link and safe permission wording.
+- Activity logs export as CSV, ModMail transcripts download cleanly, and tables/filters have clearer wording and accessibility labels.
+
+Dashboard 2.5.0. Released alongside bot version 4.2.0 with 80 dashboard quality-of-life improvements (`QOL_NOTES_DASHBOARD.md`).
+
+### Added
+- `returnTo.ts`: return-to-page OAuth login redirect (same-origin `/dashboard/...` paths only).
+- `activityCsv.ts`: CSV export for server activity logs (`routes/activity.ts`).
+- `clientPolish.ts` & `theme/dashboardPolish.ts`: session-expiry and offline detection bars, back-to-form recovery, and keyboard/focus polish.
+- Transcript download support in `routes/modmail.ts` and in-server 404 / error-page improvements in `views/public.ts` and `views/layout.ts`.
+
+### Changed
+- Improved member, appeal, and ModMail cross-links, table filter wording, accessibility labels, and notice banners across dashboard views.
+
 ## [2.4.0] - 2026-12-04
 
 ### In short

@@ -122,7 +122,7 @@ test("features that read old messages still work from partials and fetch", () =>
   // Edit log and automod on edits fetch a partial message; the delete log copes with an uncached one.
   assert.match(read("src/bot/events/serverLogs.ts"), /newMessage\.partial \? await newMessage\.fetch\(\)/);
   assert.match(client, /newMessage\.partial \? await newMessage\.fetch\(\)/);
-  assert.match(client, /Unknown \(message was not cached\)/);
+  assert.match(read("src/services/logFormat.ts"), /Unknown \(message was not cached\)/);
   // Starboard fetches the message and reads the count from Discord, not from reaction.fetch().
   const starboard = read("src/bot/events/starboard.ts");
   assert.match(starboard, /reaction\.message\.partial\s*\?\s*await reaction\.message\.fetch\(\)/);

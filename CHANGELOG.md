@@ -11,6 +11,28 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.2.0] - 2026-12-07
+
+### In short
+
+- Over 190 quality-of-life improvements across bot commands, the public website, the web dashboard, and startup reliability.
+- Moderation replies show member history, logs include copyable IDs and jump links, and `/diagnostics` and `/help` are easier to act on.
+- The public site adds a changelog type filter and version jump, Premium limits filter on `/commands`, light print styles, and smarter 404 guesses.
+- The dashboard (2.5.0) adds return-to-page login, offline/session banners, in-server 404s, activity CSV export, and transcript downloads.
+- Cleanup: package renamed to `aegis-discord-bot`, `rustClient` renamed to `aegisDbClient`, AegisDB mirror off by default, and graceful shutdown.
+
+No new bot permissions and no breaking command changes. Dashboard bumped to 2.5.0.
+
+### Added
+- Bot command QoL (`QOL` pass, ~58 improvements): member history summaries in moderation results, copyable IDs and jump links in server logs, readable channel types and slowmode labels, friendlier duration/reminder formatting, actionable fix links and role-position checks in `/diagnostics`, and category/subcommand/did-you-mean upgrades in `/help`.
+- Public site QoL (`QOL_NOTES_SITE.md`, 51 improvements): changelog type filter, URL-synced version jump, per-release copy link, `/commands` Premium limits filter with live chip counts and pin hints, Pricing/Premium limits built from `PREMIUM_LIMITS`, 404 docs-section and near-command guesses, light print palette, and full FAQ printing.
+- Reliability & cleanup: `src/utils/startupHints.ts`, `src/web/closeServer.ts` graceful HTTP shutdown, startup env warnings, and extended retention/health fields.
+
+### Changed
+- Renamed package to `aegis-discord-bot` in `package.json`, `package-lock.json`, `README.md`, and docs.
+- Renamed `src/database/rustClient.ts` to `src/database/aegisDbClient.ts` and turned the secondary AegisDB mirror off by default (`AEGIS_DB_ENABLED=false` unless opted in).
+- Dashboard bumped to `2.5.0` (see `DASHBOARD_CHANGELOG.md`).
+
 ## [4.1.1] - 2026-12-04
 
 ### In short

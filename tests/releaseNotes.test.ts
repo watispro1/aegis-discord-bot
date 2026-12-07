@@ -11,13 +11,28 @@ const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).
 const botRelease = (v: string) => bot.find((r) => r.version === v)!;
 const dashRelease = (v: string) => dash.find((r) => r.version === v)!;
 
-test("4.1.1: newest bot release, help pages and the Glass dropdown fix with the dashboard unchanged", () => {
+test("4.2.0: newest bot release, 190+ QoL improvements and cleanup with dashboard 2.5.0", () => {
   const r = bot[0];
+  assert.equal(r.version, "4.2.0");
+  assert.equal(r.date, "2026-12-07");
+  assert.equal(VERSION, "4.2.0");
+  assert.equal(DASHBOARD_VERSION, "2.5.0");
+  assert.equal(bot[1].version, "4.1.1");
+  assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
+  for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
+  const d0 = dash[0];
+  assert.equal(d0.version, "2.5.0");
+  assert.equal(d0.date, "2026-12-07");
+  assert.equal(dash[1].version, "2.4.0");
+  assert.ok(d0.summary.length >= 3 && d0.summary.length <= 8);
+  for (const line of d0.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
+});
+
+test("4.1.1: help pages and the Glass dropdown fix with the dashboard at 2.4.0", () => {
+  const r = botRelease("4.1.1");
   assert.equal(r.version, "4.1.1");
   assert.equal(r.date, "2026-12-04");
-  assert.equal(VERSION, "4.1.1");
-  assert.equal(DASHBOARD_VERSION, "2.4.0");
-  assert.equal(bot[1].version, "4.1.0");
+  assert.equal(bot[2].version, "4.1.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
@@ -29,7 +44,7 @@ test("4.1.0: Premium sold in Discord and on the website", () => {
   const r = botRelease("4.1.0");
   assert.equal(r.version, "4.1.0");
   assert.equal(r.date, "2026-12-04");
-  assert.equal(bot[2].version, "4.0.1");
+  assert.equal(bot[3].version, "4.0.1");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   const text = r.sections.flatMap(s => s.items).join(" ");
@@ -40,7 +55,8 @@ test("4.0.1: a memory and stability patch on 4.0.0 with the dashboard unchanged"
   const r = botRelease("4.0.1");
   assert.equal(r.version, "4.0.1");
   assert.equal(r.date, "2026-12-04");
-  assert.equal(bot[3].version, "4.0.0");
+  const idx = bot.findIndex((b) => b.version === "4.0.1");
+  assert.equal(bot[idx + 1]?.version, "4.0.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
@@ -52,7 +68,8 @@ test("4.0.0: economy 4.0, duration autocomplete, and MythicalPluginMk3 v0.2.0", 
   const r = botRelease("4.0.0");
   assert.equal(r.version, "4.0.0");
   assert.equal(r.date, "2026-12-04");
-  assert.equal(bot[4].version, "3.16.1");
+  const idx = bot.findIndex((b) => b.version === "4.0.0");
+  assert.equal(bot[idx + 1]?.version, "3.16.1");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
 });
@@ -92,21 +109,22 @@ test("3.16.0: one step up from 3.15.x, In short covers the whole update", () => 
   assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed"]);
 });
 
-test("dashboard 2.4.0: newest dashboard release, Pay on the website", () => {
-  const d0 = dash[0];
+test("dashboard 2.4.0: Pay on the website", () => {
+  const d0 = dashRelease("2.4.0");
   assert.equal(d0.version, "2.4.0");
   assert.equal(d0.date, "2026-12-04");
-  assert.equal(DASHBOARD_VERSION, "2.4.0");
-  assert.equal(dash[1].version, "2.3.0");
+  const idx = dash.findIndex((d) => d.version === "2.4.0");
+  assert.equal(dash[idx + 1]?.version, "2.3.0");
   assert.ok(d0.summary.length >= 3 && d0.summary.length <= 8);
   for (const line of d0.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
 });
 
 test("dashboard 2.3.0: economy labels and form polish", () => {
-  const d0 = dash[1];
+  const d0 = dashRelease("2.3.0");
   assert.equal(d0.version, "2.3.0");
   assert.equal(d0.date, "2026-12-04");
-  assert.equal(dash[2].version, "2.2.0");
+  const idx = dash.findIndex((d) => d.version === "2.3.0");
+  assert.equal(dash[idx + 1]?.version, "2.2.0");
   assert.ok(d0.summary.length >= 3 && d0.summary.length <= 8);
   for (const line of d0.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
 });

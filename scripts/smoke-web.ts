@@ -146,18 +146,19 @@ async function main() {
   check("robots disallows /dashboard", (await (await fetch(origin + "/robots.txt")).text()).includes("Disallow: /dashboard"));
 
   console.log("\nPremium (Discord in-app subscription and Stripe web checkout)");
-  // No DISCORD_PREMIUM_SKU_ID and no Stripe here: every surface says "Coming soon", no purchase button.
-  for (const path of ["/premium", "/pricing"]) {
-    const html = await (await fetch(origin + path)).text();
-    check(`${path} says Coming soon with neither route`, html.includes("data-premium-coming-soon") && !html.includes("application-directory") && !html.includes("data-premium-web"));
-    check(`${path} never posts to a checkout or loads Stripe.js`, !/\/premium\/checkout|js\.stripe\.com|Upgrade on Dashboard/.test(html));
-  }
   {
     const keys = ["DISCORD_PREMIUM_SKU_ID", "DISCORD_APPLICATION_ID", "STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_PRICE_ID", "STRIPE_WEBHOOK_SECRET"] as const;
     const saved = Object.fromEntries(keys.map(k => [k, process.env[k]]));
-    process.env.DISCORD_PREMIUM_SKU_ID = "123456789012345678";
-    process.env.DISCORD_APPLICATION_ID = "223456789012345678";
+    for (const k of keys) delete process.env[k];
     try {
+      // No DISCORD_PREMIUM_SKU_ID and no Stripe here: every surface says "Coming soon", no purchase button.
+      for (const path of ["/premium", "/pricing"]) {
+        const html = await (await fetch(origin + path)).text();
+        check(`${path} says Coming soon with neither route`, html.includes("data-premium-coming-soon") && !html.includes("application-directory") && !html.includes("data-premium-web"));
+        check(`${path} never posts to a checkout or loads Stripe.js`, !/\/premium\/checkout|js\.stripe\.com|Upgrade on Dashboard/.test(html));
+      }
+      process.env.DISCORD_PREMIUM_SKU_ID = "123456789012345678";
+      process.env.DISCORD_APPLICATION_ID = "223456789012345678";
       const store = "https://discord.com/application-directory/223456789012345678/store/123456789012345678";
       for (const path of ["/premium", "/pricing"]) {
         const html = await (await fetch(origin + path)).text();
@@ -249,8 +250,8 @@ async function main() {
   const statusRes = await fetch(origin + "/api/status");
   const statusText = await statusRes.text();
   const statusJson = JSON.parse(statusText);
-  check("status api has components", Array.isArray(statusJson.components) && statusJson.components.length === 6);
-  check("status api reports the AegisDB store", statusJson.components?.some((c: { id?: string }) => c.id === "aegisdb"));
+  check("status api has components", Array.isArray(statusJson.components) && statusJson.components.length === 5);
+  check("status api omits AegisDB when off by default", !statusJson.components?.some((c: { id?: string }) => c.id === "aegisdb"));
   check("status api has history", statusJson.history?.day?.buckets?.length === 24 && statusJson.history?.week?.buckets?.length === 28);
   check("status api short public cache", (statusRes.headers.get("cache-control") ?? "").includes("max-age=15"));
   // "MongoDB" as a product name is fine in component details; connection strings and env names are not.

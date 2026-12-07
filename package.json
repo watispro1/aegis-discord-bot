@@ -1,6 +1,6 @@
 {
   "name": "aegis-discord-bot",
-  "version": "4.1.1",
+  "version": "4.2.0",
   "description": "Aegis - Discord moderation bot",
   "main": "dist/main.js",
   "private": true,

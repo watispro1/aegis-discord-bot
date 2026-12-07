@@ -357,10 +357,8 @@ export async function rerollGiveaway(
     color: 0xF1C40F,
     description: `**Prize:** ${giveaway.prize}\n**New Winners:** ${winners.map(w => `<@${w}>`).join(", ")}\n**Rerolled by:** ${rerolledBy}`,
   });
-
   return { ok: true, winners };
 }
-
 
 /** End a running giveaway with no winners (`/giveaway cancel`, dashboard Cancel). */
 export async function cancelGiveaway(

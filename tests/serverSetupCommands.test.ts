@@ -86,7 +86,7 @@ test("/automod: current-settings line, case-insensitive word lookup, autocomplet
     links: { enabled: false, action: "delete", allowedDomains: ["youtube.com", "twitch.tv"] },
     invites: { enabled: true, action: "warn", allowedCodes: ["Partner"] },
   } as never);
-  assert.match(ruleSummary(cfg, "words"), /Blocked words filter:\*\* ✅ on · 3 word\(s\) · delete \+ timeout \(5 min\)/);
+  assert.match(ruleSummary(cfg, "words"), /Blocked words filter:\*\* ✅ on · 3 words · delete \+ timeout \(5 min\)/);
   assert.match(ruleSummary(cfg, "links"), /❌ off · 2 allowed domain/);
   assert.match(afterChangeLine(cfg, "spam"), /^\n> Now: \*\*Spam filter/);
   assert.match(afterChangeLine(cfg, null), /timeouts last \*\*5 minute/);
@@ -281,7 +281,7 @@ test("/automation: channel pickers only offer text channels (the scheduler posts
 test("/rolepanel: delete autocompletes panels; choices and list lines stay readable", async () => {
   const p = { id: "rp-1", title: "Colours", channelId: CH, roles: [{ roleId: ROLE, label: "Red" }], panelStyle: "dropdown" as const, mode: "exclusive" as const, requiredRoleId: "600000000000000002", createdAt: new Date(Date.now() - 3 * 86_400_000) };
   assert.equal(panelChoice(p).value, "rp-1");
-  assert.match(panelChoice(p).name, /^Colours · 1 role\(s\) · 3d ago · rp-1$/);
+  assert.match(panelChoice(p).name, /^Colours · 1 role · 3d ago · rp-1$/);
   assert.match(panelLines([p])[0], /Dropdown · pick one · requires <@&600000000000000002>/);
   const { command } = await import("../src/commands/roles/rolepanel");
   assert.equal(find(json(command.data).options, "delete", "id")?.autocomplete, true);

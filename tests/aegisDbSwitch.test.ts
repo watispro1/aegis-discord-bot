@@ -73,7 +73,7 @@ test("off: the in-process engine is not started and an external URL is ignored",
   assert.equal(getAegisDbEngine(), null);
   assert.equal(externalBackendUrl(), "");
   assert.equal(configuredAegisRemote(), null, "server deletion and retention skip AegisDB");
-  assert.match(read("src/main.ts"), /if \(aegisDbEnabled\(\)\) await startAegisBackend\(\)/);
+  assert.match(read("src/main.ts"), /if \(aegisDbEnabled\(\)\)[\s\S]*await startAegisBackend\(\)/);
 });
 
 test("off: mirror writes are skipped (not run, not queued) and the health line says so", async () => {

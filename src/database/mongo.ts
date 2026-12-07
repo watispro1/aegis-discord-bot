@@ -350,69 +350,6 @@ const RolePanelSchema = new mongoose.Schema({
 RolePanelSchema.index({ guildId: 1, createdAt: -1 });
 export const RolePanelModel = mongoose.model("RolePanel", RolePanelSchema);
 
-const GiveawaySchema = new mongoose.Schema({
-  guildId:       { type: String, required: true },
-  channelId:     { type: String, required: true },
-  messageId:     { type: String, required: true, unique: true },
-  prize:         { type: String, required: true },
-  description:   { type: String, default: null },
-  winnerCount:   { type: Number, default: 1 },
-  requiredRoleId:{ type: String, default: null },
-  requiredLevel: { type: Number, default: 0 },
-  minAccountAgeDays: { type: Number, default: 0, min: 0, max: 3650 },
-  minMemberDays: { type: Number, default: 0, min: 0, max: 365 },
-  hostId:        { type: String, required: true },
-  entrants:      { type: [String], default: [] },
-  winners:       { type: [String], default: [] },
-  // Everyone who has won this giveaway before a reroll, so rerolls pick new people.
-  previousWinners: { type: [String], default: [] },
-  // Server boosters get `boosterMultiplier` tickets; boosting is checked when they enter.
-  boosterMultiplier: { type: Number, default: 1, min: 1, max: 10 },
-  boosterEntrants: { type: [String], default: [] },
-  // Members holding bonusRoleId when they enter get `bonusEntries` tickets.
-  bonusRoleId:   { type: String, default: null },
-  bonusEntries:  { type: Number, default: 1, min: 1, max: 10 },
-  bonusEntrants: { type: [String], default: [] },
-  // Ended with /giveaway cancel: no winners drawn, never rerolled.
-  cancelled:     { type: Boolean, default: false },
-  endsAt:        { type: Date, required: true },
-  endedAt:       { type: Date, default: null },
-  ended:         { type: Boolean, default: false },
-  // End/reroll guards (see services/giveawayTransitions): false while one end
-  // is drawing winners; rerollSeq is bumped by each successful reroll.
-  winnersDrawn:  { type: Boolean, default: null },
-  rerollSeq:     { type: Number, default: 0 },
-  createdAt:     { type: Date, default: Date.now },
-});
-GiveawaySchema.index({ guildId: 1, ended: 1, endsAt: 1 });
-GiveawaySchema.index({ ended: 1, winnersDrawn: 1 }); // boot restore across all guilds
-export const GiveawayModel = mongoose.model("Giveaway", GiveawaySchema);
-
-/**
- * A /poll. Votes live here (not in memory) so buttons keep working and timed
- * polls still close after a restart. `votes` maps user ID → picked option indices.
- */
-const PollSchema = new mongoose.Schema({
-  guildId:      { type: String, required: true },
-  channelId:    { type: String, required: true },
-  messageId:    { type: String, required: true, unique: true },
-  creatorId:    { type: String, required: true },
-  creatorTag:   { type: String, default: "" },
-  question:     { type: String, required: true, maxlength: 300 },
-  options:      { type: [String], required: true },
-  multiselect:  { type: Boolean, default: false },
-  anonymous:    { type: Boolean, default: false },
-  imageUrl:     { type: String, default: null },
-  votes:        { type: mongoose.Schema.Types.Mixed, default: {} },
-  endsAt:       { type: Date, default: null },
-  closeTaskId:  { type: String, default: null },
-  ended:        { type: Boolean, default: false },
-  endedAt:      { type: Date, default: null },
-  createdAt:    { type: Date, default: Date.now },
-}, { minimize: false });
-PollSchema.index({ guildId: 1, ended: 1 });
-export const PollModel = mongoose.model("Poll", PollSchema);
-
 /**
  * Retired per-feature settings (one document per guild and feature). Read only,
  * once per guild, to copy ticket and role-panel settings into GuildConfig; see

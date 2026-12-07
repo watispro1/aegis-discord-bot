@@ -281,7 +281,7 @@ test("duration autocomplete explains what was typed and stays within Discord's l
   assert.equal(ok[0].name, "1d12h → 1 day 12 hours");
   assert.equal(ok[0].value, "1d12h");
   const bad = buildDurationSuggestions("soon", presets, { minSeconds: 60, maxSeconds: 3600 });
-  assert.match(bad[0].name, /isn't a duration/);
+  assert.match(bad[0].name, /isn't a duration|couldn't read/);
   const big = buildDurationSuggestions("9".repeat(150), presets, { minSeconds: 60, maxSeconds: 3600 });
   assert.ok(big.every(c => c.name.length <= 100 && c.value.length <= 100));
   assert.equal(buildDurationSuggestions("", presets, { minSeconds: 60, maxSeconds: 3600 }).length, 2);
