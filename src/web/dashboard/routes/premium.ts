@@ -111,7 +111,7 @@ export function registerPremiumRoutes(router: Router, k: RouteKit, p: PremiumDep
       }
       next();
     } catch (err) { next(err); }
-  }, form, requireSession, requireCsrf, requirePremiumAccess, async (req, res, next) => {
+  }, requireSession, form, requireCsrf, requirePremiumAccess, async (req, res, next) => {
     try {
       const authed = res.locals.dash as Authed & Partial<GuildLocals>;
       const guildId = (authed.ctx?.guild ?? res.locals.premiumGuild).id as string;
@@ -143,7 +143,7 @@ export function registerPremiumRoutes(router: Router, k: RouteKit, p: PremiumDep
     } catch (err) { next(err); }
   });
 
-  router.post("/:guildId/premium/portal", postLimit, form, requireSession, requireCsrf, requirePremiumAccess, async (req, res, next) => {
+  router.post("/:guildId/premium/portal", postLimit, requireSession, form, requireCsrf, requirePremiumAccess, async (req, res, next) => {
     try {
       const authed = res.locals.dash as Authed & Partial<GuildLocals>;
       const guildId = (authed.ctx?.guild ?? res.locals.premiumGuild).id as string;

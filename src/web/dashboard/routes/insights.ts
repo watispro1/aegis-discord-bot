@@ -15,7 +15,7 @@ export function registerInsightRoutes(router: Router, k: RouteKit): void {
   const { deps, extras, send, logAudit, noticeParam, validationContext, guildGet, guildPost, postLimit, requireSession, requireCsrf, requireGuild } = k;
   const locals = (res: { locals: Record<string, unknown> }) => (res.locals.dash as GuildLocals).ctx;
   const importForm = express.urlencoded({ extended: false, limit: IMPORT_FORM_LIMIT, parameterLimit: 10 });
-  const importPost = [postLimit, importForm, requireSession, requireCsrf, requireGuild];
+  const importPost = [postLimit, requireSession, importForm, requireCsrf, requireGuild];
 
   router.get("/:guildId/analytics", ...guildGet, async (req, res, next) => {
     try {

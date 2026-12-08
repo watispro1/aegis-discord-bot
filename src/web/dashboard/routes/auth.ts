@@ -85,7 +85,7 @@ export function registerAuthRoutes(router: Router, k: RouteKit): void {
   });
 
   // Sign out everywhere: ends every session this Discord account has, on every device.
-  router.post("/logout-all", postLimit, form, requireSession, requireCsrf, async (_req, res, next) => {
+  router.post("/logout-all", postLimit, requireSession, form, requireCsrf, async (_req, res, next) => {
     try {
       const authed = res.locals.dash as Authed;
       const ended = await deps.sessions.destroyAllForUser(authed.session.userId);

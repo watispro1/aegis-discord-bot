@@ -53,7 +53,7 @@ export function registerPickerRoutes(router: Router, k: RouteKit): void {
     }
   });
 
-  router.post("/refresh", postLimit, form, requireSession, requireCsrf, async (_req, res, next) => {
+  router.post("/refresh", postLimit, requireSession, form, requireCsrf, async (_req, res, next) => {
     try {
       const ok = await refreshGuilds(res.locals.dash as Authed);
       res.redirect(303, `/dashboard?notice=${ok ? "refreshed" : "refresh-failed"}`);

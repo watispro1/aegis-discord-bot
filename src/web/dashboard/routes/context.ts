@@ -407,9 +407,11 @@ export function createRouteKit(deps: DashboardDeps, cfg: DashboardConfig) {
   }
 
   const guildGet = [pageLimit, requireSession, requireGuild];
-  const guildPost = [postLimit, form, requireSession, requireCsrf, requireGuild];
-  const settingsPost = [postLimit, settingsForm, requireSession, requireCsrf, requireGuild];
-  const embedPost = [postLimit, embedForm, requireSession, requireCsrf, requireGuild];
+  // The session is checked before the body is parsed, so a signed-out request never makes
+  // the server read (up to) a large form; CSRF reads the token, so it runs after parsing.
+  const guildPost = [postLimit, requireSession, form, requireCsrf, requireGuild];
+  const settingsPost = [postLimit, requireSession, settingsForm, requireCsrf, requireGuild];
+  const embedPost = [postLimit, requireSession, embedForm, requireCsrf, requireGuild];
 
   return {
     deps, cfg, now, fetchImpl, secret, audit, modules, extras,

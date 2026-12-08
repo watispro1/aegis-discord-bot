@@ -116,6 +116,24 @@ test("signed out: every POST route answers 401 and every server page redirects t
   }
 });
 
+test("signed out: the session is checked before the body is read, so an oversized form gets 401, not 413", async () => {
+  const pad = "x".repeat(64 * 1024); // over the regular dashboard form limit
+  for (const { path } of postRoutes()) {
+    if (["/logout", "/:guildId/premium/checkout"].includes(path)) continue;
+    const res = await fetch(h.base + "/dashboard" + fill(path, GUILD_A), form({ ...bodyFor(path), pad, _csrf: "x" }, null));
+    assert.equal(res.status, 401, `POST ${path}`);
+    await res.arrayBuffer();
+  }
+  // Signed in, the body is parsed before CSRF reads its token: a valid token passes, an oversized form is 413.
+  const mine = await h.session(USER);
+  const url = h.base + `/dashboard/${GUILD_A}/cases/${FOREIGN.caseId}/reason`;
+  const big = await fetch(url, form({ reason: "r", pad, _csrf: mine.csrf }, mine.cookie));
+  assert.equal(big.status, 413);
+  await big.arrayBuffer();
+  const ok = await fetch(url, form({ reason: "r", _csrf: mine.csrf }, mine.cookie));
+  assert.doesNotMatch(await ok.text(), /Form expired/);
+});
+
 test("non-managers and other servers' managers are refused on every server route, with no data read or written", async () => {
   const manager = await h.session(USER);
   const member = await h.session(MEMBER);
