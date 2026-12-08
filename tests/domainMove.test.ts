@@ -75,7 +75,7 @@ test("legacy host middleware never redirects a host to itself", async () => {
   const srv = await listen(app);
   try {
     assert.equal((await get(srv.port, "/", "aegis-d7af.fadehost.app")).status, 200);
-    assert.equal((await get(srv.port, "/changelog", "Aegis-D7AF.fadehost.app:443")).status, 200);
+    assert.equal((await get(srv.port, "/changelog", "Thalor-D7AF.fadehost.app:443")).status, 200);
   } finally {
     srv.close();
   }

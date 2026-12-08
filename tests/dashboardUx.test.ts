@@ -124,13 +124,13 @@ test("a form sent after the session ended says nothing was saved and offers to l
   });
 });
 
-test("a server Aegis is not in offers the invite for that server", async () => {
+test("a server Thalor is not in offers the invite for that server", async () => {
   const { sessions, cookie } = await signedIn();
   await withServer(sessions, async base => {
     const res = await fetch(`${base}/dashboard/800000000000000077`, { headers: { Cookie: cookie }, redirect: "manual" });
     assert.equal(res.status, 404);
     const html = await res.text();
-    assert.match(html, /Add Aegis to this server/);
+    assert.match(html, /Add Thalor to this server/);
     assert.ok(html.includes("guild_id=800000000000000077"), "invite preselects the server");
     assert.ok(html.includes("disable_guild_select=true"));
   });

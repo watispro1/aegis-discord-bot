@@ -38,7 +38,7 @@ test("mention detection: bare mention, nickname mention, managed role, optional 
 });
 
 test("text triggers: whole message, any case; no general prefix", () => {
-  for (const ok of ["a!help", "!help", "aegis help", "A!HELP", "  Aegis   Help  ", "!Help"]) assert.ok(isTextHelpTrigger(ok), ok);
+  for (const ok of ["a!help", "!help", "aegis help", "A!HELP", "  Thalor   Help  ", "!Help"]) assert.ok(isTextHelpTrigger(ok), ok);
   for (const no of ["a!ban", "!helpme", "aegis help me", "help", "!help please", "a! help", "/help", "?help"]) assert.ok(!isTextHelpTrigger(no), no);
   assert.ok(isGuildHelpTrigger("!help", BOT, null));
   assert.ok(isGuildHelpTrigger(`<@${BOT}>`, BOT, null));
@@ -314,7 +314,7 @@ test("/help runs in DMs (no 'couldn't verify my permissions') and for a member w
 test("/help: newHereLine names only commands the user can run", () => {
   assert.match(newHereLine(true, new Set(["dashboard", "diagnostics"])), /Try `\/dashboard` or `\/diagnostics`/);
   assert.match(newHereLine(true, new Set()), /Ask a server admin/);
-  assert.match(newHereLine(false, new Set(["dashboard"])), /Add Aegis/);
+  assert.match(newHereLine(false, new Set(["dashboard"])), /Add Thalor/);
 });
 
 test("/help: every category page (admin view) renders and fits Discord's 4096-character limit", async () => {

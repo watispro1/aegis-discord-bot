@@ -103,7 +103,7 @@ test("dashboard page in Alpha: Alpha label and checklist, request CTA without th
   const base = { guild, viewer, premium: false, entitlement: null, discord: null, stripePortal: false, buyerName: null, noticeCode: null, supportUrl: SUPPORT };
   const off = renderPremiumPage(site, base);
   assert.ok(off.includes("data-premium-setup") && off.includes("data-premium-alpha-request"));
-  assert.ok(off.includes("Aegis Premium (Alpha)"));
+  assert.ok(off.includes("Thalor Premium (Alpha)"));
   assert.ok(!off.includes("Subscribe in Discord") && !off.includes("data-premium-coming-soon") && !off.includes("/premium/checkout"));
   assert.ok(off.includes("Alpha &lt;i&gt;Server&lt;/i&gt;"), "server name escaped");
   assert.doesNotMatch(off, /<script>(?!\s*\{)|\sstyle=|\son[a-z]+=/i);

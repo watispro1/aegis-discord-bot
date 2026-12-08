@@ -178,7 +178,7 @@ test("overview shows stat cards, the chart, the module grid and the setup checkl
   assert.match(html, /Automod hits, 7 days/);
   assert.match(html, /class="module-grid"/);
   assert.match(html, /missing Manage Roles/);
-  assert.match(html, /Aegis can&#39;t see the log channel/, "a configured channel that became hidden is flagged");
+  assert.match(html, /Thalor can&#39;t see the log channel/, "a configured channel that became hidden is flagged");
   assert.match(html, /2026-11-16/, "View Channel readiness note");
 });
 

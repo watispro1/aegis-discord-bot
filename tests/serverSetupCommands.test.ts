@@ -55,12 +55,12 @@ test("setup kit: dashboard links, missing permissions and the message that names
   assert.match(channelPermissionMessage(CH, ["Send Messages", "Embed Links"]), /\*\*Send Messages\*\*, \*\*Embed Links\*\* in <#700000000000000001>/);
 });
 
-test("setup kit: botRoleProblem refuses @everyone, integration roles, roles above Aegis and a missing Manage Roles", () => {
+test("setup kit: botRoleProblem refuses @everyone, integration roles, roles above Thalor and a missing Manage Roles", () => {
   const me = { permissions: perms(PermissionFlagsBits.ManageRoles), roles: { highest: { position: 5 } } };
   const guild = { id: G, members: { me } };
   assert.match(botRoleProblem(guild, { id: G })!, /@everyone/);
   assert.match(botRoleProblem(guild, { id: ROLE, managed: true })!, /managed by an integration/);
-  assert.match(botRoleProblem(guild, { id: ROLE, position: 5 })!, /at or above Aegis's highest role/);
+  assert.match(botRoleProblem(guild, { id: ROLE, position: 5 })!, /at or above Thalor's highest role/);
   assert.match(botRoleProblem(guild, { id: ROLE, editable: false })!, /at or above/);
   assert.equal(botRoleProblem(guild, { id: ROLE, position: 2, editable: true }), null);
   assert.match(botRoleProblem({ id: G, members: { me: { permissions: perms() } } }, { id: ROLE })!, /Manage Roles/);
@@ -100,7 +100,7 @@ test("/automod: current-settings line, case-insensitive word lookup, autocomplet
   assert.equal(lines[0], "1. `alphaˋx`", "sorted, and a backtick cannot break the code span");
 });
 
-test("/automod: warns when Aegis can't carry out an enabled rule's action", () => {
+test("/automod: warns when Thalor can't carry out an enabled rule's action", () => {
   assert.match(actionPermissionWarning(perms(), true, "timeout", "Spam filter"), /Manage Messages\*\*, \*\*Timeout Members/);
   assert.equal(actionPermissionWarning(perms(PermissionFlagsBits.ManageMessages), true, "delete", "Spam filter"), "");
   assert.equal(actionPermissionWarning(perms(), false, "timeout", "Spam filter"), "", "a rule that is off needs nothing");
@@ -299,13 +299,13 @@ test("/developer commands fits each category in a field; /sync explains what it 
   assert.equal(syncPlan(false, null).clear, "nothing");
 });
 
-test("Report Message: own, Aegis and system messages are refused; reports carry links", () => {
+test("Report Message: own, Thalor and system messages are refused; reports carry links", () => {
   const bot = "800000000000000009";
   assert.equal(reportBlock({ author: { id: "1" } }, "1", bot), "own");
   assert.equal(reportBlock({ author: { id: bot } }, "1", bot), "bot-self");
   assert.equal(reportBlock({ author: { id: "2" }, system: true }, "1", bot), "system");
   assert.equal(reportBlock({ author: { id: "2" } }, "1", bot), null);
-  assert.match(reportReply("bot-self"), /Aegis message/);
+  assert.match(reportReply("bot-self"), /Thalor message/);
   const row = reportLinks(G, { url: "https://discord.com/channels/1/2/3", author: { id: "2" } }).toJSON() as { components: Array<{ url: string }> };
   assert.equal(row.components.length, 2);
   assert.match(row.components[1].url, /\/members\/2$/);

@@ -93,7 +93,7 @@ test("Ghost Watch: alerts only reach a watcher who is still a moderator and can 
   assert.equal(await watcherMayReceive({ guild: fakeGuild({ canView: false }) as never, channelId: ch }, MOD), false, "cannot view the channel");
   assert.equal(await watcherMayReceive({ guild: fakeGuild({ modPerms: PermissionFlagsBits.SendMessages }) as never, channelId: ch }, MOD), false, "lost Moderate Members");
   assert.equal(await watcherMayReceive({ guild: fakeGuild({ modPerms: null }) as never }, MOD), false, "left the server");
-  assert.equal(await watcherMayReceive({ guild: fakeGuild({ hidden: true }) as never, channelId: ch }, MOD), false, "channel hidden from Aegis");
+  assert.equal(await watcherMayReceive({ guild: fakeGuild({ hidden: true }) as never, channelId: ch }, MOD), false, "channel hidden from Thalor");
   assert.equal(await watcherMayReceive({ guild: fakeGuild({ canView: false }) as never }, MOD), true, "join/leave/role alerts have no channel");
 });
 
@@ -231,7 +231,7 @@ test("temporary bans: only the ban this task created is lifted", async () => {
   const { shouldLiftTimedBan, tempBanMarker } = await import("../src/services/timedActions");
   const reason = `${tempBanMarker("a1b2c3d4")} 7 days: Spam | Banned by mod`;
   assert.equal(shouldLiftTimedBan(reason, "a1b2c3d4"), true);
-  assert.equal(shouldLiftTimedBan("Raiding | banned in Discord's menu", "a1b2c3d4"), false, "a newer ban made outside Aegis stays");
+  assert.equal(shouldLiftTimedBan("Raiding | banned in Discord's menu", "a1b2c3d4"), false, "a newer ban made outside Thalor stays");
   assert.equal(shouldLiftTimedBan(`${tempBanMarker("ffff0000")} 1 day: x`, "a1b2c3d4"), false, "another temporary ban's marker");
   assert.equal(shouldLiftTimedBan(null, "a1b2c3d4"), false, "no reason recorded");
 });

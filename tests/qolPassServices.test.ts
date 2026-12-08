@@ -29,7 +29,7 @@ test("lowTrustRoleAction: adds below the threshold, removes once recovered, neve
   assert.match(lowTrustRoleAction(on, 45, true, editable).why, /no longer below 30/);
   assert.equal(lowTrustRoleAction(on, 45, false, editable).action, "none");
   assert.equal(lowTrustRoleAction(on, 30, true, editable).action, "remove", "the threshold itself is not low trust");
-  assert.equal(lowTrustRoleAction(on, 10, false, { editable: false, managed: false }).action, "none", "above Aegis");
+  assert.equal(lowTrustRoleAction(on, 10, false, { editable: false, managed: false }).action, "none", "above Thalor");
   assert.equal(lowTrustRoleAction(on, 45, true, { editable: true, managed: true }).action, "none", "managed role");
   assert.equal(lowTrustRoleAction(on, 10, false, null).action, "none", "deleted role");
   assert.equal(lowTrustRoleAction({ ...on, enabled: false }, 10, false, editable).action, "none", "integration off");
@@ -156,13 +156,13 @@ const msg = (authorId: string, tag: string, timestamp: number, bot = false): Tra
 
 test("ticket transcripts: participants with counts, the time span, and a divider per UTC day", () => {
   const day = Date.UTC(2026, 10, 3, 23, 0);
-  const messages = [msg("1", "member", day), msg("2", "Aegis", day + 60_000, true), msg("1", "member", day + 2 * 3_600_000), msg("3", "mod", day + 2 * 3_600_000 + 5 * 60_000)];
-  assert.deepEqual(transcriptParticipants(messages).map(p => [p.tag, p.count]), [["member", 2], ["Aegis", 1], ["mod", 1]]);
+  const messages = [msg("1", "member", day), msg("2", "Thalor", day + 60_000, true), msg("1", "member", day + 2 * 3_600_000), msg("3", "mod", day + 2 * 3_600_000 + 5 * 60_000)];
+  assert.deepEqual(transcriptParticipants(messages).map(p => [p.tag, p.count]), [["member", 2], ["Thalor", 1], ["mod", 1]]);
   assert.equal(transcriptSpan(2 * 3_600_000 + 5 * 60_000), "2h 5m");
   assert.equal(transcriptSpan(30_000), "under a minute");
   assert.equal(transcriptSpan(3 * 86_400_000 + 4 * 3_600_000), "3d 4h");
   const html = renderTranscriptHtml({ guildName: "G", channelName: "ticket-1", ticketId: "t", openerId: "1", generatedAt: day }, messages);
-  assert.match(html, /<dt>Participants<\/dt><dd>member: 2, Aegis \(bot\): 1, mod: 1<\/dd>/);
+  assert.match(html, /<dt>Participants<\/dt><dd>member: 2, Thalor \(bot\): 1, mod: 1<\/dd>/);
   assert.match(html, /<dt>First to last message<\/dt><dd>2h 5m<\/dd>/);
   assert.equal((html.match(/<h2 class="day">/g) ?? []).length, 2, "Nov 3 and Nov 4");
   assert.ok(html.indexOf("2026-11-03 (UTC)") < html.indexOf("2026-11-04 (UTC)"));

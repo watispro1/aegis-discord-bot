@@ -1,4 +1,4 @@
-/** Ticket-channel creation: overwrites may only grant permissions Aegis itself holds. */
+/** Ticket-channel creation: overwrites may only grant permissions Thalor itself holds. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PermissionFlagsBits, PermissionsBitField } from "discord.js";
@@ -35,13 +35,13 @@ test("a bot without Attach Files still gets a working ticket channel", () => {
   assert.ok(!opener?.allow?.includes(PermissionFlagsBits.AttachFiles), "Attach Files is optional, not a creation blocker");
 });
 
-test("every overwrite only grants permissions Aegis has", () => {
+test("every overwrite only grants permissions Thalor has", () => {
   const overwrites = ticketPermissionOverwrites({
     guildId: GUILD, userId: MEMBER, botId: BOT, staffRoleId: STAFF, me: WITHOUT_ATTACH,
   });
   for (const overwrite of overwrites) {
     for (const permission of overwrite.allow ?? []) {
-      assert.ok(WITHOUT_ATTACH.permissions.has(permission), `overwrite ${overwrite.id} granted a permission Aegis lacks`);
+      assert.ok(WITHOUT_ATTACH.permissions.has(permission), `overwrite ${overwrite.id} granted a permission Thalor lacks`);
     }
   }
   assert.deepEqual(overwrites.find(o => o.id === GUILD)?.deny, [PermissionFlagsBits.ViewChannel], "private by default");

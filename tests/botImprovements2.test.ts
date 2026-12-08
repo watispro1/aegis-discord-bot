@@ -316,7 +316,7 @@ test("planMassBan enforces self, bot, owner and hierarchy rules, and bans non-me
     { id: id(3), reason: "i_cannot" },
     { id: id(5), reason: "already_banned" },
   ]);
-  assert.equal(summarizeSkips(plan.skipped), "6 skipped: 1 you, 1 Aegis itself, 1 the server owner, 1 role equal to or above yours, 1 role equal to or above mine, 1 already banned");
+  assert.equal(summarizeSkips(plan.skipped), "6 skipped: 1 you, 1 Thalor itself, 1 the server owner, 1 role equal to or above yours, 1 role equal to or above mine, 1 already banned");
 });
 
 test("planMassBan: the owner outranks everyone but the bot's own position still applies", () => {
@@ -363,7 +363,7 @@ test("verifiedRoleProblem explains a missing, managed or too-high role", () => {
   const guild = (role: unknown) => ({ roles: { cache: { get: () => role } } }) as never;
   assert.match(verifiedRoleProblem(guild(undefined), "1")!, /no longer exists/);
   assert.match(verifiedRoleProblem(guild({ managed: true, editable: true }), "1")!, /managed by an integration/);
-  assert.match(verifiedRoleProblem(guild({ managed: false, editable: false }), "1")!, /Drag the Aegis role above it/);
+  assert.match(verifiedRoleProblem(guild({ managed: false, editable: false }), "1")!, /Drag the Thalor role above it/);
   assert.equal(verifiedRoleProblem(guild({ managed: false, editable: true }), "1"), null);
 });
 

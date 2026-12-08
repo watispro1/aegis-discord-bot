@@ -12,13 +12,13 @@ import { layout } from "../src/web/layout";
 import type { SiteConfig } from "../src/web/pages";
 
 test("embed style: house footer and actionable permission hints", () => {
-  assert.deepEqual(footer("x"), { text: "Aegis · x" });
-  assert.deepEqual(footer(""), { text: "Aegis" });
+  assert.deepEqual(footer("x"), { text: "Thalor · x" });
+  assert.deepEqual(footer(""), { text: "Thalor" });
   assert.equal(footer("y".repeat(3000)).text.length, 2048);
   assert.equal(permissionName("ManageGuild"), "Manage Server");
   assert.equal(permissionName("SomeNewThing"), "Some New Thing");
   assert.match(missingPermissionHint("you", ["BanMembers"]), /Server Settings → Roles/);
-  assert.match(missingPermissionHint("bot", ["ManageThreads"], "#staff"), /Aegis needs \*\*Manage Threads\*\* in #staff/);
+  assert.match(missingPermissionHint("bot", ["ManageThreads"], "#staff"), /Thalor needs \*\*Manage Threads\*\* in #staff/);
 });
 
 test("cases: page size from the query, only allowed sizes, kept across pages", () => {

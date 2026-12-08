@@ -1,5 +1,5 @@
 /**
- * Discord channel obfuscation (mandatory from Nov 16, 2026): channels Aegis
+ * Discord channel obfuscation (mandatory from Nov 16, 2026): channels Thalor
  * lacks View Channel on arrive named "___hidden___" with flag 1 << 17.
  */
 import { test } from "node:test";

@@ -65,7 +65,7 @@ test("/changelog: product switch, plain In short list per release, details folde
   const log = getChangelog();
   assert.match(html, /<a class="cl-product-tab" href="\/changelog" aria-current="page">Bot/);
   assert.match(html, /<a class="cl-product-tab" href="\/dashboard\/changelog">Dashboard/);
-  assert.ok(html.includes("What&#39;s new in Aegis") || html.includes("What's new in Aegis"), "plain heading");
+  assert.ok(html.includes("What&#39;s new in Thalor") || html.includes("What's new in Thalor"), "plain heading");
   assert.ok(html.includes('href="/changelog.json"'), "JSON feed link");
   assert.ok(html.includes('class="cl-toolbar" data-js-only'), "toolbar hidden without JavaScript");
   assert.ok(html.includes('<p class="side-title toc-group-title">3.x</p>'), "versions grouped by major");

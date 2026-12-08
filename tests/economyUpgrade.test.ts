@@ -63,9 +63,9 @@ test("embeds: one shape with Wallet and Bank first", () => {
   assert.deepEqual(balanceFields(CFG, { wallet: null }), []);
   const e = economyEmbed(CFG, { tone: "ok", title: "T", description: "D", balance: { wallet: 5 }, fields: [{ name: "X", value: "y" }], footer: "hi" }).toJSON();
   assert.deepEqual(e.fields!.map(f => f.name), ["👛 Wallet", "X"]);
-  assert.equal(e.footer!.text, "Aegis · hi\nEconomy Beta · report bugs in the support server");
+  assert.equal(e.footer!.text, "Thalor · hi\nEconomy Beta · report bugs in the support server");
   const plain = economyEmbed(CFG, { tone: "ok", title: "T" }).toJSON();
-  assert.equal(plain.footer!.text, "Aegis · Economy Beta · report bugs in the support server", "every result carries the beta note");
+  assert.equal(plain.footer!.text, "Thalor · Economy Beta · report bugs in the support server", "every result carries the beta note");
 });
 
 test("amount parsing: numbers, separators, k/m/b, all/half, and junk", () => {

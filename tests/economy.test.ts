@@ -197,8 +197,8 @@ test("buy: role items refund coins and stock when the role can't be granted; own
   await store.setBalance(G, A, 150);
   const owned = await service.buy(G, A, item.value.id, { ownsRole: () => true });
   assert.ok(!owned.ok && owned.reason === "already_owned");
-  const failed = await service.buy(G, A, item.value.id, { grantRole: async () => "Role is above Aegis." });
-  assert.ok(!failed.ok && failed.reason === "role_failed" && failed.detail === "Role is above Aegis.");
+  const failed = await service.buy(G, A, item.value.id, { grantRole: async () => "Role is above Thalor." });
+  assert.ok(!failed.ok && failed.reason === "role_failed" && failed.detail === "Role is above Thalor.");
   assert.equal((await service.balance(G, A)).balance, 150, "refunded");
   assert.equal((await service.item(G, item.value.id))!.stock, 1, "stock returned");
   const thrown = await service.buy(G, A, item.value.id, { grantRole: async () => { throw new Error("Missing Permissions"); } });
@@ -236,11 +236,11 @@ test("reset on an account that never existed is a clean no-op", async () => {
   assert.equal(store.transactions.length, 0, "a reset of nothing is not a balance change");
 });
 
-test("role items: hierarchy rule (below Aegis and below the staff member; owner exempt; no @everyone/managed)", () => {
+test("role items: hierarchy rule (below Thalor and below the staff member; owner exempt; no @everyone/managed)", () => {
   const ctx = { guildId: G, botTopPosition: 10, actorTopPosition: 6, actorIsOwner: false };
   assert.equal(roleItemRefusal({ id: "1", position: 5, managed: false }, ctx), null);
   assert.match(roleItemRefusal({ id: "1", position: 6, managed: false }, ctx)!, /above your highest/);
-  assert.match(roleItemRefusal({ id: "1", position: 10, managed: false }, ctx)!, /Aegis's highest/);
+  assert.match(roleItemRefusal({ id: "1", position: 10, managed: false }, ctx)!, /Thalor's highest/);
   assert.match(roleItemRefusal({ id: "1", position: 2, managed: true }, ctx)!, /managed/);
   assert.match(roleItemRefusal({ id: G, position: 0, managed: false }, ctx)!, /everyone/);
   assert.equal(roleItemRefusal({ id: "1", position: 8, managed: false }, { ...ctx, actorIsOwner: true }), null);

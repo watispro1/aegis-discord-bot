@@ -83,5 +83,5 @@ test("retention windows match the privacy page", () => {
   assert.match(legal, /Deleted automatically 90 days after the incident ends/);
   assert.match(legal, /Deleted automatically after 120 days/);
   assert.match(legal, /Deleted automatically after 180 days/);
-  assert.match(legal, /14 days after Aegis is removed/);
+  assert.match(legal, /14 days after Thalor is removed/);
 });

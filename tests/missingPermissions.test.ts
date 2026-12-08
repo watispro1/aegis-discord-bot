@@ -1,5 +1,5 @@
 /**
- * The "missing permissions" helper (3.16.0): what Aegis lacks, whether the
+ * The "missing permissions" helper (3.16.0): what Thalor lacks, whether the
  * role or a channel override is the cause, and the exact steps an admin
  * follows. Also the shared moderation embed colours and footers.
  */
@@ -58,12 +58,12 @@ test("the steps name the role, the channel and the invite, and nothing when noth
     { roleName: "AegisDeno", channel: `<#${CHANNEL}>`, inviteUrl: "https://example.com/invite?guild_id=1" },
   );
   assert.match(text, /Give the \*\*AegisDeno\*\* role \*\*Manage Roles\*\* in Server Settings → Roles\./);
-  assert.match(text, new RegExp(`In <#${CHANNEL}>, open Edit Channel → Permissions and allow \\*\\*Embed Links\\*\\* for Aegis \\(an override there denies it\\)`));
+  assert.match(text, new RegExp(`In <#${CHANNEL}>, open Edit Channel → Permissions and allow \\*\\*Embed Links\\*\\* for Thalor \\(an override there denies it\\)`));
   assert.match(text, /open the invite again and approve it: https:\/\/example\.com\/invite\?guild_id=1/);
   assert.match(text, /\/diagnostics/);
   // A channel-only gap does not send people to the invite, which cannot fix an override.
   assert.doesNotMatch(missingPermissionSteps([{ flag: "EmbedLinks", name: "Embed Links", scope: "channel" }], { inviteUrl: "https://x" }), /invite/);
-  assert.match(missingPermissionSteps([{ flag: "KickMembers", name: "Kick Members", scope: "role" }]), /the \*\*Aegis\*\* role/);
+  assert.match(missingPermissionSteps([{ flag: "KickMembers", name: "Kick Members", scope: "role" }]), /the \*\*Thalor\*\* role/);
 });
 
 test("guildInviteLink preselects the server and ignores a bad id", () => {
@@ -127,7 +127,7 @@ test("executor: a channel override that removes Embed Links stops the command wi
   assert.doesNotMatch(replies[0].content ?? "", /invite again/);
 });
 
-test("executor: a role gap names Aegis's role and links the invite for this server", async () => {
+test("executor: a role gap names Thalor's role and links the invite for this server", async () => {
   const { cmd } = probe();
   const { interaction, replies } = fakeInteraction(PermissionFlagsBits.SendMessages, PermissionFlagsBits.SendMessages);
   await executeCommand(cmd, interaction);
@@ -144,7 +144,7 @@ test("executor: with every permission in place the command runs", async () => {
   assert.equal(replies.length, 0);
 });
 
-test("moderation embeds share one colour per action and an Aegis footer", () => {
+test("moderation embeds share one colour per action and an Thalor footer", () => {
   assert.equal(actionColor("ban"), COLORS.danger);
   assert.equal(actionColor("softban"), COLORS.caution, "softban matches the /softban confirmation, not a ban");
   assert.equal(actionColor("kick"), COLORS.caution);
@@ -152,11 +152,11 @@ test("moderation embeds share one colour per action and an Aegis footer", () => 
   assert.equal(actionColor("unban"), COLORS.ok);
   assert.equal(actionColor("ban", true), COLORS.revoked);
   assert.equal(caseColor("softban"), actionColor("softban"), "/case uses the same colours");
-  assert.deepEqual(caseFooter("65a1b2c3d4e5f60718293a4b"), { text: "Aegis · Case 65a1b2c3d4e5f60718293a4b" });
-  assert.deepEqual(caseFooter(null), { text: "Aegis" });
-  assert.deepEqual(caseFooter("12", "Warning"), { text: "Aegis · Warning 12" });
-  assert.match(confirmFooter().text, /^Aegis · This confirmation expires in 30 seconds$/);
-  assert.match(noticeFooter().text, /^Aegis · /);
+  assert.deepEqual(caseFooter("65a1b2c3d4e5f60718293a4b"), { text: "Thalor · Case 65a1b2c3d4e5f60718293a4b" });
+  assert.deepEqual(caseFooter(null), { text: "Thalor" });
+  assert.deepEqual(caseFooter("12", "Warning"), { text: "Thalor · Warning 12" });
+  assert.match(confirmFooter().text, /^Thalor · This confirmation expires in 30 seconds$/);
+  assert.match(noticeFooter().text, /^Thalor · /);
 });
 
 test("join welcome: three setup steps, a timestamp, and a warning listing what the role lacks", async () => {

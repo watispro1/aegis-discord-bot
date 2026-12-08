@@ -25,7 +25,7 @@ test("badgeSvg: valid two-part SVG, escaped text, safe colours only", () => {
   assert.ok(!/<script|style=|\son[a-z]+=/i.test(svg), "no script, inline style or handlers");
   assert.ok(badgeSvg("a", "b", "red;}</svg>").includes('fill="#9f9f9f"'), "bad colour falls back");
   const w = (s: string) => Number(s.match(/width="(\d+)"/)![1]);
-  assert.ok(w(badgeSvg("aegis", "major outage", "#000")) > w(badgeSvg("aegis", "ok", "#000")), "width follows the text");
+  assert.ok(w(badgeSvg("thalor", "major outage", "#000")) > w(badgeSvg("thalor", "ok", "#000")), "width follows the text");
 });
 
 test("status and servers badges follow the payload", () => {

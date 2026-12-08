@@ -164,7 +164,7 @@ test("command: /trust user + config, Manage Server for config, role hierarchy en
   assert.equal(json.name, "trust");
   assert.deepEqual(json.options.map(o => o.name), ["user", "config"]);
   assert.match(lowTrustRoleProblem({ id: "1", managed: false, position: 1 }, "1", 5, 5, false) ?? "", /@everyone/);
-  assert.match(lowTrustRoleProblem({ id: "2", managed: false, position: 5 }, "1", 5, 9, false) ?? "", /Aegis/);
+  assert.match(lowTrustRoleProblem({ id: "2", managed: false, position: 5 }, "1", 5, 9, false) ?? "", /Thalor/);
   assert.match(lowTrustRoleProblem({ id: "2", managed: false, position: 4 }, "1", 5, 3, false) ?? "", /your highest/);
   assert.equal(lowTrustRoleProblem({ id: "2", managed: false, position: 4 }, "1", 5, 3, true), null);
   assert.match(lowTrustRoleProblem({ id: "2", managed: true, position: 1 }, "1", 5, 9, false) ?? "", /managed/);
@@ -240,15 +240,15 @@ test("dashboard: Trust page renders chart, escaped lowest list and settings; nav
   assert.match(html, /<svg[^>]*aria-label="Trust Score distribution/);
   assert.match(html, /newbie &lt;b&gt;/);
   assert.match(html, /href="\/dashboard\/800000000000000001\/trust" aria-current="page"/);
-  assert.match(html, /@Admin \(Aegis cannot assign\)/);
+  assert.match(html, /@Admin \(Thalor cannot assign\)/);
   assert.doesNotMatch(html, /style="/);
 });
 
-test("dashboard: settings save needs CSRF, rejects roles Aegis can't assign, audits the change", async () => {
+test("dashboard: settings save needs CSRF, rejects roles Thalor can't assign, audits the change", async () => {
   assert.equal((await post(`/dashboard/${GUILD}/trust/settings`, { enabled: "on" }, false)).status, 403);
   const bad = await post(`/dashboard/${GUILD}/trust/settings`, { enabled: "on", preset: "strict", lowThreshold: "40", lowTrustRoleId: HIGH_ROLE });
   assert.equal(bad.status, 400);
-  assert.match(await bad.text(), /Aegis cannot assign that role/);
+  assert.match(await bad.text(), /Thalor cannot assign that role/);
   const ok = await post(`/dashboard/${GUILD}/trust/settings`, { enabled: "on", preset: "strict", lowThreshold: "40", incidentGate: "on", lowTrustRoleId: ROLE });
   assert.equal(ok.status, 303);
   assert.match(ok.headers.get("location") ?? "", /notice=trust-saved/);

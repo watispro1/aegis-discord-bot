@@ -96,7 +96,7 @@ test("restore: exact prior state, and hand changes made during the incident are 
   assert.match(planRestore(change, { ...locked, hidden: true }).notes[0], /can no longer see/);
 });
 
-test("join gate: never bots, never members above Aegis, only young accounts", () => {
+test("join gate: never bots, never members above Thalor, only young accounts", () => {
   const now = Date.parse("Sun 2026-11-01 8:00 AM CST (UTC-06:00)");
   const young = new Date(now - 2 * 86_400_000);
   const old = new Date(now - 30 * 86_400_000);

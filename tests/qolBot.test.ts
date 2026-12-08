@@ -87,7 +87,7 @@ test("fitLogEmbed keeps a log entry inside Discord's limits so it is never dropp
   assert.ok(e.description!.length <= 4096);
   assert.equal(e.fields!.length, 25);
   assert.ok(e.fields!.every(f => f.value.length <= 1024 && f.name.length > 0));
-  assert.equal(e.footer?.text, "Aegis");
+  assert.equal(e.footer?.text, "Thalor");
   const size = e.title!.length + e.description!.length + e.footer!.text.length + e.fields!.reduce((n, f) => n + f.name.length + f.value.length, 0);
   assert.ok(size <= 6000 || e.description!.length === 200);
   assert.deepEqual(fitLogEmbed({ description: "x", footer: { text: "keep" } }).footer, { text: "keep" });

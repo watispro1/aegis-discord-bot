@@ -21,7 +21,7 @@ const CHANNEL = "300000000000000004";
 before(async () => { await loadCommands(); });
 
 function testFramework(): Framework {
-  return createFramework({ branding: { name: "Aegis" }, customIdPrefix: "aegis", store: new MemoryConfigStore(), plugins: [infoPlugin], defaultCooldownMs: 1500 });
+  return createFramework({ branding: { name: "Thalor" }, customIdPrefix: "aegis", store: new MemoryConfigStore(), plugins: [infoPlugin], defaultCooldownMs: 1500 });
 }
 
 type Payload = { content?: string | null; flags?: number; components?: Array<{ toJSON(): { components: Array<{ custom_id?: string; url?: string }> } }> };
@@ -62,9 +62,9 @@ test("/ping and /channelinfo come from the plugin: same options, General categor
   assert.deepEqual((commands.get("channelinfo")?.data.toJSON() as { contexts?: number[] }).contexts, [0]);
 });
 
-test("the Aegis framework instance uses the aegis prefix and its own messages", () => {
+test("the Thalor framework instance uses the aegis prefix and its own messages", () => {
   assert.equal(aegisFramework.options.customIdPrefix, "aegis");
-  assert.equal(aegisFramework.options.branding.name, "Aegis");
+  assert.equal(aegisFramework.options.branding.name, "Thalor");
   assert.equal(aegisFramework.options.messages.staleComponent(), EXPIRED_COMPONENT_MESSAGE);
   assert.equal(aegisFramework.options.messages.notYours("/ping"), notYoursMessage("ping"));
   assert.match(aegisFramework.options.messages.cooldown("/ping", 2), /Please wait \*\*2s\*\* before using `\/ping` again/);
@@ -106,7 +106,7 @@ test("/ping honours the private option and the server's privateByDefault setting
 
 test("Refresh pressed by someone else gets the usual not-yours note and changes nothing", async () => {
   const fw = createFramework({
-    branding: { name: "Aegis" }, customIdPrefix: "aegis", store: new MemoryConfigStore(), plugins: [infoPlugin],
+    branding: { name: "Thalor" }, customIdPrefix: "aegis", store: new MemoryConfigStore(), plugins: [infoPlugin],
     messages: { notYours: (label) => notYoursMessage(label.replace(/^\//, "")) },
   });
   const replies: string[] = [];

@@ -37,12 +37,12 @@ test("Manage Server is on the invite for Discord AutoMod rules and no longer cal
 test("reply text: counts, notes and partial failures", () => {
   const result = { created: 4, updated: 0, deleted: 0, unchanged: 1, ruleIds: { a: "1", b: "2", c: "3", d: "4", e: "5" }, notes: ["No log channel is set"], failure: null };
   const ok = outcomeText({ ok: true, result }, "set up");
-  assert.match(ok, /Aegis now has \*\*5\*\* rules here/);
+  assert.match(ok, /Thalor now has \*\*5\*\* rules here/);
   assert.match(ok, /Created 4 · updated 0 · removed 0 · unchanged 1/);
   assert.match(ok, /• No log channel/);
-  assert.match(outcomeText({ ok: false, refused: "missing_permission", message: "Aegis needs Manage Server" }, "set up"), /^❌ Aegis needs Manage Server/);
+  assert.match(outcomeText({ ok: false, refused: "missing_permission", message: "Thalor needs Manage Server" }, "set up"), /^❌ Thalor needs Manage Server/);
   assert.match(outcomeText({ ok: false, message: "rate limited", result: { ...result, failure: { kind: "rate_limited", message: "rate limited" } } }, "synced"), /only in part: rate limited/);
-  assert.deepEqual(outcomeLines({ ok: true, result }, "remove").slice(0, 2), ["Removed Aegis's Discord AutoMod rules.", "Created 4, updated 0, removed 0, unchanged 1."]);
+  assert.deepEqual(outcomeLines({ ok: true, result }, "remove").slice(0, 2), ["Removed Thalor's Discord AutoMod rules.", "Created 4, updated 0, removed 0, unchanged 1."]);
 });
 
 test("/developer automod-stats exists and is owner-only", async () => {
@@ -71,8 +71,8 @@ function fakeClient(guilds: Array<{ id: string; name: string; manage: boolean }>
   return { user: { id: BOT_ID }, guilds: { cache } } as unknown as Client;
 }
 
-test("automod-stats counts enabled rules Aegis created, per server, and the badge progress", async () => {
-  const mine = (id: string, enabled = true) => ({ ...humanRule(id, "Aegis: x", 1), creator_id: BOT_ID, enabled });
+test("automod-stats counts enabled rules Thalor created, per server, and the badge progress", async () => {
+  const mine = (id: string, enabled = true) => ({ ...humanRule(id, "Thalor: x", 1), creator_id: BOT_ID, enabled });
   const apis: Record<string, ReturnType<typeof fakeApi>> = {
     "1": fakeApi([mine("11"), mine("12"), mine("13", false), humanRule("14", "theirs", 3)]),
     "3": fakeApi(),
@@ -98,7 +98,7 @@ test("dashboard card: permission help, set up, and the active state with Sync an
   assert.match(needs, /Server Settings → Roles/);
   assert.doesNotMatch(needs, /<form/);
   const fresh = discordAutomodCard(ctx, base);
-  assert.match(fresh, /keep blocking messages even when Aegis is offline/);
+  assert.match(fresh, /keep blocking messages even when Thalor is offline/);
   assert.match(fresh, /action="\/dashboard\/800000000000000001\/settings\/automod\/discord\/setup"/);
   assert.doesNotMatch(fresh, /discord\/sync|discord\/remove/);
   const on = discordAutomodCard(ctx, { ...base, active: true, ruleCount: 5, kinds: ["Suspected spam"], lastSyncAt: new Date(0) });

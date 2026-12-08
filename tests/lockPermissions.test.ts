@@ -62,7 +62,7 @@ test("lock messages explain the Discord rule and never mention Manage Channels",
   assert.equal(serverLockWarning({ locked: 3, skipped: 0, failed: 0 }), "");
 });
 
-test("/lock server skips channels where Aegis lacks Manage Roles instead of failing", async () => {
+test("/lock server skips channels where Thalor lacks Manage Roles instead of failing", async () => {
   const everyone = { id: "1" };
   const edits: string[] = [];
   const mk = (id: string, perms: PermissionsBitField) => ({

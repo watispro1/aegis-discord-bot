@@ -41,7 +41,7 @@ test("tempRoleBlock enforces @everyone, managed roles and both hierarchies", () 
   assert.match(tempRoleBlock({ ...base, role: { ...role, position: 20 } }) ?? "", /my highest role/);
   assert.match(tempRoleBlock({ ...base, role: { ...role, position: 10 } }) ?? "", /your highest role/);
   assert.match(tempRoleBlock({ ...base, actorTopPosition: null, role }) ?? "", /your highest role/);
-  // The owner may use roles above their own top role, but never above Aegis.
+  // The owner may use roles above their own top role, but never above Thalor.
   assert.equal(tempRoleBlock({ ...base, isOwner: true, actorTopPosition: 1, role: { ...role, position: 15 } }), null);
   assert.match(tempRoleBlock({ ...base, isOwner: true, role: { ...role, position: 25 } }) ?? "", /my highest role/);
 });

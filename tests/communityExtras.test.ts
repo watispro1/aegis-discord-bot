@@ -28,8 +28,8 @@ test("template: ordinals, time in server, one-pass replacement", () => {
   assert.equal(describeStay(now - 30_000, now), "under a minute");
   assert.equal(describeStay(null, now), null);
   assert.equal(describeStay(now + 1000, now), null);
-  const v = { user: "<@1>", username: "{server}", server: "Aegis", memberCount: 22 };
-  assert.equal(renderTemplate("Hi {username}, you're our {memberOrdinal} ({member_ordinal}) member of {server}", v), "Hi {server}, you're our 22nd (22nd) member of Aegis");
+  const v = { user: "<@1>", username: "{server}", server: "Thalor", memberCount: 22 };
+  assert.equal(renderTemplate("Hi {username}, you're our {memberOrdinal} ({member_ordinal}) member of {server}", v), "Hi {server}, you're our 22nd (22nd) member of Thalor");
   assert.equal(renderTemplate("Stayed {timeInServer}", v), "Stayed a while");
   assert.equal(renderTemplate("Stayed {timeInServer}", { ...v, timeInServer: "2 days" }), "Stayed 2 days");
 });

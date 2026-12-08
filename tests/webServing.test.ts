@@ -264,7 +264,7 @@ test("cachedBotView: guild summary and lookups are reused, and invalidate(guildI
   assert.deepEqual(calls, { guild: 1, hidden: 1, missing: 1, manage: 1 });
   view.guild("2");
   view.guild("2");
-  assert.equal(calls.guild, 3, "a server Aegis is not in is never cached");
+  assert.equal(calls.guild, 3, "a server Thalor is not in is never cached");
 
   view.invalidate!("1");
   view.guild("1");

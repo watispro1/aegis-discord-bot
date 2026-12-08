@@ -58,7 +58,7 @@ test("one isPremium check decides every new cap", async () => {
 });
 
 test("the cap message points to /premium only while there is something to get", () => {
-  assert.equal(premiumUpsell("automodWords", 500, true), " Aegis Premium raises it to 1,000; see /premium.");
+  assert.equal(premiumUpsell("automodWords", 500, true), " Thalor Premium raises it to 1,000; see /premium.");
   assert.equal(premiumUpsell("automodWords", 500, false), "", "nothing to offer");
   assert.equal(premiumUpsell("automodWords", 1_000, true), "", "already Premium");
 });
@@ -93,7 +93,7 @@ test("the dashboard automod form holds each server to its own word cap", () => {
   const body = (n: number) => ({ words_action: "delete", links_action: "delete", invites_action: "delete", mentions_action: "delete", mentions_threshold: "5", spam_action: "delete", spam_maxMessages: "5", spam_windowSeconds: "5", duplicates_action: "delete", duplicates_maxRepeats: "3", duplicates_windowSeconds: "60", caps_action: "delete", caps_threshold: "80", emoji_action: "delete", emoji_maxEmoji: "10", timeoutMinutes: "5", words_list: words(n).join("\n") });
   const free = parseAutomod(body(501), vctx(false));
   assert.equal(free.ok, false);
-  if (!free.ok) assert.match(free.errors.words_list, /500 words or fewer \(it has 501\)\. Aegis Premium raises it to 1,000/);
+  if (!free.ok) assert.match(free.errors.words_list, /500 words or fewer \(it has 501\)\. Thalor Premium raises it to 1,000/);
   assert.ok(parseAutomod(body(1_000), vctx(true)).ok);
   const lapsed = { exemptRoleIds: [], exemptChannelIds: [], words: { list: words(700) } };
   assert.ok(parseAutomod(body(700), vctx(false), lapsed).ok, "a lapsed server can save its other settings without trimming the list");
@@ -149,7 +149,7 @@ test("/premium and the dashboard Premium page list every perk, and nothing that 
 
 test("/case user sends staff to the dashboard's filtered export when it loaded only the newest cases", () => {
   assert.equal(caseHistoryMore(100, 100), "");
-  const text = caseHistoryMore(100, 340, " Aegis Premium raises it to 250; see /premium.");
+  const text = caseHistoryMore(100, 340, " Thalor Premium raises it to 250; see /premium.");
   assert.match(text, /^Newest 100 loaded; the dashboard's Cases page, filtered to this member, has the rest as CSV\./);
   assert.match(text, /raises it to 250/);
   // /case export refuses the whole export past its cap, so it is never the pointer.

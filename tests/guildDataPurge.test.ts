@@ -179,7 +179,7 @@ test("a failed owner request is queued and the sweep completes it", async () => 
   assert.equal((queued?.purgeAfter as Date).getTime(), now + PURGE_RETRY_MS);
 
   const retry = await runDuePurges(() => true, store, deps, now + PURGE_RETRY_MS);
-  assert.equal(retry.purged[0]?.complete, true, "a request is not cancelled just because Aegis is still in the server");
+  assert.equal(retry.purged[0]?.complete, true, "a request is not cancelled just because Thalor is still in the server");
   assert.deepEqual(remaining(models, A), []);
   assert.match(deleteDataResult(retry.purged[0]), /^Deleted \d+ record/);
 });

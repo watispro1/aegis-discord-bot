@@ -45,7 +45,7 @@ test("markRolesForViewer: roles at or above the viewer's top role are marked, ow
 
   const owner = markRolesForViewer(roles, OWNER, { ownerId: OWNER, topPosition: 0 });
   assert.ok(owner.every(r => !r.aboveViewer), "owner may pick any role");
-  assert.deepEqual(owner.filter(rolePickable).map(r => r.id), [MID, LOW], "but still only roles Aegis can assign");
+  assert.deepEqual(owner.filter(rolePickable).map(r => r.id), [MID, LOW], "but still only roles Thalor can assign");
 
   const unknown = markRolesForViewer(roles, VIEWER, { ownerId: OWNER, topPosition: null });
   assert.ok(unknown.every(r => r.aboveViewer), "viewer who could not be fetched gets nothing");
@@ -98,9 +98,9 @@ test("validation refuses a role above the viewer server-side, whatever the form 
   const verification = parseVerification({ verifiedRoleId: MID, type: "button" }, ctx);
   assert.ok(!verification.ok && verification.errors.verifiedRoleId === ROLE_ABOVE_VIEWER_ERROR);
 
-  // Aegis's own limit still comes first.
+  // Thalor's own limit still comes first.
   const high = parseVerificationPanel({ channelId: CH, verifiedRoleId: HIGH, type: "button" }, ctx);
-  assert.ok(!high.ok && /Aegis cannot assign/.test(high.errors.verifiedRoleId));
+  assert.ok(!high.ok && /Thalor cannot assign/.test(high.errors.verifiedRoleId));
 
   const ownerCtx = vctx(markRolesForViewer(roles, OWNER, { ownerId: OWNER, topPosition: 0 }));
   assert.ok(parseVerificationPanel({ channelId: CH, verifiedRoleId: MID, type: "button" }, ownerCtx).ok, "owner may pick it");
@@ -129,7 +129,7 @@ test("role pickers grey out roles with the reason, and explain an empty picker",
   const opts = roleOptions(marked, "No role");
   assert.deepEqual(opts.map(o => [o.label, o.disabled ?? false]), [
     ["No role", false],
-    ["@Admin (Aegis cannot assign)", true],
+    ["@Admin (Thalor cannot assign)", true],
     ["@Senior Mod (above your highest role)", true],
     ["@Verified", false],
   ]);

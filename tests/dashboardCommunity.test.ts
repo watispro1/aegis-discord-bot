@@ -271,7 +271,7 @@ test("polls page lists results, escapes questions and skips jump links for hidde
   assert.match(html, /<strong>67%<\/strong> <span class="muted">\(2 votes\)/);
   assert.match(html, new RegExp(`https://discord.com/channels/${GUILD}/${CHANNEL}/100000000000000010`));
   assert.doesNotMatch(html, new RegExp(`channels/${GUILD}/${HIDDEN}/`));
-  // A poll from a channel hidden from Aegis is left out entirely, counts included.
+  // A poll from a channel hidden from Thalor is left out entirely, counts included.
   assert.doesNotMatch(html, /Old poll/);
   assert.match(html, /Staff vote/);
   assert.match(html, /1 open, 1 closed/);
@@ -293,7 +293,7 @@ test("polls page leaves out polls from channels the viewer cannot open", async (
   }
 });
 
-test("pollChannelIds drops Aegis-hidden channels and ones the viewer cannot open", () => {
+test("pollChannelIds drops Thalor-hidden channels and ones the viewer cannot open", () => {
   assert.deepEqual(pollChannelIds([CHANNEL, CHANNEL_2, HIDDEN], new Set([HIDDEN]), null), [CHANNEL, CHANNEL_2]);
   assert.deepEqual(pollChannelIds([CHANNEL, CHANNEL_2, HIDDEN], new Set([HIDDEN]), new Set([CHANNEL_2, HIDDEN])), [CHANNEL_2]);
   assert.deepEqual(pollChannelIds([CHANNEL], new Set(), new Set()), []);

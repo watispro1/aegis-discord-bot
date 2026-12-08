@@ -148,7 +148,7 @@ test("buy limit, role on /use, and selling back are atomic and refund on failure
   const bought = await service.buy(G, A, vip.value.id, { grantRole: async (r, h) => { granted.push([r, h]); return null; } });
   assert.ok(bought.ok);
   assert.equal(granted.length, 0, "a /use item doesn't give the role on purchase");
-  const failed = await service.useItem(G, A, vip.value.id, { grantRole: async () => "Aegis can't hand out that role." });
+  const failed = await service.useItem(G, A, vip.value.id, { grantRole: async () => "Thalor can't hand out that role." });
   assert.ok(!failed.ok && failed.reason === "role_failed");
   assert.equal((await store.inventory(G, A)).find(r => r.itemId === vip.value.id)!.quantity, 1, "a failed use gives the item back");
   const used = await service.useItem(G, A, vip.value.id, { ownsRole: () => false, grantRole: async (r, h) => { granted.push([r, h]); return null; } });

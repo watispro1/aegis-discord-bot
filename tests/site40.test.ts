@@ -1,4 +1,4 @@
-/** Unit tests for Aegis 4.0.0 site, nav, themes, status, framework changelog, and duration autocomplete. */
+/** Unit tests for Thalor 4.0.0 site, nav, themes, status, framework changelog, and duration autocomplete. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { layout } from "../src/web/layout";
