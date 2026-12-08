@@ -75,12 +75,23 @@ export class AegisDbEngine {
     // Auto-compact every 5 minutes
     this.autoCompactTimer = setInterval(() => {
       try {
-        this.compact();
+        this.autoCompact();
       } catch (err) {
         logger.debug("AegisDB auto-compact error:", err);
       }
     }, 5 * 60_000);
     if (this.autoCompactTimer.unref) this.autoCompactTimer.unref();
+  }
+
+  /**
+   * The periodic compaction. Skipped when the WAL is empty: nothing changed
+   * since the last snapshot, so writing another one would only rotate a good
+   * older snapshot out for an identical copy. Returns whether it compacted.
+   */
+  autoCompact(): boolean {
+    if (this.closed || this.wal.walSizeBytes() === 0) return false;
+    this.compact();
+    return true;
   }
 
   get(colName: CollectionName, key: string): unknown | null {

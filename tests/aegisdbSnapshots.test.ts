@@ -79,3 +79,18 @@ test("a legacy ts-snapshot.json is still loaded and retired once three rotated s
   assert.equal(names(dir).length, SNAPSHOTS_KEPT);
   e.close();
 });
+
+test("periodic compaction is skipped while the WAL is empty", () => {
+  const dir = tmpDir("idle");
+  const e = new AegisDbEngine(dir);
+  assert.equal(e.autoCompact(), false, "fresh engine, empty WAL");
+  assert.deepEqual(names(dir), []);
+  e.put("cases", "k", { n: 1 });
+  assert.equal(e.autoCompact(), true, "WAL has a write");
+  const after1 = names(dir);
+  assert.equal(after1.length, 1);
+  assert.equal(e.autoCompact(), false, "WAL was cut by the compaction");
+  assert.deepEqual(names(dir), after1, "no new snapshot written");
+  e.close();
+  assert.equal(e.autoCompact(), false, "closed engine never compacts");
+});
