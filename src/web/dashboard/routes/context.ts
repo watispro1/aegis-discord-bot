@@ -16,7 +16,7 @@ import { memoryModuleData } from "../moduleDataMemory";
 import { memoryDashboardExtras, type DashboardExtras } from "../extras";
 import { SESSION_COOKIE, SESSION_IDLE_MS, SESSION_TOUCH_MS, SESSION_TTL_MS, cookieNames, csrfToken, fetchSiteAllowed, originAllowed, parseCookies, serializeCookie, verifyCsrf, verifySessionCookie } from "../security";
 import { hasOperatorKeys } from "../../../utils/mongoSafe";
-import { clientIp } from "../../clientIp";
+import { clientIp, rateLimitKey } from "../../clientIp";
 import { guildIconUrl, userAvatarUrl } from "../cdn";
 import type { SessionData, SessionStore } from "../sessions";
 import { type FormBody, type ValidationContext } from "../validation";
@@ -81,9 +81,9 @@ export interface GuildLocals extends Authed {
   ctx: GuildContext;
 }
 
-/** Rate-limit key: the client address, from a header only when TRUSTED_PROXY_HEADER names one. */
+/** Rate-limit key: the client address (IPv6 by its /64), from a header only when TRUSTED_PROXY_HEADER names one. */
 function clientKey(req: Request): string {
-  return clientIp(req);
+  return rateLimitKey(clientIp(req));
 }
 
 const RATE_WINDOW_MS = 60_000;

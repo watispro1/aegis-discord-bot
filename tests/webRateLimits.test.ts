@@ -5,7 +5,8 @@ import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import express from "express";
 import { registerStripeWebhook, STRIPE_WEBHOOK_PATH } from "../src/web/stripeWebhook";
-import { apiRateLimit } from "../src/web/serverMiddleware";
+import { API_RATE_MAX_CLIENTS, apiRateLimit, apiRateLimitSize, resetApiRateLimit, sweepApiRateLimits } from "../src/web/serverMiddleware";
+import { rateLimitKey } from "../src/web/clientIp";
 
 async function withApp(app: express.Express, run: (url: string) => Promise<void>): Promise<void> {
   const server = app.listen(0);
@@ -47,4 +48,62 @@ test("the Stripe webhook is never rate limited; other /api routes still are", as
     }
     assert.ok(limited, "the rest of /api keeps its limit");
   });
+});
+
+/* IPv6 /64 keys and the bounded in-memory limiter */
+
+test("rateLimitKey: IPv4 as is, IPv6 by /64, IPv4-mapped as IPv4", () => {
+  assert.equal(rateLimitKey("203.0.113.9"), "203.0.113.9");
+  assert.equal(rateLimitKey("2001:db8:1:2:3:4:5:6"), "2001:db8:1:2::/64");
+  assert.equal(rateLimitKey("2001:0db8:0001:0002:ffff:0:0:1"), "2001:db8:1:2::/64", "leading zeros dropped");
+  assert.equal(rateLimitKey("2001:DB8:1:2::abcd"), "2001:db8:1:2::/64", "case folded");
+  assert.equal(rateLimitKey("2001:db8::1"), "2001:db8:0:0::/64", ":: expanded");
+  assert.equal(rateLimitKey("2001:db8:1::"), "2001:db8:1:0::/64");
+  assert.equal(rateLimitKey("::1"), "0:0:0:0::/64");
+  assert.equal(rateLimitKey("fe80::1%eth0"), "fe80:0:0:0::/64", "zone dropped");
+  assert.equal(rateLimitKey("::ffff:198.51.100.7"), "198.51.100.7");
+  assert.equal(rateLimitKey("2001:db8:1:2::1.2.3.4"), "2001:db8:1:2::/64");
+  assert.equal(rateLimitKey("unknown"), "unknown");
+  // Two addresses in one /64 share a bucket; the next /64 does not.
+  assert.equal(rateLimitKey("2001:db8:1:2::1"), rateLimitKey("2001:db8:1:2:ffff::9"));
+  assert.notEqual(rateLimitKey("2001:db8:1:2::1"), rateLimitKey("2001:db8:1:3::1"));
+});
+
+type FakeRes = { statusCode: number; headers: Record<string, string>; setHeader(k: string, v: string): void; status(c: number): FakeRes; json(b: unknown): FakeRes };
+function hit(ip: string): number {
+  const res: FakeRes = { statusCode: 200, headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.statusCode = c; return this; }, json() { return this; } };
+  let passed = false;
+  apiRateLimit({ headers: {}, ip } as never, res as never, () => { passed = true; });
+  return passed ? 200 : res.statusCode;
+}
+
+test("apiRateLimit: rotating IPv6 addresses inside one /64 share the 120-a-minute limit", () => {
+  resetApiRateLimit();
+  try {
+    let status = 200;
+    for (let i = 1; i <= 121; i++) status = hit(`2001:db8:aa:bb::${i.toString(16)}`);
+    assert.equal(status, 429, "the 121st request from the /64 is refused");
+    assert.equal(hit("2001:db8:aa:bc::1"), 200, "a different /64 is its own client");
+    assert.equal(hit("203.0.113.1"), 200, "IPv4 unaffected");
+  } finally {
+    resetApiRateLimit();
+  }
+});
+
+test("apiRateLimit: the client map is LRU-bounded and swept by time, not per request", () => {
+  resetApiRateLimit();
+  try {
+    for (let i = 0; i < API_RATE_MAX_CLIENTS + 50; i++) hit(`10.${(i >> 16) & 255}.${(i >> 8) & 255}.${i & 255}`);
+    assert.equal(apiRateLimitSize(), API_RATE_MAX_CLIENTS, "never more than the cap");
+    // The first clients were evicted, so they start a fresh window.
+    for (let i = 0; i < 120; i++) hit("10.0.0.0");
+    assert.equal(hit("10.0.0.0"), 429, "a recently seen client keeps its count");
+    sweepApiRateLimits(Date.now() + 61_000);
+    assert.equal(apiRateLimitSize(), 0, "the sweep drops every expired window");
+    const src = readFileSync(join(__dirname, "..", "src", "web", "serverMiddleware.ts"), "utf8");
+    const handler = src.slice(src.indexOf("export function apiRateLimit("), src.indexOf("export function sharedApiRateLimit"));
+    assert.doesNotMatch(handler, /for \(const \[/, "no full-map loop on the request path");
+  } finally {
+    resetApiRateLimit();
+  }
 });
