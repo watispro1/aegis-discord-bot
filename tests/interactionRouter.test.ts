@@ -77,6 +77,22 @@ test("a throwing handler gets an ephemeral error reply, or an edit once deferred
   assert.equal(answered.replies.length + answered.edits.length, 0);
 });
 
+test("a throwing button or menu handler that deferred gets an ephemeral followUp, never an edit", async () => {
+  const calls: Array<[string, RegExpMatchArray | null]> = [];
+  const router = new InteractionRouter([route("bad", "bad", calls, true)]);
+  for (const state of [{ deferred: true }, { deferred: true, replied: true }, { replied: true }]) {
+    const { interaction, replies, edits } = fakeInteraction("bad", state);
+    const followUps: Array<{ content: string; flags: number }> = [];
+    interaction.isMessageComponent = () => true;
+    interaction.followUp = async (options) => { followUps.push(options); };
+    await router.dispatch(interaction);
+    assert.equal(edits.length, 0, "the public message the button sits on is left alone");
+    assert.equal(replies.length, 0);
+    assert.equal(followUps.length, 1);
+    assert.equal(followUps[0].flags, 64);
+  }
+});
+
 test("every customId the bot has ever posted still reaches the same handler", () => {
   const expected: Record<string, string> = {
     "giveaway_enter": "giveaway",
