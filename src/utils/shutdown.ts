@@ -43,8 +43,9 @@ export async function runStep(step: ShutdownStep): Promise<void> {
   const ms = step.timeoutMs;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const cap = new Promise<never>((_, reject) => {
+    // Kept referenced (and cleared once the step settles): a hung step with no
+    // handles of its own must still hit its cap instead of letting Node exit.
     timer = setTimeout(() => reject(new StepTimeoutError(step.name, ms)), ms);
-    timer.unref?.();
   });
   try {
     await Promise.race([work, cap]);
@@ -106,8 +107,10 @@ export function createShutdown(options: ShutdownOptions): (signal: string) => Pr
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const deadline = new Promise<ShutdownResult>((resolve) => {
+      // Referenced on purpose: if a hung step leaves no other handle, the
+      // deadline still fires, logs the stuck step and exits 1 (it is cleared
+      // as soon as the steps finish, so it never delays a clean exit).
       timer = setTimeout(() => resolve("timeout"), timeoutMs);
-      timer.unref?.();
     });
 
     running = Promise.race([work, deadline]).then((result) => {
