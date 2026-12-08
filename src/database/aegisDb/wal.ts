@@ -4,13 +4,19 @@
  * Files use `ts-` names (kept for compatibility with existing data
  * directories). Appends are fsynced in small batches; snapshots are written to a
  * temp file, fsynced, renamed, and the directory fsynced before the WAL is cut.
+ * The newest three snapshots are kept (snapshots.ts).
  */
 import fs from "node:fs";
 import path from "node:path";
-import type { CollectionName, WalEntry } from "./types";
+import type { WalEntry } from "./types";
 import { logger } from "../../utils/logger";
+import { fsyncDir, writeFileAtomic } from "./atomicFile";
+import { loadNewestSnapshot, writeRotatedSnapshot, type SnapshotData } from "./snapshots";
+
+export { fsyncDir, writeFileAtomic };
 
 export const TS_WAL_FILE = "ts-wal.jsonl";
+/** Legacy single snapshot; new snapshots rotate as ts-snapshot.<ts>.json (see snapshots.ts). */
 export const TS_SNAPSHOT_FILE = "ts-snapshot.json";
 export const TS_LOCK_FILE = "ts-aegis-db.lock";
 /** A single WAL line longer than this is treated as corruption. */
@@ -25,18 +31,6 @@ function isWalEntry(v: unknown): v is WalEntry {
   const e = v as Record<string, unknown>;
   return OPS.has(e.op as string) && typeof e.col === "string" && typeof e.key === "string" &&
     (e.op === "delete" || e.val !== undefined);
-}
-
-export function fsyncDir(dir: string): void {
-  let fd: number | null = null;
-  try {
-    fd = fs.openSync(dir, "r");
-    fs.fsyncSync(fd);
-  } catch {
-    // Not supported on every platform (e.g. Windows); the rename is still atomic.
-  } finally {
-    if (fd !== null) fs.closeSync(fd);
-  }
 }
 
 export interface ReplayResult {
@@ -90,31 +84,15 @@ export function parseWal(buf: Buffer): ReplayResult {
   return { entries, validBytes: offset, fileBytes: buf.length, badLines };
 }
 
-/** Writes `content` to `file` atomically: temp file, fsync, rename, fsync the directory. */
-export function writeFileAtomic(file: string, content: string): void {
-  const tmp = `${file}.tmp`;
-  const fd = fs.openSync(tmp, "w");
-  try {
-    fs.writeSync(fd, content);
-    fs.fsyncSync(fd);
-  } finally {
-    fs.closeSync(fd);
-  }
-  fs.renameSync(tmp, file);
-  fsyncDir(path.dirname(file));
-}
-
 export class WalStorage {
   private dir: string;
   private walPath: string;
-  private snapshotPath: string;
   private fd: number | null = null;
   private syncTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(dir: string) {
     this.dir = dir;
     this.walPath = path.join(dir, TS_WAL_FILE);
-    this.snapshotPath = path.join(dir, TS_SNAPSHOT_FILE);
     fs.mkdirSync(this.dir, { recursive: true });
   }
 
@@ -178,27 +156,14 @@ export class WalStorage {
     return result.entries;
   }
 
-  loadSnapshot(): Record<CollectionName, Record<string, unknown>> | null {
-    if (!fs.existsSync(this.snapshotPath)) return null;
-    const content = fs.readFileSync(this.snapshotPath, "utf8");
-    // A snapshot only ever appears via an atomic rename, so a parse failure is
-    // real corruption: refuse to start rather than silently start empty.
-    return JSON.parse(content) as Record<CollectionName, Record<string, unknown>>;
+  /** The newest snapshot that parses (falling back loudly to older ones), or null. */
+  loadSnapshot(): SnapshotData | null {
+    return loadNewestSnapshot(this.dir);
   }
 
-  saveSnapshot(data: Record<CollectionName, Record<string, unknown>>): void {
-    fs.mkdirSync(this.dir, { recursive: true });
+  saveSnapshot(data: SnapshotData): void {
     this.flush();
-    const tmp = `${this.snapshotPath}.tmp`;
-    const fd = fs.openSync(tmp, "w");
-    try {
-      fs.writeSync(fd, JSON.stringify(data));
-      fs.fsyncSync(fd);
-    } finally {
-      fs.closeSync(fd);
-    }
-    fs.renameSync(tmp, this.snapshotPath);
-    fsyncDir(this.dir);
+    writeRotatedSnapshot(this.dir, data);
 
     // Only now is the WAL redundant. Compaction runs synchronously, so no
     // append can land between the in-memory copy and this truncate.

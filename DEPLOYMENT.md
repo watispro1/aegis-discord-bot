@@ -267,10 +267,15 @@ The app's page on FadeHost has the live console (logs), its files under
   `AEGIS_BACKEND_SECRET` outside development) the bot keeps working on MongoDB: mirror writes
   are retried from a small in-memory queue and dropped after a few attempts, and `/status`
   shows AegisDB as degraded while the bot stays operational. Nothing is lost from MongoDB.
-- **Storage**: write-ahead log `ts-wal.jsonl` and snapshot `ts-snapshot.json` in
-  `AEGIS_DB_PATH` (`/data/aegis-db` on FadeHost). The engine compacts every 5 minutes
-  and on shutdown. To back it up, copy `ts-snapshot.json` (and `ts-wal.jsonl`) out of `/data/aegis-db` (the Files tab or SFTP);
-  restore by stopping the bot and placing them in an empty data directory.
+- **Storage**: write-ahead log `ts-wal.jsonl` and rotated snapshots `ts-snapshot.<ts>.json`
+  (the newest three are kept) in `AEGIS_DB_PATH` (`/data/aegis-db` on FadeHost). The engine
+  compacts every 5 minutes when the WAL has new writes, and on shutdown. If the newest
+  snapshot is damaged it loads the newest one that parses and logs `SNAPSHOT FALLBACK`.
+  A WAL line corrupted mid-file is skipped with a `WAL CORRUPTION` error, and the original
+  WAL is kept as `ts-wal.jsonl.corrupt-<ts>`. To back it up, copy the newest
+  `ts-snapshot.<ts>.json` (and `ts-wal.jsonl`) out of `/data/aegis-db` (the Files tab or SFTP);
+  restore by stopping the bot and placing them in an empty data directory. An older
+  single `ts-snapshot.json` is still read.
 - **HTTP API**: the engine also listens on `127.0.0.1:$AEGIS_DB_PORT` (default 4000) for
   outside tools, protected by `AEGIS_BACKEND_SECRET`. If that port is taken the engine still
   runs; only the listener is skipped. `GET /api/db/stats` (with the secret) reports document
