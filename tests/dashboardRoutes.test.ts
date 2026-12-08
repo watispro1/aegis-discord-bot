@@ -55,7 +55,7 @@ const viewerTop: { value: number | null } = { value: 5 };
 /** Whether the fake bot reports the viewer as the server owner. */
 const viewerIsOwner = { value: false };
 /** Extra permissions the fake bot says the user has right now. */
-const granted = new Set<DashboardPermission>(["BanMembers", "ManageChannels", "ManageRoles"]);
+const granted = new Set<DashboardPermission>(["BanMembers", "ManageChannels", "ManageRoles", "ModerateMembers"]);
 const audit = memoryAuditStore();
 let tokenExchanges = 0;
 let revokedTokens = 0;
@@ -393,6 +393,25 @@ test("case edit and revoke go through the data layer, attributed to the dashboar
   assert.equal((await get(`/dashboard/${GUILD_OK}/cases/000000000000000000000000`)).status, 404);
   const list = await get(`/dashboard/${GUILD_OK}/cases?type=ban&user=bogus`);
   assert.equal(list.status, 200);
+});
+
+test("case edit and revoke need Moderate Members, like /case; nothing changes without it", async () => {
+  await login();
+  const path = `/dashboard/${GUILD_OK}/cases/${CASE_ID}`;
+  const csrf = await csrfFrom(path);
+  const editsBefore = edits.length;
+  const revokesBefore = revokes.length;
+  granted.delete("ModerateMembers");
+  try {
+    const edit = await post(`${path}/reason`, { _csrf: csrf, reason: "Changed without permission" });
+    assert.equal(edit.status, 403);
+    assert.match(await edit.text(), /Moderate Members/);
+    assert.equal((await post(`${path}/revoke`, { _csrf: csrf })).status, 403);
+    assert.equal(edits.length, editsBefore, "reason left as it was");
+    assert.equal(revokes.length, revokesBefore, "case left as it was");
+  } finally {
+    granted.add("ModerateMembers");
+  }
 });
 
 test("logout needs CSRF, deletes the session and revokes the token", async () => {

@@ -12,7 +12,7 @@ import { casesQuery } from "../views/cases";
 const OVERVIEW_AUDIT_READ = 25;
 
 export function registerCaseRoutes(router: Router, k: RouteKit): void {
-  const { deps, audit, send, fail, missingPermission, actorOf, logAudit, noticeParam, guildGet, guildPost, exportLimit } = k;
+  const { deps, audit, send, fail, missingPermission, requirePermission, actorOf, logAudit, noticeParam, guildGet, guildPost, exportLimit } = k;
 
   /* Guild pages */
 
@@ -100,7 +100,8 @@ export function registerCaseRoutes(router: Router, k: RouteKit): void {
     }
   });
 
-  router.post("/:guildId/cases/:caseId/reason", ...guildPost, async (req, res, next) => {
+  // Editing or revoking a case is moderation: it needs Moderate Members, like /case, on top of Manage Server.
+  router.post("/:guildId/cases/:caseId/reason", ...guildPost, requirePermission("ModerateMembers"), async (req, res, next) => {
     try {
       const { ctx } = res.locals.dash as GuildLocals;
       const caseId = String(req.params.caseId);
@@ -118,7 +119,7 @@ export function registerCaseRoutes(router: Router, k: RouteKit): void {
     }
   });
 
-  router.post("/:guildId/cases/:caseId/revoke", ...guildPost, async (req, res, next) => {
+  router.post("/:guildId/cases/:caseId/revoke", ...guildPost, requirePermission("ModerateMembers"), async (req, res, next) => {
     try {
       const { ctx } = res.locals.dash as GuildLocals;
       const caseId = String(req.params.caseId);
