@@ -117,6 +117,17 @@ export async function getTotalWarningCount(guildId: string, userId: string, sinc
   });
 }
 
+/** When the member's oldest warning that still counts was given (revoked and expired ones excluded), or null. */
+export async function oldestActiveWarningAt(guildId: string, userId: string, since: Date | null = null): Promise<Date | null> {
+  const first = await WarningModel.findOne({
+    guildId,
+    userId,
+    ...NOT_REVOKED,
+    ...(since ? { createdAt: { $gte: since } } : {}),
+  }).sort({ createdAt: 1 }).select("createdAt").lean();
+  return first?.createdAt ? new Date(first.createdAt) : null;
+}
+
 export async function removeWarning(guildId: string, warningId: string): Promise<boolean> {
   const result = await WarningModel.findOneAndDelete({ _id: warningId, guildId });
   if (result) noteTrustChange(guildId, String((result as { userId?: unknown }).userId ?? ""));
