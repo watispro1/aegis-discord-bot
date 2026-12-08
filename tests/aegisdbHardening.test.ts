@@ -79,7 +79,7 @@ test("torn WAL tail: replay keeps every intact entry and truncates the garbage",
   e3.close();
 });
 
-test("WAL replay stops at a malformed or unknown-op line", () => {
+test("WAL replay skips a malformed or unknown-op line and keeps the later entries", () => {
   const dir = tmpDir("badop");
   fs.writeFileSync(
     path.join(dir, TS_WAL_FILE),
@@ -91,7 +91,8 @@ test("WAL replay stops at a malformed or unknown-op line", () => {
   );
   const e = new AegisDbEngine(dir);
   assert.deepEqual(e.get("cases", "k1"), { n: 1 });
-  assert.equal(e.get("cases", "k3"), null, "nothing after the bad record is trusted");
+  assert.equal(e.get("cases", "k2"), null, "the bad record is skipped");
+  assert.deepEqual(e.get("cases", "k3"), { n: 3 }, "entries after the bad record are kept");
   e.close();
 });
 
