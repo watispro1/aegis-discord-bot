@@ -14,6 +14,7 @@ import { mediaSafetySummary, normalizeMediaSafety } from "../../services/mediaSa
 import { memberTopRolePosition, roleAboveActor } from "../../permissions/hierarchy";
 import { runDeleteData } from "./kit/deleteData";
 import { botChannelProblem, botRoleProblem, dashboardRow, POST_EMBED_PERMISSIONS, type DashboardPage } from "./kit/setupKit";
+import { dangerousRoleProblem } from "../../services/roleSafety";
 
 /** "✅ Enabled → #channel", or a warning when it is on without a channel. Pure. */
 export function moduleLine(enabled: boolean, channelId: string | null | undefined): string {
@@ -236,6 +237,7 @@ export const command: Command = {
         if (role !== null) {
           const guild = interaction.guild!;
           const problem = botRoleProblem(guild, role, "as the welcome role")
+            ?? dangerousRoleProblem(role, "as the welcome role")
             ?? (roleAboveActor({ ownerId: guild.ownerId, actorId: interaction.user.id, actorTopPosition: await memberTopRolePosition(guild, interaction.user.id), roles: [role] })
               ? `❌ You can't use <@&${role.id}> as the welcome role: it is equal to or above your highest role.` : null);
           if (problem) {

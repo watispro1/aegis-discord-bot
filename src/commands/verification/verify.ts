@@ -20,6 +20,7 @@ import { MAX_KICK_UNVERIFIED_MINUTES } from "../../services/verificationLogic";
 import { verifyUser, verifyBatch } from "./verify/members";
 import { verifyDisable, verifyInfo } from "./verify/info";
 import { botChannelProblem, botHas, botRoleProblem, dashboardRow, POST_EMBED_PERMISSIONS, type PermissionList } from "../config/kit/setupKit";
+import { dangerousRoleProblem } from "../../services/roleSafety";
 
 /** The panel channel also needs Read Message History so an older panel can be found and replaced. */
 const PANEL_PERMISSIONS: PermissionList = [...POST_EMBED_PERMISSIONS, [PermissionFlagsBits.ReadMessageHistory, "Read Message History"]];
@@ -128,7 +129,7 @@ export const command: Command = {
       }
 
       // Aegis hands the role out and posts the panel itself, so check both before the form opens.
-      const roleProblem = botRoleProblem(interaction.guild, role, "as the verified role");
+      const roleProblem = botRoleProblem(interaction.guild, role, "as the verified role") ?? dangerousRoleProblem(role, "as the verified role");
       if (roleProblem) return interaction.reply({ content: roleProblem, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
       const channelProblem = await botChannelProblem(interaction.guild, channel as never, PANEL_PERMISSIONS);
       if (channelProblem) return interaction.reply({ content: channelProblem, flags: MessageFlags.Ephemeral });

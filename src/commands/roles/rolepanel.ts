@@ -23,6 +23,7 @@ import { deletePanel, listPanels, panelAutocomplete } from "./rolepanel/manage";
 import { botChannelProblem, botRoleProblem, dashboardRow, POST_EMBED_PERMISSIONS } from "../config/kit/setupKit";
 import { normalizePanelStyle } from "../../services/rolePanelLogic";
 import { getGuildConfig, MAX_ROLES_PER_PANEL } from "../../services/configuration";
+import { dangerousRoleProblem } from "../../services/roleSafety";
 
 export const command: Command = {
   data: new SlashCommandBuilder()
@@ -131,7 +132,7 @@ export const command: Command = {
       }
       // Aegis hands these roles out when members click, so check it can before opening the form.
       for (const role of picked) {
-        const problem = botRoleProblem(interaction.guild, role, "on a role panel");
+        const problem = botRoleProblem(interaction.guild, role, "on a role panel") ?? dangerousRoleProblem(role, "on a role panel");
         if (problem) {
           await interaction.reply({ content: problem, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
           return;

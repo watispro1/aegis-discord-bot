@@ -12,6 +12,7 @@ import {
 } from "discord.js";
 import { scopedModalId } from "../../../utils/modal";
 import { getVerificationConfig } from "../../../services/verificationService";
+import { dangerousRoleProblem } from "../../../services/roleSafety";
 
 /**
  * Why Aegis cannot hand out the verified role, as a message that says how to
@@ -25,7 +26,7 @@ export function verifiedRoleProblem(guild: Pick<Guild, "roles">, roleId: string)
   if (!role.editable) {
     return `❌ <@&${roleId}> is above my highest role (or I lack Manage Roles). Drag the Aegis role above it in Server Settings → Roles, then try again.`;
   }
-  return null;
+  return dangerousRoleProblem(role, "as the verified role");
 }
 
 /** Split pasted text into unique Discord user IDs, capped at `max`. */

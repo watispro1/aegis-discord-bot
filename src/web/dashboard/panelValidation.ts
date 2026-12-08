@@ -34,7 +34,7 @@ export interface VerificationPanelInput {
 export function parseVerificationPanel(body: FormBody, ctx: ValidationContext): Parsed<VerificationPanelInput> {
   const errors = new Errors();
   const channelId = channel(body, "channelId", ctx, errors, true, "channel") ?? "";
-  const verifiedRoleId = role(body, "verifiedRoleId", ctx, errors, true, "verified role") ?? "";
+  const verifiedRoleId = role(body, "verifiedRoleId", ctx, errors, true, "verified role", { noStaffPermissions: true }) ?? "";
   const typeRaw = field(body, "type");
   if (typeRaw !== "button" && typeRaw !== "captcha") errors.add("type", "Pick button or captcha.");
   const kickUnverifiedMinutes = integer(body, "kickUnverifiedMinutes", 0, MAX_KICK_UNVERIFIED_MINUTES, "Auto-kick delay", errors, { blank: 0 });

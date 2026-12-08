@@ -14,6 +14,7 @@ import { logger } from "../utils/logger";
 import { sendGuildLog } from "./logging";
 import { createTask, deleteTasksForCreatorInGuild, type ScheduledTask } from "./scheduler";
 import { CaptchaStore, decodeVerifyKick, encodeVerifyKick, normalizeKickMinutes } from "./verificationLogic";
+import { dangerousRolePermissions } from "./roleSafety";
 
 /** Issued math captchas, keyed by guild + user. Answers never leave the process. */
 export const captchaStore = new CaptchaStore();
@@ -219,6 +220,10 @@ export async function processVerification(
     const role = guild.roles.cache.get(config.verifiedRoleId) ?? await guild.roles.fetch(config.verifiedRoleId).catch(() => null);
     if (!role) {
       return { success: false, message: "Configured verified role no longer exists." };
+    }
+    if (dangerousRolePermissions(role).length) {
+      logger.warn(`Verified role ${role.id} in ${guild.id} has staff permissions; not handing it out.`);
+      return { success: false, message: "The verified role has staff permissions, so Aegis won't hand it out. Ask staff to pick a different role with `/verify setup`." };
     }
 
     await member.roles.add(role, "Completed server verification");
