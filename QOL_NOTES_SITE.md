@@ -30,7 +30,7 @@ Plain-English notes for the integrator. One line per user-visible improvement.
 17. Coming back with the Back button no longer leaves the menu, search or a dropdown stuck open.
 18. Help, Updates and More menus work with the arrow keys (and Home/End); tabbing away closes them.
 19. The theme picker works with the arrow keys too.
-20. Picking a theme in one tab switches every other open Aegis tab.
+20. Picking a theme in one tab switches every other open Thalor tab.
 
 ### Technical
 - `src/web/client/core.ts`: `setNav`/`closeMobileNav`, `html.nav-open`, `matchMedia('(min-width: 1041px)')`, `pageshow` reset, dropdown key and focusin handlers.
@@ -76,7 +76,7 @@ Plain-English notes for the integrator. One line per user-visible improvement.
 ## Status page
 
 38. The browser tab title shows "⚠ Degraded" or "✕ Outage" while something is wrong, and updates live.
-39. When your own connection drops, the page says you are offline (not that Aegis is down) and re-checks when you're back.
+39. When your own connection drops, the page says you are offline (not that Thalor is down) and re-checks when you're back.
 40. Each monitoring endpoint and badge has a Copy URL button with the full address.
 41. Status badge images load lazily. The home page's live numbers pause while the tab is in the background.
 
@@ -95,7 +95,7 @@ Plain-English notes for the integrator. One line per user-visible improvement.
 ## Help, FAQ and 404
 
 45. Fix a problem: the filter matches every word in any order, shows a count, clears with Escape or a button, and keeps ?q= in the URL.
-46. FAQ answers can be linked to directly (e.g. /pricing#faq-is-aegis-really-free) and open on arrival.
+46. FAQ answers can be linked to directly (e.g. /pricing#faq-is-thalor-really-free) and open on arrival.
 47. The 404 page guesses guide sections (/docs/tickets → the Tickets guide) and near-miss commands (/bann → /ban).
 48. The 404 search box is pre-filled from the address you tried.
 49. The 404 page no longer suggests opening a GitHub issue (the repository is private).
@@ -106,7 +106,7 @@ Plain-English notes for the integrator. One line per user-visible improvement.
 
 ## Footer and sharing
 
-50. The footer marks the page you're on, links Aegis Premium, and swaps the duplicate support link for "Report a security issue".
+50. The footer marks the page you're on, links Thalor Premium, and swaps the duplicate support link for "Report a security issue".
 51. Page descriptions over 160 characters were shortened so search results show them whole; link previews get image alt text.
 
 ### Technical

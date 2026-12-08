@@ -5,7 +5,7 @@ contact_links:
     about: Please report security problems privately, not in a public issue.
   - name: Ask in the support server
     url: https://discord.gg/kyRXD5S89N
-    about: Questions and setup help from the Aegis team and community.
+    about: Questions and setup help from the Thalor team and community.
   - name: Command reference and docs
     url: https://aegis-d7af.fadehost.app/docs
     about: Setup steps, permissions and troubleshooting.

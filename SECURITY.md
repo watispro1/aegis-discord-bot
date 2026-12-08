@@ -1,6 +1,6 @@
 # Security policy
 
-Thank you for helping keep Aegis and the servers that use it safe. A short
+Thank you for helping keep Thalor and the servers that use it safe. A short
 version of this policy is on the website at https://aegis-d7af.fadehost.app/security.
 
 ## Supported versions
@@ -47,7 +47,7 @@ test accounts.
 
 In scope:
 
-- The Aegis bot and its slash commands.
+- The Thalor bot and its slash commands.
 - The website at https://aegis-d7af.fadehost.app, its `/api` endpoints and the web
   dashboard under `/dashboard`.
 - The code in this repository.
@@ -66,7 +66,7 @@ not disrupt other servers.
 ## What to expect
 
 The maintainer will acknowledge the report, investigate, and keep you updated in
-the advisory. Aegis is maintained in spare time, so there are no guaranteed
+the advisory. Thalor is maintained in spare time, so there are no guaranteed
 response or fix times, but security reports are handled before other work.
 
 Fixes ship as a normal release and are listed in
@@ -75,12 +75,12 @@ Fixes ship as a normal release and are listed in
 advisory may be published, and you will be credited there if you would like to
 be.
 
-## How Aegis protects servers and visitors
+## How Thalor protects servers and visitors
 
 - Bot messages never ping @everyone, @here or roles unless the feature is meant
   to (an `/announce` ping, the ticket staff-role ping); user-supplied text can't
   trigger a mass ping.
-- Every moderation action checks the moderator's and Aegis's role positions,
+- Every moderation action checks the moderator's and Thalor's role positions,
   again at confirmation time for timeouts and bans.
 - The website and dashboard send a strict Content Security Policy (no inline
   scripts or styles), HSTS, `nosniff`, frame denial and cross-origin isolation
@@ -103,13 +103,13 @@ is checked, and how. Two guards sit under all of them:
 - `src/database/querySafety.ts`: a global Mongoose plugin checks every
   filter, update and aggregate pipeline before it is sent and refuses
   `$where`, `$function`, `$accumulator` and prototype or NUL keys, none of
-  which Aegis builds itself.
+  which Thalor builds itself.
 
 | Input | Where it arrives | Validation |
 | --- | --- | --- |
 | Slash command options | `src/commands/**` | Typed by Discord (user, role, channel, integer with min/max). Every free-text string option has `setMaxLength` or fixed `addChoices` (test-enforced). IDs typed into autocomplete options are re-checked by the handler (snowflake, ObjectId or the feature's own ID format) before a lookup. Strings only ever reach equality filters; search text goes through `escapeRegex`. |
 | Modal text fields | `src/commands/**`, `src/bot/interactions/**` | Every `TextInputBuilder` has `setMaxLength` (test-enforced); values are parsed (IDs by regex, durations, colours) before use. |
-| Button and select `customId`s | `src/bot/interactions/router.ts` and collectors | Only issued by Aegis, but treated as untrusted: routes match fixed prefixes or anchored regexes, IDs inside are re-validated, and keys taken from them (log categories, automod rules) must be in a fixed list before they become a field name. |
+| Button and select `customId`s | `src/bot/interactions/router.ts` and collectors | Only issued by Thalor, but treated as untrusted: routes match fixed prefixes or anchored regexes, IDs inside are re-validated, and keys taken from them (log categories, automod rules) must be in a fixed list before they become a field name. |
 | Dashboard query strings | `src/web/dashboard/routes/**` | Express `query parser` is `simple` (no nested objects). The router refuses operator, dotted and prototype keys with 400. Each reader takes the first value of a repeated key, checks its type and bounds it (search text 64 to 100 characters, page 1 to 10,000, IDs by regex). |
 | Dashboard forms | `src/web/dashboard/routes/context.ts` | `urlencoded({ extended: false })` with a size limit and `parameterLimit: 200`; operator-looking keys are refused before CSRF; per-form parsers in `*Validation.ts` check every field (types, lengths, channel and role IDs against the server, role hierarchy). |
 | Dashboard route params | `src/web/dashboard/routes/**` | `:guildId` must be a snowflake the viewer can manage; member and watch IDs are snowflakes; case, item and ticket IDs are ObjectIds; appeal codes, autoresponder, task, panel, incident and suggestion IDs match their own formats, all before any query. |

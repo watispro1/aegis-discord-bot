@@ -19,4 +19,4 @@ labels: bug
 **Where**
 - Command, page or dashboard section:
 - Version (website footer or `/about`):
-- Any error message Aegis showed:
+- Any error message Thalor showed:

@@ -1,6 +1,6 @@
 # Dashboard changelog
 
-Changes to the Aegis web dashboard at `/dashboard`, newest first. Each release
+Changes to the Thalor (formerly Aegis) web dashboard at `/dashboard`, newest first. Each release
 starts with "In short", a few plain-English lines; the lists below it hold the
 technical detail. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to the
 bot itself are in `CHANGELOG.md`.

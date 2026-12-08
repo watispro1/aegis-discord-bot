@@ -1,4 +1,4 @@
-# Aegis troubleshooting
+# Thalor troubleshooting
 
 Common problems and how to fix them.
 
@@ -73,7 +73,7 @@ The target user has left the server between the time the command was issued and 
 
 The bot's role is **below** the target member's highest role in the role hierarchy. Discord prevents bots from moderating members with equal or higher roles.
 
-**Fix:** In **Server Settings → Roles**, drag the `Aegis` role above the roles of members you want it to moderate.
+**Fix:** In **Server Settings → Roles**, drag the `Thalor` role above the roles of members you want it to moderate.
 
 ### "You cannot warn/timeout/ban this user — they have a higher or equal role"
 
@@ -106,7 +106,7 @@ This is intended. After automod warns or times out a member, their further hits 
 
 ### `/massban` skipped some IDs
 
-The result lists why: the ID is you, Aegis or the owner, the member's top role is equal to or above yours or Aegis's, or the user is already banned. Move the Aegis role higher in **Server Settings → Roles** for the "above mine" case. At most 50 IDs are processed per run; run it again for the rest.
+The result lists why: the ID is you, Thalor or the owner, the member's top role is equal to or above yours or Thalor's, or the user is already banned. Move the Thalor role higher in **Server Settings → Roles** for the "above mine" case. At most 50 IDs are processed per run; run it again for the rest.
 
 ---
 
@@ -170,20 +170,20 @@ The bot is connected but hasn't joined any guilds yet. Invite it using the OAuth
 
 ---
 
-## "Aegis can't see this channel"
+## "Thalor can't see this channel"
 
 From 2026-11-16 Discord hides channels from bots that lack **View Channel** on
 them: the bot still receives them, but named `___hidden___`, with no topic and
-with placeholder permissions. Aegis leaves these channels out of pickers and
+with placeholder permissions. Thalor leaves these channels out of pickers and
 counts and never posts to them or edits their permissions.
 
 If a log, welcome, goodbye, suggestions, starboard, transcript, verification or role
 panel channel shows this message (in `/diagnostics`, a command reply or the
-dashboard), give Aegis's role **View Channel** in that channel (plus Send
+dashboard), give Thalor's role **View Channel** in that channel (plus Send
 Messages and Embed Links where it posts), or pick another channel.
 
 `/diagnostics` checks every configured channel at once and lists, under
-**Channel access**, each one where Aegis is missing View Channel, Send
+**Channel access**, each one where Thalor is missing View Channel, Send
 Messages or Embed Links. With ModMail set up it also checks the staff channel
 for Create Private Threads, Send Messages in Threads and Manage Threads.
 

@@ -1,8 +1,10 @@
-# Aegis
+# Thalor
 
-> **Node.js, not Deno:** despite the old `AegisDeno` name, Aegis is a Node.js 22 app (TypeScript, discord.js v14, Express, MongoDB).
+> **Formerly Aegis.** The bot was renamed to Thalor. Slash commands, environment variables (`AEGIS_*`), stored data and the web address are unchanged.
 
-Aegis is a moderation bot for Discord, run from slash commands. It handles
+> **Node.js, not Deno:** despite the old `AegisDeno` name, Thalor is a Node.js 22 app (TypeScript, discord.js v14, Express, MongoDB).
+
+Thalor is a moderation bot for Discord, run from slash commands. It handles
 warnings, timeouts, bans and the case log behind them, plus automod, Incident
 Mode for raids, ban appeals, ModMail, tickets, verification, logging, a staff
 watchlist and an explainable per-member Trust Score. Server managers can also
@@ -16,19 +18,19 @@ review cases and change settings in a web dashboard.
 | Web dashboard | https://aegis-d7af.fadehost.app/dashboard |
 | Docs and FAQ | https://aegis-d7af.fadehost.app/docs |
 | Status | https://aegis-d7af.fadehost.app/status |
-| Why Aegis | https://aegis-d7af.fadehost.app/why |
+| Why Thalor | https://aegis-d7af.fadehost.app/why |
 | Roadmap | https://aegis-d7af.fadehost.app/roadmap |
 | Support server | https://discord.gg/kyRXD5S89N |
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
 | Current version | bot 4.2.0, dashboard 2.5.0 |
 
-> **Self-hosting and the source.** Aegis is closed source. Copying, modifying, redistributing
+> **Self-hosting and the source.** Thalor is closed source. Copying, modifying, redistributing
 > or running your own copy, public or private, needs written permission from
 > the maintainer (see [Licence](#licence), the [`LICENSE`](./LICENSE) file and
 > section "Source code and licence" of the
 > [Terms](https://aegis-d7af.fadehost.app/terms#source)). Using the bot in your server
 > does not give you any rights to the code, name or branding. Want to build a
-> bot like it? The plugin framework Aegis runs on is open source (MIT) as
+> bot like it? The plugin framework Thalor runs on is open source (MIT) as
 > [MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3).
 
 ## Contents
@@ -53,7 +55,7 @@ hierarchy, ask for confirmation and write a numbered case. The `reason` option
 suggests presets but takes any text, and `proof` attaches a screenshot to the
 case. `/warn`, `/timeout` and `/ban` show an Undo button for five minutes; undo
 reverses the action and marks the case revoked. `/ban duration:7d` makes a
-temporary ban that Aegis lifts on its own, and `/timeout custom_duration:` takes
+temporary ban that Thalor lifts on its own, and `/timeout custom_duration:` takes
 any length up to 28 days (`90m`, `1d 12h`, `2 weeks`). Also `/purge` (filters for
 bots, humans, links, images, embeds, a user or a keyword, with a preview),
 `/lock` (a channel, a category or the whole server, optionally timed),
@@ -91,7 +93,7 @@ optionally give low-trust members a role on join, limit link filtering to them,
 or have Incident Mode gate them.
 
 **Ban appeals.** `/ban` DMs the member a code like `AGS-K7X2`. They file an
-appeal with `/appeal submit` from any server Aegis shares with them; staff
+appeal with `/appeal submit` from any server Thalor shares with them; staff
 review it with `/appeal list|view|review` or in the dashboard, and approving it
 unbans them.
 
@@ -102,7 +104,7 @@ staff channel. The member is not told. An alert only reaches a watcher who
 still has Moderate Members and can view the channel it came from, and copies
 posted to a staff channel leave out text from private channels.
 
-**ModMail.** Members DM Aegis to reach a server's staff; each conversation
+**ModMail.** Members DM Thalor to reach a server's staff; each conversation
 becomes a private thread (or forum post) where staff reply, anonymously if
 they like (`/modmail setup|reply|close|block|unblock|snippet`). Closed
 transcripts are kept for 90 days and can be read in the dashboard.
@@ -166,7 +168,7 @@ and View Audit Log are never requested.
 
 | Permission | Why |
 |---|---|
-| View Channel, Send Messages, Embed Links, Read Message History | Reading and posting where Aegis works; purge, starboard, transcripts |
+| View Channel, Send Messages, Embed Links, Read Message History | Reading and posting where Thalor works; purge, starboard, transcripts |
 | Manage Roles | `/lock` and Incident Mode lockdowns (they change @everyone's override), ticket members, verification, role panels, welcome, low-trust and shop roles |
 | Manage Channels | `/slowmode`, Incident Mode slowmode, ticket channels |
 | Manage Messages | `/purge`, automod deletes |
@@ -180,17 +182,17 @@ and View Audit Log are never requested.
 A lock needs **Manage Roles** (shown as *Manage Permissions* in a channel's
 settings), plus View Channel and Send Messages in that channel, not Manage
 Channels. Members running `/lock` need Manage Channels. `/diagnostics` lists
-anything Aegis is missing. Servers that added Aegis before the invite included Manage Server can give
+anything Thalor is missing. Servers that added Thalor before the invite included Manage Server can give
 its role Manage Server, or open the invite again to grant it. The full table is on the
 [docs page](https://aegis-d7af.fadehost.app/docs#permissions-bot).
 
 ## Running it yourself
 
-Aegis is **not open source** (see [Licence](#licence)). Running your own copy,
+Thalor is **not open source** (see [Licence](#licence)). Running your own copy,
 public or private, needs written permission from the maintainer; ask in the
 [support server](https://discord.gg/kyRXD5S89N). To build your own bot
 instead, start from [MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3),
-the MIT-licensed framework Aegis's plugins use. With permission, you need:
+the MIT-licensed framework Thalor's plugins use. With permission, you need:
 
 - Node.js 22 or newer (`engines` in `package.json`; CI and the Docker image use 22).
 - A MongoDB database (Atlas or local).
@@ -223,15 +225,15 @@ Fill in `.env`. Every variable the code reads:
 | `PORT` | no | Website port. Defaults to 3000; FadeHost uses 8080. |
 | `BOT_INVITE_URL` | no | Base invite URL (must be an https discord.com link, otherwise it is ignored); the client ID, computed permissions, scopes and `integration_type=0` are added to it. |
 | `SUPPORT_SERVER_URL` | no | Support server link shown on the website, legal pages and the bot's Support buttons. Defaults to https://discord.gg/kyRXD5S89N. |
-| `JOIN_WELCOME` | no | Set to `off` to stop the one-time "Thanks for adding Aegis! Run /help" message Aegis posts when it joins a server. On by default. |
+| `JOIN_WELCOME` | no | Set to `off` to stop the one-time "Thanks for adding Thalor! Run /help" message Thalor posts when it joins a server. On by default. |
 | `CONTACT_EMAIL` | no | Email shown on the terms and privacy pages. Without it they point to the support server and GitHub issues. |
 | `DISCORD_CLIENT_SECRET` | for the dashboard | OAuth2 client secret from the Developer Portal. |
 | `DASHBOARD_SESSION_SECRET` | for the dashboard | At least 32 characters; signs session cookies and CSRF tokens. Generate with `openssl rand -hex 32`. |
 | `DASHBOARD_REDIRECT_URI` | no | Must match a redirect under OAuth2 in the Developer Portal. Defaults to `https://aegis-d7af.fadehost.app/dashboard/callback`; locally use `http://localhost:3000/dashboard/callback`. |
 | `TOPGG_TOKEN` | no | Posts the server count to Top.gg every 30 minutes. |
 | `TOPGG_WEBHOOK_AUTH` | no | Shared secret for the Top.gg vote webhook. The webhook answers 503 until it is set. |
-| `DISCORD_PREMIUM_SKU_ID` | no | Discord Monetization SKU for Aegis Premium ($4.99/month). With it (and `DISCORD_APPLICATION_ID`) Premium can be bought as a Discord in-app subscription ("Subscribe in Discord"). |
-| `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | no | Stripe web checkout for Aegis Premium ("Pay on the website"), sold alongside the Discord subscription. It turns on only when all four are set and valid; a missing or malformed one keeps it off and never stops the bot. See DEPLOYMENT.md. |
+| `DISCORD_PREMIUM_SKU_ID` | no | Discord Monetization SKU for Thalor Premium ($4.99/month). With it (and `DISCORD_APPLICATION_ID`) Premium can be bought as a Discord in-app subscription ("Subscribe in Discord"). |
+| `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | no | Stripe web checkout for Thalor Premium ("Pay on the website"), sold alongside the Discord subscription. It turns on only when all four are set and valid; a missing or malformed one keeps it off and never stops the bot. See DEPLOYMENT.md. |
 
 The dashboard stays off, and `/dashboard` says so, until `DISCORD_CLIENT_SECRET`
 and a long enough `DASHBOARD_SESSION_SECRET` are both set.
@@ -267,7 +269,7 @@ memory on small hosts (production runs this way). Set `AEGIS_DB_ENABLED=true` (a
 
 ## Deploying to FadeHost
 
-Aegis runs on FadeHost's free plan at https://aegis-d7af.fadehost.app. FadeHost
+Thalor runs on FadeHost's free plan at https://aegis-d7af.fadehost.app. FadeHost
 runs uploaded code: the zip from `scripts/fadehost-bundle.sh`, which is the
 tracked files plus a prebuilt `dist/` (build command `echo prebuilt`, start
 command `npm start`, `PORT=8080`, AegisDB in `/data/aegis-db`). Pushes do not
@@ -352,7 +354,7 @@ permission from the maintainer, as section "Source code and licence" of the
 
 The plugin framework is the exception: it lives in its own repository,
 [MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3), under the
-MIT licence, and Aegis installs it as a dependency.
+MIT licence, and Thalor installs it as a dependency.
 
 Versions before 3.13.0 were published under the MIT licence; from 3.13.0 the
 proprietary licence applies.
