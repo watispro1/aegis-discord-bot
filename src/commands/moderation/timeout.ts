@@ -33,7 +33,7 @@ import { CUSTOM_DURATION_PRESETS, DURATION_CHOICES, MAX_TIMEOUT_SECONDS, formatD
 import { softFail } from "../../utils/softFail";
 import { dmOutcome, dmSentLabel } from "../../services/dmNotice";
 import { attachTimeoutActions } from "./timeout/actions";
-import { replyEphemeralPrompt } from "./lib/prompt";
+import { deferEphemeral, replyEphemeralPrompt, replyPrivate } from "./lib/prompt";
 export { MAX_TIMEOUT_SECONDS, resolveTimeoutSeconds, extendedTimeout } from "./timeout/logic";
 
 export const command: Command = {
@@ -91,6 +91,7 @@ export const command: Command = {
   },
 
   execute: async (interaction: ChatInputCommandInteraction) => {
+    await deferEphemeral(interaction);
     let target = interaction.options.getMember("user") as GuildMember | null;
     if (!target) {
       const user = interaction.options.getUser("user");
@@ -100,7 +101,7 @@ export const command: Command = {
     }
     const resolved     = resolveTimeoutSeconds(interaction.options.getInteger("duration"), interaction.options.getString("custom_duration"));
     if (!resolved.ok) {
-      return interaction.reply({ content: resolved.error, flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: resolved.error });
     }
     const durationSec  = resolved.seconds;
     const durationMs   = durationSec * 1000;
@@ -112,26 +113,26 @@ export const command: Command = {
     const guildId      = interaction.guildId!;
 
     if (!target || typeof target === "string") {
-      return interaction.reply({ content: "❌ Member not found in this server.", flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: "❌ Member not found in this server." });
     }
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ You cannot timeout yourself.", flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: "❌ You cannot timeout yourself." });
     }
     if (target.id === interaction.client.user?.id) {
-      return interaction.reply({ content: "❌ You cannot timeout me.", flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: "❌ You cannot timeout me." });
     }
     if (target.id === interaction.guild?.ownerId) {
-      return interaction.reply({ content: "❌ You cannot timeout the server owner.", flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: "❌ You cannot timeout the server owner." });
     }
     if (!target.moderatable) {
-      return interaction.reply({ content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "time out", target.user.tag), flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "time out", target.user.tag) });
     }
 
     const hierarchyOk = await isRoleHierarchyValid(
       interaction.client, guildId, interaction.user.id, target.id
     );
     if (!hierarchyOk) {
-      return interaction.reply({ content: await hierarchyRefusalText(interaction.guild!, "you", interaction.user.id, target.id, "time out", target.user.tag), flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: await hierarchyRefusalText(interaction.guild!, "you", interaction.user.id, target.id, "time out", target.user.tag) });
     }
 
     let until = new Date(Date.now() + durationMs);
