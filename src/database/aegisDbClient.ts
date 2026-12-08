@@ -285,6 +285,15 @@ export class AegisDbClient {
     );
   }
 
+  /** Delete one moderation case (number or case_ref). Null when it is not in AegisDB. */
+  async deleteCase(guildId: string, caseId: string): Promise<{ status: string } | null> {
+    return this.call<{ status: string } | null>(
+      (db) => ops.deleteCase(db, guildId, caseId),
+      `/api/guilds/${encodeURIComponent(guildId)}/cases/${encodeURIComponent(caseId)}`,
+      { method: "DELETE" },
+    );
+  }
+
   /** Deletes every AegisDB key for one server. Null when the server answers 404 (an AegisDB too old to support it). */
   async purgeGuild(guildId: string): Promise<{ guild_id: string; deleted: number } | null> {
     return this.call((db) => ops.purgeGuild(db, guildId), `/api/guilds/${encodeURIComponent(guildId)}/data`, { method: "DELETE" });
