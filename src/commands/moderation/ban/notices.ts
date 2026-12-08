@@ -56,7 +56,7 @@ export async function issueAppealCode(input: {
         `If you believe this was a mistake, you may submit a ban appeal.\n` +
         `**Your appeal code is: \`${appealCode}\`**\n\n` +
         `To submit your appeal:\n` +
-        `1. Join a server where **Aegis** is present\n` +
+        `1. Join a server where **Thalor** is present\n` +
         `2. Use the command: \`/appeal submit code:${appealCode}\`\n` +
         `3. Staff will review your appeal and DM you the decision.`,
       )
@@ -65,7 +65,7 @@ export async function issueAppealCode(input: {
         { name: "🆔 Appeal Code", value: `\`${appealCode}\``, inline: true },
         { name: "📅 Banned On", value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true },
       )
-      .setFooter({ text: `Aegis Ban Appeal System • ${guild.name}` })
+      .setFooter({ text: `Thalor Ban Appeal System • ${guild.name}` })
       .setTimestamp();
     const appealDelivered = (await target.send({ embeds: [appealEmbed] }).catch(softFail(`Appeal code DM to ${target.id}`, "debug"))) !== null;
     return { appealCode, appealDelivered };

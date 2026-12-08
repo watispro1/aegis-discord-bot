@@ -18,7 +18,7 @@ import { addToTicket, removeFromTicket, renameTicket, ticketSettings } from "./t
 /** The panel channel also needs Read Message History so older panels can be found and replaced. */
 const PANEL_PERMISSIONS: PermissionList = [...POST_EMBED_PERMISSIONS, [PermissionFlagsBits.ReadMessageHistory, "Read Message History"]];
 
-/** Server-wide permissions Aegis needs to open ticket channels when members click the panel. */
+/** Server-wide permissions Thalor needs to open ticket channels when members click the panel. */
 export function ticketCreationGaps(has: (bit: bigint) => boolean): string[] {
   return ([[PermissionFlagsBits.ManageChannels, "Manage Channels"], [PermissionFlagsBits.ManageRoles, "Manage Roles"]] as const)
     .filter(([bit]) => !has(bit)).map(([, name]) => name);
@@ -46,14 +46,14 @@ async function setupPanel(interaction: ChatInputCommandInteraction, guild: Guild
     await postTicketPanel(channel, { staffRoleId: staffRole?.id ?? null, title, description });
   } catch (err) {
     logger.warn(`Ticket panel could not be posted in ${channel.id} of guild ${guild.id}:`, err);
-    await interaction.editReply(`❌ Aegis couldn't post the ticket panel in ${channel}. Check that it can **View Channel**, **Send Messages** and **Embed Links** there, then run this again.`);
+    await interaction.editReply(`❌ Thalor couldn't post the ticket panel in ${channel}. Check that it can **View Channel**, **Send Messages** and **Embed Links** there, then run this again.`);
     return;
   }
   const gaps = ticketCreationGaps((bit) => botHas(guild, bit));
   const embed = new EmbedBuilder()
     .setColor(gaps.length ? 0xFEE75C : 0x57F287)
     .setTitle("✅ Ticket Panel Posted")
-    .setDescription(`The panel is live in ${channel}. Older Aegis ticket panels there were replaced.${gaps.length ? `\n⚠️ Aegis lacks **${gaps.join("**, **")}** server-wide, so clicking the panel can't open tickets yet. Grant it in Server Settings → Roles → Aegis.` : ""}`)
+    .setDescription(`The panel is live in ${channel}. Older Thalor ticket panels there were replaced.${gaps.length ? `\n⚠️ Thalor lacks **${gaps.join("**, **")}** server-wide, so clicking the panel can't open tickets yet. Grant it in Server Settings → Roles → Thalor.` : ""}`)
     .addFields(
       { name: "🛡️ Staff role", value: staffRole ? `<@&${staffRole.id}>` : "None (only members with Manage Channels see tickets)", inline: true },
       { name: "⚙️ More settings", value: "`/ticket settings` for transcripts and auto-close", inline: true },
@@ -113,7 +113,7 @@ async function transcriptHere(interaction: ChatInputCommandInteraction, guild: G
     openerId: ticket?.userId ?? "unknown",
   });
   if (messageCount === 0) {
-    await interaction.editReply("❌ No messages found in this ticket to export. Aegis needs **Read Message History** here.");
+    await interaction.editReply("❌ No messages found in this ticket to export. Thalor needs **Read Message History** here.");
     return;
   }
   await interaction.editReply({ content: `📄 **Ticket Transcript Generated** (${messageCount} messages)`, files: [file] });

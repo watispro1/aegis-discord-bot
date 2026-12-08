@@ -60,10 +60,10 @@ export async function resolveChannel(client: Client, config: AnnounceConfig): Pr
   if (target.kind === "off") return { skip: "RELEASE_ANNOUNCE_CHANNEL_ID is off" };
   if (target.kind === "channel") {
     const channel = await client.channels.fetch(target.channelId).catch(() => null);
-    return isPostChannel(channel) ? { channel } : { skip: `channel ${target.channelId} is not a text or announcement channel Aegis can see` };
+    return isPostChannel(channel) ? { channel } : { skip: `channel ${target.channelId} is not a text or announcement channel Thalor can see` };
   }
   const guild = client.guilds.cache.get(target.guildId);
-  if (!guild) return { skip: "RELEASE_ANNOUNCE_CHANNEL_ID is not set and Aegis is not in the support server" };
+  if (!guild) return { skip: "RELEASE_ANNOUNCE_CHANNEL_ID is not set and Thalor is not in the support server" };
   const candidates = [...guild.channels.cache.values()].map(c => ({ id: c.id, name: c.name, postable: isPostChannel(c), channel: c }));
   const hit = pickNamedChannel(candidates, target.name);
   return hit && isPostChannel(hit.channel) ? { channel: hit.channel } : { skip: `no #${target.name} channel in the support server` };

@@ -147,9 +147,9 @@ export function normalizeAutoCloseHours(value: unknown): number {
  * - `disabled`: auto-close is off, drop the check.
  * - `close`: the ticket has been quiet for the full window.
  * - `recheck`: there was activity since; check again at `at`.
- * - `defer`: the channel is hidden from Aegis (no View Channel), so its activity
+ * - `defer`: the channel is hidden from Thalor (no View Channel), so its activity
  *   cannot be seen and the stored time is stale. Treat it as active now and
- *   check again a full window later; never close a ticket Aegis cannot see.
+ *   check again a full window later; never close a ticket Thalor cannot see.
  */
 export function autoCloseDecision(
   lastActivityAtMs: number,

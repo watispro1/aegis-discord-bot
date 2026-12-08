@@ -88,7 +88,7 @@ export const command: Command = {
         .setName("channel")
         .setDescription("Set the channel where log entries are posted (also turns logging on).")
         .addChannelOption(opt =>
-          opt.setName("channel").setDescription("Text channel Aegis can post embeds in").addChannelTypes(ChannelType.GuildText).setRequired(true)
+          opt.setName("channel").setDescription("Text channel Thalor can post embeds in").addChannelTypes(ChannelType.GuildText).setRequired(true)
         )
     )
     .addSubcommand(sub =>
@@ -136,7 +136,7 @@ export const command: Command = {
       if (sub === "channel") {
         const channel = interaction.options.getChannel("channel", true);
         if (channel.type !== undefined && channel.type !== ChannelType.GuildText) {
-          await interaction.editReply("❌ Pick a regular text channel; Aegis can't post log entries in that kind of channel.");
+          await interaction.editReply("❌ Pick a regular text channel; Thalor can't post log entries in that kind of channel.");
           return;
         }
         const problem = await botChannelProblem(interaction.guild!, channel as never, POST_EMBED_PERMISSIONS);

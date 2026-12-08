@@ -1,7 +1,7 @@
 /**
  * Incident Mode's Discord side: reads channel state, edits slowmode and the
  * @everyone overwrite, pauses invites, gates joins, and posts to the mod log.
- * Hidden channels (Discord obfuscated them because Aegis lacks View Channel)
+ * Hidden channels (Discord obfuscated them because Thalor lacks View Channel)
  * are never read, listed, or edited. Also builds the process-wide service.
  */
 import { getMemberTrust, getTrustConfig, subjectFromMember } from "./trustService";
@@ -54,7 +54,7 @@ export function snapshotChannel(guild: Guild, c: GuildBasedChannel): ChannelSnap
   };
 }
 
-/** Whether Aegis may act on a newly joined member (not the owner, and below Aegis's highest role). */
+/** Whether Thalor may act on a newly joined member (not the owner, and below Thalor's highest role). */
 export function joinActionable(member: GuildMember, action: "timeout" | "kick"): boolean {
   if (member.id === member.guild.ownerId) return false;
   return action === "kick" ? member.kickable : member.moderatable;
@@ -105,12 +105,12 @@ export function discordIncidentOps(client: Client): IncidentOps {
       const g = guild(guildId);
       const member = g ? await g.members.fetch(userId) : null;
       if (!member) throw new Error("member unavailable");
-      if (!joinActionable(member, action)) throw new Error("member above Aegis");
+      if (!joinActionable(member, action)) throw new Error("member above Thalor");
       if (action === "kick") await member.kick(reason);
       else await member.timeout(minutes * 60_000, reason);
     },
     async recordCase(guildId, userId, action, reason, details) {
-      return addModerationCase({ guildId, userId, moderatorId: client.user?.id ?? "Aegis", action, reason, details });
+      return addModerationCase({ guildId, userId, moderatorId: client.user?.id ?? "Thalor", action, reason, details });
     },
     botUserId: () => client.user?.id ?? "0",
   };

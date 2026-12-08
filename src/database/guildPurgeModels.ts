@@ -1,7 +1,7 @@
 /**
  * Servers whose data is waiting to be deleted: one record per server.
  *
- * `left`: Aegis was removed; the purge runs once `purgeAfter` passes, and a
+ * `left`: Thalor was removed; the purge runs once `purgeAfter` passes, and a
  * re-add before then cancels it. `request`: the server owner asked for
  * deletion and the first attempt did not finish, so the retention sweep
  * retries it. The record itself is deleted last, once every store is clean.

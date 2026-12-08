@@ -155,7 +155,7 @@ export async function setupVerification(
       .setTitle(title)
       .setColor(0x2ECC71)
       .setDescription(description)
-      .setFooter({ text: "Aegis Anti-Raid & Verification System" });
+      .setFooter({ text: "Thalor Anti-Raid & Verification System" });
 
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder()

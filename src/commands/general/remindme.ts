@@ -41,11 +41,11 @@ function preview(text: string, max = 60): string {
 export const command: Command = {
   data: new SlashCommandBuilder()
     .setName("remindme")
-    .setDescription("Personal reminders Aegis DMs you, with snooze and a link back, even across restarts.")
+    .setDescription("Personal reminders Thalor DMs you, with snooze and a link back, even across restarts.")
     .addSubcommand(sub =>
       sub
         .setName("set")
-        .setDescription("Set a personal reminder that Aegis will DM you after the specified time.")
+        .setDescription("Set a personal reminder that Thalor will DM you after the specified time.")
         .addStringOption(opt =>
           opt.setName("reminder").setDescription("What should I remind you about?").setRequired(true).setMaxLength(512)
         )

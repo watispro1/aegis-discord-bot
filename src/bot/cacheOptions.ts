@@ -1,7 +1,7 @@
 /**
  * Gateway intents and discord.js cache limits for the bot client.
  *
- * Aegis runs on a 256 MB host. discord.js caches every message, reaction,
+ * Thalor runs on a 256 MB host. discord.js caches every message, reaction,
  * presence and member it sees by default (messages up to 200 per channel), and
  * with Partials and MessageContent on, that grew to most of the heap within
  * minutes of a restart. The limits below keep the caches bounded; features that
@@ -29,7 +29,7 @@ export const THREAD_LIFETIME_SECONDS = 60 * 60;
 export const THREAD_SWEEP_INTERVAL_SECONDS = 60 * 60;
 
 /**
- * The gateway intents Aegis asks for.
+ * The gateway intents Thalor asks for.
  *
  * GuildPresences is not among them. A bot's own presence (client.user.setPresence,
  * the "Watching N servers" activity) needs no intent at all; the intent only
@@ -46,7 +46,7 @@ export function botIntents(): GatewayIntentBits[] {
     GatewayIntentBits.GuildVoiceStates,
     // Starboard: without this intent Discord never sends reaction events.
     GatewayIntentBits.GuildMessageReactions,
-    // ModMail: members DM Aegis. Not privileged; DM channels arrive as partials (Partials.Channel).
+    // ModMail: members DM Thalor. Not privileged; DM channels arrive as partials (Partials.Channel).
     GatewayIntentBits.DirectMessages,
   ];
 }

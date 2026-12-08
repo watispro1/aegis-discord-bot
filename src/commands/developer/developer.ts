@@ -34,7 +34,7 @@ export const command: Command = {
       sub.setName("stats").setDescription("Memory, uptime, ping and cache sizes (bot owners only)")
     )
     .addSubcommand(sub =>
-      sub.setName("guilds").setDescription("Every server Aegis is in, largest first, a page at a time")
+      sub.setName("guilds").setDescription("Every server Thalor is in, largest first, a page at a time")
     )
     .addSubcommand(sub =>
       sub.setName("commands").setDescription("Slash commands and context menus loaded right now")

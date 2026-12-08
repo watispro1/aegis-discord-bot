@@ -63,7 +63,7 @@ export const command: Command = {
     }
 
     const channel = interaction.options.getChannel("channel");
-    if (channel && isObfuscatedChannel(channel)) return void (await interaction.reply({ content: "❌ Aegis can't see that channel. Give Aegis **View Channel** there, or pick another one.", flags: MessageFlags.Ephemeral }));
+    if (channel && isObfuscatedChannel(channel)) return void (await interaction.reply({ content: "❌ Thalor can't see that channel. Give Thalor **View Channel** there, or pick another one.", flags: MessageFlags.Ephemeral }));
     const tz = interaction.options.getString("timezone")?.trim();
     if (tz && !isValidTimeZone(tz)) return void (await interaction.reply({ content: `❌ \`${tz.slice(0, 64)}\` isn't a time zone I know. Use one like \`America/Chicago\` or \`UTC\` (the list suggests some).`, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } }));
     const next: DigestConfig = normalizeDigestConfig({

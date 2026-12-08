@@ -28,7 +28,7 @@ export async function addToTicket(interaction: ChatInputCommandInteraction, guil
   const channel = await managedTicketChannel(interaction, guild);
   if (!channel) return replyError(interaction, NOT_TICKET);
   const target = interaction.options.getUser("user", true);
-  if (target.id === interaction.client.user?.id) return replyError(interaction, "ℹ️ Aegis already has access to every ticket.");
+  if (target.id === interaction.client.user?.id) return replyError(interaction, "ℹ️ Thalor already has access to every ticket.");
   const member = await guild.members.fetch(target.id).catch(() => null);
   if (!member) return replyError(interaction, `❌ <@${target.id}> isn't in this server, so they can't be added.`);
   if (channel.permissionsFor(member)?.has(PermissionFlagsBits.ViewChannel)) {
@@ -36,7 +36,7 @@ export async function addToTicket(interaction: ChatInputCommandInteraction, guil
   }
   const ok = await addUserToTicket(channel, target.id);
   if (!ok) {
-    return replyError(interaction, "❌ Couldn't add them. Aegis needs **Manage Channels** and **Manage Permissions** in this ticket channel.");
+    return replyError(interaction, "❌ Couldn't add them. Thalor needs **Manage Channels** and **Manage Permissions** in this ticket channel.");
   }
   // Public, so the added member gets a ping that leads them to the ticket.
   await interaction.reply({ content: `✅ <@${target.id}> was added to this ticket by <@${interaction.user.id}>.`, allowedMentions: { users: [target.id] } });
@@ -46,7 +46,7 @@ export async function removeFromTicket(interaction: ChatInputCommandInteraction,
   const channel = await managedTicketChannel(interaction, guild);
   if (!channel) return replyError(interaction, NOT_TICKET);
   const target = interaction.options.getUser("user", true);
-  if (target.id === interaction.client.user?.id) return replyError(interaction, "❌ Aegis can't be removed from a ticket; it needs access to close it.");
+  if (target.id === interaction.client.user?.id) return replyError(interaction, "❌ Thalor can't be removed from a ticket; it needs access to close it.");
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const { TicketModel } = await import("../../../database/mongo");
@@ -60,7 +60,7 @@ export async function removeFromTicket(interaction: ChatInputCommandInteraction,
   }
   const ok = await removeUserFromTicket(channel, target.id);
   if (!ok) {
-    await interaction.editReply({ content: "❌ Couldn't remove them. Aegis needs **Manage Channels** and **Manage Permissions** in this ticket channel.", components: [] });
+    await interaction.editReply({ content: "❌ Couldn't remove them. Thalor needs **Manage Channels** and **Manage Permissions** in this ticket channel.", components: [] });
     return;
   }
   const member = await guild.members.fetch(target.id).catch(() => null);
@@ -89,7 +89,7 @@ export async function renameTicket(interaction: ChatInputCommandInteraction, gui
   } else if (outcome === "slow") {
     await interaction.editReply(`⏳ Discord allows 2 channel renames every 10 minutes. This ticket will become \`${name}\` as soon as Discord lets it.`);
   } else {
-    await interaction.editReply("❌ Couldn't rename the ticket channel. Aegis needs **Manage Channels** here.");
+    await interaction.editReply("❌ Couldn't rename the ticket channel. Thalor needs **Manage Channels** here.");
   }
 }
 

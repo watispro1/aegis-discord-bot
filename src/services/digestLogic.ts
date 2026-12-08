@@ -127,7 +127,7 @@ export function buildDigestEmbed(s: DigestStats, guildName: string, preview = fa
     description: `**${guildName.slice(0, 100)}** · ${ts(s.since)} → ${ts(s.until)}`,
     color: 0x5865f2,
     fields,
-    footer: { text: preview ? "Preview only · not counted as this week's digest" : "Aegis weekly digest · /digest disable to stop" },
+    footer: { text: preview ? "Preview only · not counted as this week's digest" : "Thalor weekly digest · /digest disable to stop" },
   };
 }
 

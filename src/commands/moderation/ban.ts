@@ -151,7 +151,7 @@ export const command: Command = {
       .setTitle("⚠️ Ban Confirmation Required")
       .setThumbnail(target.displayAvatarURL())
       .setDescription(durationSeconds
-        ? `You are about to **ban ${target.tag} for ${durationLabel}**. Aegis lifts the ban automatically when it runs out.`
+        ? `You are about to **ban ${target.tag} for ${durationLabel}**. Thalor lifts the ban automatically when it runs out.`
         : `You are about to **permanently ban** ${target.tag} from this server.\n\nThis action will be logged and cannot be undone without manually unbanning.`)
       .addFields(
         { name: "👤 User",           value: `${target.tag} (<@${target.id}>)`, inline: false },
@@ -359,7 +359,7 @@ export const command: Command = {
         }
       } catch (err) {
         logger.error(`Failed to ban user ${target.id} in guild ${guildId}`, err);
-        await i.editReply({ content: "❌ Discord refused the ban. Aegis needs **Ban Members** (Server Settings → Roles), and its highest role must be above the member's highest role. Run `/diagnostics` to check.", embeds: [], components: [] }).catch(() => null);
+        await i.editReply({ content: "❌ Discord refused the ban. Thalor needs **Ban Members** (Server Settings → Roles), and its highest role must be above the member's highest role. Run `/diagnostics` to check.", embeds: [], components: [] }).catch(() => null);
       }
     }));
 

@@ -20,7 +20,7 @@ import { replyPagedList } from "../../utils/listPager";
 import { guardCollect } from "../../utils/collectorGuard";
 import { COLORS, footer } from "../../utils/embedStyle";
 
-/** Above this many members, Aegis lists only the members it already has loaded instead of fetching everyone. */
+/** Above this many members, Thalor lists only the members it already has loaded instead of fetching everyone. */
 export const ROLEINFO_FULL_FETCH_MAX = 5_000;
 
 async function roleMembers(guild: Guild, role: Role): Promise<{ list: { id: string; tag: string; bot: boolean }[]; partial: boolean }> {
@@ -36,7 +36,7 @@ async function roleMembers(guild: Guild, role: Role): Promise<{ list: { id: stri
 export const command: Command = {
   data: new SlashCommandBuilder()
     .setName("roleinfo")
-    .setDescription("Show a role's colour, position, members, permissions and whether Aegis can assign it.")
+    .setDescription("Show a role's colour, position, members, permissions and whether Thalor can assign it.")
     .addRoleOption(o => o.setName("role").setDescription("The role to look up (type to search)").setRequired(true))
     .addBooleanOption(o => o.setName("ephemeral").setDescription("Only show the response to you (default: false)")),
   guildOnly: true,
@@ -120,7 +120,7 @@ export const command: Command = {
         empty: "Nobody has this role.",
         perPage: 20,
         color: role.color || COLORS.muted,
-        note: partial ? "Large server: only members Aegis has loaded are listed" : undefined,
+        note: partial ? "Large server: only members Thalor has loaded are listed" : undefined,
         ephemeral: true,
       });
     }));

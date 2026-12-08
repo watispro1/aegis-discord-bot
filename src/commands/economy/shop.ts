@@ -70,7 +70,7 @@ export const command: Command = {
       .addStringOption(o => o.setName("name").setDescription("Item name").setRequired(true).setMaxLength(SHOP_LIMITS.name))
       .addIntegerOption(o => o.setName("price").setDescription("Price in coins").setRequired(true).setMinValue(1).setMaxValue(MAX_BALANCE))
       .addStringOption(o => o.setName("description").setDescription("Short description").setMaxLength(SHOP_LIMITS.description))
-      .addRoleOption(o => o.setName("role").setDescription("Role given on purchase (must be below Aegis and you)"))
+      .addRoleOption(o => o.setName("role").setDescription("Role given on purchase (must be below Thalor and you)"))
       .addIntegerOption(o => o.setName("stock").setDescription("How many can be sold (blank = unlimited)").setMinValue(0).setMaxValue(SHOP_LIMITS.maxStock))
       .addIntegerOption(o => o.setName("per_user_limit").setDescription("Most each member can buy (blank = no limit)").setMinValue(1).setMaxValue(SHOP_LIMITS.maxPerUser))
       .addIntegerOption(o => o.setName("role_hours").setDescription("Role items: hours until the role is taken back (blank = permanent)").setMinValue(1).setMaxValue(SHOP_LIMITS.maxRoleHours))

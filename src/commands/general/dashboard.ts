@@ -64,7 +64,7 @@ export const command: Command = {
         ? enabledAutomodRules(automod).length
         : 0;
 
-      // Channels Discord has hidden from Aegis (obfuscated) are left out of the counts.
+      // Channels Discord has hidden from Thalor (obfuscated) are left out of the counts.
       const textChannels = guild.channels.cache.filter(c => !isObfuscatedChannel(c) && (
         c.type === ChannelType.GuildText || c.type === ChannelType.GuildAnnouncement
       )).size;

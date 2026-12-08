@@ -1,11 +1,11 @@
 /**
  * /automod discord setup|status|sync|remove: Discord-native AutoMod rules that
- * Aegis creates and keeps in sync with its own automod settings. They run
- * inside Discord, so they keep working while Aegis is offline.
+ * Thalor creates and keeps in sync with its own automod settings. They run
+ * inside Discord, so they keep working while Thalor is offline.
  *
- * The /automod command already requires Manage Server from the member; Aegis
+ * The /automod command already requires Manage Server from the member; Thalor
  * itself needs Manage Server too (Discord's Auto Moderation API). The invite
- * asks for it since 3.16.0; servers that added Aegis earlier may not have it,
+ * asks for it since 3.16.0; servers that added Thalor earlier may not have it,
  * so each subcommand says how to grant it.
  */
 import { plural } from "../../../utils/format";
@@ -19,7 +19,7 @@ import { RuleApiError, type SyncResult } from "../../../services/discordAutomod/
 import { dashboardRow } from "../../config/kit/setupKit";
 
 const PAGE = "settings/automod" as const;
-const OFFLINE_NOTE = "These rules run inside Discord, so they keep working even when Aegis is offline.";
+const OFFLINE_NOTE = "These rules run inside Discord, so they keep working even when Thalor is offline.";
 
 /** The reply text for a finished run. Pure. */
 export function outcomeText(outcome: NativeOutcome, verb: string): string {
@@ -27,7 +27,7 @@ export function outcomeText(outcome: NativeOutcome, verb: string): string {
   const r: SyncResult = outcome.result;
   const total = Object.keys(r.ruleIds).length;
   const head = outcome.ok
-    ? `✅ Discord AutoMod ${verb}. Aegis now has **${total}** rule${total === 1 ? "" : "s"} here.`
+    ? `✅ Discord AutoMod ${verb}. Thalor now has **${total}** rule${total === 1 ? "" : "s"} here.`
     : `⚠️ Discord AutoMod ${verb} only in part: ${outcome.message ?? "Discord stopped the run."}`;
   const counts = `Created ${r.created} · updated ${r.updated} · removed ${r.deleted} · unchanged ${r.unchanged}`;
   const notes = r.notes.slice(0, 6).map(n => `• ${n}`);
@@ -49,9 +49,9 @@ async function status(interaction: ChatInputCommandInteraction): Promise<void> {
     const { lines, others } = await ownedRuleLines(discordRulesApi(interaction.client, guild.id), interaction.client.user.id, state.ruleIds);
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)
-      .setTitle(`🛡️ Discord AutoMod rules made by Aegis (${lines.length})`)
+      .setTitle(`🛡️ Discord AutoMod rules made by Thalor (${lines.length})`)
       .setDescription((lines.length ? lines.join("\n") : "None yet. Run `/automod discord setup` to create the recommended set.").slice(0, 4000))
-      .setFooter({ text: `${OFFLINE_NOTE}${others ? ` ${plural(others, "other rule")} here were made by people or other apps; Aegis leaves them alone.` : ""}`.slice(0, 2048) });
+      .setFooter({ text: `${OFFLINE_NOTE}${others ? ` ${plural(others, "other rule")} here were made by people or other apps; Thalor leaves them alone.` : ""}`.slice(0, 2048) });
     if (state.lastSyncAt) embed.addFields({ name: "Last change", value: `<t:${Math.floor(state.lastSyncAt.getTime() / 1000)}:R>${state.lastError ? ` · ${state.lastError.slice(0, 200)}` : ""}` });
     await interaction.editReply({ embeds: [embed], components: [dashboardRow(guild.id, PAGE)], allowedMentions: { parse: [] } });
   } catch (err) {
@@ -68,8 +68,8 @@ export async function handleDiscordAutomod(interaction: ChatInputCommandInteract
 
   if (sub === "remove") {
     const answer = await requestConfirmation(interaction, {
-      content: "⚠️ Delete every Discord AutoMod rule Aegis made in this server? Rules made by people or other apps stay. Aegis's own automod keeps running.",
-      confirmLabel: "Remove Aegis's rules",
+      content: "⚠️ Delete every Discord AutoMod rule Thalor made in this server? Rules made by people or other apps stay. Thalor's own automod keeps running.",
+      confirmLabel: "Remove Thalor's rules",
     });
     if (answer !== "confirmed") return;
   }

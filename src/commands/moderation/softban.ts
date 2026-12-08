@@ -144,7 +144,7 @@ export const command: Command = {
         await actAfterNotice(notice, () => guild.members.ban(target.id, { reason: softbanBanReason(reason, interaction.user.tag), deleteMessageSeconds: deleteSeconds }));
       } catch (err) {
         logger.error(`Softban: could not ban ${target.id} in ${guildId}`, err);
-        await i.editReply({ content: "❌ Discord refused the ban half of the softban, so nothing changed. Aegis needs **Ban Members** (Server Settings → Roles), and its highest role must be above the member's highest role. Run `/diagnostics` to check.", embeds: [], components: [] }).catch(() => null);
+        await i.editReply({ content: "❌ Discord refused the ban half of the softban, so nothing changed. Thalor needs **Ban Members** (Server Settings → Roles), and its highest role must be above the member's highest role. Run `/diagnostics` to check.", embeds: [], components: [] }).catch(() => null);
         return;
       }
 

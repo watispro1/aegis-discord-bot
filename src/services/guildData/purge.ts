@@ -1,5 +1,5 @@
 /**
- * Deletes everything Aegis keeps about one server, store by store.
+ * Deletes everything Thalor keeps about one server, store by store.
  *
  * Idempotent: every step deletes by guild ID, so running it again after a
  * partial failure finishes the job and reports zero for stores already clean.
@@ -27,7 +27,7 @@ import {
   type GuildModel, type MemoryStoreName, type MongoGuildStore,
 } from "./registry";
 
-/** `left`: Aegis was removed from the server. `request`: the owner asked for deletion. */
+/** `left`: Thalor was removed from the server. `request`: the owner asked for deletion. */
 export type PurgeReason = "left" | "request";
 
 export interface StoreResult {
@@ -149,7 +149,7 @@ async function runMemory(when: "before" | "after", guildId: string, deps: PurgeD
   return out;
 }
 
-/** Deletes every record Aegis holds for `guildId`. Never throws; failures are in the report. */
+/** Deletes every record Thalor holds for `guildId`. Never throws; failures are in the report. */
 export async function purgeGuildData(guildId: string, reason: PurgeReason, deps: PurgeDeps = defaultPurgeDeps()): Promise<PurgeReport> {
   if (!/^\d{15,22}$/.test(guildId)) throw new Error("Invalid guild ID");
   const stores: StoreResult[] = [...await runMemory("before", guildId, deps)];
@@ -157,7 +157,7 @@ export async function purgeGuildData(guildId: string, reason: PurgeReason, deps:
   for (const store of MONGO_GUILD_STORES) {
     if (store.last) continue;
     if (store.keepOnLeave && reason === "left") {
-      stores.push({ store: store.model, deleted: 0, skipped: "kept when Aegis leaves; deleted on request" });
+      stores.push({ store: store.model, deleted: 0, skipped: "kept when Thalor leaves; deleted on request" });
       continue;
     }
     stores.push(await purgeMongoStore(store, guildId, deps, reason));

@@ -1,11 +1,11 @@
 /**
- * Keeps a server's Discord AutoMod rules in step with its Aegis automod
+ * Keeps a server's Discord AutoMod rules in step with its Thalor automod
  * settings. Every save (slash command, dashboard, preset, settings import)
  * goes through updateAutomodConfig, which tells this module; a sync then runs
  * once the edits stop for DEBOUNCE_MS, and only in servers that turned the
  * native rules on. A run that hits the service's cooldown is tried again a
  * few times, then left for the next change or a manual /automod discord sync.
- * When Aegis leaves a server its stored rule IDs are dropped (see below).
+ * When Thalor leaves a server its stored rule IDs are dropped (see below).
  */
 import { Events, type Client } from "discord.js";
 import { onAutomodConfigSaved } from "../automod";
@@ -18,9 +18,9 @@ export const MAX_ATTEMPTS = 3;
 
 export interface AutoSyncDeps {
   store: NativeStore;
-  /** Runs the sync for one server; null when Aegis is not in it any more. */
+  /** Runs the sync for one server; null when Thalor is not in it any more. */
   run(guildId: string, req: NativeRequest): Promise<NativeOutcome | null>;
-  /** Aegis's own user, named as the actor in the audit log. */
+  /** Thalor's own user, named as the actor in the audit log. */
   actor(): { id: string; name: string };
   setTimer?: (fn: () => void, ms: number) => unknown;
   clearTimer?: (handle: unknown) => void;
@@ -29,7 +29,7 @@ export interface AutoSyncDeps {
 export interface AutoSyncer {
   /** A server's automod settings changed: sync after the debounce. */
   schedule(guildId: string): void;
-  /** Drop a pending sync (Aegis left the server). */
+  /** Drop a pending sync (Thalor left the server). */
   cancel(guildId: string): void;
   /** Servers with a sync waiting (tests). */
   pending(): string[];
@@ -90,11 +90,11 @@ export function startNativeAutoSync(client: Client): AutoSyncer {
       const guild = client.guilds.cache.get(guildId);
       return guild ? runNativeForGuild(client, guild, req) : null;
     },
-    actor: () => ({ id: client.user?.id ?? "0", name: "Aegis (automod settings changed)" }),
+    actor: () => ({ id: client.user?.id ?? "0", name: "Thalor (automod settings changed)" }),
   });
   const syncer = live;
   onAutomodConfigSaved(guildId => syncer.schedule(guildId));
-  // Discord keeps the rules Aegis made after Aegis is removed, and a bot that
+  // Discord keeps the rules Thalor made after Thalor is removed, and a bot that
   // has left can't delete them. Stop syncing and drop the stored rule IDs now;
   // the rest of the record goes with the server's data after the grace period.
   client.on(Events.GuildDelete, guild => {
@@ -106,7 +106,7 @@ export function startNativeAutoSync(client: Client): AutoSyncer {
   return syncer;
 }
 
-/** Drop a pending automatic sync for a server Aegis left. */
+/** Drop a pending automatic sync for a server Thalor left. */
 export function cancelNativeAutoSync(guildId: string): void {
   live?.cancel(guildId);
 }

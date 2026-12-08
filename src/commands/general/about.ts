@@ -60,7 +60,7 @@ function memMB(bytes: number): string {
 export const command: Command = {
   data: new SlashCommandBuilder()
     .setName("about")
-    .setDescription("About Aegis: version, uptime, servers, memory and database health.")
+    .setDescription("About Thalor: version, uptime, servers, memory and database health.")
     .addStringOption(o => o.setName("view").setDescription("Which page to open first (default: overview)").setRequired(false)
       .addChoices(
         { name: "System overview", value: "overview" },
@@ -85,8 +85,8 @@ export const command: Command = {
 
       return new EmbedBuilder()
         .setColor(colour)
-        .setAuthor({ name: `Aegis v${VERSION}`, iconURL: client.user?.displayAvatarURL({ size: 256 }) })
-        .setTitle("🛡️ Aegis — System Overview")
+        .setAuthor({ name: `Thalor v${VERSION}`, iconURL: client.user?.displayAvatarURL({ size: 256 }) })
+        .setTitle("🛡️ Thalor — System Overview")
         .setDescription(
           `> A high-performance Discord moderation bot featuring interactive tickets, anti-raid verification, button role panels, real-time AutoMod, giveaways, suggestion systems, and a full moderation suite.\n\n` +
           `**Status:** ${pingEmoji} **${pingLabel}** — Gateway latency \`${ping}ms\``

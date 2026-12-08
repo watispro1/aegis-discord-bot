@@ -151,7 +151,7 @@ export const command: Command = {
         if (selected.type !== undefined && selected.type !== ChannelType.GuildText) {
           return await replyError(interaction, "❌ Pick a regular text channel; scheduled messages can't be posted in that kind of channel.");
         }
-        // Aegis posts on the member's behalf, so they must be able to post there themselves.
+        // Thalor posts on the member's behalf, so they must be able to post there themselves.
         const refusal = postRefusal(await memberPermsIn(interaction, selected.id), selected.id);
         if (refusal) return await replyError(interaction, `❌ ${refusal}`);
         const problem = await botChannelProblem(interaction.guild!, selected as never, POST_EMBED_PERMISSIONS);

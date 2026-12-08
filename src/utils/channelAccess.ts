@@ -1,6 +1,6 @@
 /**
  * Whether the member running a command may post into a channel they picked:
- * Aegis posts on their behalf, so it must not reach channels they can't see or
+ * Thalor posts on their behalf, so it must not reach channels they can't see or
  * post in, or ping @everyone/@here for someone without Mention Everyone.
  */
 import { PermissionFlagsBits, type ChatInputCommandInteraction, type PermissionsBitField } from "discord.js";
@@ -8,7 +8,7 @@ import { PermissionFlagsBits, type ChatInputCommandInteraction, type Permissions
 export function postRefusal(perms: Pick<PermissionsBitField, "has"> | null, channelId: string, o: { pingEveryone?: boolean } = {}): string | null {
   if (!perms) return "Your permissions in that channel could not be checked. Try again.";
   if (!perms.has(PermissionFlagsBits.ViewChannel) || !perms.has(PermissionFlagsBits.SendMessages)) {
-    return `You can't post in <#${channelId}> yourself, so Aegis won't post there for you.`;
+    return `You can't post in <#${channelId}> yourself, so Thalor won't post there for you.`;
   }
   if (o.pingEveryone && !perms.has(PermissionFlagsBits.MentionEveryone)) {
     return `Pinging @everyone or @here needs **Mention Everyone** in <#${channelId}>.`;

@@ -29,7 +29,7 @@ export interface IncidentRecord {
   endReason: string | null;
   options: IncidentOptions;
   changes: ChannelChange[];
-  /** Whether Aegis paused invites (and so must resume them). */
+  /** Whether Thalor paused invites (and so must resume them). */
   invitesPaused: boolean;
   timeline: TimelineEvent[];
   counts: IncidentCounts;

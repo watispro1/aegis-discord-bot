@@ -1,7 +1,7 @@
 import { plural } from "../utils/format";
 /**
  * Trust Score v2: an explainable 0–100 score per member, computed from facts
- * Aegis already has (account age, time in the server, verification, active-day
+ * Thalor already has (account age, time in the server, verification, active-day
  * counters, cases and warnings by severity and recency, automod hits and
  * Incident Mode join-gate flags). Pure: no Discord or database access, so every
  * rule is unit-tested directly. trustService.ts gathers the facts.
@@ -196,12 +196,12 @@ export function trustDistribution(scores: readonly number[]): number[] {
   return out;
 }
 
-/** Whether to give the low-trust role on join: integration on, role set, and Aegis can manage it. */
+/** Whether to give the low-trust role on join: integration on, role set, and Thalor can manage it. */
 export function lowTrustRoleDecision(config: TrustConfig, score: number, role: { editable: boolean; managed: boolean } | null): { assign: boolean; why: string } {
   if (!config.enabled || !config.lowTrustRoleId) return { assign: false, why: "low-trust role off" };
   if (!isLowTrust(score, config)) return { assign: false, why: "not low trust" };
   if (!role) return { assign: false, why: "role missing" };
-  if (role.managed || !role.editable) return { assign: false, why: "role is above Aegis or managed" };
+  if (role.managed || !role.editable) return { assign: false, why: "role is above Thalor or managed" };
   return { assign: true, why: `score ${score} below ${config.lowThreshold}` };
 }
 

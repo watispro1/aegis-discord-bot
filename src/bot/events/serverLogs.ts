@@ -2,7 +2,7 @@
  * Server activity logs: message edits, bulk deletes, role and nickname
  * changes, voice moves and channel changes. Each handler gathers what the
  * event carries and hands it to the pure builders in services/logFormat.ts.
- * Entries in channels Aegis cannot see are skipped.
+ * Entries in channels Thalor cannot see are skipped.
  */
 import { safeListener } from "../../utils/safeListener";
 import {

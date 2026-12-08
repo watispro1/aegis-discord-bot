@@ -1,5 +1,5 @@
 /**
- * /modmail — DM tickets. Members DM Aegis; staff answer here.
+ * /modmail — DM tickets. Members DM Thalor; staff answer here.
  * setup needs Manage Server; everything else needs Manage Server or the ModMail staff role.
  */
 import {
@@ -40,7 +40,7 @@ export function describeModmail(c: ModmailConfig): string {
 export const command: Command = {
   data: new SlashCommandBuilder()
     .setName("modmail")
-    .setDescription("ModMail: members DM Aegis, staff reply from a private thread.")
+    .setDescription("ModMail: members DM Thalor, staff reply from a private thread.")
     .addSubcommand(s => s.setName("setup").setDescription("Turn ModMail on and pick its channel and staff role (Manage Server)")
       .addChannelOption(o => o.setName("channel").setDescription("Staff-only text channel (private threads) or forum").setRequired(true).addChannelTypes(ChannelType.GuildText, ChannelType.GuildForum))
       .addRoleOption(o => o.setName("role").setDescription("Staff role that can answer"))
@@ -101,7 +101,7 @@ export const command: Command = {
     if (sub === "setup" && !group) {
       if (!manageGuild) return err(interaction, "❌ `/modmail setup` needs the **Manage Server** permission. Ask an admin, or have them give your role Manage Server in Server Settings → Roles.");
       const channel = interaction.options.getChannel("channel", true);
-      if (isObfuscatedChannel(channel)) return err(interaction, "❌ Aegis can't see that channel. Give Aegis **View Channel** there, or pick another one.");
+      if (isObfuscatedChannel(channel)) return err(interaction, "❌ Thalor can't see that channel. Give Thalor **View Channel** there, or pick another one.");
       const role = interaction.options.getRole("role");
       if (role && role.id === guild.id) return err(interaction, "❌ @everyone can't be the staff role. Pick a staff role.");
       const me = guild.members.me;
@@ -119,8 +119,8 @@ export const command: Command = {
       };
       await updateGuildConfig(guild.id, { modmail: next });
       await sendGuildLog(interaction.client, guild.id, { color: 0x5865f2, title: "ModMail settings changed", description: `By <@${interaction.user.id}>\n${describeModmail(next)}` }, "modActions");
-      const embed = new EmbedBuilder().setColor(0x57f287).setTitle("✅ ModMail saved").setDescription(describeModmail(next)).setFooter(footer("Members can now DM Aegis"));
-      if (missing.length) embed.addFields({ name: "⚠️ Aegis is missing permissions there", value: `${missing.join(", ")}. Add them in the channel's settings → Permissions → Aegis.` });
+      const embed = new EmbedBuilder().setColor(0x57f287).setTitle("✅ ModMail saved").setDescription(describeModmail(next)).setFooter(footer("Members can now DM Thalor"));
+      if (missing.length) embed.addFields({ name: "⚠️ Thalor is missing permissions there", value: `${missing.join(", ")}. Add them in the channel's settings → Permissions → Thalor.` });
       if (channel.type === ChannelType.GuildText) embed.addFields({ name: "Who sees threads", value: "Private threads show only to people added and to members with **Manage Threads**. Give your staff role Manage Threads on that channel, or turn on `ping_staff` so they're added." });
       return void (await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral }));
     }

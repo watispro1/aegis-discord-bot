@@ -154,7 +154,7 @@ export const command: Command = {
 
     // /slowmode set / custom
     // Server-wide Manage Channels isn't enough when the channel's overwrites deny
-    // it: check the member (and Aegis) in this channel, as Discord itself would.
+    // it: check the member (and Thalor) in this channel, as Discord itself would.
     const memberPerms = interaction.inCachedGuild()
       ? interaction.member.permissionsIn(targetChan.id)
       : (await interaction.guild?.members.fetch(interaction.user.id).catch(() => null))?.permissionsIn(targetChan.id);

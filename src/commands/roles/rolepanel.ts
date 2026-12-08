@@ -36,7 +36,7 @@ export const command: Command = {
         .setName("create")
         .setDescription("Post a role panel (up to 3 roles); a form asks for the title, text and labels.")
         .addChannelOption(opt => opt.setName("channel").setDescription("Text channel for the panel").addChannelTypes(ChannelType.GuildText).setRequired(true))
-        .addRoleOption(opt => opt.setName("role1").setDescription("First role (must be below Aegis's role)").setRequired(true))
+        .addRoleOption(opt => opt.setName("role1").setDescription("First role (must be below Thalor's role)").setRequired(true))
         .addRoleOption(opt => opt.setName("role2").setDescription("Second role (optional)").setRequired(false))
         .addRoleOption(opt => opt.setName("role3").setDescription("Third role (optional)").setRequired(false))
         .addStringOption(opt =>
@@ -104,7 +104,7 @@ export const command: Command = {
         await interaction.reply({ content: "❌ The required role cannot also be one of the panel's roles.", flags: MessageFlags.Ephemeral });
         return;
       }
-      // Never post to a channel Aegis cannot see.
+      // Never post to a channel Thalor cannot see.
       if (isObfuscatedChannel(channel) || isObfuscatedChannel(interaction.guild.channels.cache.get(channel.id))) {
         await interaction.reply({ content: `❌ ${hiddenChannelMessage(channel.id)}`, flags: MessageFlags.Ephemeral });
         return;
@@ -130,7 +130,7 @@ export const command: Command = {
         await interaction.reply({ content: "❌ Everyone has @everyone, so it can't be the required role. Leave `required_role` empty instead.", flags: MessageFlags.Ephemeral });
         return;
       }
-      // Aegis hands these roles out when members click, so check it can before opening the form.
+      // Thalor hands these roles out when members click, so check it can before opening the form.
       for (const role of picked) {
         const problem = botRoleProblem(interaction.guild, role, "on a role panel") ?? dangerousRoleProblem(role, "on a role panel");
         if (problem) {
@@ -271,7 +271,7 @@ export const command: Command = {
           allowedMentions: { parse: [] },
         });
       } else {
-        await modalResponse.editReply("❌ Couldn't post the role panel. Check that Aegis can **View Channel**, **Send Messages** and **Embed Links** in that channel.");
+        await modalResponse.editReply("❌ Couldn't post the role panel. Check that Thalor can **View Channel**, **Send Messages** and **Embed Links** in that channel.");
       }
       return;
     }

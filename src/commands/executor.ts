@@ -134,13 +134,13 @@ function precheck(command: Checked, interaction: CommandInteraction): string | n
       );
       return (
         `❌ You are missing the ${missing.length === 1 ? "permission" : "permissions"} **${formatPermissions(missing)}**${interaction.guild?.name ? ` in **${interaction.guild.name.replace(/[*_`~|]/g, "")}**` : ""}. ` +
-        "Ask a server admin to add them to one of your roles (Server Settings → Roles), or to allow you in Server Settings → Integrations → Aegis. " +
+        "Ask a server admin to add them to one of your roles (Server Settings → Roles), or to allow you in Server Settings → Integrations → Thalor. " +
         `What each one unlocks: ${docsUrl("permissions")}`
       );
     }
   }
 
-  // In DMs there are no server permissions to check (Aegis can always embed there).
+  // In DMs there are no server permissions to check (Thalor can always embed there).
   if (command.botPermissions?.length && interaction.inGuild()) {
     // Role-level permissions decide server-wide actions; the channel's (sent with
     // the interaction) decide posting here, where an override can take them away.

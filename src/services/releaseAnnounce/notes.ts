@@ -116,7 +116,7 @@ export const ANNOUNCE_COLOR = 0x5865f2;
 
 /** The embed title for a version; also how an earlier post is recognised in the channel. */
 export function announcementTitle(version: string): string {
-  return `Aegis ${version}`.slice(0, EMBED_LIMITS.title);
+  return `Thalor ${version}`.slice(0, EMBED_LIMITS.title);
 }
 
 /** The release embed. Everything stays inside Discord's per-field and 6000-character limits. */
@@ -140,7 +140,7 @@ export function buildAnnouncement(input: AnnouncementInput): AnnouncementEmbed {
     description: `${dated}\n\n${body}`.slice(0, EMBED_LIMITS.description),
     color: ANNOUNCE_COLOR,
     fields,
-    footer: { text: "Aegis release notes" },
+    footer: { text: "Thalor release notes" },
   };
 }
 

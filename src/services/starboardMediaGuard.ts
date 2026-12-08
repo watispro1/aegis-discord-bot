@@ -45,7 +45,7 @@ export async function cleanStarboardRepost(
 }
 
 /**
- * Discord flagged an embed on a post Aegis made: drop that embed's image and
+ * Discord flagged an embed on a post Thalor made: drop that embed's image and
  * thumbnail and say why. Returns "unchanged" when nothing on it is flagged.
  */
 export async function cleanFlaggedOwnPost(post: Message): Promise<"edited" | "deleted" | "failed" | "unchanged"> {

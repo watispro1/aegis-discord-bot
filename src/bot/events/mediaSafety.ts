@@ -1,6 +1,6 @@
 /**
  * Late content-scanning flags. Discord can flag media after a message is
- * sent, in a MessageUpdate. When that happens to a message Aegis already put
+ * sent, in a MessageUpdate. When that happens to a message Thalor already put
  * on the starboard, or to a starboard post itself, the media comes off the
  * post. This is not an edit log: uncached updates are never logged here, and
  * an uncached message is only fetched when it has a starboard post.
@@ -18,7 +18,7 @@ import { isObfuscatedChannel } from "../../utils/channels";
 import { logger } from "../../utils/logger";
 import { serializeByKey } from "../../utils/keyedQueue";
 
-/** A post Aegis made in the starboard channel that Discord has now flagged. */
+/** A post Thalor made in the starboard channel that Discord has now flagged. */
 async function onOwnPost(message: Message): Promise<void> {
   if (!message.guildId || !summarizeFlaggedMedia(message).flagged) return;
   const config = await getStarboardConfig(message.guildId);

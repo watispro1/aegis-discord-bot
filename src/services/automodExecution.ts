@@ -236,7 +236,7 @@ async function enforceAutomod(
     if (deleted) noteIncidentDeletes(message.guildId, 1, `automod (${ruleName})`, message.author.id);
   }
 
-  const botId = client.user?.id ?? "Aegis";
+  const botId = client.user?.id ?? "Thalor";
   const reason = `Automod violation: ${ruleName}`;
   let outcome = "";
   if (!decision.punish) {

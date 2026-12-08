@@ -9,9 +9,9 @@ import { RuleApiError, type ApiRule, type RulesApi } from "./sync";
 import type { GuildFacts, RuleBody } from "./plan";
 
 export const MANAGE_SERVER_HELP =
-  "Aegis needs the **Manage Server** permission to create Discord AutoMod rules (Discord's Auto Moderation API requires it). " +
-  "Aegis's invite asks for it, so it is missing only if Aegis was added before the invite included it or someone took it away. " +
-  "Give Aegis's role Manage Server in Server Settings → Roles (or open the invite again and approve it), then run this again.";
+  "Thalor needs the **Manage Server** permission to create Discord AutoMod rules (Discord's Auto Moderation API requires it). " +
+  "Thalor's invite asks for it, so it is missing only if Thalor was added before the invite included it or someone took it away. " +
+  "Give Thalor's role Manage Server in Server Settings → Roles (or open the invite again and approve it), then run this again.";
 
 /** Turn a REST failure into a RuleApiError with a sentence a moderator can act on. */
 export function toRuleError(err: unknown): RuleApiError {
@@ -95,7 +95,7 @@ export async function guildFacts(guild: Guild): Promise<GuildFacts> {
   };
 }
 
-/** Whether Aegis holds Manage Server here; false when its member can't be read. */
+/** Whether Thalor holds Manage Server here; false when its member can't be read. */
 export function botCanManageGuild(guild: Guild): boolean {
   return Boolean(guild.members.me?.permissions.has(PermissionFlagsBits.ManageGuild));
 }

@@ -1,5 +1,5 @@
 /**
- * Discord AutoMod rules that Aegis created in a server through Discord's Auto
+ * Discord AutoMod rules that Thalor created in a server through Discord's Auto
  * Moderation API. Only rule IDs, which kinds of rule the server chose and the
  * last sync result are kept; the rules themselves live in Discord.
  */

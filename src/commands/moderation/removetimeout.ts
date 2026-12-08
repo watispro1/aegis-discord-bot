@@ -65,7 +65,7 @@ export const command: Command = {
         flags: MessageFlags.Ephemeral,
       });
     }
-    // Discord refuses to edit a member above Aegis's highest role: say so up front.
+    // Discord refuses to edit a member above Thalor's highest role: say so up front.
     if (!target.moderatable) {
       return interaction.reply({
         content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "remove the timeout from", target.user.tag),

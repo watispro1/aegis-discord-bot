@@ -1,6 +1,6 @@
 /**
  * /config overview: one screen with every module's state (on, off, or on but
- * missing something it needs) and the server-wide permissions Aegis lacks.
+ * missing something it needs) and the server-wide permissions Thalor lacks.
  * Per-channel checks stay in /diagnostics.
  */
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, type ChatInputCommandInteraction } from "discord.js";
@@ -85,8 +85,8 @@ export async function runConfigOverview(interaction: ChatInputCommandInteraction
     .setTitle(`⚙️ ${interaction.guild?.name ?? "Server"} at a glance`)
     .setDescription(renderModuleLines(lines).slice(0, 4000))
     .addFields({
-      name: "Aegis's permissions",
-      value: !me ? "Couldn't read Aegis's permissions here."
+      name: "Thalor's permissions",
+      value: !me ? "Couldn't read Thalor's permissions here."
         : missing.length ? `Missing ${missing.map(f => `**${permissionName(f)}**`).join(", ")}`.slice(0, 1024) : "✅ Every permission the invite asks for.",
     })
     .setFooter(footer(`${on} of ${lines.length} on${attention ? `, ${attention} need attention` : ""}. Run /diagnostics for per-channel checks.`));

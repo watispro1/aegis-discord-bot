@@ -1,6 +1,6 @@
 /**
- * Entry points for people who have never used Aegis: a bare @mention, a few
- * typed "help" words, a first DM, and a one-time welcome when Aegis joins a
+ * Entry points for people who have never used Thalor: a bare @mention, a few
+ * typed "help" words, a first DM, and a one-time welcome when Thalor joins a
  * server. Pure rules only; the Discord side lives in entryPoint.ts.
  *
  * This is deliberately not a prefix-command system. Only the exact phrases
@@ -10,7 +10,7 @@ import { PermissionFlagsBits } from "discord.js";
 
 /** One help card per channel per 10 seconds, so a burst of pings gets one answer. */
 export const ENTRY_HELP_COOLDOWN_MS = 10_000;
-/** A server that removes and re-adds Aegis within this window is not welcomed again. */
+/** A server that removes and re-adds Thalor within this window is not welcomed again. */
 export const WELCOME_REPEAT_DAYS = 30;
 /** How long a DM sender counts as "seen" for the first-DM help card. */
 export const DM_FIRST_SEEN_MS = 24 * 60 * 60 * 1000;
@@ -18,11 +18,12 @@ export const DM_FIRST_SEEN_MS = 24 * 60 * 60 * 1000;
 /** Never ping anyone, and never ping the author through the reply either. */
 export const ENTRY_MENTIONS = { parse: [] as [], users: [] as [], roles: [] as [], repliedUser: false };
 
-const TEXT_TRIGGERS = new Set(["a!help", "!help", "aegis help"]);
-const DM_HELP_WORDS = new Set(["help", "/help", "!help", "a!help", "aegis help"]);
+/** "aegis help" is the pre-rename trigger, kept so it still works after the rename to Thalor. */
+const TEXT_TRIGGERS = new Set(["a!help", "!help", "thalor help", "aegis help"]);
+const DM_HELP_WORDS = new Set(["help", "/help", "!help", "a!help", "thalor help", "aegis help"]);
 const DM_GREETINGS = new Set(["hi", "hello", "hey"]);
 
-/** Lower-case, trimmed, inner whitespace collapsed ("  Aegis   HELP " → "aegis help"). */
+/** Lower-case, trimmed, inner whitespace collapsed ("  Thalor   HELP " → "thalor help"). */
 export function normalizeTrigger(content: string | null | undefined): string {
   return (content ?? "").trim().replace(/\s+/g, " ").toLowerCase();
 }
@@ -34,7 +35,7 @@ function stripTrailingPunctuation(text: string): string {
 /**
  * True when the whole message is a mention of the bot, optionally followed by
  * "help": `<@id>`, `<@!id>`, or the bot's managed role (`<@&roleId>`, which is
- * what Discord inserts when someone picks the "Aegis" role from the @ menu).
+ * what Discord inserts when someone picks the "Thalor" role from the @ menu).
  */
 export function isMentionHelp(content: string | null | undefined, botId: string, botRoleId?: string | null): boolean {
   const text = normalizeTrigger(content);
@@ -49,7 +50,7 @@ export function isMentionHelp(content: string | null | undefined, botId: string,
   return false;
 }
 
-/** `a!help`, `!help` or `aegis help` as the whole message (any case). */
+/** `a!help`, `!help`, `thalor help` or the legacy `aegis help` as the whole message (any case). */
 export function isTextHelpTrigger(content: string | null | undefined): boolean {
   return TEXT_TRIGGERS.has(normalizeTrigger(content));
 }
@@ -82,7 +83,7 @@ export function shouldDmHelp(o: { content: string | null | undefined; hasAttachm
   return kind === "greeting" && !o.hasOpenTicket;
 }
 
-/** Can Aegis post the help card in this channel? Missing any of these → stay silent. */
+/** Can Thalor post the help card in this channel? Missing any of these → stay silent. */
 export function canPostHelp(permissions: bigint | null | undefined, isThread: boolean): boolean {
   if (permissions == null) return false;
   const send = isThread ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages;
@@ -121,14 +122,14 @@ export class KeyedCooldown {
 
 export interface WelcomeChannelCandidate {
   id: string;
-  /** Aegis can view the channel, send messages and embed links there. */
+  /** Thalor can view the channel, send messages and embed links there. */
   canSend: boolean;
   /** Sort position in the channel list (lower is higher up). */
   position: number;
 }
 
 /**
- * Where the one-time welcome goes: the server's system channel when Aegis can
+ * Where the one-time welcome goes: the server's system channel when Thalor can
  * post there, otherwise the highest text channel it can post in, else nowhere.
  */
 export function pickWelcomeChannel(system: WelcomeChannelCandidate | null, others: readonly WelcomeChannelCandidate[]): string | null {

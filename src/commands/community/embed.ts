@@ -29,7 +29,7 @@ export const EMBED_BUILDER_IDLE_MS = 600_000;
 
 const MODAL_FOR: Record<string, DraftModalKind> = { embed_edit_desc: "desc", embed_edit_meta: "meta", embed_edit_media: "media" };
 
-/** Aegis's own permissions in the target: what's missing, as names. */
+/** Thalor's own permissions in the target: what's missing, as names. */
 function botMissing(interaction: ChatInputCommandInteraction, channel: GuildBasedChannel): string[] {
   const me = interaction.guild?.members.me;
   const perms = me && "permissionsFor" in channel ? channel.permissionsFor(me) : null;

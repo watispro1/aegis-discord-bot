@@ -39,7 +39,7 @@ export async function sendGuildLog(
     // Text, announcement and thread channels all take log entries.
     if (!channel || !isGuildPostChannel(channel)) return false;
     if (isObfuscatedChannel(channel)) {
-      logger.warn(`Log channel ${channelId} in guild ${guildId} is hidden from Aegis (no View Channel); log entry skipped.`);
+      logger.warn(`Log channel ${channelId} in guild ${guildId} is hidden from Thalor (no View Channel); log entry skipped.`);
       return false;
     }
 

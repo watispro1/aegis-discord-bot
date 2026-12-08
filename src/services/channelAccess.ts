@@ -2,7 +2,7 @@
  * Per-channel permission checks for /diagnostics: every channel a module is
  * configured to post in, and the ModMail staff channel's thread permissions.
  * From 2026-11-16 Discord hides channels a bot lacks View Channel on, so a
- * missing View Channel turns into a channel Aegis can't see at all.
+ * missing View Channel turns into a channel Thalor can't see at all.
  */
 import { ChannelType, PermissionFlagsBits, type Guild, type GuildMember } from "discord.js";
 import type { GuildConfig } from "./configuration";
@@ -10,7 +10,7 @@ import { isObfuscatedChannel } from "../utils/channels";
 
 export type PermissionCheck = ReadonlyArray<readonly [bigint, string]>;
 
-/** What Aegis needs in any channel it posts embeds to. */
+/** What Thalor needs in any channel it posts embeds to. */
 export const POSTING_PERMISSIONS: PermissionCheck = [
   [PermissionFlagsBits.ViewChannel, "View Channel"],
   [PermissionFlagsBits.SendMessages, "Send Messages"],
@@ -80,12 +80,12 @@ export type AccessProblem =
   | { kind: "deleted" }
   | { kind: "missing"; permissions: string[] };
 
-/** One line for a channel with a problem, or null when Aegis has what it needs there. */
+/** One line for a channel with a problem, or null when Thalor has what it needs there. */
 export function accessLine(channel: ConfiguredChannel, problem: AccessProblem | null): string | null {
   if (!problem) return null;
   const what = channel.labels.join(", ");
   switch (problem.kind) {
-    case "hidden": return `⚠️ <#${channel.id}> (${what}): Aegis can't see it. Give Aegis **View Channel** there.`;
+    case "hidden": return `⚠️ <#${channel.id}> (${what}): Thalor can't see it. Give Thalor **View Channel** there.`;
     case "deleted": return `⚠️ \`${channel.id}\` (${what}): deleted or not a channel any more. Pick a new one.`;
     case "missing": return `⚠️ <#${channel.id}> (${what}): missing ${problem.permissions.map(p => `**${p}**`).join(", ")}`;
   }
@@ -136,7 +136,7 @@ export async function checkConfiguredChannels(guild: Guild, me: GuildMember, cha
 export async function checkModmailChannel(guild: Guild, me: GuildMember, modmail: { enabled: boolean; channelId: string | null } | undefined): Promise<string | null> {
   if (!modmail?.enabled || !modmail.channelId) return null;
   const channel = await resolve(guild, modmail.channelId);
-  if (isObfuscatedChannel(channel)) return `⚠️ Aegis can't see <#${modmail.channelId}>. Give Aegis **View Channel** there.`;
+  if (isObfuscatedChannel(channel)) return `⚠️ Thalor can't see <#${modmail.channelId}>. Give Thalor **View Channel** there.`;
   if (!channel || !("permissionsFor" in channel)) return "⚠️ The ModMail staff channel was deleted. Pick a new one with `/modmail setup`.";
   const forum = channel.type === ChannelType.GuildForum;
   const perms = channel.permissionsFor(me);
@@ -147,5 +147,5 @@ export async function checkModmailChannel(guild: Guild, me: GuildMember, modmail
   ];
   return missing.length
     ? `⚠️ <#${channel.id}> is missing ${missing.map(p => `**${p}**`).join(", ")}. New conversations can't open a ${forum ? "post" : "thread"} until these are given.`
-    : `✅ <#${channel.id}>: Aegis can open and answer ${forum ? "posts" : "private threads"}.`;
+    : `✅ <#${channel.id}>: Thalor can open and answer ${forum ? "posts" : "private threads"}.`;
 }

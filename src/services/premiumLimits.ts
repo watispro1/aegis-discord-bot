@@ -14,11 +14,11 @@ export function premiumAvailable(): boolean {
 }
 
 /**
- * " Aegis Premium raises it to 1,000; see /premium." when `max` is below the
+ * " Thalor Premium raises it to 1,000; see /premium." when `max` is below the
  * Premium cap and Premium can be had, else "". Starts with a space so it can
  * follow a sentence.
  */
 export function premiumUpsell(key: PremiumLimitKey, max: number, available = premiumAvailable()): string {
   const higher = PREMIUM_LIMITS[key].premium;
-  return available && max < higher ? ` Aegis Premium raises it to ${num(higher)}; see /premium.` : "";
+  return available && max < higher ? ` Thalor Premium raises it to ${num(higher)}; see /premium.` : "";
 }

@@ -29,7 +29,7 @@ export interface ModmailConfig {
 
 export const MODMAIL_MAX_BLOCKED = 1000;
 export const MODMAIL_PREFIX_MAX = 8;
-/** Free cap on snippets per server; Aegis Premium raises it (src/config/premium.ts). */
+/** Free cap on snippets per server; Thalor Premium raises it (src/config/premium.ts). */
 export const MODMAIL_MAX_SNIPPETS: number = PREMIUM_LIMITS.modmailSnippets.free;
 export const MODMAIL_SNIPPET_NAME = /^[a-z0-9][a-z0-9_-]{0,31}$/;
 export const MODMAIL_SNIPPET_MAX = 1800;

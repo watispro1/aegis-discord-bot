@@ -1,6 +1,6 @@
 /**
  * Shared embed styling so every command looks the same: brand colours,
- * a consistent "Aegis · …" footer, and actionable error text.
+ * a consistent "Thalor · …" footer, and actionable error text.
  */
 export const COLORS = {
   brand: 0x5865f2, ok: 0x57f287, warn: 0xfee75c, danger: 0xed4245, muted: 0x99aab5,
@@ -26,7 +26,7 @@ export function actionColor(action: string, revoked = false): number {
   }
 }
 
-/** Footer for a moderation result: "Aegis · Case 65a1…" so staff can paste the ID into /case. */
+/** Footer for a moderation result: "Thalor · Case 65a1…" so staff can paste the ID into /case. */
 export function caseFooter(caseId?: string | null, label = "Case"): { text: string } {
   return footer(caseId ? `${label} ${caseId}` : null);
 }
@@ -41,10 +41,10 @@ export function noticeFooter(text = "If you think this was a mistake, contact th
   return footer(text);
 }
 
-/** Footer in the house style: "Aegis · <text>". Text is capped to Discord's 2048. */
+/** Footer in the house style: "Thalor · <text>". Text is capped to Discord's 2048. */
 export function footer(text?: string | null): { text: string } {
   const t = (text ?? "").trim();
-  return { text: (t ? `Aegis · ${t}` : "Aegis").slice(0, 2048) };
+  return { text: (t ? `Thalor · ${t}` : "Thalor").slice(0, 2048) };
 }
 
 /** Human names for the permissions commands most often lack. */
@@ -60,10 +60,10 @@ export function permissionName(flag: string): string {
   return PERMISSION_NAMES[flag] ?? flag.replace(/([a-z])([A-Z])/g, "$1 $2");
 }
 
-/** "You need Manage Server. Ask an admin…" / "Aegis needs …" with where to fix it. */
+/** "You need Manage Server. Ask an admin…" / "Thalor needs …" with where to fix it. */
 export function missingPermissionHint(who: "you" | "bot", flags: readonly string[], where = "this channel"): string {
   const names = flags.map(permissionName).map(n => `**${n}**`).join(", ");
   return who === "you"
     ? `❌ You need ${names} to use this. An admin can grant it in Server Settings → Roles.`
-    : `❌ Aegis needs ${names} in ${where}. Fix it in the channel's settings → Permissions → Aegis (or Aegis's role in Server Settings → Roles).`;
+    : `❌ Thalor needs ${names} in ${where}. Fix it in the channel's settings → Permissions → Thalor (or Thalor's role in Server Settings → Roles).`;
 }

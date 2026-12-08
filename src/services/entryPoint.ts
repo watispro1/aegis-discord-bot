@@ -1,7 +1,7 @@
 /**
- * The Discord side of Aegis's entry points: the compact help card shown for a
- * bare @mention, `a!help` / `!help` / `aegis help`, help words or a first
- * message in DMs, and the one-time welcome posted when Aegis joins a server.
+ * The Discord side of Thalor's entry points: the compact help card shown for a
+ * bare @mention, `a!help` / `!help` / `thalor help` (or legacy `aegis help`), help words or a first
+ * message in DMs, and the one-time welcome posted when Thalor joins a server.
  * Rules live in entryPointLogic.ts.
  */
 import mongoose from "mongoose";
@@ -48,14 +48,14 @@ function linkButtons(): ActionRowBuilder<ButtonBuilder> {
   );
 }
 
-/** The compact help card: what Aegis is, where to start, and the main links. */
+/** The compact help card: what Thalor is, where to start, and the main links. */
 export function buildEntryHelp(o: EntryHelpOptions = {}): { embeds: EmbedBuilder[]; components: ActionRowBuilder<ButtonBuilder>[] } {
   const embed = new EmbedBuilder()
     .setColor(0x5865f2)
-    .setTitle("👋 Hi, I'm Aegis")
+    .setTitle("👋 Hi, I'm Thalor")
     .setDescription(
       "I use slash commands. Start with **/help** to see every command you can use.\n" +
-      "Type `/` in the message box and pick Aegis to browse them.",
+      "Type `/` in the message box and pick Thalor to browse them.",
     )
     .addFields(ENTRY_HELP_CATEGORIES.map(c => ({ name: c.name, value: c.commands.map(n => `\`/${n}\``).join(" "), inline: true })))
     .setFooter(footer("New here? Run /dashboard or open the web dashboard to set things up"));
@@ -75,7 +75,7 @@ const channelCooldown = new KeyedCooldown(ENTRY_HELP_COOLDOWN_MS);
  * Answers a bare @mention or a typed help phrase with the help card.
  * Returns true when the message was a help trigger (answered or skipped), so
  * the caller does not also run autoresponders on it. Fails silently when
- * Aegis can't post an embed in the channel, and answers each channel at most
+ * Thalor can't post an embed in the channel, and answers each channel at most
  * once per 10 seconds.
  */
 export async function handleGuildEntryHelp(client: Client, message: Message): Promise<boolean> {
@@ -103,7 +103,7 @@ export async function handleGuildEntryHelp(client: Client, message: Message): Pr
 
 const dmSeen = new TtlCache<true>(DM_FIRST_SEEN_MS, 50_000);
 
-/** True the first time a user DMs Aegis in a day; marks them as seen. */
+/** True the first time a user DMs Thalor in a day; marks them as seen. */
 export function firstDmFrom(userId: string): boolean {
   if (dmSeen.get(userId)) return false;
   dmSeen.set(userId, true);
@@ -154,21 +154,21 @@ export function memoryWelcomeStore(): WelcomeStore & { claimed: Set<string> } {
 
 /** The three first steps the join welcome suggests, in order. Exported for tests. */
 export const JOIN_SETUP_STEPS: ReadonlyArray<{ name: string; value: string }> = [
-  { name: "1. Check permissions", value: "`/diagnostics` lists anything Aegis is missing and exactly where to grant it." },
+  { name: "1. Check permissions", value: "`/diagnostics` lists anything Thalor is missing and exactly where to grant it." },
   { name: "2. Pick a log channel", value: "`/logging channel` so every moderation action is recorded." },
   { name: "3. Turn on protection", value: "`/preset apply` sets sensible automod rules; `/automod discord setup` adds Discord's own AutoMod rules." },
 ];
 
 /**
- * The one message Aegis posts when it joins a server. `missing` lists
- * permission names Aegis's role lacks (from the invite), shown as a warning
+ * The one message Thalor posts when it joins a server. `missing` lists
+ * permission names Thalor's role lacks (from the invite), shown as a warning
  * so the admin who just added it can fix them first.
  */
 export function buildJoinWelcome(o: { missing?: readonly string[] } = {}): { embeds: EmbedBuilder[]; components: ActionRowBuilder<ButtonBuilder>[] } {
   const missing = (o.missing ?? []).slice(0, 12);
   const embed = new EmbedBuilder()
     .setColor(missing.length ? COLORS.warn : COLORS.brand)
-    .setTitle("🛡️ Thanks for adding Aegis!")
+    .setTitle("🛡️ Thanks for adding Thalor!")
     .setDescription(
       "Run **/help** to get started: it lists every command you can use here.\n" +
       "Admins can set up moderation, automod, logging and more from the dashboard.",
@@ -179,7 +179,7 @@ export function buildJoinWelcome(o: { missing?: readonly string[] } = {}): { emb
   if (missing.length) {
     embed.addFields({
       name: "⚠️ Missing permissions",
-      value: `Aegis's role is missing ${missing.map(n => `**${n}**`).join(", ")}. Give them to the role in Server Settings → Roles, or open the invite again and approve them.`.slice(0, 1024),
+      value: `Thalor's role is missing ${missing.map(n => `**${n}**`).join(", ")}. Give them to the role in Server Settings → Roles, or open the invite again and approve them.`.slice(0, 1024),
     });
   }
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -190,7 +190,7 @@ export function buildJoinWelcome(o: { missing?: readonly string[] } = {}): { emb
   return { embeds: [embed], components: [row] };
 }
 
-/** Invite permissions Aegis's role lacks right after joining, as Discord names them. */
+/** Invite permissions Thalor's role lacks right after joining, as Discord names them. */
 export function missingInvitePermissions(me: Pick<GuildMember, "permissions"> | { permissions?: unknown }): string[] {
   const have = (me as { permissions?: { has?: (bit: bigint) => boolean } }).permissions;
   if (!have || typeof have.has !== "function") return [];
@@ -207,7 +207,7 @@ export type JoinWelcomeResult = "sent" | "disabled" | "no-channel" | "already" |
 
 /**
  * Posts one short, non-pinging welcome in the system channel (or the highest
- * text channel Aegis can post in). Skips silently without permission, when
+ * text channel Thalor can post in). Skips silently without permission, when
  * turned off with `JOIN_WELCOME=off`, or when this server was welcomed in the
  * last 30 days.
  */

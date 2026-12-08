@@ -4,8 +4,8 @@
  *
  * Safety rules:
  * - at most MASS_BAN_MAX IDs per run (the rest are reported, never banned);
- * - never the moderator, Aegis itself or the server owner;
- * - a member in the server is banned only when both the moderator and Aegis
+ * - never the moderator, Thalor itself or the server owner;
+ * - a member in the server is banned only when both the moderator and Thalor
  *   outrank them (the same hierarchy rule as /ban);
  * - users who are not in the server can be banned by ID (raid accounts that
  *   already left), unless they are banned already.
@@ -35,7 +35,7 @@ export type SkipReason = "self" | "bot" | "owner" | "you_cannot" | "i_cannot" | 
 
 export const SKIP_LABELS: Record<SkipReason, string> = {
   self: "you",
-  bot: "Aegis itself",
+  bot: "Thalor itself",
   owner: "the server owner",
   you_cannot: "role equal to or above yours",
   i_cannot: "role equal to or above mine",
@@ -46,7 +46,7 @@ export interface MassBanContext {
   actorId: string;
   botId: string;
   ownerId: string;
-  /** Top role position of the moderator and of Aegis. */
+  /** Top role position of the moderator and of Thalor. */
   actorTop: number;
   botTop: number;
   /** Top role position of each ID that is a member of the server. */

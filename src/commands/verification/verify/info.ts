@@ -25,7 +25,7 @@ export function verificationWarnings(guild: Pick<Guild, "roles">, cfg: Verificat
   const roleProblem = cfg.verifiedRoleId ? verifiedRoleProblem(guild, cfg.verifiedRoleId) : "❌ No verified role is set.";
   if (roleProblem) out.push(roleProblem.replace(/^❌ /, "⚠️ "));
   if (!cfg.channelId || !cfg.messageId) out.push("⚠️ No panel is posted. Run `/verify setup` to post one.");
-  if (cfg.kickUnverifiedMinutes > 0 && !canKick) out.push("⚠️ Auto-kick is on but Aegis lacks **Kick Members**.");
+  if (cfg.kickUnverifiedMinutes > 0 && !canKick) out.push("⚠️ Auto-kick is on but Thalor lacks **Kick Members**.");
   return out;
 }
 

@@ -1,15 +1,15 @@
 /**
- * Brings a server's Aegis-owned Discord AutoMod rules in line with a plan:
+ * Brings a server's Thalor-owned Discord AutoMod rules in line with a plan:
  * deletes what is no longer wanted, edits what changed, creates what is
  * missing. Running it twice changes nothing the second time.
  *
- * "Aegis-owned" means Discord reports Aegis as the rule's creator. Rules made
+ * "Thalor-owned" means Discord reports Thalor as the rule's creator. Rules made
  * by people or other bots are never edited or deleted; when one already holds
- * a slot Discord allows only once (spam, mention spam …), Aegis skips its own.
+ * a slot Discord allows only once (spam, mention spam …), Thalor skips its own.
  */
-import { RULE_PREFIX, triggerLimit, type DesiredRule, type NativePlan, type RuleBody } from "./plan";
+import { LEGACY_RULE_PREFIX, RULE_PREFIX, triggerLimit, type DesiredRule, type NativePlan, type RuleBody } from "./plan";
 
-/** A rule as Discord's API returns it (the fields Aegis reads). */
+/** A rule as Discord's API returns it (the fields Thalor reads). */
 export interface ApiRule extends RuleBody {
   id: string;
   creator_id: string;
@@ -48,7 +48,7 @@ export interface SyncResult {
 
 const sorted = (list: readonly unknown[] | undefined) => [...(list ?? [])].map(String).sort();
 
-/** The parts of a rule Aegis sets, in a form two rules can be compared by. */
+/** The parts of a rule Thalor sets, in a form two rules can be compared by. */
 function fingerprint(rule: RuleBody): string {
   const m = rule.trigger_metadata ?? {};
   const meta = {
@@ -86,10 +86,10 @@ function classify(err: unknown): { kind: FailureKind; message: string } {
 /** Whether a failure should stop the whole run (no point trying the next rule). */
 const stops = (kind: FailureKind) => kind === "missing_permission" || kind === "rate_limited";
 
-/** Rules this bot created that Aegis may manage: named with the prefix, or recorded in a slot. */
+/** Rules this bot created that Thalor may manage: named with the prefix, or recorded in a slot. */
 export function ownedRules(rules: readonly ApiRule[], botId: string, stored: Record<string, string> = {}): ApiRule[] {
   const known = new Set(Object.values(stored));
-  return rules.filter(r => r.creator_id === botId && (r.name.startsWith(RULE_PREFIX) || known.has(r.id)));
+  return rules.filter(r => r.creator_id === botId && (r.name.startsWith(RULE_PREFIX) || r.name.startsWith(LEGACY_RULE_PREFIX) || known.has(r.id)));
 }
 
 export async function applyPlan(api: RulesApi, plan: NativePlan, botId: string, stored: Record<string, string>, reason: string): Promise<SyncResult> {
@@ -175,7 +175,7 @@ async function applyOne(
     if ((used.get(type) ?? 0) >= triggerLimit(type)) {
       const taken = others.find(r => r.trigger_type === type);
       result.notes.push(taken
-        ? `Skipped "${want.body.name}": Discord allows ${triggerLimit(type) === 1 ? "one rule" : `${triggerLimit(type)} rules`} of this kind and "${taken.name}" (not made by Aegis) already uses ${triggerLimit(type) === 1 ? "it" : "the room"}.`
+        ? `Skipped "${want.body.name}": Discord allows ${triggerLimit(type) === 1 ? "one rule" : `${triggerLimit(type)} rules`} of this kind and "${taken.name}" (not made by Thalor) already uses ${triggerLimit(type) === 1 ? "it" : "the room"}.`
         : `Skipped "${want.body.name}": the server is at Discord's limit for this kind of rule.`);
       return null;
     }
@@ -193,7 +193,7 @@ async function applyOne(
   }
 }
 
-/** Delete every Aegis-owned rule. Rules made by anyone else stay. */
+/** Delete every Thalor-owned rule. Rules made by anyone else stay. */
 export async function removeOwned(api: RulesApi, botId: string, stored: Record<string, string>, reason: string): Promise<SyncResult> {
   return applyPlan(api, { rules: [], notes: [] }, botId, stored, reason);
 }

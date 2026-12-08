@@ -130,7 +130,7 @@ export const command: Command = {
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
 
   guildOnly: true,
-  // Moderators keep the usual channel-moderation permission. Aegis itself only
+  // Moderators keep the usual channel-moderation permission. Thalor itself only
   // edits the @everyone overwrite, which Discord gates on Manage Roles (plus
   // View Channel and Send Messages in the channel, checked per channel below).
   userPermissions: [PermissionFlagsBits.ManageChannels],

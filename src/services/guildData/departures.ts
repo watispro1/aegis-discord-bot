@@ -2,7 +2,7 @@
  * When a server's data is deleted.
  *
  * Leaving a server starts a grace period instead of deleting at once, so an
- * accidental kick or a quick re-invite keeps the server's setup; adding Aegis
+ * accidental kick or a quick re-invite keeps the server's setup; adding Thalor
  * back before it ends cancels the deletion. An owner's request deletes at
  * once and is only queued here when that first run did not finish.
  */
@@ -76,7 +76,7 @@ export async function purgeOnRequest(guildId: string, userId: string, store: Pen
 }
 
 /**
- * Starts the grace period for servers that Aegis holds data for but is no
+ * Starts the grace period for servers that Thalor holds data for but is no
  * longer in, such as a removal while the bot was offline. Returns how
  * many were queued. Does nothing when the bot sees no servers at all, so a
  * cold cache can never queue every server.
@@ -105,7 +105,7 @@ export interface DueRunResult {
 
 /**
  * Deletes data for servers whose grace period ended or whose earlier attempt
- * failed. A leave deletion for a server Aegis is back in is cancelled instead.
+ * failed. A leave deletion for a server Thalor is back in is cancelled instead.
  */
 export async function runDuePurges(
   isInGuild: (guildId: string) => boolean,

@@ -15,16 +15,16 @@ import { getVerificationConfig } from "../../../services/verificationService";
 import { dangerousRoleProblem } from "../../../services/roleSafety";
 
 /**
- * Why Aegis cannot hand out the verified role, as a message that says how to
+ * Why Thalor cannot hand out the verified role, as a message that says how to
  * fix it, or null when it can. Checked up front so a deleted role or one above
- * Aegis's own role gets a clear answer instead of every member "failing".
+ * Thalor's own role gets a clear answer instead of every member "failing".
  */
 export function verifiedRoleProblem(guild: Pick<Guild, "roles">, roleId: string): string | null {
   const role = guild.roles.cache.get(roleId);
   if (!role) return "❌ The verified role no longer exists. Pick a new one with `/verify setup`.";
   if (role.managed) return `❌ <@&${roleId}> is managed by an integration, so it can't be assigned. Pick another role with \`/verify setup\`.`;
   if (!role.editable) {
-    return `❌ <@&${roleId}> is above my highest role (or I lack Manage Roles). Drag the Aegis role above it in Server Settings → Roles, then try again.`;
+    return `❌ <@&${roleId}> is above my highest role (or I lack Manage Roles). Drag the Thalor role above it in Server Settings → Roles, then try again.`;
   }
   return dangerousRoleProblem(role, "as the verified role");
 }

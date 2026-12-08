@@ -265,7 +265,7 @@ export const command: Command = {
           }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
         } catch (err) {
           logger.error(`Failed to kick user ${target.user.id} in guild ${guildId}`, err);
-          await i.editReply({ content: `❌ Discord refused the kick. Aegis needs **Kick Members** (Server Settings → Roles), and its highest role must be above **@${target.roles.highest.name}**, ${target.user.tag}'s highest role. Run \`/diagnostics\` to check.`, embeds: [], components: [], allowedMentions: { parse: [] } }).catch(() => null);
+          await i.editReply({ content: `❌ Discord refused the kick. Thalor needs **Kick Members** (Server Settings → Roles), and its highest role must be above **@${target.roles.highest.name}**, ${target.user.tag}'s highest role. Run \`/diagnostics\` to check.`, embeds: [], components: [], allowedMentions: { parse: [] } }).catch(() => null);
         }
       }
     }));

@@ -1,5 +1,5 @@
 /**
- * Every place Aegis keeps data about a server, in one list.
+ * Every place Thalor keeps data about a server, in one list.
  *
  * purgeGuildData() deletes from each entry here and the retention sweep reads
  * the retention windows from it, so a store missing from this file is a store
@@ -43,13 +43,13 @@ export interface MongoGuildStore {
   model: string;
   /** What it holds, for the purge report. */
   label: string;
-  /** Kept when Aegis leaves and deleted only on an owner's request (see the privacy page). */
+  /** Kept when Thalor leaves and deleted only on an owner's request (see the privacy page). */
   keepOnLeave?: boolean;
   /** Timers armed in memory for these rows, cancelled before the rows go. */
   timers?: "scheduler" | "giveaway";
   /**
    * Rows that stay even on an owner's request, because something outside
-   * Aegis writes them back: a running Premium subscription is re-saved by the
+   * Thalor writes them back: a running Premium subscription is re-saved by the
    * next Discord entitlement sync or Stripe event. They go once it ends.
    */
   keepOnRequest?: { filter: Filter; reason: string };

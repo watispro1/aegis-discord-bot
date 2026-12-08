@@ -13,7 +13,7 @@ export type Checked<T> = { ok: true; value: T } | { ok: false; error: string };
 /** Named colours offered by colour autocomplete, in the order they are offered. */
 export const COLOR_PRESETS: ReadonlyArray<{ name: string; hex: string }> = [
   { name: "Blurple", hex: "#5865F2" },
-  { name: "Aegis Blue", hex: "#3498DB" },
+  { name: "Thalor Blue", hex: "#3498DB" },
   { name: "Green", hex: "#57F287" },
   { name: "Yellow", hex: "#FEE75C" },
   { name: "Orange", hex: "#E67E22" },
@@ -25,6 +25,9 @@ export const COLOR_PRESETS: ReadonlyArray<{ name: string; hex: string }> = [
   { name: "White", hex: "#FFFFFF" },
 ];
 
+/** The preset's pre-rename name, still accepted when typed. */
+const LEGACY_BRAND_COLOR = "aegis blue";
+
 /**
  * A colour from "#5865F2", "5865F2", "0x5865F2", "#fff" or a preset name.
  * Empty input gives `fallback`. Pure.
@@ -32,7 +35,8 @@ export const COLOR_PRESETS: ReadonlyArray<{ name: string; hex: string }> = [
 export function parseHexColor(input: string | null | undefined, fallback = 0x5865f2): Checked<number> {
   const raw = (input ?? "").trim();
   if (!raw) return { ok: true, value: fallback };
-  const preset = COLOR_PRESETS.find(p => p.name.toLowerCase() === raw.toLowerCase());
+  const name = raw.toLowerCase() === LEGACY_BRAND_COLOR ? "thalor blue" : raw.toLowerCase();
+  const preset = COLOR_PRESETS.find(p => p.name.toLowerCase() === name);
   if (preset) return { ok: true, value: parseInt(preset.hex.slice(1), 16) };
   const hex = raw.replace(/^(#|0x)/i, "");
   if (/^[0-9a-f]{3}$/i.test(hex)) return { ok: true, value: parseInt(hex.split("").map(c => c + c).join(""), 16) };

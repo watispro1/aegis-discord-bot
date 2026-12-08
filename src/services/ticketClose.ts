@@ -73,10 +73,10 @@ export async function closeTicket(
       channel = (await guild.channels.fetch(channelId).catch(() => null)) as TextChannel | null ?? undefined;
     }
 
-    // Leave a ticket Aegis cannot see open: it could not post the notice,
+    // Leave a ticket Thalor cannot see open: it could not post the notice,
     // build the transcript or delete the channel, and members may still use it.
     if (channel && isObfuscatedChannel(channel)) {
-      logger.warn(`Ticket ${ticket.id}: not closing, channel ${channelId} is hidden from Aegis.`);
+      logger.warn(`Ticket ${ticket.id}: not closing, channel ${channelId} is hidden from Thalor.`);
       return false;
     }
 
@@ -229,7 +229,7 @@ export async function runTicketAutoClose(client: Client, task: ScheduledTask): P
 
   const settings = await getTicketSettings(task.guildId);
   const lastActivity = new Date(ticket.lastActivityAt ?? ticket.createdAt ?? Date.now()).getTime();
-  // A ticket channel hidden from Aegis gets no activity writes, so its stored
+  // A ticket channel hidden from Thalor gets no activity writes, so its stored
   // time is stale. Check visibility before touching ticket state.
   const channel = guild.channels.cache.get(ticket.channelId)
     ?? await guild.channels.fetch(ticket.channelId).catch(() => null);
@@ -244,7 +244,7 @@ export async function runTicketAutoClose(client: Client, task: ScheduledTask): P
       { id: ticket.id, guildId: task.guildId, status: "open" },
       { $set: { lastActivityAt: new Date(now) } },
     ).catch(err => logger.warn(`Ticket ${ticket.id}: could not refresh activity while hidden`, err));
-    logger.info(`Ticket ${ticket.id}: channel hidden from Aegis, auto-close deferred.`);
+    logger.info(`Ticket ${ticket.id}: channel hidden from Thalor, auto-close deferred.`);
     await scheduleAutoCloseCheck(client, task.guildId, ticket.channelId, ticket.id, new Date(decision.at));
     return;
   }

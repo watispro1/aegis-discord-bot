@@ -1,11 +1,11 @@
 /**
  * Where release posts go. RELEASE_ANNOUNCE_CHANNEL_ID picks the channel ("off"
- * turns posting off). Unset, Aegis looks for a channel named "changelog" in
- * the Aegis support server, which only the official bot is in.
+ * turns posting off). Unset, Thalor looks for a channel named "changelog" in
+ * the Thalor support server, which only the official bot is in.
  */
 const SNOWFLAKE = /^\d{17,20}$/;
 
-/** "Aegis Support & Community". */
+/** "Thalor Support & Community". */
 export const SUPPORT_GUILD_ID = "1572786815339991121";
 /** Channel name looked up in the support server when no channel is configured. */
 export const DEFAULT_CHANNEL_NAME = "changelog";

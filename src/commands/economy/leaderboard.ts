@@ -122,7 +122,7 @@ export const command: Command = {
 
     if (scope === "server" && PREMIUM_BOARDS.has(sort) && !(await isPremium(guildId))) {
       return interaction.reply({
-        content: `✦ The **${SORT_LABEL[sort].replace(" (Premium)", "")}** leaderboard is an **Aegis Premium** perk. See \`/premium\` to unlock both extra boards.`,
+        content: `✦ The **${SORT_LABEL[sort].replace(" (Premium)", "")}** leaderboard is an **Thalor Premium** perk. See \`/premium\` to unlock both extra boards.`,
         flags: MessageFlags.Ephemeral,
       });
     }

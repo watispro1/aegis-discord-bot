@@ -1,6 +1,6 @@
 /**
- * Turns Aegis's automod settings into Discord-native AutoMod rules: the rule
- * bodies Aegis wants in a server, before any API call. Pure, so the mapping
+ * Turns Thalor's automod settings into Discord-native AutoMod rules: the rule
+ * bodies Thalor wants in a server, before any API call. Pure, so the mapping
  * and Discord's limits are tested without a client.
  *
  * Discord limits followed here (Auto Moderation API docs):
@@ -40,8 +40,10 @@ export function triggerLimit(triggerType: number): number {
   return triggerType === TRIGGER.keyword ? LIMITS.keywordRules : 1;
 }
 
-/** Every rule Aegis creates starts with this, so staff can tell them apart in Server Settings. */
-export const RULE_PREFIX = "Aegis: ";
+/** Every rule Thalor creates starts with this, so staff can tell them apart in Server Settings. */
+export const RULE_PREFIX = "Thalor: ";
+/** Prefix of rules made before the rename to Thalor; still recognised as ours so live rules keep syncing. */
+export const LEGACY_RULE_PREFIX = "Aegis: ";
 
 export const KIND_LABELS: Record<NativeKind, string> = {
   presets: "Harmful language (Discord's profanity, sexual content and slur lists)",
@@ -86,7 +88,7 @@ export function normalizeNativeSettings(raw: Partial<NativeSettings> | null | un
 
 /** What the planner needs to know about the server itself. */
 export interface GuildFacts {
-  /** Aegis holds Moderate Members, which Discord requires for a timeout action. */
+  /** Thalor holds Moderate Members, which Discord requires for a timeout action. */
   botCanTimeout: boolean;
   /** The log channel for automod alerts, already checked to be a text channel. */
   alertChannelId: string | null;
@@ -128,12 +130,12 @@ export const IMPERSONATION_KEYWORDS: readonly string[] = [
   "*discord staff*", "*discord support*", "*discord moderator*", "*discord admin*", "*trust and safety*", "*system message*",
 ];
 
-/** Which Aegis rule supplies each native rule's own exemptions and action. */
+/** Which Thalor rule supplies each native rule's own exemptions and action. */
 const SOURCE_RULE: Record<NativeKind, AutomodRuleKey | null> = {
   presets: "words", spam: "spam", mentions: "mentions", invites: "invites", words: "words", profile: null,
 };
 
-/** A blocked word as a Discord keyword: Aegis matches anywhere in a message, so it gets wildcards on both sides. */
+/** A blocked word as a Discord keyword: Thalor matches anywhere in a message, so it gets wildcards on both sides. */
 export function toKeyword(word: string): string | null {
   const w = word.trim().toLowerCase();
   if (!w || w.includes("*")) return null;
@@ -152,7 +154,7 @@ const unique = (ids: readonly string[]) => [...new Set(ids)];
 
 /**
  * A native rule's exempt roles and channels. Configured exemptions (global, then
- * the rule's own) come before the staff roles Aegis adds, so Discord's cap drops
+ * the rule's own) come before the staff roles Thalor adds, so Discord's cap drops
  * the automatic ones first. Anything still over the cap is recorded in `capped`
  * (message to the rules it applies to) so the plan can report it once.
  */
@@ -212,7 +214,7 @@ function rule(slot: string, kind: NativeKind, name: string, trigger: number, met
   };
 }
 
-/** The native rules Aegis wants in a server. Rules are ordered presets, spam, mentions, invites, words, profile. */
+/** The native rules Thalor wants in a server. Rules are ordered presets, spam, mentions, invites, words, profile. */
 export function buildNativePlan(config: AutomodConfig, settings: NativeSettings, facts: GuildFacts): NativePlan {
   const rules: DesiredRule[] = [];
   const notes: string[] = [];
@@ -273,6 +275,6 @@ export function buildNativePlan(config: AutomodConfig, settings: NativeSettings,
   notes.push(...capNotes(capped));
   if (!facts.alertChannelId) notes.push("No log channel is set, so Discord blocks without posting an alert. Set one with /config logging.");
   const wantsTimeout = (["words", "invites", "mentions"] as const).some(k => on[k] && config[k].action === "timeout");
-  if (wantsTimeout && !facts.botCanTimeout) notes.push("Aegis lacks Moderate Members, so the native rules block messages but can't time members out.");
+  if (wantsTimeout && !facts.botCanTimeout) notes.push("Thalor lacks Moderate Members, so the native rules block messages but can't time members out.");
   return { rules, notes };
 }

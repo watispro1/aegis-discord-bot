@@ -34,7 +34,7 @@ export function validateTrigger(
 ): string | null {
   const t = trigger.trim().toLowerCase();
   if (!t) return "❌ The trigger can't be empty.";
-  if (existing.length >= max) return `❌ This server already has ${max} autoresponders, the most Aegis keeps. Remove one first.${premiumUpsell("autoresponders", max)}`;
+  if (existing.length >= max) return `❌ This server already has ${max} autoresponders, the most Thalor keeps. Remove one first.${premiumUpsell("autoresponders", max)}`;
   if (t.length > MAX_TRIGGER_LENGTH) return `❌ Keep the trigger under ${MAX_TRIGGER_LENGTH} characters.`;
   if (existing.some(ar => ar.trigger.toLowerCase() === t && ar.matchType === matchType)) {
     return `❌ There is already a \`${MATCH_LABELS[matchType] ?? matchType}\` autoresponder for \`${t}\`. Remove it first or pick another trigger.`;
@@ -73,10 +73,10 @@ export function resolveResponder<T extends Pick<AutoResponder, "id" | "trigger">
   return byTrigger.length === 1 ? byTrigger[0] : null;
 }
 
-/** Placeholders Aegis fills in a response; anything else in braces is sent as typed. */
+/** Placeholders Thalor fills in a response; anything else in braces is sent as typed. */
 export const RESPONSE_PLACEHOLDERS = ["{user}", "{username}", "{tag}", "{user_id}", "{server}", "{server_id}", "{channel}", "{channel_id}", "{member_count}"];
 
-/** `{things}` in a response Aegis won't replace (typos like `{username}`). Pure. */
+/** `{things}` in a response Thalor won't replace (typos like `{username}`). Pure. */
 export function unknownPlaceholders(response: string): string[] {
   return [...new Set((response.match(/\{[A-Za-z_]+\}/g) ?? []).filter(p => !RESPONSE_PLACEHOLDERS.includes(p)))];
 }
@@ -91,7 +91,7 @@ const NOT_FOUND = (id: string) => `❌ No autoresponder \`${id.slice(0, 60)}\` i
 export const command: Command = {
   data: new SlashCommandBuilder()
     .setName("autoresponder")
-    .setDescription("Automatic replies: Aegis answers messages that match a trigger.")
+    .setDescription("Automatic replies: Thalor answers messages that match a trigger.")
     .setDMPermission(false)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(sub =>
@@ -211,11 +211,11 @@ export const command: Command = {
         const unknown = unknownPlaceholders(response);
         const serverOff = (await getGuildConfig(interaction.guild.id)).autorespondersEnabled === false;
         const notes = [
-          unknown.length ? `⚠️ ${unknown.map(p => `\`${p}\``).join(", ")} isn't a placeholder Aegis fills in (see the \`response\` option for the list), so it will be sent as typed.` : "",
+          unknown.length ? `⚠️ ${unknown.map(p => `\`${p}\``).join(", ")} isn't a placeholder Thalor fills in (see the \`response\` option for the list), so it will be sent as typed.` : "",
           serverOff ? "⚠️ Autoresponders are switched off for the whole server; turn them back on from the dashboard." : "",
         ].filter(Boolean);
         await interaction.reply({
-          content: [`✅ Autoresponder created. Aegis now replies when a message ${matchType === "exact" ? "is exactly" : matchType === "startsWith" ? "starts with" : "contains"} \`${ar.trigger}\`.`,
+          content: [`✅ Autoresponder created. Thalor now replies when a message ${matchType === "exact" ? "is exactly" : matchType === "startsWith" ? "starts with" : "contains"} \`${ar.trigger}\`.`,
             `**ID:** \`${ar.id}\` · ${existing.length + 1} of ${max} used`, ...notes].join("\n"),
           components: [dashboardRow(interaction.guild.id, "autoresponders")],
           flags: MessageFlags.Ephemeral,

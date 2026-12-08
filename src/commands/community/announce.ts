@@ -33,7 +33,7 @@ export const ANNOUNCE_CHANNEL_TYPES = [ChannelType.GuildText, ChannelType.GuildA
 // Color presets
 
 const COLOR_CHOICES = [
-  { name: "🔵 Aegis Blue",   value: "0x3498DB" },
+  { name: "🔵 Thalor Blue",   value: "0x3498DB" },
   { name: "🟢 Success Green", value: "0x57F287" },
   { name: "🔴 Alert Red",    value: "0xED4245" },
   { name: "🟡 Warning Gold", value: "0xFEE75C" },
@@ -65,7 +65,7 @@ export const command: Command = {
     .addStringOption(opt =>
       opt
         .setName("color")
-        .setDescription("Embed accent color (default: Aegis Blue)")
+        .setDescription("Embed accent color (default: Thalor Blue)")
         .setRequired(false)
         .addChoices(...COLOR_CHOICES)
     )

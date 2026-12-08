@@ -90,7 +90,7 @@ export function pingButtons(refreshId: string, guildId: string | null): ActionRo
 
 export const pingCommand = defineCommand<InfoConfig>({
   name: "ping",
-  description: "Check Aegis's response time: round-trip, gateway heartbeat and database latency.",
+  description: "Check Thalor's response time: round-trip, gateway heartbeat and database latency.",
   botPermissions: ["EmbedLinks"],
   cooldown: 1500,
   options: (b) => b.addBooleanOption((o) => o.setName("private").setDescription("Only you can see the reply (default: false)").setRequired(false)),

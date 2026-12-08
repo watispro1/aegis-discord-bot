@@ -125,7 +125,7 @@ export const command: Command = {
         forgetBanList(guildId);
         if (!result.ok) {
           await i.editReply({
-            content: result.reason === "not_banned" ? "⚠️ That user is no longer banned." : "❌ Discord refused the unban. Aegis needs **Ban Members** on its role (Server Settings → Roles). Run `/diagnostics` to check.",
+            content: result.reason === "not_banned" ? "⚠️ That user is no longer banned." : "❌ Discord refused the unban. Thalor needs **Ban Members** on its role (Server Settings → Roles). Run `/diagnostics` to check.",
             embeds: [],
             components: [],
           });
@@ -155,7 +155,7 @@ export const command: Command = {
       }));
     } catch (err) {
       logger.error(`Failed to lookup ban for ${userId} in guild ${guildId}`, err);
-      await interaction.editReply("❌ Failed to look up the ban. Check the user ID (17–20 digits), and that Aegis has **Ban Members** (Server Settings → Roles).");
+      await interaction.editReply("❌ Failed to look up the ban. Check the user ID (17–20 digits), and that Thalor has **Ban Members** (Server Settings → Roles).");
     }
   },
 };

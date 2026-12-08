@@ -1,5 +1,5 @@
 /**
- * Aegis Premium records. Aegis stores only subscription IDs and subscription state:
+ * Thalor Premium records. Thalor stores only subscription IDs and subscription state:
  * no names, emails, addresses or card details (Stripe is the secure payment processor).
  */
 import mongoose from "mongoose";

@@ -18,7 +18,7 @@ export interface NativeStore {
 const SNOWFLAKE = /^\d{17,20}$/;
 const SLOT = /^[a-z]+(?:-\d)?$/;
 
-/** Rule IDs read back from storage: only slot names Aegis uses and real snowflakes. */
+/** Rule IDs read back from storage: only slot names Thalor uses and real snowflakes. */
 export function cleanRuleIds(raw: unknown): Record<string, string> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   return Object.fromEntries(Object.entries(raw as Record<string, unknown>)
@@ -29,11 +29,11 @@ export function emptyNativeState(): NativeState {
   return { settings: normalizeNativeSettings(null), ruleIds: {}, lastSyncAt: null, lastSyncBy: null, lastError: null };
 }
 
-export const LEFT_SERVER_NOTE = "Aegis was removed from this server. Discord keeps the rules Aegis made; delete them in Server Settings → AutoMod, or run /automod discord setup after re-adding Aegis to manage them again.";
+export const LEFT_SERVER_NOTE = "Thalor was removed from this server. Discord keeps the rules Thalor made; delete them in Server Settings → AutoMod, or run /automod discord setup after re-adding Thalor to manage them again.";
 
 /**
- * Aegis left the server: turn native rules off and forget their IDs, so no
- * sync runs against a server Aegis is not in. Discord does not delete the
+ * Thalor left the server: turn native rules off and forget their IDs, so no
+ * sync runs against a server Thalor is not in. Discord does not delete the
  * rules with the bot, and a bot that has left can't delete them either.
  * Servers that never used native rules get no record.
  */

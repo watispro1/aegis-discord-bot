@@ -1,5 +1,5 @@
 /**
- * Hand-granted alpha access to Aegis Premium. Bot owners grant it to a server
+ * Hand-granted alpha access to Thalor Premium. Bot owners grant it to a server
  * that asked in the support server; it writes one entitlement row per server
  * (see alphaGrantEntitlement) and clears the cached isPremium answer so the
  * higher limits apply at once. Nothing is billed.

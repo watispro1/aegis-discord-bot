@@ -60,7 +60,7 @@ function visibleCommands(interaction: Invoker): Command[] {
 
 /** Where a first-time user should go next, naming only commands they can run here. */
 export function newHereLine(inGuild: boolean, visibleNames: ReadonlySet<string>): string {
-  if (!inGuild) return "Add me to a server with **Add Aegis**, then run `/help` there. In a server, `/dashboard` shows an overview.";
+  if (!inGuild) return "Add me to a server with **Add Thalor**, then run `/help` there. In a server, `/dashboard` shows an overview.";
   const starters = ["setup", "dashboard", "diagnostics"].filter(n => visibleNames.has(n)).map(n => `\`/${n}\``);
   const lead = starters.length ? `Try ${starters.join(" or ")}` : "Ask a server admin to set me up";
   return `${lead}, or open the web dashboard with the button below. @mention me any time for a quick start.`;
@@ -78,7 +78,7 @@ function linkRow(): ActionRowBuilder<ButtonBuilder> {
     new ButtonBuilder().setLabel("Web Catalog").setStyle(ButtonStyle.Link).setURL(siteUrl("/commands")).setEmoji("📋"),
     new ButtonBuilder().setLabel("Documentation").setStyle(ButtonStyle.Link).setURL(docsUrl()).setEmoji("📖"),
     new ButtonBuilder().setLabel("Status").setStyle(ButtonStyle.Link).setURL(siteUrl("/status")).setEmoji("📊"),
-    new ButtonBuilder().setLabel("Add Aegis").setStyle(ButtonStyle.Link).setURL(inviteUrl()).setEmoji("➕"),
+    new ButtonBuilder().setLabel("Add Thalor").setStyle(ButtonStyle.Link).setURL(inviteUrl()).setEmoji("➕"),
     new ButtonBuilder().setLabel("Support").setStyle(ButtonStyle.Link).setURL(supportServerUrl()).setEmoji("💬"),
   );
 }
@@ -101,7 +101,7 @@ function createHub(interaction: ChatInputCommandInteraction, allCmds: Command[],
     if (!category || category === "all") {
       return { pages: 1, embed: new EmbedBuilder()
         .setColor(COLORS.brand)
-        .setTitle(premium ? `🛡️ Aegis — Command Hub · ${PREMIUM_BADGE}` : "🛡️ Aegis — Command Hub")
+        .setTitle(premium ? `🛡️ Thalor — Command Hub · ${PREMIUM_BADGE}` : "🛡️ Thalor — Command Hub")
         .setDescription(
           `Select a category from the dropdown below, or use ◀ ▶ to step through them.\n\n` +
           `💡 *Tip: Type \`/help command:name\` (e.g. \`/help command:warn\`) for detailed options & permission rules.*`,
@@ -205,7 +205,7 @@ export const command: Command = {
       opt.setName("category").setDescription("Open the hub on one category").setRequired(false)
         .addChoices(...COMMAND_CATEGORIES.filter(c => c !== "developer").slice(0, 25).map(c => ({ name: (CATEGORIES[c] ?? c).replace(/^\S+\s/, "").slice(0, 100), value: c })))
     )
-    // Usable in servers and in DMs with Aegis, by anyone (no default member permissions).
+    // Usable in servers and in DMs with Thalor, by anyone (no default member permissions).
     .setContexts(InteractionContextType.Guild, InteractionContextType.BotDM),
 
   botPermissions: [PermissionFlagsBits.EmbedLinks],
@@ -307,7 +307,7 @@ export const command: Command = {
       const cmdButtons = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setLabel("View on Web").setStyle(ButtonStyle.Link).setURL(commandUrl(shownName)).setEmoji("🌐"),
         new ButtonBuilder().setLabel("Category docs").setStyle(ButtonStyle.Link).setURL(categoryDocsUrl(foundCmd.category)).setEmoji("📖"),
-        new ButtonBuilder().setLabel("Add Aegis").setStyle(ButtonStyle.Link).setURL(inviteUrl()).setEmoji("➕"),
+        new ButtonBuilder().setLabel("Add Thalor").setStyle(ButtonStyle.Link).setURL(inviteUrl()).setEmoji("➕"),
         new ButtonBuilder().setLabel("Support Server").setStyle(ButtonStyle.Link).setURL(supportServerUrl()).setEmoji("💬"),
       );
       // Jump from the manual into the hub, on this command's category.
