@@ -102,3 +102,56 @@ test("/premium explains a pending payment", () => {
   const e = apply(null, checkout("checkout.session.completed", T0, { payment_status: "unpaid" }));
   assert.match(premiumStatusLine({ premium: false, entitlement: e }), /hasn't cleared yet/);
 });
+
+/* Webhook idempotency: claim first on the unique index */
+
+test("handleStripeEvent claims the event first: concurrent deliveries apply it once", async () => {
+  const store = memoryPremiumStore();
+  let saves = 0;
+  const counting = { ...store, save: async (x: Entitlement) => { saves++; await new Promise(r => setTimeout(r, 5)); return store.save(x); } };
+  const e = subEvent("active", T0);
+  const outcomes = (await Promise.all([handleStripeEvent(e, counting), handleStripeEvent(e, counting)])).map(r => r.outcome).sort();
+  assert.deepEqual(outcomes, ["applied", "duplicate"]);
+  assert.equal(saves, 1);
+});
+
+test("handleStripeEvent releases its claim when applying fails, so the retry is applied", async () => {
+  const store = memoryPremiumStore();
+  let fail = true;
+  const flaky = { ...store, save: async (x: Entitlement) => { if (fail) throw new Error("write failed"); return store.save(x); } };
+  const e = subEvent("active", T0);
+  await assert.rejects(handleStripeEvent(e, flaky), /write failed/);
+  assert.equal(store.events.has(e.eventId), false, "claim released");
+  fail = false;
+  assert.equal((await handleStripeEvent(e, flaky)).outcome, "applied");
+  assert.equal((await handleStripeEvent(e, flaky)).outcome, "duplicate");
+});
+
+test("mongo store: claimEvent inserts, and a duplicate-key error means already claimed", async () => {
+  const { StripeEventModel } = await import("../src/database/premiumModels");
+  const { mongoPremiumStore, isDuplicateKeyError } = await import("../src/services/premiumStore");
+  const model = StripeEventModel as unknown as { create: unknown; deleteOne: unknown };
+  const original = { create: model.create, deleteOne: model.deleteOne };
+  const inserted: string[] = [];
+  const deleted: unknown[] = [];
+  try {
+    model.create = async (doc: { eventId: string }) => {
+      if (inserted.includes(doc.eventId)) throw Object.assign(new Error("E11000 duplicate key error"), { code: 11000 });
+      if (doc.eventId === "evt_broken") throw new Error("connection lost");
+      inserted.push(doc.eventId);
+      return doc;
+    };
+    model.deleteOne = async (filter: unknown) => { deleted.push(filter); return { deletedCount: 1 }; };
+    const s = mongoPremiumStore();
+    assert.equal(await s.claimEvent("evt_1", "customer.subscription.updated", NOW), true);
+    assert.equal(await s.claimEvent("evt_1", "customer.subscription.updated", NOW), false);
+    await assert.rejects(s.claimEvent("evt_broken", "x.y", NOW), /connection lost/, "other errors are not read as duplicates");
+    await s.releaseEvent("evt_1");
+    assert.deepEqual(deleted, [{ eventId: "evt_1" }]);
+  } finally {
+    model.create = original.create;
+    model.deleteOne = original.deleteOne;
+  }
+  assert.equal(isDuplicateKeyError({ code: 11000 }), true);
+  assert.equal(isDuplicateKeyError(new Error("x")), false);
+});
