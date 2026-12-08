@@ -208,18 +208,20 @@ export const command: Command = {
             ephemeral: true,
           });
         } else if (i.customId.startsWith("warn_undo_")) {
+          // Acknowledge at once: the checks below hit Discord and the database.
+          await i.deferUpdate();
           if (!isUndoWindowOpen(issuedAt, Date.now())) {
-            await i.reply({ content: "⏱️ The 5-minute undo window has passed. Use `/clearwarnings` or `/infractions` instead.", flags: MessageFlags.Ephemeral });
+            await i.followUp({ content: "⏱️ The 5-minute undo window has passed. Use `/clearwarnings` or `/infractions` instead.", flags: MessageFlags.Ephemeral });
             return;
           }
           const hierarchyOk = await isRoleHierarchyValid(interaction.client, guildId, i.user.id, target.id);
           if (!hierarchyOk) {
-            await i.reply({ content: await hierarchyRefusalText(interaction.guild!, "you", i.user.id, target.id, "revoke a warning for", target.tag), flags: MessageFlags.Ephemeral });
+            await i.followUp({ content: await hierarchyRefusalText(interaction.guild!, "you", i.user.id, target.id, "revoke a warning for", target.tag), flags: MessageFlags.Ephemeral });
             return;
           }
           const revoked = await revokeWarning(guildId, warnId, i.user.id);
           if (revoked) {
-            await i.reply({ content: `↩️ Warning \`${warnId}\` was revoked by <@${i.user.id}>. It no longer counts toward totals or escalation.`, allowedMentions: { parse: [] } });
+            await i.followUp({ content: `↩️ Warning \`${warnId}\` was revoked by <@${i.user.id}>. It no longer counts toward totals or escalation.`, allowedMentions: { parse: [] } });
             buttons.components[1] = buildUndoButton(`warn_undo_${warnId}`, "done");
             embed.setTitle(`↩️ Warning Revoked — ${sev.label} Severity`).setColor(COLORS.revoked);
             await interaction.editReply({ embeds: [embed], components: [buttons] }).catch(() => null);
@@ -229,30 +231,31 @@ export const command: Command = {
               description: `**User:** ${userWithId(target)}\n**Warning ID:** \`${warnId}\`\n**Original reason:** ${reason}\n**Revoked by:** ${userWithId(i.user)}`,
             }, "modActions", [modLogRow(guildId, target.id, warnId)]);
           } else {
-            await i.reply({ content: "❌ Could not find that warning — it may have already been revoked.", flags: MessageFlags.Ephemeral });
+            await i.followUp({ content: "❌ Could not find that warning — it may have already been revoked.", flags: MessageFlags.Ephemeral });
           }
         } else if (i.customId.startsWith("warn_timeout_")) {
+          await i.deferUpdate();
           const hierarchyOk = await isRoleHierarchyValid(interaction.client, guildId, i.user.id, target.id);
           if (!hierarchyOk) {
-            await i.reply({ content: await hierarchyRefusalText(interaction.guild!, "you", i.user.id, target.id, "time out", target.tag), flags: MessageFlags.Ephemeral });
+            await i.followUp({ content: await hierarchyRefusalText(interaction.guild!, "you", i.user.id, target.id, "time out", target.tag), flags: MessageFlags.Ephemeral });
             return;
           }
           const member = await interaction.guild?.members.fetch(target.id).catch(() => null);
           if (!member) {
-            await i.reply({ content: "❌ They're no longer in this server, so they can't be timed out.", flags: MessageFlags.Ephemeral });
+            await i.followUp({ content: "❌ They're no longer in this server, so they can't be timed out.", flags: MessageFlags.Ephemeral });
             return;
           }
           if (!member.moderatable) {
-            await i.reply({ content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "time out", target.tag), flags: MessageFlags.Ephemeral });
+            await i.followUp({ content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "time out", target.tag), flags: MessageFlags.Ephemeral });
             return;
           }
           if (quickTimedOut) {
-            await i.reply({ content: "⏱️ This member was already given the 10-minute timeout.", flags: MessageFlags.Ephemeral });
+            await i.followUp({ content: "⏱️ This member was already given the 10-minute timeout.", flags: MessageFlags.Ephemeral });
             return;
           }
           // Don't cut a longer timeout someone already gave them down to 10 minutes.
           if (wouldShortenTimeout(member.communicationDisabledUntil, 10 * 60 * 1000)) {
-            await i.reply({ content: `ℹ️ <@${target.id}> is already timed out until <t:${Math.floor(member.communicationDisabledUntil!.getTime() / 1000)}:f>, longer than 10 minutes. Nothing changed.`, flags: MessageFlags.Ephemeral });
+            await i.followUp({ content: `ℹ️ <@${target.id}> is already timed out until <t:${Math.floor(member.communicationDisabledUntil!.getTime() / 1000)}:f>, longer than 10 minutes. Nothing changed.`, flags: MessageFlags.Ephemeral });
             return;
           }
           quickTimedOut = true;
@@ -261,7 +264,7 @@ export const command: Command = {
           } catch (err) {
             quickTimedOut = false;
             logger.warn(`Quick timeout from warn failed for ${target.id} in ${guildId}`, err);
-            await i.reply({ content: `❌ I couldn't time them out. Aegis needs **Timeout Members** (Server Settings → Roles), and its highest role must be above **@${member.roles.highest.name}**, their highest role.`, flags: MessageFlags.Ephemeral });
+            await i.followUp({ content: `❌ I couldn't time them out. Aegis needs **Timeout Members** (Server Settings → Roles), and its highest role must be above **@${member.roles.highest.name}**, their highest role.`, flags: MessageFlags.Ephemeral });
             return;
           }
           // The quick timeout left no case or log entry before.
@@ -270,7 +273,7 @@ export const command: Command = {
           await sendGuildLog(interaction.client, guildId, { title: "⏱️ Quick Timeout (10m)", color: COLORS.warn, description: `**User:** ${userWithId(target)}\n**Until:** <t:${quickUntil}:f> (<t:${quickUntil}:R>)\n**Reason:** ${reason}\n**By:** ${userWithId(i.user)}\n**From warning:** \`${warnId}\`` }, "modActions", [modLogRow(guildId, target.id, quickCaseId ?? null)]);
           buttons.components[2].setDisabled(true).setLabel("Timed Out (10m)");
           await interaction.editReply({ embeds: [embed], components: [buttons] }).catch(() => null);
-          await i.reply({ content: `⚡ **<@${target.id}>** has been placed in a **10-minute timeout** by <@${i.user.id}>, until <t:${quickUntil}:t>.`, allowedMentions: { parse: [] } });
+          await i.followUp({ content: `⚡ **<@${target.id}>** has been placed in a **10-minute timeout** by <@${i.user.id}>, until <t:${quickUntil}:t>.`, allowedMentions: { parse: [] } });
         }
       }));
 
