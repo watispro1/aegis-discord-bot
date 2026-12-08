@@ -29,8 +29,8 @@ test("badgeSvg: valid two-part SVG, escaped text, safe colours only", () => {
 });
 
 test("status and servers badges follow the payload", () => {
-  assert.match(statusBadge(payload()), /aria-label="aegis: operational"/);
-  assert.match(statusBadge(payload({ online: false })), /aria-label="aegis: major outage"/);
+  assert.match(statusBadge(payload()), /aria-label="thalor: operational"/);
+  assert.match(statusBadge(payload({ online: false })), /aria-label="thalor: major outage"/);
   assert.match(serversBadge(payload()), /aria-label="servers: 1,234"/);
   assert.match(serversBadge(payload({ guilds: 0 })), />0<\/text>/);
 });
@@ -71,7 +71,7 @@ test("routes: SVG with a short public cache, embeddable cross-origin, falls back
   const s2 = app2.listen(0);
   try {
     const body = await (await fetch(`http://127.0.0.1:${(s2.address() as AddressInfo).port}/badge/status.svg`)).text();
-    assert.match(body, /aegis: unknown/);
+    assert.match(body, /thalor: unknown/);
     assert.ok(!body.includes("db down"), "no error text leaks");
   } finally {
     s2.close();

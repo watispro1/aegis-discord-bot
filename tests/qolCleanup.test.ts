@@ -49,12 +49,12 @@ test("rename: the AegisDB client no longer says Rust anywhere in src", () => {
   }
 });
 
-test("rename: package name is aegis-discord-bot in package.json and package-lock.json", () => {
+test("rename: package name is thalor-discord-bot in package.json and package-lock.json", () => {
   const pkg = JSON.parse(read("package.json")) as { name: string };
   const lock = JSON.parse(read("package-lock.json")) as { name: string; packages: Record<string, { name?: string }> };
-  assert.equal(pkg.name, "aegis-discord-bot");
-  assert.equal(lock.name, "aegis-discord-bot");
-  assert.equal(lock.packages[""].name, "aegis-discord-bot");
+  assert.equal(pkg.name, "thalor-discord-bot");
+  assert.equal(lock.name, "thalor-discord-bot");
+  assert.equal(lock.packages[""].name, "thalor-discord-bot");
   assert.doesNotMatch(read("README.md"), /still the package name/);
 });
 

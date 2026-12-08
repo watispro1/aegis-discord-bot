@@ -157,12 +157,12 @@ const msg = (authorId: string, tag: string, timestamp: number, bot = false): Tra
 test("ticket transcripts: participants with counts, the time span, and a divider per UTC day", () => {
   const day = Date.UTC(2026, 10, 3, 23, 0);
   const messages = [msg("1", "member", day), msg("2", "Thalor", day + 60_000, true), msg("1", "member", day + 2 * 3_600_000), msg("3", "mod", day + 2 * 3_600_000 + 5 * 60_000)];
-  assert.deepEqual(transcriptParticipants(messages).map(p => [p.tag, p.count]), [["member", 2], ["Thalor", 1], ["mod", 1]]);
+  assert.deepEqual(transcriptParticipants(messages).map(p => [p.tag, p.count]), [["member", 2], ["mod", 1], ["Thalor", 1]]);
   assert.equal(transcriptSpan(2 * 3_600_000 + 5 * 60_000), "2h 5m");
   assert.equal(transcriptSpan(30_000), "under a minute");
   assert.equal(transcriptSpan(3 * 86_400_000 + 4 * 3_600_000), "3d 4h");
   const html = renderTranscriptHtml({ guildName: "G", channelName: "ticket-1", ticketId: "t", openerId: "1", generatedAt: day }, messages);
-  assert.match(html, /<dt>Participants<\/dt><dd>member: 2, Thalor \(bot\): 1, mod: 1<\/dd>/);
+  assert.match(html, /<dt>Participants<\/dt><dd>member: 2, mod: 1, Thalor \(bot\): 1<\/dd>/);
   assert.match(html, /<dt>First to last message<\/dt><dd>2h 5m<\/dd>/);
   assert.equal((html.match(/<h2 class="day">/g) ?? []).length, 2, "Nov 3 and Nov 4");
   assert.ok(html.indexOf("2026-11-03 (UTC)") < html.indexOf("2026-11-04 (UTC)"));
