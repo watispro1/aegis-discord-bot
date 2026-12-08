@@ -8,7 +8,13 @@
  */
 import { PREMIUM_GRACE_DAYS } from "../config/premium";
 
-export const PREMIUM_STATUSES = ["active", "trialing", "past_due", "paused", "canceled"] as const;
+/**
+ * `incomplete`: the first payment has not cleared yet (a checkout paid by a delayed
+ * method such as a bank debit, or a subscription whose first invoice needs action).
+ * It never grants Premium; the guild attribution is kept so the payment landing can
+ * turn it on.
+ */
+export const PREMIUM_STATUSES = ["active", "trialing", "past_due", "paused", "canceled", "incomplete"] as const;
 export type PremiumStatus = (typeof PREMIUM_STATUSES)[number];
 
 export interface Entitlement {
@@ -49,9 +55,15 @@ export const SUBSCRIPTION_EVENTS = new Set([
   "customer.subscription.resumed",
 ]);
 
+export const CHECKOUT_EVENTS = new Set([
+  "checkout.session.completed",
+  "checkout.session.async_payment_succeeded",
+  "checkout.session.async_payment_failed",
+]);
+
 export const HANDLED_EVENTS = new Set([
   ...SUBSCRIPTION_EVENTS,
-  "checkout.session.completed",
+  ...CHECKOUT_EVENTS,
   "invoice.payment_succeeded",
   "invoice.payment_failed",
 ]);
@@ -140,6 +152,7 @@ function statusOf(v: unknown): PremiumStatus | null {
   if (val === "trialing") return "trialing";
   if (val === "past_due") return "past_due";
   if (val === "paused") return "paused";
+  if (val === "incomplete") return "incomplete";
   if (val === "canceled" || val === "unpaid" || val === "incomplete_expired") return "canceled";
   return null;
 }
@@ -149,13 +162,32 @@ export function subscriptionIdOf(event: StripeEvent): string | null {
   if (SUBSCRIPTION_EVENTS.has(event.eventType)) {
     return pick(event.data.id, SUB_ID) ?? pick(event.data.subscription, SUB_ID);
   }
-  if (event.eventType === "checkout.session.completed") {
+  if (CHECKOUT_EVENTS.has(event.eventType)) {
     return pick(event.data.subscription, SUB_ID);
   }
   if (event.eventType === "invoice.payment_succeeded" || event.eventType === "invoice.payment_failed") {
     return pick(event.data.subscription, SUB_ID) ?? pick(invoiceSubscriptionDetails(event.data)?.subscription, SUB_ID);
   }
   return null;
+}
+
+/** Checkout payment states that mean the money is in (or none is owed, e.g. a free trial). */
+const CHECKOUT_PAID = new Set(["paid", "no_payment_required"]);
+
+/**
+ * What a checkout event does to the status. A completed checkout turns Premium on
+ * only when its payment_status is paid or no_payment_required; an `unpaid` one (a
+ * delayed payment method) is recorded as incomplete until
+ * checkout.session.async_payment_succeeded. A failed async payment leaves it
+ * incomplete (or canceled, if Stripe already said so). A status a subscription
+ * event already set is never changed by an unpaid checkout.
+ */
+function checkoutStatus(existing: Entitlement | null, eventType: string, paymentStatus: unknown): PremiumStatus {
+  const paid = typeof paymentStatus === "string" && CHECKOUT_PAID.has(paymentStatus);
+  if (eventType === "checkout.session.async_payment_succeeded") return "active";
+  if (eventType === "checkout.session.async_payment_failed") return existing?.status === "canceled" ? "canceled" : "incomplete";
+  if (paid) return existing?.status === "trialing" ? "trialing" : "active";
+  return existing?.status ?? "incomplete";
 }
 
 export type Transition =
@@ -188,22 +220,23 @@ export function applyStripeEvent(existing: Entitlement | null, event: StripeEven
     lastEventAt: event.occurredAt,
   };
 
-  if (event.eventType === "checkout.session.completed") {
+  if (CHECKOUT_EVENTS.has(event.eventType)) {
+    const status = checkoutStatus(existing, event.eventType, d.payment_status);
     return {
       kind: "apply",
       entitlement: {
         ...base,
-        status: "active",
+        status,
         currentPeriodEnd: existing?.currentPeriodEnd ?? null,
-        pastDueSince: null,
-        cancelAt: null,
+        pastDueSince: status === "past_due" ? (existing?.pastDueSince ?? null) : null,
+        cancelAt: existing?.cancelAt ?? null,
       },
     };
   }
 
   if (event.eventType === "invoice.payment_succeeded") {
     const prior = existing?.status ?? "active";
-    const status: PremiumStatus = prior === "past_due" ? "active" : prior;
+    const status: PremiumStatus = prior === "past_due" || prior === "incomplete" ? "active" : prior;
     const lines = obj(d.lines);
     const lineData = Array.isArray(lines?.data) ? (lines!.data as Array<Record<string, unknown>>) : [];
     const firstPeriod = obj(lineData[0]?.period);
@@ -256,7 +289,7 @@ const DAY_MS = 86_400_000;
  * Whether an entitlement grants Premium right now.
  * - active / trialing: yes, until PREMIUM_GRACE_DAYS after the period end.
  * - past_due: yes for PREMIUM_GRACE_DAYS after it first went past due.
- * - paused / canceled: no.
+ * - paused / canceled / incomplete: no.
  */
 export function entitlementActive(e: Entitlement, now: Date, graceDays = PREMIUM_GRACE_DAYS): boolean {
   const grace = graceDays * DAY_MS;

@@ -52,6 +52,7 @@ export function premiumStatusLine(s: PremiumSummary | null): string {
   if (s.premium && e.cancelAt) return `${PREMIUM_BADGE} is on until ${ts(e.cancelAt)}, then ends (the subscription was cancelled).`;
   if (s.premium) return `${PREMIUM_BADGE} is on${e.currentPeriodEnd ? `, renewing ${ts(e.currentPeriodEnd)}` : ""}.`;
   if (e.status === "paused") return "Premium is paused for this server.";
+  if (e.status === "incomplete") return "The payment for this server's Premium hasn't cleared yet. It turns on as soon as Stripe confirms it.";
   return "This server doesn't have Premium. Its earlier subscription has ended.";
 }
 
