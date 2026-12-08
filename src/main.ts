@@ -151,8 +151,11 @@ async function main(): Promise<void> {
 
   // Order matters: stop timers first so nothing new starts, disconnect from
   // Discord so no more events arrive, then flush buffered writes and close Mongo.
+  // The capped steps above bound the whole shutdown to ~10 s; the 20 s deadline
+  // stays well under fly.toml's kill_timeout (30 s).
   const shutdown = createShutdown({
     log: logger,
+    timeoutMs: 20_000,
     // Exit 1 when a fatal error started (or joined) the shutdown, so Fly sees a crash.
     exit: (code) => process.exit(effectiveExitCode(code, process.exitCode)),
     steps: [
@@ -168,11 +171,11 @@ async function main(): Promise<void> {
       { name: "activity timer", run: () => stopMemberActivity() },
       { name: "discord client", run: () => client.destroy() },
       { name: "activity flush", run: () => flushMemberActivity() },
-      { name: "database", run: () => closeDatabase() },
-      // One last retry of queued AegisDB mirror writes before the engine closes,
-      // bounded so a down backend cannot eat the whole shutdown deadline and
-      // keep the engine below from closing its WAL cleanly.
-      { name: "aegis-db mirror", run: () => drainMirrorQueue({ force: true, budgetMs: 3_000 }) },
+      { name: "database", run: () => closeDatabase(), timeoutMs: 5_000 },
+      // One last retry of queued AegisDB mirror writes before the engine closes.
+      // budgetMs stops new attempts; timeoutMs also abandons an attempt that
+      // hangs, so the engine below always gets to checkpoint and close its WAL.
+      { name: "aegis-db mirror", run: () => drainMirrorQueue({ force: true, budgetMs: 3_000 }), timeoutMs: 4_000 },
       { name: "aegis-db", run: () => stopAegisBackend() },
     ],
   });

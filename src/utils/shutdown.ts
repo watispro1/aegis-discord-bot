@@ -1,7 +1,8 @@
 /**
  * Graceful shutdown: runs each step in order, once, with a hard deadline.
  *
- * Fly.io sends SIGINT/SIGTERM and kills the machine a few seconds later. Before
+ * Fly.io sends SIGTERM (fly.toml kill_signal) and kills the machine
+ * kill_timeout (30 s) later. Before
  * this helper a second signal started a second shutdown in parallel (closing
  * the database twice), a hung step (a stalled Mongo flush) kept the process
  * alive until it was killed, and the gateway stayed connected while the
@@ -16,6 +17,40 @@ import { logger } from "./logger";
 export interface ShutdownStep {
   name: string;
   run(): unknown | Promise<unknown>;
+  /**
+   * Cap for this step alone. When it runs longer, the step is abandoned (logged
+   * as failed) and the next step starts, so one slow step (a mirror drain
+   * against a down backend) cannot starve the steps after it (closing AegisDB).
+   */
+  timeoutMs?: number;
+}
+
+/** Thrown into the step log when a step outlives its own `timeoutMs`. */
+export class StepTimeoutError extends Error {
+  constructor(name: string, ms: number) {
+    super(`step "${name}" gave up after ${ms}ms`);
+    this.name = "StepTimeoutError";
+  }
+}
+
+/** Runs one step, rejecting with StepTimeoutError once its own cap passes. */
+export async function runStep(step: ShutdownStep): Promise<void> {
+  const work = Promise.resolve().then(() => step.run());
+  if (step.timeoutMs === undefined) {
+    await work;
+    return;
+  }
+  const ms = step.timeoutMs;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const cap = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new StepTimeoutError(step.name, ms)), ms);
+    timer.unref?.();
+  });
+  try {
+    await Promise.race([work, cap]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export interface ShutdownOptions {
@@ -57,7 +92,7 @@ export function createShutdown(options: ShutdownOptions): (signal: string) => Pr
         current = step.name;
         const stepStart = Date.now();
         try {
-          await step.run();
+          await runStep(step);
         } catch (err) {
           failedSteps.push(step.name);
           log.warn(`shutdown step "${step.name}" failed:`, err);
