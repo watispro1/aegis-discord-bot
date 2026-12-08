@@ -162,7 +162,7 @@ export function renderSuggestions(cfg: SiteConfig, ctx: GuildContext, o: {
     ${channelPickerEmptyNote(o.channels, o.hidden)}
     <form class="dash-form" method="post" action="${base}/channel" novalidate data-track-changes>
       ${csrfField(ctx.viewer)}
-      ${f.select("suggestionsChannelId", "Post suggestions in", channelOptions(o.channels, "Off: no suggestions channel"), "Same as /suggest setup. Aegis needs View Channel, Send Messages and Embed Links there.")}
+      ${f.select("suggestionsChannelId", "Post suggestions in", channelOptions(o.channels, "Off: no suggestions channel"), "Same as /suggest setup. Thalor needs View Channel, Send Messages and Embed Links there.")}
       <button class="btn" type="submit" data-save-button>Save channel</button>
     </form>
   </details>
@@ -209,14 +209,14 @@ export function renderWatchlist(cfg: SiteConfig, ctx: GuildContext, o: { rows: W
   ], "Ghost Watch summary");
   const help = helpPanel("How Ghost Watch works", [
     ["Adding", "Run <code class=\"inline\">/watchlist add</code> in Discord with a member and, optionally, a reason, how long (24 hours by default) and which events to watch."],
-    ["Alerts", "Aegis DMs you when a watched member does one of the watched things. Keep your DMs open to Aegis."],
+    ["Alerts", "Thalor DMs you when a watched member does one of the watched things. Keep your DMs open to Thalor."],
     ["Private", "Your list is yours: other staff can't see it, here or in Discord."],
     ["Stop watching", "Removes the member and stops alerts at once. You are asked to confirm first."],
   ]);
   return modulePage(cfg, ctx, {
     active: "watchlist",
     title: "Ghost Watch",
-    lead: "Your personal watch list: Aegis DMs you when these members are active. Only you see your list, as with <code class=\"inline\">/watchlist list</code>. Add members with <code class=\"inline\">/watchlist add</code>.",
+    lead: "Your personal watch list: Thalor DMs you when these members are active. Only you see your list, as with <code class=\"inline\">/watchlist list</code>. Add members with <code class=\"inline\">/watchlist add</code>.",
     path: base,
     body: `${notice(o.noticeCode)}
   ${stats}${help}
@@ -243,11 +243,11 @@ export function renderGeneralSettings(cfg: SiteConfig, ctx: GuildContext, o: { s
     body: `<h2 class="visually-hidden">Modules</h2>
   ${moduleGrid(o.states)}
   <section class="panel-card" aria-labelledby="perm-h">
-    <h2 id="perm-h">Aegis's permissions</h2>
+    <h2 id="perm-h">Thalor's permissions</h2>
     ${o.missingBotPermissions.length
-      ? `<p class="callout warn">Aegis's role is missing: <strong>${o.missingBotPermissions.map(esc).join(", ")}</strong>. Give them in Server Settings → Roles.</p>`
-      : `<p class="check-ok">✓ Aegis has every server-wide permission its modules use.</p>`}
-    ${o.hiddenCount ? `<p class="muted">${o.hiddenCount} channel${o.hiddenCount === 1 ? " is" : "s are"} hidden from Aegis (no View Channel). They are left out of every picker.</p>` : ""}
+      ? `<p class="callout warn">Thalor's role is missing: <strong>${o.missingBotPermissions.map(esc).join(", ")}</strong>. Give them in Server Settings → Roles.</p>`
+      : `<p class="check-ok">✓ Thalor has every server-wide permission its modules use.</p>`}
+    ${o.hiddenCount ? `<p class="muted">${o.hiddenCount} channel${o.hiddenCount === 1 ? " is" : "s are"} hidden from Thalor (no View Channel). They are left out of every picker.</p>` : ""}
     <p class="muted">Run <code class="inline">/diagnostics</code> in Discord for per-channel checks.</p>
   </section>
   <p><a class="text-link" href="/dashboard/${g}/activity">Dashboard activity log&nbsp;&rarr;</a> · <a class="text-link" href="/dashboard/changelog">What's new in the dashboard&nbsp;&rarr;</a></p>`,

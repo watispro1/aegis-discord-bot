@@ -33,7 +33,7 @@ export const features: Feature[] = [
       "Attach a screenshot with proof: and it is stored with the case.",
       "An Undo button on /warn, /timeout and /ban for five minutes; undoing reverses the action and marks the case revoked.",
       "Timeouts from 60 seconds to Discord's 28-day limit: pick a preset or type custom_duration (90m, 1d 12h, 2 weeks); /removetimeout lifts one early.",
-      "Temporary bans with /ban duration: (12h, 7d, 2 weeks, up to a year); Aegis lifts the ban when it runs out, even after a restart.",
+      "Temporary bans with /ban duration: (12h, 7d, 2 weeks, up to a year); Thalor lifts the ban when it runs out, even after a restart.",
       "/softban bans and unbans in one step to clear 1 to 7 days of a member's messages; they can rejoin, and it is recorded as a softban case.",
       "/temprole add gives a role for a set time (up to a year) and takes it off when it runs out, even after a restart; /temprole list shows what is running.",
       "/purge deletes up to 500 messages with filters for bots, humans, links, images, a user or text, skips pinned messages and anything over Discord's 14-day limit, and shows a preview first.",
@@ -106,7 +106,7 @@ export const features: Feature[] = [
     start: "/appeal review",
     title: "Ban appeals",
     short: "Banned members get a code by DM and can appeal from Discord. Approving one lifts the ban.",
-    text: "When you ban someone, Aegis DMs them an appeal code like AGS-K7X2. From any other server Aegis is in, they file the appeal with that code through a Discord form, it lands in a queue, and staff approve or deny it. Approval unbans them and tells them so. No external form, no separate inbox.",
+    text: "When you ban someone, Thalor DMs them an appeal code like AGS-K7X2. From any other server Thalor is in, they file the appeal with that code through a Discord form, it lands in a queue, and staff approve or deny it. Approval unbans them and tells them so. No external form, no separate inbox.",
     points: [
       "Codes are created on every /ban where the DM can be delivered.",
       "Anyone can run /appeal submit; reviewing needs Ban Members.",
@@ -181,7 +181,7 @@ export const features: Feature[] = [
     start: "/ticket setup",
     title: "Tickets",
     short: "A button that opens a private channel between a member and your staff.",
-    text: "Post a panel, members click it, and Aegis creates a channel only they and your staff role can see. One open ticket per member, so the queue does not fill with duplicates.",
+    text: "Post a panel, members click it, and Thalor creates a channel only they and your staff role can see. One open ticket per member, so the queue does not fill with duplicates.",
     points: [
       "Staff can claim a ticket with a button, so everyone can see who is handling it.",
       "HTML transcript on close, posted to your ticket log channel and sent to the member by DM.",
@@ -264,7 +264,7 @@ export const features: Feature[] = [
 export const faqs: { q: string; a: string }[] = [
   {
     q: "Is it free?",
-    a: `<p>Yes. Every feature is free. An optional <a href="/premium">Aegis Premium</a> subscription only raises a few limits and adds a badge; nothing is locked behind it.</p>`,
+    a: `<p>Yes. Every feature is free. An optional <a href="/premium">Thalor Premium</a> subscription only raises a few limits and adds a badge; nothing is locked behind it.</p>`,
   },
   {
     q: "What permissions does it ask for?",
@@ -279,20 +279,20 @@ export const faqs: { q: string; a: string }[] = [
     a: `<p>No. Settings, warnings, cases, tickets and rules are stored per server ID. Warnings, cases and staff notes are deleted automatically after a year. Details are in the <a href="/privacy">privacy policy</a>.</p>`,
   },
   {
-    q: "Why does Aegis not ask for Administrator?",
-    a: `<p>Administrator lets a bot do anything in your server, so a bug or a leaked token would have no limit. Aegis asks only for the permissions its commands declare, and Administrator is removed from the invite even if one asked for it. You can see exactly what each permission is for in the <a href="/docs#permissions">permissions table</a>, and <a href="/why#permissions">why that matters</a>.</p>`,
+    q: "Why does Thalor not ask for Administrator?",
+    a: `<p>Administrator lets a bot do anything in your server, so a bug or a leaked token would have no limit. Thalor asks only for the permissions its commands declare, and Administrator is removed from the invite even if one asked for it. You can see exactly what each permission is for in the <a href="/docs#permissions">permissions table</a>, and <a href="/why#permissions">why that matters</a>.</p>`,
   },
   {
-    q: "Why can't Aegis act on some members?",
-    a: `<p>Role order. Discord does not let a bot change anyone whose highest role is level with or above the bot's own, and Aegis applies the same rule to moderators: you can only act on members whose top role is below yours (the server owner is the exception). Drag the Aegis role above the roles it should moderate in Server Settings, then run <code class="inline">/diagnostics</code> to check.</p>`,
+    q: "Why can't Thalor act on some members?",
+    a: `<p>Role order. Discord does not let a bot change anyone whose highest role is level with or above the bot's own, and Thalor applies the same rule to moderators: you can only act on members whose top role is below yours (the server owner is the exception). Drag the Thalor role above the roles it should moderate in Server Settings, then run <code class="inline">/diagnostics</code> to check.</p>`,
   },
   {
-    q: "Does Aegis work in private or hidden channels?",
-    a: `<p>Only where its role can see them. Automod, logging, purges and locks need View Channel (and the usual send or manage permissions) in that channel. For a private channel, add the Aegis role to the channel's permissions; the <a href="/docs#hidden-channels">hidden channels guide</a> walks through it. <code class="inline">/diagnostics</code> lists channels Aegis can't view or post in. Watchlist alerts from a private channel only reach watchers who can see it, and staff-channel copies leave the message text out.</p>`,
+    q: "Does Thalor work in private or hidden channels?",
+    a: `<p>Only where its role can see them. Automod, logging, purges and locks need View Channel (and the usual send or manage permissions) in that channel. For a private channel, add the Thalor role to the channel's permissions; the <a href="/docs#hidden-channels">hidden channels guide</a> walks through it. <code class="inline">/diagnostics</code> lists channels Thalor can't view or post in. Watchlist alerts from a private channel only reach watchers who can see it, and staff-channel copies leave the message text out.</p>`,
   },
   {
-    q: "I just added Aegis. Why is a command missing or out of date?",
-    a: `<p>Commands are registered with Discord globally when the bot starts, and Discord usually shows changes within minutes. Your Discord client caches the list, so restart it (Ctrl+R on desktop) if a new or renamed command is missing. If no Aegis commands appear at all, re-invite with the <code class="inline">applications.commands</code> scope.</p>`,
+    q: "I just added Thalor. Why is a command missing or out of date?",
+    a: `<p>Commands are registered with Discord globally when the bot starts, and Discord usually shows changes within minutes. Your Discord client caches the list, so restart it (Ctrl+R on desktop) if a new or renamed command is missing. If no Thalor commands appear at all, re-invite with the <code class="inline">applications.commands</code> scope.</p>`,
   },
   {
     q: "Can I run my own copy?",
@@ -300,7 +300,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "How long is data kept?",
-    a: `<p>Warnings, moderation cases and staff notes are deleted after one year. Trust Score activity counters go after 180 days without a message, dashboard activity after 180 days and dashboard sessions after 7 days. Settings stay until staff change them or deletion is requested; removing Aegis does not delete a server's records automatically. The <a href="/privacy">privacy policy</a> has the full table.</p>`,
+    a: `<p>Warnings, moderation cases and staff notes are deleted after one year. Trust Score activity counters go after 180 days without a message, dashboard activity after 180 days and dashboard sessions after 7 days. Settings stay until staff change them or deletion is requested; removing Thalor does not delete a server's records automatically. The <a href="/privacy">privacy policy</a> has the full table.</p>`,
   },
   {
     q: "Commands are not showing up. What now?",
@@ -326,7 +326,7 @@ export const quickstart: { title: string; body: string; cmd: string }[] = [
   },
   {
     title: "Check the setup",
-    body: `Diagnostics lists missing permissions, role-order problems, channels Aegis can't view or post in, and ModMail thread permissions. /config overview shows every module at a glance.`,
+    body: `Diagnostics lists missing permissions, role-order problems, channels Thalor can't view or post in, and ModMail thread permissions. /config overview shows every module at a glance.`,
     cmd: "/diagnostics",
   },
 ];

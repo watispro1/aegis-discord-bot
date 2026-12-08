@@ -62,10 +62,10 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
   const tag = !onSale ? "Coming soon" : inDiscord && webCheckout ? "Discord or website" : inDiscord ? "On Discord" : "On the website";
 
   const faqs = [
-    { q: "Is Aegis really free?", a: "<p>Yes. Every single moderation, automod, logging, verification, ticket, leveling, and utility command is 100% free and will always remain free. Premium only raises quantitative limits and adds a server badge.</p>" },
-    { q: "How much does Premium cost?", a: `<p>Aegis Premium is <strong>${esc(PREMIUM_PRICE_LABEL)}</strong> (USD) per Discord server, billed monthly; cancel anytime.${inDiscord ? ` ${esc(LOCAL_PRICE_TEXT)}` : ""}</p>` },
+    { q: "Is Thalor really free?", a: "<p>Yes. Every single moderation, automod, logging, verification, ticket, leveling, and utility command is 100% free and will always remain free. Premium only raises quantitative limits and adds a server badge.</p>" },
+    { q: "How much does Premium cost?", a: `<p>Thalor Premium is <strong>${esc(PREMIUM_PRICE_LABEL)}</strong> (USD) per Discord server, billed monthly; cancel anytime.${inDiscord ? ` ${esc(LOCAL_PRICE_TEXT)}` : ""}</p>` },
     { q: "How do I subscribe?", a: `<p>${onSale ? "" : "Premium isn't on sale yet. When it is: "}${howTo}</p>` },
-    { q: "Who processes payments?", a: `<p>Discord, for a subscription bought in Discord, under Discord's own terms; Stripe, for a subscription bought on the website. Aegis never sees or stores your payment card details. See our <a href="/terms#premium">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>` },
+    { q: "Who processes payments?", a: `<p>Discord, for a subscription bought in Discord, under Discord's own terms; Stripe, for a subscription bought on the website. Thalor never sees or stores your payment card details. See our <a href="/terms#premium">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>` },
     { q: "What is your refund policy?", a: `<p>Refunds for Discord in-app subscriptions are handled by Discord under Discord's refund policy. ${webBillingHtml(supportUrl)} Full details are on our <a href="/refunds">Refund Policy page</a>.</p>` },
     { q: "What happens if I cancel Premium?", a: "<p>Your subscription remains active until the end of the paid month. After that, nothing is deleted or disabled. Existing autoresponders, shop items, or snippets keep working; you just cannot create new ones beyond the free limits until you are below the free caps.</p>" },
     { q: "Which payment methods are supported?", a: "<p>In Discord, whatever Discord accepts for in-app subscriptions in your region, using the payment methods saved in your Discord account. On the website, the cards and wallets Stripe's checkout offers in your region.</p>" },
@@ -77,7 +77,7 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
   ${breadcrumb("Pricing")}
   <div class="page-head">
     <h1>Simple, transparent pricing</h1>
-    <p class="lead">Everything in Aegis is free. Upgrade your Discord server to Premium for higher caps and a server badge.</p>
+    <p class="lead">Everything in Thalor is free. Upgrade your Discord server to Premium for higher caps and a server badge.</p>
   </div>
 
   <div class="pricing-grid">
@@ -103,7 +103,7 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
         </ul>
       </div>
       <div>
-        <a class="btn block" href="${inviteUrl}">Add Aegis to Discord</a>
+        <a class="btn block" href="${inviteUrl}">Add Thalor to Discord</a>
         <p class="faint center">No credit card required</p>
       </div>
     </div>
@@ -126,7 +126,7 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
           <li>&#10003; <strong>+${num(L.dailyBonusPercent.premium)}% <code class="inline">/daily</code> coins</strong>, ${num(L.dailyQuests.premium)} daily quests and two extra leaderboards</li>
           <li>&#10003; <strong>✦ Premium badge</strong> in <code class="inline">/help</code> and dashboard</li>
           <li>&#10003; <strong>Cancel anytime:</strong> in your Discord settings, or on the dashboard if you paid on the website</li>
-          <li>&#10003; Supports Aegis&#39;s hosting, uptime &amp; development</li>
+          <li>&#10003; Supports Thalor&#39;s hosting, uptime &amp; development</li>
         </ul>
       </div>
       <div>
@@ -170,8 +170,8 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
 </div>`;
 
   return page(cfg, {
-    title: "Pricing & Plans | Aegis",
-    description: `Aegis pricing: 100% free core Discord moderation bot. Premium tier is ${PREMIUM_PRICE_LABEL} per server for higher limits and a server badge.`,
+    title: "Pricing & Plans | Thalor",
+    description: `Thalor pricing: 100% free core Discord moderation bot. Premium tier is ${PREMIUM_PRICE_LABEL} per server for higher limits and a server badge.`,
     path: "/pricing",
     body,
   });

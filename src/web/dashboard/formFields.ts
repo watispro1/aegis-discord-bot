@@ -9,7 +9,7 @@ export type Parsed<T> = { ok: true; value: T } | { ok: false; errors: Record<str
 
 export interface ValidationContext {
   textChannelIds: ReadonlySet<string>;
-  /** Channels Discord hides from Aegis (obfuscated, no View Channel). Never valid picks. */
+  /** Channels Discord hides from Thalor (obfuscated, no View Channel). Never valid picks. */
   hiddenChannelIds?: ReadonlySet<string>;
   /**
    * Role ID → whether the bot can assign it, and whether it is at or above the
@@ -67,11 +67,11 @@ export function channel(body: FormBody, key: string, ctx: ValidationContext, err
     return null;
   }
   if (ctx.hiddenChannelIds?.has(raw)) {
-    errors.add(key, `Aegis can't see that ${label}. Give Aegis the View Channel permission there, or pick another one.`);
+    errors.add(key, `Thalor can't see that ${label}. Give Thalor the View Channel permission there, or pick another one.`);
     return null;
   }
   if (!ctx.textChannelIds.has(raw)) {
-    errors.add(key, `That ${label} is not a text channel Aegis can see. Pick one from the list.`);
+    errors.add(key, `That ${label} is not a text channel Thalor can see. Pick one from the list.`);
     return null;
   }
   return raw;
@@ -100,7 +100,7 @@ export function role(
   }
   if (opts.anyRole) return raw;
   if (!found.assignable) {
-    errors.add(key, `Aegis cannot assign that role. Move Aegis's role above it and make sure it has Manage Roles.`);
+    errors.add(key, `Thalor cannot assign that role. Move Thalor's role above it and make sure it has Manage Roles.`);
     return null;
   }
   // Same rule as /rolepanel create and /verify setup: the role must be below the
@@ -131,9 +131,9 @@ export function fieldValues(body: FormBody, key: string): string[] {
 }
 
 /**
- * IDs ticked in a checkbox group. Each must be one Aegis can see now, or one
+ * IDs ticked in a checkbox group. Each must be one Thalor can see now, or one
  * that was already saved (so a channel type the picker does not list, or a
- * role Aegis cannot see right now, is kept rather than rejected).
+ * role Thalor cannot see right now, is kept rather than rejected).
  */
 export function pickedIds(body: FormBody, key: string, known: (id: string) => boolean, previous: readonly string[], what: string, errors: Errors, max = 100): string[] {
   const out: string[] = [];

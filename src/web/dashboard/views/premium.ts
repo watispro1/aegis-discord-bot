@@ -111,8 +111,8 @@ function benefitsTable(guildId: string): string {
 
 /** How the server's Premium was obtained, in words: Discord, the website (Stripe) or an alpha grant. */
 export function premiumSource(e: Entitlement): string {
-  if (isAlphaGrant(e)) return "Alpha access from the Aegis team";
-  if (isStripeSubscription(e)) return "The Aegis website (Stripe)";
+  if (isAlphaGrant(e)) return "Alpha access from the Thalor team";
+  if (isStripeSubscription(e)) return "The Thalor website (Stripe)";
   return "Discord";
 }
 
@@ -145,10 +145,10 @@ export function dashboardPremiumCtaHtml(v: Pick<PremiumView, "guild" | "viewer" 
   if (v.webCheckout) {
     parts.push(`<form class="inline-form" method="post" action="/dashboard/${esc(v.guild.id)}/premium/checkout" data-premium-web>
         ${csrfField(v.viewer)}<button class="btn${v.discord ? " ghost" : ""}" type="submit">${PAY_ON_WEBSITE_LABEL} (${esc(PREMIUM_PRICE_LABEL)})</button></form>
-      <p class="faint">Opens Stripe's secure checkout for this server; Aegis never sees your card details. You manage or cancel it here afterwards. By subscribing you agree to the <a href="/terms#premium">terms</a>.</p>`);
+      <p class="faint">Opens Stripe's secure checkout for this server; Thalor never sees your card details. You manage or cancel it here afterwards. By subscribing you agree to the <a href="/terms#premium">terms</a>.</p>`);
   }
   if (!parts.length) {
-    return `<p class="notice" data-premium-coming-soon><strong>${COMING_SOON}.</strong> Aegis Premium is not on sale yet. Everything Aegis does is free in the meantime.</p>`;
+    return `<p class="notice" data-premium-coming-soon><strong>${COMING_SOON}.</strong> Thalor Premium is not on sale yet. Everything Thalor does is free in the meantime.</p>`;
   }
   return parts.join("\n      ");
 }
@@ -159,7 +159,7 @@ function actions(v: PremiumView): string {
   const web = v.webEntitlement !== undefined ? v.webEntitlement : (isStripeSubscription(e) ? e : null);
   if (v.premium) {
     if (isAlphaGrant(e)) {
-      return `<p class="muted">Alpha access was granted by the Aegis team${v.buyerName ? ` (<strong>${esc(v.buyerName)}</strong>)` : ""}. Nothing is charged. Ask in the support server if you need it extended.</p>`;
+      return `<p class="muted">Alpha access was granted by the Thalor team${v.buyerName ? ` (<strong>${esc(v.buyerName)}</strong>)` : ""}. Nothing is charged. Ask in the support server if you need it extended.</p>`;
     }
     const out: string[] = [];
     if (e && !isStripeSubscription(e)) {
@@ -195,8 +195,8 @@ export function renderPremiumPage(cfg: SiteConfig, v: PremiumView): string {
     <p class="faint">Every feature stays free; Premium only raises these limits. If it ends, nothing is deleted. <a href="/premium">More about Premium</a>.</p>
   </section>`;
   const lead = isPremiumAlpha()
-    ? `Aegis Premium (${PREMIUM_ALPHA_LABEL}) for this server: higher limits and a badge. It is new, so details may change.`
-    : `Aegis Premium for this server: higher limits and a badge. Anyone in the server can ${v.discord && v.webCheckout ? "subscribe in Discord or pay on the website" : v.webCheckout ? "buy it on the website" : "subscribe in Discord"}.`;
+    ? `Thalor Premium (${PREMIUM_ALPHA_LABEL}) for this server: higher limits and a badge. It is new, so details may change.`
+    : `Thalor Premium for this server: higher limits and a badge. Anyone in the server can ${v.discord && v.webCheckout ? "subscribe in Discord or pay on the website" : v.webCheckout ? "buy it on the website" : "subscribe in Discord"}.`;
   const path = `/dashboard/${v.guild.id}/premium`;
   if (v.ctx) {
     return modulePage(cfg, v.ctx, { active: "premium", title: "Premium", lead, path, body });

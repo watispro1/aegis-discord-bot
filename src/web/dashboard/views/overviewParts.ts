@@ -53,7 +53,7 @@ export function setupChecklist(guildId: string, m: OverviewModel): CheckItem[] {
   const s = m.snapshot;
   const hidden = m.hidden ?? new Set<string>();
   if (m.missingBotPermissions?.length) {
-    items.push({ level: "warn", text: `Aegis's role is missing ${m.missingBotPermissions.join(", ")}. Some modules will fail until it is given in Server Settings → Roles.`, href: "/docs#permissions-bot", linkLabel: "What Aegis needs" });
+    items.push({ level: "warn", text: `Thalor's role is missing ${m.missingBotPermissions.join(", ")}. Some modules will fail until it is given in Server Settings → Roles.`, href: "/docs#permissions-bot", linkLabel: "What Thalor needs" });
   }
   if (s) {
     const configured: Array<[string | null | undefined, string, string]> = [
@@ -67,19 +67,19 @@ export function setupChecklist(guildId: string, m: OverviewModel): CheckItem[] {
       ...Object.entries(s.guild.logChannels ?? {}).map(([k, id]) => [id, `log channel for ${k}`, `${b}/settings/logging`] as [string, string, string]),
     ];
     for (const [id, what, href] of configured) {
-      if (id && hidden.has(id)) items.push({ level: "warn", text: `Aegis can't see the ${what}. Give Aegis View Channel there, or pick another channel.`, href });
+      if (id && hidden.has(id)) items.push({ level: "warn", text: `Thalor can't see the ${what}. Give Thalor View Channel there, or pick another channel.`, href });
     }
     if (!s.guild.loggingEnabled || !s.guild.loggingChannelId) items.push({ level: "info", text: "Logging is off. Pick a log channel so moderation actions are recorded.", href: `${b}/settings/logging` });
     if (!enabledAutomodRules(s.automod).length) items.push({ level: "info", text: "No automod rules are on.", href: `${b}/settings/automod` });
   }
   if (hidden.size > 0) {
-    items.push({ level: "info", text: `${hidden.size} channel${hidden.size === 1 ? " is" : "s are"} hidden from Aegis. From 2026-11-16 Discord hides channels a bot can't view (View Channel); Aegis skips them and never posts there. Give Aegis View Channel in any it should use.`, href: "/docs#hidden-channels", linkLabel: "How to fix" });
+    items.push({ level: "info", text: `${hidden.size} channel${hidden.size === 1 ? " is" : "s are"} hidden from Thalor. From 2026-11-16 Discord hides channels a bot can't view (View Channel); Thalor skips them and never posts there. Give Thalor View Channel in any it should use.`, href: "/docs#hidden-channels", linkLabel: "How to fix" });
   }
   return items;
 }
 
 export function checklistHtml(items: CheckItem[]): string {
-  if (!items.length) return `<p class="check-ok">✓ Everything Aegis checks looks good.</p>`;
+  if (!items.length) return `<p class="check-ok">✓ Everything Thalor checks looks good.</p>`;
   return `<ul class="checklist">${items.map(i => `<li class="${i.level}"><span class="check-icon" aria-hidden="true">${i.level === "warn" ? "!" : "i"}</span><span>${esc(i.text)}${i.href ? ` <a href="${esc(i.href)}">${esc(i.linkLabel ?? "Fix")}</a>` : ""}</span></li>`).join("")}</ul>`;
 }
 

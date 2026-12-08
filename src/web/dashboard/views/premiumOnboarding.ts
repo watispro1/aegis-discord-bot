@@ -39,7 +39,7 @@ export function premiumSetupSteps(v: PremiumSetupInput): PremiumSetupStep[] {
   const canBuy = Boolean(v.discord || v.web);
   const buttons = v.discord && v.web ? "Subscribe in Discord or Pay on the website buttons" : v.discord ? "Subscribe button" : "Pay on the website button";
   const getDetail = has
-    ? isAlphaGrant(v.entitlement) ? "This server was given alpha access by the Aegis team." : "This server has a Premium subscription."
+    ? isAlphaGrant(v.entitlement) ? "This server was given alpha access by the Thalor team." : "This server has a Premium subscription."
     : lapsed
     ? (canBuy
       ? `Premium for this server has ended. Use the ${buttons} below${v.discord ? `, or run <code class="inline">/premium</code> in the server,` : ""} to turn it back on.`
@@ -76,6 +76,6 @@ export function premiumSetupCard(v: PremiumSetupInput): string {
 
 /** Shown instead of a Subscribe button while purchases aren't open. HTML. */
 export function alphaRequestCtaHtml(supportUrl: string): string {
-  return `<p class="notice" data-premium-alpha-request><strong>Purchases open soon.</strong> During the alpha, access is by request in the <a href="${safeUrl(supportUrl)}" rel="noopener noreferrer" target="_blank">support server</a>. Everything Aegis does stays free in the meantime.</p>
+  return `<p class="notice" data-premium-alpha-request><strong>Purchases open soon.</strong> During the alpha, access is by request in the <a href="${safeUrl(supportUrl)}" rel="noopener noreferrer" target="_blank">support server</a>. Everything Thalor does stays free in the meantime.</p>
       <div class="btn-row"><a class="btn ghost" href="${safeUrl(supportUrl)}" rel="noopener noreferrer" target="_blank">Request alpha access</a></div>`;
 }

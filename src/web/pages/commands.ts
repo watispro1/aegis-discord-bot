@@ -76,7 +76,7 @@ function exampleList(examples: string[]): string {
     </ul>`;
 }
 
-/** Who can run it, what Aegis needs, cooldown and where it works, as a short definition list. */
+/** Who can run it, what Thalor needs, cooldown and where it works, as a short definition list. */
 function commandFacts(cmd: CommandInfo): string {
   const perms = [...new Set([...cmd.declaredPermissions, ...cmd.enforcedPermissions])];
   const cooldown = cmd.cooldownSeconds > 0
@@ -84,7 +84,7 @@ function commandFacts(cmd: CommandInfo): string {
     : "None";
   return `<dl class="cmd-facts">
       <div><dt>Who can run it</dt><dd>${perms.length ? perms.map(p => `<strong>${escapeHtml(p)}</strong>`).join(", ") : "Anyone in the server"}${cmd.declaredPermissions.length ? `<span class="faint"> · hidden in Discord from members without it</span>` : ""}</dd></div>
-      <div><dt>Aegis needs</dt><dd>${cmd.botPermissions.length ? cmd.botPermissions.map(escapeHtml).join(", ") : `<span class="faint">None checked before it runs</span>`}</dd></div>${cmd.featurePermissions.length ? `
+      <div><dt>Thalor needs</dt><dd>${cmd.botPermissions.length ? cmd.botPermissions.map(escapeHtml).join(", ") : `<span class="faint">None checked before it runs</span>`}</dd></div>${cmd.featurePermissions.length ? `
       <div><dt>Some parts use</dt><dd>${cmd.featurePermissions.map(escapeHtml).join(", ")}<span class="faint"> · checked when that part runs</span></dd></div>` : ""}
       <div><dt>Cooldown</dt><dd>${cooldown}</dd></div>
       <div><dt>Where</dt><dd>${cmd.guildOnly ? "Servers only, not in DMs" : "Servers and DMs"}</dd></div>
@@ -145,14 +145,14 @@ function commandCard(cmd: CommandInfo, catalog: CommandInfo[], hidden: boolean):
       ${permBadge(cmd)}
       ${cmd.subcommands.length ? `<span class="tag">${cmd.subcommands.length} sub</span>` : ""}
       ${auto ? `<span class="tag">autocomplete</span>` : ""}
-      ${premium.length ? `<span class="tag tag-premium" title="Aegis Premium raises a limit here">✦ Premium</span>` : ""}
+      ${premium.length ? `<span class="tag tag-premium" title="Thalor Premium raises a limit here">✦ Premium</span>` : ""}
     </span>
     <button class="cmd-pin" type="button" data-pin="${name}" data-js-only aria-pressed="false" aria-label="Pin /${name}" title="Pin to the top of this page">★</button>
     <span class="cmd-chevron" aria-hidden="true"></span>
   </summary>
   <div class="cmd-body">
     ${commandFacts(cmd)}
-    ${premium.length ? `<p class="cmd-premium-note"><strong>✦ With <a href="/pricing">Aegis Premium</a>:</strong> ${premium.map(escapeHtml).join("; ")}. Everything else stays free.</p>` : ""}
+    ${premium.length ? `<p class="cmd-premium-note"><strong>✦ With <a href="/pricing">Thalor Premium</a>:</strong> ${premium.map(escapeHtml).join("; ")}. Everything else stays free.</p>` : ""}
     <div>
       <div class="cmd-section-title">Usage</div>
       ${synopsis(cmd)}
@@ -237,7 +237,7 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
   <header class="cl-head ph-head">
     <div class="cl-head-text">
       <h1>Commands</h1>
-      <p class="lead">Every slash command Aegis has. Type <code class="inline">/</code> in Discord to use one. Click a command to see who can use it, what each option does, and examples you can copy.</p>
+      <p class="lead">Every slash command Thalor has. Type <code class="inline">/</code> in Discord to use one. Click a command to see who can use it, what each option does, and examples you can copy.</p>
     </div>
   </header>
   ${statStrip([
@@ -300,7 +300,7 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
           <a class="tab" href="${filterHref(f)}" data-flag="pinned" data-js-only>★ Pinned<span class="n" data-pin-count>0</span></a>
           <a class="tab" href="${filterHref({ ...f, subs: !f.subs })}" data-flag="subs"${current(f.subs)}>Has subcommands<span class="n">${subsCount}</span></a>
           <a class="tab" href="${filterHref({ ...f, auto: !f.auto })}" data-flag="autocomplete"${current(f.auto)}>Autocomplete<span class="n">${autoCount}</span></a>
-          <a class="tab" href="${filterHref({ ...f, premium: !f.premium })}" data-flag="premium"${current(f.premium)} title="Commands with a limit Aegis Premium raises">✦ Premium limits<span class="n">${premiumCount}</span></a>
+          <a class="tab" href="${filterHref({ ...f, premium: !f.premium })}" data-flag="premium"${current(f.premium)} title="Commands with a limit Thalor Premium raises">✦ Premium limits<span class="n">${premiumCount}</span></a>
         </nav>
       </div>
 
@@ -322,18 +322,18 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
 </div>`;
 
   return page(cfg, {
-    title: "Commands | Aegis",
+    title: "Commands | Thalor",
     description:
-      "Searchable reference for every Aegis slash command: usage, subcommands, options, permissions, cooldowns and examples.",
+      "Searchable reference for every Thalor slash command: usage, subcommands, options, permissions, cooldowns and examples.",
     path: "/commands",
     body,
     noindex: filtering,
     headExtra: jsonLd({
       "@context": "https://schema.org",
       "@type": "TechArticle",
-      headline: "Aegis command reference",
+      headline: "Thalor command reference",
       description:
-        "Searchable reference for every Aegis slash command, including subcommands, options, required permissions and examples.",
+        "Searchable reference for every Thalor slash command, including subcommands, options, required permissions and examples.",
       url: `${siteBaseUrl()}/commands`,
       softwareVersion: cfg.version,
     }),

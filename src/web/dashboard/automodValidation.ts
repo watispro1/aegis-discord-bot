@@ -238,7 +238,7 @@ export const EXEMPT_ROLE_ABOVE_VIEWER_ERROR =
 
 /**
  * One rule's exemption lists from the per-rule form. Each ID must be a role or
- * text channel Aegis can see, or one already on the list (so an exemption set
+ * text channel Thalor can see, or one already on the list (so an exemption set
  * with /automod on a channel the picker does not show is kept). Roles at or
  * above the viewer's highest role may stay as they are but can't be added or
  * removed by that viewer.

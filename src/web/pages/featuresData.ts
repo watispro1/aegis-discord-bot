@@ -64,7 +64,7 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
       { id: "actions", icon: "gavel", title: "Warn, timeout, kick and ban", text: "Reason suggestions, proof attachments, bulk mass bans and an Undo button on reversible actions. Softban clears a member's recent messages without keeping them out.", commands: ["warn", "timeout", "kick", "ban", "massban", "softban", "unban", "removetimeout"], dashboard: "Members" },
       { id: "cases", icon: "chart", title: "Cases and history", text: "Numbered cases with moderator, reason and proof; look them up, search by moderator, action or date, edit, export (CSV from the dashboard) or page through a member's record.", commands: ["case view", "case search", "case user", "case export", "modhistory", "infractions"], dashboard: "Cases" },
       { id: "warnings", icon: "bell", title: "Warnings and escalation", text: "Warnings that expire if you want them to, and rules that turn repeat warnings into timeouts or bans.", commands: ["warnings", "clearwarnings", "escalation add", "escalation expiry"], dashboard: "Moderation" },
-      { id: "temproles", icon: "role", title: "Temporary roles", text: "Give a role for a set time, from a minute to a year. Aegis takes it off when it runs out, even after a restart, and logs it.", commands: ["temprole add", "temprole remove", "temprole list"] },
+      { id: "temproles", icon: "role", title: "Temporary roles", text: "Give a role for a set time, from a minute to a year. Thalor takes it off when it runs out, even after a restart, and logs it.", commands: ["temprole add", "temprole remove", "temprole list"] },
       { id: "channels", icon: "lock", title: "Channel control", text: "Lock a channel, a category or the whole server with exact restore, set slowmode, and bulk-delete with filters.", commands: ["lock channel", "lock server", "slowmode set", "purge"] },
       { id: "notes", icon: "mail", title: "Staff notes and watchlist", text: "Private notes on members and a Ghost Watch list that alerts staff when a watched member joins or changes roles.", commands: ["note add", "note view", "watchlist add", "watchlist list"], dashboard: "Ghost Watch" },
       { id: "reports", icon: "chart", title: "Reports", text: "Weekly-style moderation reports, per-moderator stats and an activity summary.", commands: ["modreport", "modstats", "activitysummary"], dashboard: "Analytics" },
@@ -97,7 +97,7 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
     id: "community", title: "Community", lead: "The friendly side of running a server.",
     cards: [
       { id: "welcome", icon: "people", title: "Welcome and goodbye", text: "Messages with embeds, placeholders like the member's place ({memberOrdinal}) and how long they stayed ({timeInServer}), a real test post, and a join role that waits for membership screening.", commands: ["welcome channel", "welcome message", "welcome preview", "welcome test"], dashboard: "Welcome & Goodbye" },
-      { id: "roles", icon: "role", title: "Role panels", text: "Self-assign roles with buttons or menus, limited to roles below yours and Aegis's.", commands: ["rolepanel create"], dashboard: "Role panels" },
+      { id: "roles", icon: "role", title: "Role panels", text: "Self-assign roles with buttons or menus, limited to roles below yours and Thalor's.", commands: ["rolepanel create"], dashboard: "Role panels" },
       { id: "engage", icon: "star", title: "Polls, giveaways, starboard, suggestions", text: "Polls, giveaways with bonus entries for a role, rerolls and cancelling, a starboard for great posts that leaves out images Discord flags as unsafe, and a suggestion queue staff can approve or deny.", commands: ["poll", "giveaway start", "giveaway cancel", "starboard setup", "suggest submit"], dashboard: "Giveaways" },
       { id: "economy", icon: "star", title: "Economy (Beta)", text: "Open beta: free for every server and on by default, so anyone can try it and report bugs in the support server. Per-server coins with /daily streaks, /weekly, /work, riskier /crime or /rob, bank interest, /pay limits, optional gambling, a shop and inventory, /profile, a leaderboard and /transactions history. Staff can turn it off with /economy toggle.", commands: ["economy toggle", "daily", "weekly", "work", "crime", "deposit", "withdraw", "pay", "gamble coinflip", "shop buy", "use", "profile", "leaderboard", "rob", "interest", "transactions"], dashboard: "Economy" },
       { id: "automation", icon: "clock", title: "Reminders and scheduled messages", text: "Personal reminders, repeating announcements and autoresponders.", commands: ["remindme set", "remindme edit", "automation message", "autoresponder add", "announce", "embed builder"], dashboard: "Scheduled messages" },
@@ -107,7 +107,7 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
     id: "tickets", title: "Tickets & Appeals", lead: "Private help channels and a fair way back for banned members.",
     cards: [
       { id: "tickets-card", icon: "ticket", title: "Tickets", text: "A ticket panel, claim and rename, add people, and HTML transcripts posted to a log channel when a ticket closes.", commands: ["ticket setup", "ticket claim", "ticket transcript", "ticket settings"], dashboard: "Tickets" },
-      { id: "modmail", icon: "mail", title: "ModMail", text: "Members DM Aegis; staff answer from a private thread or forum post, anonymously if they like, with saved snippets, blocks and 90-day transcripts.", commands: ["modmail setup", "modmail reply", "modmail close", "modmail snippet use"], dashboard: "ModMail" },
+      { id: "modmail", icon: "mail", title: "ModMail", text: "Members DM Thalor; staff answer from a private thread or forum post, anonymously if they like, with saved snippets, blocks and 90-day transcripts.", commands: ["modmail setup", "modmail reply", "modmail close", "modmail snippet use"], dashboard: "ModMail" },
       { id: "appeals", icon: "mail", title: "Ban appeals", text: "Banned members submit an appeal; staff review it with the case attached.", commands: ["appeal submit", "appeal review"], dashboard: "Appeals" },
     ],
   },
@@ -123,12 +123,12 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
     cards: [
       { id: "status", icon: "pulse", title: "Public status page", text: "Live bot status and incident notices at /status.", commands: ["ping", "about"] },
       { id: "logging", icon: "eye", title: "Audit logging", text: "Mod actions, joins and leaves, edits with what changed, deletions, bulk deletes with a text transcript, role and nickname changes, channel changes and opt-in voice activity, each routable to its own channel. Dashboard changes are audited too.", commands: ["logging channel", "logging toggle", "logging test"], dashboard: "Logging" },
-      { id: "diagnostics", icon: "check", title: "Diagnostics", text: "Checks how Aegis is set up in your server and says what to fix.", commands: ["diagnostics", "help"] },
+      { id: "diagnostics", icon: "check", title: "Diagnostics", text: "Checks how Thalor is set up in your server and says what to fix.", commands: ["diagnostics", "help"] },
     ],
   },
 ];
 
-/** Why Aegis, compared with doing it by hand or with a typical bot. */
+/** Why Thalor, compared with doing it by hand or with a typical bot. */
 export const WHY_ROWS: Array<[string, string, string]> = [
   ["Undo a raid lockdown exactly", "Yes: every change is recorded and restored", "Usually manual"],
   ["See why a member is flagged", "Yes: Trust Score lists every factor", "Rarely"],

@@ -1,5 +1,5 @@
 /**
- * POST /api/stripe/webhook: Stripe Billing notifications for Aegis Premium.
+ * POST /api/stripe/webhook: Stripe Billing notifications for Thalor Premium.
  *
  * The body is read raw (never JSON-parsed first) because the signature covers
  * the exact bytes. Order: signature check, parse, idempotent apply.

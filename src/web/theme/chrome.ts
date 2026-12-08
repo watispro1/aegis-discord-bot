@@ -66,7 +66,7 @@ html:not([data-theme-setting])[data-theme="dark"] .theme-toggle .icon-moon { dis
 html:not([data-theme-setting])[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
 
 /* Eight nav links plus the theme picker, search and CTA. Labels never wrap
-   ("Why Aegis" used to break onto two lines at 1280-1440px), so the spacing
+   ("Why Thalor" used to break onto two lines at 1280-1440px), so the spacing
    is tight from 1041px up and the search shortcut hint goes below 1141px;
    measured headless in every theme at 1041-1440px. Below 1040px the header
    folds into the menu button. */

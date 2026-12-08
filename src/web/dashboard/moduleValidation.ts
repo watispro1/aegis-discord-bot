@@ -134,7 +134,7 @@ export function parseAutoResponder(body: FormBody): Parsed<{ trigger: string; re
   if (trigger.length < 1) errors.add("trigger", "Type the text that triggers the response.");
   else if (trigger.length > AUTORESPONDER_TRIGGER_MAX) errors.add("trigger", `Keep the trigger under ${AUTORESPONDER_TRIGGER_MAX} characters.`);
   const response = multiline(body, "response");
-  if (!response) errors.add("response", "Write the response Aegis sends.");
+  if (!response) errors.add("response", "Write the response Thalor sends.");
   else if (response.length > AUTORESPONDER_RESPONSE_MAX) errors.add("response", `Keep the response under ${AUTORESPONDER_RESPONSE_MAX} characters (it is ${response.length}).`);
   const rawType = field(body, "matchType");
   const matchType = (MATCH_TYPES as readonly string[]).includes(rawType) ? rawType as MatchType : null;

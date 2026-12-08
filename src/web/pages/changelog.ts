@@ -58,7 +58,7 @@ function productInfo(product: Product): ProductInfo {
       path: "/changelog/framework",
       file: "FRAMEWORK_CHANGELOG.md",
       heading: "What's new in MythicalPluginMk3",
-      lead: "Updates to the open-source plugin framework Aegis runs on, newest first.",
+      lead: "Updates to the open-source plugin framework Thalor runs on, newest first.",
       crumb: "Framework updates",
     };
   }
@@ -66,7 +66,7 @@ function productInfo(product: Product): ProductInfo {
     product,
     path: "/changelog",
     file: "CHANGELOG.md",
-    heading: "What's new in Aegis",
+    heading: "What's new in Thalor",
     lead: "Every bot update, newest first. Each one lists what you will notice. Open “Technical details” if you want the full list.",
     crumb: "Changelog",
   };
@@ -216,7 +216,7 @@ function renderLog(cfg: SiteConfig, product: Product): string {
 
   const nav = versionNav(log);
   const footer = product === "bot"
-    ? endNote(cfg, `Aegis is on version ${escapeHtml(cfg.version)}.`)
+    ? endNote(cfg, `Thalor is on version ${escapeHtml(cfg.version)}.`)
     : product === "dashboard"
       ? `<div class="end-note"><p>The dashboard is on version ${escapeHtml(DASHBOARD_VERSION)}.</p><div class="btn-row"><a class="btn" href="/dashboard">Open dashboard</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`
       : `<div class="end-note"><p>MythicalPluginMk3 is open-source under the MIT license.</p><div class="btn-row"><a class="btn" href="${FRAMEWORK_URL}" rel="noopener noreferrer">View on GitHub</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`;
@@ -257,18 +257,18 @@ function renderLog(cfg: SiteConfig, product: Product): string {
 export function renderChangelog(cfg: SiteConfig): string {
   const released = getChangelog().releases.filter(r => r.date);
   return page(cfg, {
-    title: "Changelog | Aegis",
-    description: "What's new in the Aegis Discord bot: every update, newest first, in plain words.",
+    title: "Changelog | Thalor",
+    description: "What's new in the Thalor Discord bot: every update, newest first, in plain words.",
     path: "/changelog",
     body: renderLog(cfg, "bot"),
     headExtra: jsonLd({
       "@context": "https://schema.org",
       "@type": "Blog",
-      name: "Aegis changelog",
+      name: "Thalor changelog",
       url: `${siteBaseUrl()}/changelog`,
       blogPost: released.slice(0, 10).map(r => ({
         "@type": "BlogPosting",
-        headline: `Aegis ${r.version}`,
+        headline: `Thalor ${r.version}`,
         datePublished: r.date,
         url: `${siteBaseUrl()}/changelog#${r.id}`,
       })),
@@ -279,8 +279,8 @@ export function renderChangelog(cfg: SiteConfig): string {
 /** /dashboard/changelog: rendered from DASHBOARD_CHANGELOG.md. Public, no login. */
 export function renderDashboardChangelog(cfg: SiteConfig): string {
   return page(cfg, {
-    title: "Dashboard changelog | Aegis",
-    description: "What's new in the Aegis web dashboard: every update, newest first, in plain words.",
+    title: "Dashboard changelog | Thalor",
+    description: "What's new in the Thalor web dashboard: every update, newest first, in plain words.",
     path: "/dashboard/changelog",
     body: renderLog(cfg, "dashboard"),
   });
@@ -289,8 +289,8 @@ export function renderDashboardChangelog(cfg: SiteConfig): string {
 /** /changelog/framework: rendered from FRAMEWORK_CHANGELOG.md (MythicalPluginMk3). */
 export function renderFrameworkChangelog(cfg: SiteConfig): string {
   return page(cfg, {
-    title: "Framework changelog | Aegis",
-    description: "What's new in MythicalPluginMk3, the open-source plugin framework Aegis runs on.",
+    title: "Framework changelog | Thalor",
+    description: "What's new in MythicalPluginMk3, the open-source plugin framework Thalor runs on.",
     path: "/changelog/framework",
     body: renderLog(cfg, "framework"),
   });

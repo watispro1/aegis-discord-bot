@@ -17,7 +17,7 @@ export const DOC_GROUPS: { title: string; sections: DocSection[] }[] = [
   {
     title: "Getting started",
     sections: [
-      { id: "quickstart", label: "Set up Aegis" },
+      { id: "quickstart", label: "Set up Thalor" },
       { id: "dashboard", label: "Web dashboard" },
     ],
   },
@@ -57,7 +57,7 @@ export const DOC_GROUPS: { title: string; sections: DocSection[] }[] = [
       { id: "permissions", label: "Permissions" },
       { id: "hidden-channels", label: "Hidden channels" },
       { id: "configuration", label: "Configuration and presets" },
-      { id: "premium", label: "Aegis Premium" },
+      { id: "premium", label: "Thalor Premium" },
       { id: "self-hosting", label: "Self-hosting" },
       { id: "data", label: "Data and storage" },
     ],
@@ -125,12 +125,12 @@ export function botPermissionTable(): string {
   const rows = botPermissionRows();
   return `<div class="table-wrap">
     <table>
-      <thead><tr><th>Aegis needs</th><th>Why</th><th>Used by</th></tr></thead>
+      <thead><tr><th>Thalor needs</th><th>Why</th><th>Used by</th></tr></thead>
       <tbody>
         ${rows.map(r => `<tr>
           <td><strong>${escapeHtml(r.permission)}</strong></td>
           <td>${escapeHtml(r.why)}</td>
-          <td>${r.commands.length ? r.commands.map(c => `<code class="inline">${escapeHtml(c)}</code>`).join(" ") : "Reading and posting in the channels Aegis works in"}</td>
+          <td>${r.commands.length ? r.commands.map(c => `<code class="inline">${escapeHtml(c)}</code>`).join(" ") : "Reading and posting in the channels Thalor works in"}</td>
         </tr>`).join("\n        ")}
       </tbody>
     </table>

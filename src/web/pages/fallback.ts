@@ -13,7 +13,7 @@ const DESTINATIONS: { href: string; title: string; text: string; icon: IconId }[
   { href: "/commands", title: "Commands", text: "Every slash command with its options, searchable.", icon: "gavel" },
   { href: "/docs", title: "Docs", text: "Setup, configuration, permissions and a guide per feature.", icon: "layout" },
   { href: "/troubleshooting", title: "Troubleshooting", text: "Missing commands, role order, automod and tickets.", icon: "check" },
-  { href: "/features", title: "Features", text: "What Aegis does, with the command for each part.", icon: "star" },
+  { href: "/features", title: "Features", text: "What Thalor does, with the command for each part.", icon: "star" },
   { href: "/changelog", title: "Changelog", text: "What changed in each release.", icon: "clock" },
   { href: "/status", title: "Status", text: "Whether the bot is up right now.", icon: "pulse" },
 ];
@@ -85,7 +85,7 @@ export function renderNotFound(
 </div>`;
 
   return page(cfg, {
-    title: "Page not found | Aegis",
+    title: "Page not found | Thalor",
     description: "The requested page could not be found.",
     path: "/404",
     body,

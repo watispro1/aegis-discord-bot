@@ -21,7 +21,7 @@ export interface Viewer {
   sessionEndsAt?: number;
 }
 
-/** A server in the switcher: one the viewer can manage and Aegis is in. */
+/** A server in the switcher: one the viewer can manage and Thalor is in. */
 export interface SwitcherServer {
   id: string;
   name: string;
@@ -41,7 +41,7 @@ export interface GuildContext {
   roleLimit?: ViewerRoleLimit;
   /** Other servers for the sidebar switcher (from the login's server list). */
   servers?: SwitcherServer[];
-  /** Whether the server has Aegis Premium (for the badge). Missing means no. */
+  /** Whether the server has Thalor Premium (for the badge). Missing means no. */
   premium?: boolean;
 }
 
@@ -104,7 +104,7 @@ export const MODULE_NAV: ReadonlyArray<{ group: string; items: ReadonlyArray<Nav
 export const PAGE_LEADS: Partial<Record<GuildSection, string>> = {
   moderation: "How warnings add up: automatic timeouts, kicks or bans at the counts you choose, and when warnings expire.",
   automod: "Rules that catch spam, bad words, links, invites, caps and mention floods, plus Discord's own AutoMod rules.",
-  logging: "Where Aegis records moderation actions and server events. Each event type can have its own channel.",
+  logging: "Where Thalor records moderation actions and server events. Each event type can have its own channel.",
   welcome: "Greet new members in a channel or by DM, give them a role, and say goodbye when they leave.",
   tickets: "Private support channels members open with a button. Set auto-close and where transcripts go.",
   verification: "Make new members press a button (or pass a check) before they can see the server.",
@@ -173,7 +173,7 @@ function sidebar(ctx: GuildContext, active: GuildSection): string {
 
   return `<aside class="app-side" id="dash-sidebar" data-drawer aria-label="Server menu">
     <div class="side-head">
-      <a class="side-logo" href="/dashboard" title="All servers"><span class="brand-mark" aria-hidden="true">A</span><span class="side-logo-text">Aegis<span class="side-logo-tag">Dashboard</span></span></a>
+      <a class="side-logo" href="/dashboard" title="All servers"><span class="brand-mark" aria-hidden="true">A</span><span class="side-logo-text">Thalor<span class="side-logo-tag">Dashboard</span></span></a>
       <button class="drawer-close" type="button" data-drawer-close aria-label="Close menu">${icon("close")}</button>
     </div>
     <div class="side-server">
@@ -246,8 +246,8 @@ export function shell(cfg: SiteConfig, o: { title: string; path: string; body: s
   const serverName = o.guild?.guild.name;
   const title = serverName && !o.title.includes(serverName) ? `${o.title}, ${serverName}` : o.title;
   return layout({
-    title: `${title} | Aegis dashboard`,
-    description: "Manage Aegis for your Discord server: moderation cases and settings.",
+    title: `${title} | Thalor dashboard`,
+    description: "Manage Thalor for your Discord server: moderation cases and settings.",
     path: o.path,
     current: "/dashboard",
     body,

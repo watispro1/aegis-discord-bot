@@ -1,5 +1,5 @@
 /**
- * Aegis Premium CSS. The badge and pricing cards (no web checkout: Premium is sold in Discord).
+ * Thalor Premium CSS. The badge and pricing cards (no web checkout: Premium is sold in Discord).
  */
 export const cssPremium = `
 .premium-badge{display:inline-block;margin-left:.15em;padding:0 .4em;border:1px solid var(--accent,#0f766e);border-radius:4px;font-size:.85em;line-height:1.5;color:var(--accent,#0f766e);white-space:nowrap}

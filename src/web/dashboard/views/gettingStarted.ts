@@ -17,13 +17,13 @@ import { PREMIUM_ALPHA_LABEL, isPremiumAlpha, premiumDashboardEnabled } from "..
 
 /** An optional line under the checklist offering Discord's own AutoMod rules. Not a counted step. */
 export function discordAutomodHint(ctx: GuildContext): string {
-  return `<p class="faint" data-discord-automod-hint>Optional: <a class="text-link" href="/dashboard/${esc(ctx.guild.id)}/settings/automod#discord-automod">add Discord AutoMod rules</a> that keep blocking spam, slurs and invite links even when Aegis is offline.</p>`;
+  return `<p class="faint" data-discord-automod-hint>Optional: <a class="text-link" href="/dashboard/${esc(ctx.guild.id)}/settings/automod#discord-automod">add Discord AutoMod rules</a> that keep blocking spam, slurs and invite links even when Thalor is offline.</p>`;
 }
 
 /** An optional line under the checklist pointing to Premium's setup while it is in Alpha. Not a counted step. */
 export function premiumSetupHint(ctx: GuildContext): string {
   if (ctx.premium || !isPremiumAlpha() || !premiumDashboardEnabled()) return "";
-  return `<p class="faint" data-premium-hint>Optional: <a class="text-link" href="/dashboard/${esc(ctx.guild.id)}/premium">set up Aegis Premium</a> <span class="theme-beta">${PREMIUM_ALPHA_LABEL}</span> for higher limits.</p>`;
+  return `<p class="faint" data-premium-hint>Optional: <a class="text-link" href="/dashboard/${esc(ctx.guild.id)}/premium">set up Thalor Premium</a> <span class="theme-beta">${PREMIUM_ALPHA_LABEL}</span> for higher limits.</p>`;
 }
 
 export interface OnboardingStep {
@@ -96,7 +96,7 @@ export function gettingStartedCard(ctx: GuildContext, steps: readonly Onboarding
     : "";
   return `<section class="panel-card getting-started" aria-labelledby="get-started-h" data-getting-started>
     <h2 id="get-started-h">Get started</h2>
-    <p class="muted">${done} of ${steps.length} done. A few steps to get Aegis ready for this server.</p>
+    <p class="muted">${done} of ${steps.length} done. A few steps to get Thalor ready for this server.</p>
     <ul class="checklist">${items}</ul>
     ${discordAutomodHint(ctx)}
     ${premiumSetupHint(ctx)}

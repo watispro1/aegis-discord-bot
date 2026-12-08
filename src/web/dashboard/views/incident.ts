@@ -11,8 +11,8 @@ import { helpPanel, listFoot, listTools, pagedTable, pill, rowAttrs, summaryStri
 const OPTION_HELP: Array<[string, string]> = [
   ["Slowmode", "Sets a per-member delay in busy channels. Channels that are already slower keep their own setting."],
   ["Lock", "Stops @everyone sending in public channels, or only the ones you pick."],
-  ["Join gate", "New accounts younger than the age you set are timed out or kicked as they join. Bots and members above Aegis are never gated."],
-  ["Pause invites", "Stops new joins through invites while the incident runs. Needs Manage Server for Aegis."],
+  ["Join gate", "New accounts younger than the age you set are timed out or kicked as they join. Bots and members above Thalor are never gated."],
+  ["Pause invites", "Stops new joins through invites while the incident runs. Needs Manage Server for Thalor."],
   ["Undo", "Everything is recorded and put back exactly when the incident ends, whether you end it or the timer does."],
 ];
 
@@ -31,17 +31,17 @@ function optionFields(f: Form, channels: ChannelOption[], hidden: ReadonlySet<st
       ${f.number("durationMinutes", "Ends automatically after (minutes)", 1, INCIDENT_MAX_MINUTES, "Up to 1440 (24 hours). Survives restarts.")}
       ${f.number("slowmodeSeconds", "Slowmode (seconds)", 0, MAX_SLOWMODE_SECONDS, "0 leaves slowmode alone. Channels already slower keep theirs.")}
     </div>
-    ${f.multi("slowmodeChannelIds", "Slowmode channels", picks, "None picked: every public text channel Aegis can manage.")}
+    ${f.multi("slowmodeChannelIds", "Slowmode channels", picks, "None picked: every public text channel Thalor can manage.")}
     ${f.select("lockMode", "Lock @everyone from sending", [
       { value: "none", label: "Don't lock" }, { value: "public", label: "Every public channel" }, { value: "selected", label: "Only the channels picked below" },
     ])}
     ${f.multi("lockChannelIds", "Channels to lock", picks, "Used when locking only picked channels. Private channels are never locked by \"every public channel\".")}
     <div class="field-row two">
-      ${f.select("joinGate", "Join gate for new accounts", [{ value: "timeout", label: "Time them out" }, { value: "kick", label: "Kick them" }, { value: "off", label: "Off" }], "Bots and members above Aegis are never gated.")}
+      ${f.select("joinGate", "Join gate for new accounts", [{ value: "timeout", label: "Time them out" }, { value: "kick", label: "Kick them" }, { value: "off", label: "Off" }], "Bots and members above Thalor are never gated.")}
       ${f.number("minAccountAgeDays", "Gate accounts younger than (days)", 1, 365)}
     </div>
     ${f.number("gateTimeoutMinutes", "Gate timeout length (minutes)", 1, MAX_GATE_TIMEOUT_MINUTES)}
-    ${f.checkbox("pauseInvites", "Pause server invites", "Needs Manage Server for Aegis. Resumed when the incident ends, unless invites were already paused.")}`;
+    ${f.checkbox("pauseInvites", "Pause server invites", "Needs Manage Server for Thalor. Resumed when the incident ends, unless invites were already paused.")}`;
 }
 
 function timeline(rec: IncidentRecord, ctx: GuildContext, limit: number): string {
@@ -83,7 +83,7 @@ export function renderIncident(cfg: SiteConfig, ctx: GuildContext, o: {
       </section>`
     : `<section class="panel-card" aria-labelledby="inc-start-h">
         <h2 id="inc-start-h">Start Incident Mode</h2>
-        <p class="muted">For raids and spam waves. Everything Aegis changes is recorded and put back exactly when the incident ends, by you or on its timer. Staff are alerted in the mod log without pings.</p>
+        <p class="muted">For raids and spam waves. Everything Thalor changes is recorded and put back exactly when the incident ends, by you or on its timer. Staff are alerted in the mod log without pings.</p>
         ${helpPanel("What each option does", OPTION_HELP)}
         ${errorSummary(o.startState?.errors ?? {}, "f-inc-")}
         <form class="dash-form" method="post" action="${base}/start" novalidate data-confirm="Start Incident Mode now? Channels change immediately.">

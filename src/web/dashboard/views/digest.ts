@@ -22,7 +22,7 @@ function previewText(text: string, ctx: GuildContext): string {
 }
 
 export function digestPreview(d: DigestEmbedData | null, ctx: GuildContext): string {
-  if (!d) return emptyState("No preview available.", "Aegis needs to be in the server, with its database reachable.");
+  if (!d) return emptyState("No preview available.", "Thalor needs to be in the server, with its database reachable.");
   return `<div class="embed-preview"><div class="embed-card">
     <p class="embed-title"><strong>${esc(d.title)}</strong></p>
     <p>${previewText(d.description, ctx)}</p>

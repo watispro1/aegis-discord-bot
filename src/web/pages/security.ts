@@ -30,7 +30,7 @@ export function renderSecurity(cfg: SiteConfig): string {
   ${breadcrumb("Security")}
   <div class="page-head sec-head">
         <h1>Security</h1>
-    <p class="lead">How Aegis keeps your data safe, and how to tell us privately if you find a security problem.</p>
+    <p class="lead">How Thalor keeps your data safe, and how to tell us privately if you find a security problem.</p>
     <div class="btn-row"><a class="btn" href="#report">Report a vulnerability</a><a class="btn ghost" href="#data">How data is handled</a></div>
   </div>
   <section class="at-a-glance sec-glance" aria-labelledby="glance-title">
@@ -91,9 +91,9 @@ export function renderSecurity(cfg: SiteConfig): string {
 
       <h2 id="scope">Scope</h2>
       <ul>
-        <li>The Aegis bot and its slash commands.</li>
+        <li>The Thalor bot and its slash commands.</li>
         <li>This website, its API under <code class="inline">/api</code>, and the dashboard under <code class="inline">/dashboard</code>.</li>
-        <li>The Aegis source code.</li>
+        <li>The Thalor source code.</li>
       </ul>
       <p>Discord itself, FadeHost and MongoDB are out of scope; report problems with them to those companies. Please do not run denial-of-service tests, spam servers, or access or change data that is not yours. Use your own test server.</p>
 
@@ -101,15 +101,15 @@ export function renderSecurity(cfg: SiteConfig): string {
       <p>Only the latest release gets security fixes: bot ${escapeHtml(cfg.version)} and dashboard ${escapeHtml(DASHBOARD_VERSION)} at the moment. Older versions are not patched.</p>
 
       <h2 id="response">What happens next</h2>
-      <p>The maintainer will acknowledge your report, look into it, and keep you updated in that private conversation. Aegis is maintained in spare time, so there are no guaranteed response times. Fixes ship through the normal <a href="/changelog">changelog</a>, and you will be credited in the changelog if you would like to be.</p>
+      <p>The maintainer will acknowledge your report, look into it, and keep you updated in that private conversation. Thalor is maintained in spare time, so there are no guaranteed response times. Fixes ship through the normal <a href="/changelog">changelog</a>, and you will be credited in the changelog if you would like to be.</p>
       <p>Machine-readable contact details are at <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
     </div>
   </div>
 </div>`;
 
   return page(cfg, {
-    title: "Security | Aegis",
-    description: "How Aegis handles data, its content security policy, how secrets are kept, and how to report a security vulnerability in the bot, website or dashboard.",
+    title: "Security | Thalor",
+    description: "How Thalor handles data, its content security policy, how secrets are kept, and how to report a security vulnerability in the bot, website or dashboard.",
     path: "/security",
     body,
   });

@@ -108,7 +108,7 @@ export function renderCases(
   ${result.total ? exportLine(ctx, `${base}/export.csv${casesQuery({ ...filter, per: undefined }, 1)}`, result.total) : ""}
   ${result.items.length ? caseTable(ctx, result.items, "Cases matching the filter") : (filtered
     ? emptyState("Nothing matches.", `No case fits ${esc(describeFilter(filter))}. Try a wider date range or another type.`, { label: "Clear the filter", href: base }, { icon: "⌕" })
-    : emptyState("No cases yet.", "Cases appear here when someone is warned, timed out, kicked or banned with Aegis.", { label: "Set up automod", href: `/dashboard/${g.id}/settings/automod` }, { icon: "▤", secondary: { label: "Escalation rules", href: `/dashboard/${g.id}/settings/escalation` } }))}
+    : emptyState("No cases yet.", "Cases appear here when someone is warned, timed out, kicked or banned with Thalor.", { label: "Set up automod", href: `/dashboard/${g.id}/settings/automod` }, { icon: "▤", secondary: { label: "Escalation rules", href: `/dashboard/${g.id}/settings/escalation` } }))}
   ${pager}`,
   });
 }

@@ -8,7 +8,7 @@ import { MEMBER_ACTIONS, type MemberAction, type MemberActionInput } from "./ext
 function channelList(body: FormBody, key: string, ctx: ValidationContext, errors: Errors, label: string): string[] {
   const ids = [...new Set(fieldValues(body, key))].slice(0, 50);
   const bad = ids.filter(id => !ctx.textChannelIds.has(id) || ctx.hiddenChannelIds?.has(id));
-  if (bad.length) errors.add(key, `${bad.length} of the ${label} can't be used: Aegis can't see them, or they are not text channels. Untick them.`);
+  if (bad.length) errors.add(key, `${bad.length} of the ${label} can't be used: Thalor can't see them, or they are not text channels. Untick them.`);
   return ids.filter(id => !bad.includes(id));
 }
 

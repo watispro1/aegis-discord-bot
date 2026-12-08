@@ -77,7 +77,7 @@ export const dashboardPaletteScript = String.raw`
       var target = doc.getElementById(file.getAttribute('data-import-file'));
       var f = file.files && file.files[0];
       if (!target || !f) return;
-      if (f.size > 200000) { target.value = ''; window.alert('That file is too large to be an Aegis settings export.'); return; }
+      if (f.size > 200000) { target.value = ''; window.alert('That file is too large to be an Thalor settings export.'); return; }
       var reader = new FileReader();
       reader.onload = function () { target.value = String(reader.result || ''); };
       reader.readAsText(f);

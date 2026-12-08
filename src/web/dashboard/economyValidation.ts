@@ -26,7 +26,7 @@ export function parseEconomySettings(body: FormBody, saved: EconomyConfig): Pars
 }
 
 /**
- * A shop item from the form. A role must be one Aegis can assign and below
+ * A shop item from the form. A role must be one Thalor can assign and below
  * the viewer's highest role (owner exempt), never @everyone: the same rule as
  * /shop add, and as the role picker shows.
  */
@@ -37,7 +37,7 @@ export function parseShopItemForm(body: FormBody, ctx: ValidationContext, guildI
     const found = ctx.roles.get(roleRaw);
     if (roleRaw === guildId) errors.roleId = "@everyone can't be sold.";
     else if (!found) errors.roleId = "That role does not exist in this server. Pick one from the list.";
-    else if (!found.assignable) errors.roleId = "Aegis can't hand out that role: it is at or above Aegis's highest role, or managed by an integration.";
+    else if (!found.assignable) errors.roleId = "Thalor can't hand out that role: it is at or above Thalor's highest role, or managed by an integration.";
     else if (found.aboveViewer) errors.roleId = ROLE_ABOVE_VIEWER_ERROR;
     else if (found.dangerous) errors.roleId = "That role has staff permissions (like Administrator, Manage Roles or Ban Members), so it can't be sold.";
   }

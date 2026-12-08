@@ -76,7 +76,7 @@ export function registerCommunityRoutes(router: Router, k: RouteKit): void {
       const id = ctx.guild.id;
       const channels = deps.bot.textChannels(id);
       const hidden = deps.bot.hiddenChannelIds(id);
-      // Without a live access check, fall back to the channels Aegis can see.
+      // Without a live access check, fall back to the channels Thalor can see.
       const viewerIds = deps.bot.viewerChannelIds ? await deps.bot.viewerChannelIds(id, ctx.viewer.userId) : null;
       const allowed = pollChannelIds(viewerIds ?? channels.map(c => c.id), hidden, viewerIds);
       const rows = visiblePolls(await modules.listPolls(id, POLLS_SHOWN, allowed), allowed);

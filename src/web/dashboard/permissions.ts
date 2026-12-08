@@ -36,9 +36,9 @@ export function isSnowflake(value: unknown): value is string {
 }
 
 export interface GuildPartition {
-  /** Servers the user manages and Aegis is in: open these in the dashboard. */
+  /** Servers the user manages and Thalor is in: open these in the dashboard. */
   manageable: OAuthGuild[];
-  /** Servers the user manages without Aegis: offer the invite. */
+  /** Servers the user manages without Thalor: offer the invite. */
   invitable: OAuthGuild[];
 }
 

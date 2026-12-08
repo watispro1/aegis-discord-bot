@@ -35,7 +35,7 @@ const TX_LABELS: Record<TransactionType, string> = {
 };
 
 /**
- * Roles a shop item may give: only ones Aegis can assign and that sit below
+ * Roles a shop item may give: only ones Thalor can assign and that sit below
  * the viewer's highest role. The item's saved role stays listed (marked) so
  * an edit never silently drops it; validation still refuses it.
  */
@@ -44,7 +44,7 @@ export function shopRoleOptions(roles: RoleOption[], current = ""): Array<{ valu
   for (const r of roles) {
     const ok = r.assignable && !r.aboveViewer && !r.dangerous;
     if (ok) opts.push({ value: r.id, label: `@${r.name}` });
-    else if (r.id === current) opts.push({ value: r.id, label: `@${r.name} (can't be sold: ${r.dangerous ? "has staff permissions" : "above Aegis or you"})`, disabled: true });
+    else if (r.id === current) opts.push({ value: r.id, label: `@${r.name} (can't be sold: ${r.dangerous ? "has staff permissions" : "above Thalor or you"})`, disabled: true });
   }
   return opts;
 }
@@ -68,12 +68,12 @@ function itemFields(f: Form, roles: RoleOption[]): string {
       </div>
       ${f.text("description", "Description (optional)", SHOP_LIMITS.description)}
       <div class="field-row two">
-        ${f.select("roleId", "Role to give (optional)", shopRoleOptions(roles, f.str("roleId")), "Only roles below Aegis's highest role and yours are listed.")}
+        ${f.select("roleId", "Role to give (optional)", shopRoleOptions(roles, f.str("roleId")), "Only roles below Thalor's highest role and yours are listed.")}
         ${f.number("stock", "Stock (blank = unlimited)", 0, SHOP_LIMITS.maxStock)}
       </div>
       <div class="field-row two">
         ${f.number("perUserLimit", "Per-member limit (blank = none)", 1, SHOP_LIMITS.maxPerUser, "Counts every unit a member has bought, even ones used or sold.")}
-        ${f.number("roleDurationHours", "Role lasts (hours, blank = permanent)", 1, SHOP_LIMITS.maxRoleHours, "Aegis takes the role back after this long.")}
+        ${f.number("roleDurationHours", "Role lasts (hours, blank = permanent)", 1, SHOP_LIMITS.maxRoleHours, "Thalor takes the role back after this long.")}
       </div>
       ${f.checkbox("useToGrant", "Give the role on /use", "The item goes to the inventory and the member picks when to use it. Without a role or effect the item is a collectible.")}
       <div class="field-row two">

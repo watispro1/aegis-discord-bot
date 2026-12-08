@@ -110,7 +110,7 @@ export function createDashboardRouter(deps: DashboardDeps): Router {
     if (isDatabaseUnavailable(err)) {
       logger.warn(`Dashboard: database unavailable: ${err instanceof Error ? err.message : String(err)}`);
       res.setHeader("Retry-After", String(DATABASE_RETRY_AFTER_SECONDS));
-      return fail(res, 503, "Database unavailable", "Aegis couldn't reach its database just now. Nothing was changed if you were saving. Try again in a minute.", (res.locals.dash as { viewer?: Viewer } | undefined)?.viewer);
+      return fail(res, 503, "Database unavailable", "Thalor couldn't reach its database just now. Nothing was changed if you were saving. Try again in a minute.", (res.locals.dash as { viewer?: Viewer } | undefined)?.viewer);
     }
     logger.error("Dashboard error:", err instanceof Error ? err.message : err);
     fail(res, 500, "Something went wrong", "The dashboard hit an error. Nothing was changed if you were saving. Try again in a moment.");

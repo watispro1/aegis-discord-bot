@@ -65,7 +65,7 @@ export function renderOverview(cfg: SiteConfig, ctx: GuildContext, data: Overvie
       </section>
       <section class="panel-card" aria-labelledby="chart-h">
         <h2 id="chart-h">Cases per day</h2>
-        ${x ? casesChart(x.casesPerDay, Date.now()) : `<p class="muted">The chart appears once Aegis can read case history.</p>`}
+        ${x ? casesChart(x.casesPerDay, Date.now()) : `<p class="muted">The chart appears once Thalor can read case history.</p>`}
       </section>
       ${ticketsCard(ctx, data)}
     </div>

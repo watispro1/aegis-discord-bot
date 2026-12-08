@@ -1,5 +1,5 @@
 /**
- * Faithful HTML recreations of two real Aegis replies in Discord: /trust user
+ * Faithful HTML recreations of two real Thalor replies in Discord: /trust user
  * (Trust Score embed) and /incident start (Incident Mode embed). Pure HTML and
  * classes only (no images, inline styles or scripts), so it passes the CSP.
  *
@@ -88,7 +88,7 @@ function frame(command: string, time: string, content: string, embed: string, la
       <div class="dc-msg dcx-msg">
         <div class="dc-avatar bot dcx-av" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M12 3 19 6v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3Z" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
         <div class="dcx-main">
-          <div class="dc-name">Aegis<span class="dc-tag">APP</span><small>Today at ${esc(time)}</small></div>
+          <div class="dc-name">Thalor<span class="dc-tag">APP</span><small>Today at ${esc(time)}</small></div>
           ${content ? `<div class="dcx-content">${content}</div>` : ""}
           ${embed}
           <div class="dcx-eph"><span aria-hidden="true">◉</span> Only you can see this · <span class="dcx-link">Dismiss message</span></div>

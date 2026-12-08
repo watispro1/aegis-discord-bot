@@ -42,7 +42,7 @@ function sectionForm(
       return `${missingNote(f.str("loggingChannelId"), channels, "log channel", hidden)}
       <fieldset><legend>Audit log</legend>
         ${f.checkbox("loggingEnabled", "Post moderation and server events to a log channel")}
-        ${f.select("loggingChannelId", "Log channel", channelOptions(channels, "No channel"), "Aegis needs View Channel, Send Messages and Embed Links there.")}
+        ${f.select("loggingChannelId", "Log channel", channelOptions(channels, "No channel"), "Thalor needs View Channel, Send Messages and Embed Links there.")}
       </fieldset>
       <fieldset><legend>What to log, and where</legend>
         <p class="field-help">Each event type can go to its own channel. Leave a channel on "Main log channel" to use the one above.</p>
@@ -157,7 +157,7 @@ function sectionForm(
       ${f.multi("ignoredChannels", "Ignored channels", channelPicks(channels, hidden, f.str("ignoredChannels")))}
       ${f.multi("ignoredRoles", "Ignored roles", rolePicks(roles))}
       <h2 class="section-title">Flagged media</h2>
-      <p class="muted">Discord marks some images as explicit, gore or self-harm. This setting covers every repost Aegis makes: the starboard, ModMail relays and ticket transcripts. Age-restricted channels get the media as usual.</p>
+      <p class="muted">Discord marks some images as explicit, gore or self-harm. This setting covers every repost Thalor makes: the starboard, ModMail relays and ticket transcripts. Age-restricted channels get the media as usual.</p>
       <fieldset><legend>Flagged media</legend>
         ${f.checkbox("mediaSafetyEnabled", "Keep flagged media out of reposts", "Applies to the whole server. Same as <code class=\"inline\">/config media-safety</code>.")}
         ${f.select("mediaSafetyMode", "Instead of the media, show", [
@@ -258,7 +258,7 @@ function moduleHeader(section: SettingsSection, s: SettingsSnapshot, base: strin
       ? `<p class="muted">Post or move the ticket panel from <a href="${dash}/panels#tickets">Role panels &amp; panels</a>.</p>`
       : "";
   const notSetUp = section === "verification" && !s.verification;
-  const status = on === null ? "Always available." : on ? "Aegis is using this module." : notSetUp ? "Post the verification panel to set it up." : switchable ? "Switched off. Use the switch to turn it on." : "Turn it on below, then save.";
+  const status = on === null ? "Always available." : on ? "Thalor is using this module." : notSetUp ? "Post the verification panel to set it up." : switchable ? "Switched off. Use the switch to turn it on." : "Turn it on below, then save.";
   return `${tabs}<div class="module-head mod-head" data-module-head>
     <span class="mod-icon" aria-hidden="true">${esc(meta.icon)}</span>
     <div class="mod-head-text">

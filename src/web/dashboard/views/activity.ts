@@ -29,7 +29,7 @@ const AUDIT_LABELS: Record<string, string> = {
   "settings.automod.exemptions": "Changed one automod rule's exemptions",
   "settings.automod.discord.setup": "Set up Discord AutoMod rules",
   "settings.automod.discord.sync": "Synced Discord AutoMod rules",
-  "settings.automod.discord.remove": "Removed Aegis's Discord AutoMod rules",
+  "settings.automod.discord.remove": "Removed Thalor's Discord AutoMod rules",
   "cases.export": "Exported cases as CSV",
   "activity.export": "Exported this activity log as CSV",
   "member.warn": "Warned a member",

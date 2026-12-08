@@ -18,17 +18,17 @@ const ISSUES: { group: string; id: string; items: { q: string; a: string }[] }[]
         a: `<p>Almost always role order. Discord does not let a bot act on a member whose highest role is equal to or above the bot's.</p>
         <ol>
           <li>Open <strong>Server Settings &rarr; Roles</strong>.</li>
-          <li>Drag the Aegis role above every role it should moderate or assign.</li>
+          <li>Drag the Thalor role above every role it should moderate or assign.</li>
           <li>Check that the moderator running the command also outranks the target.</li>
           <li>Run <code>/diagnostics</code> to confirm.</li>
         </ol>`,
       },
       {
-        q: "“Aegis can't see this channel” or a channel shows as ___hidden___",
-        a: `<p>Aegis is missing <strong>View Channel</strong> there, so Discord hides the channel from it. Aegis will not post to it, change its permissions or close tickets in it until it can see it.</p>
+        q: "“Thalor can't see this channel” or a channel shows as ___hidden___",
+        a: `<p>Thalor is missing <strong>View Channel</strong> there, so Discord hides the channel from it. Thalor will not post to it, change its permissions or close tickets in it until it can see it.</p>
         <ol>
           <li>Open the channel's (or its category's) <strong>Edit Channel &rarr; Permissions</strong>.</li>
-          <li>Add the Aegis role and allow View Channel, plus Send Messages and Embed Links where Aegis posts.</li>
+          <li>Add the Thalor role and allow View Channel, plus Send Messages and Embed Links where Thalor posts.</li>
           <li>Run <code>/diagnostics</code> to confirm. More in the <a href="/docs#hidden-channels">hidden channels guide</a>.</li>
         </ol>`,
       },
@@ -51,8 +51,8 @@ const ISSUES: { group: string; id: string; items: { q: string; a: string }[] }[]
         q: "Slash commands do not appear",
         a: `<ol>
           <li>Restart Discord (<kbd>Ctrl</kbd> + <kbd>R</kbd> on desktop).</li>
-          <li>Re-invite Aegis with the <a href="/">Add to Discord</a> link; the <code>applications.commands</code> scope must be ticked.</li>
-          <li>Check <strong>Server Settings &rarr; Integrations &rarr; Aegis</strong> for channel or role restrictions.</li>
+          <li>Re-invite Thalor with the <a href="/">Add to Discord</a> link; the <code>applications.commands</code> scope must be ticked.</li>
+          <li>Check <strong>Server Settings &rarr; Integrations &rarr; Thalor</strong> for channel or role restrictions.</li>
         </ol>`,
       },
       {
@@ -68,7 +68,7 @@ const ISSUES: { group: string; id: string; items: { q: string; a: string }[] }[]
       {
         q: "Automod is not deleting messages",
         a: `<ol>
-          <li>Aegis needs <strong>Manage Messages</strong> and <strong>Read Message History</strong> in that channel.</li>
+          <li>Thalor needs <strong>Manage Messages</strong> and <strong>Read Message History</strong> in that channel.</li>
           <li>Run <code>/automod status</code> and check the filter is on.</li>
           <li>Check the author's roles and the channel against the exemptions in the same output.</li>
         </ol>`,
@@ -86,14 +86,14 @@ const ISSUES: { group: string; id: string; items: { q: string; a: string }[] }[]
       {
         q: "Tickets will not open",
         a: `<ol>
-          <li>Aegis needs <strong>Manage Channels</strong> and <strong>Manage Roles</strong> in the ticket category.</li>
+          <li>Thalor needs <strong>Manage Channels</strong> and <strong>Manage Roles</strong> in the ticket category.</li>
           <li>Discord caps a server at 500 channels; check you are under it.</li>
           <li>The member may already have an open ticket.</li>
         </ol>`,
       },
       {
         q: "Verification does not give the role",
-        a: `<p>The Aegis role must be above the verified role, and Aegis needs <strong>Manage Roles</strong>. Run <code>/verify info</code> to see the current setup.</p>`,
+        a: `<p>The Thalor role must be above the verified role, and Thalor needs <strong>Manage Roles</strong>. Run <code>/verify info</code> to see the current setup.</p>`,
       },
     ],
   },
@@ -117,27 +117,27 @@ const ISSUES: { group: string; id: string; items: { q: string; a: string }[] }[]
     items: [
       {
         q: "A deleted or edited message is logged without its old text",
-        a: `<p>Aegis only remembers recent messages: the last ${MESSAGE_CACHE_PER_CHANNEL} in each channel, for about ${cacheMinutes} minutes. Discord does not send the old text of anything older, so the log entry says the message was not cached and shows what Discord did send (author, channel and time). This keeps Aegis fast and light; nothing is wrong with your setup.</p>`,
+        a: `<p>Thalor only remembers recent messages: the last ${MESSAGE_CACHE_PER_CHANNEL} in each channel, for about ${cacheMinutes} minutes. Discord does not send the old text of anything older, so the log entry says the message was not cached and shows what Discord did send (author, channel and time). This keeps Thalor fast and light; nothing is wrong with your setup.</p>`,
       },
       {
         q: "Nothing shows up in the log channel",
         a: `<ol>
           <li>Run <code>/logging status</code> and check logging is on and points at the right channel.</li>
-          <li>Aegis needs <strong>View Channel</strong>, <strong>Send Messages</strong> and <strong>Embed Links</strong> in that channel.</li>
+          <li>Thalor needs <strong>View Channel</strong>, <strong>Send Messages</strong> and <strong>Embed Links</strong> in that channel.</li>
           <li>Run <code>/logging test</code>. If the test arrives but real events don't, run <code>/diagnostics</code>.</li>
         </ol>`,
       },
     ],
   },
   {
-    group: "Aegis Premium and billing",
+    group: "Thalor Premium and billing",
     id: "cat-premium",
     items: [
       {
         q: "There is no “Pay on the website” button for my server",
         a: `<ol>
           <li>Check the top of the server's Premium page on the dashboard: if it says the server already has Premium (bought in Discord, on the website, or an early-access grant), there is nothing more to buy.</li>
-          <li>Aegis has to be in the server. Add it first, then open the server's Premium page again.</li>
+          <li>Thalor has to be in the server. Add it first, then open the server's Premium page again.</li>
           <li>Log out of the dashboard and back in so it sees servers you joined recently.</li>
           <li>You can always subscribe in Discord instead: run <code>/premium</code> and press <strong>Subscribe</strong>.</li>
         </ol>`,
@@ -177,7 +177,7 @@ const ISSUES: { group: string; id: string; items: { q: string; a: string }[] }[]
         q: "The bot runs out of memory on a small host",
         a: `<ol>
           <li>Set <code>AEGIS_DB_ENABLED=false</code>. MongoDB stays the only database and the in-memory AegisDB mirror is skipped, which saves a good share of memory.</li>
-          <li>Turn off the Presence intent in the Developer Portal; Aegis does not need it.</li>
+          <li>Turn off the Presence intent in the Developer Portal; Thalor does not need it.</li>
           <li>Check memory on the host's dashboard after a restart before raising the plan.</li>
         </ol>`,
       },
@@ -257,11 +257,11 @@ export function renderTroubleshooting(cfg: SiteConfig): string {
         <div class="hierarchy">
           <div class="bad">
             <span class="hierarchy-label">✕ Does not work</span>
-            <ol><li>Owner</li><li>Moderator</li><li><strong>Aegis</strong> (cannot touch moderators)</li><li>Member</li></ol>
+            <ol><li>Owner</li><li>Moderator</li><li><strong>Thalor</strong> (cannot touch moderators)</li><li>Member</li></ol>
           </div>
           <div class="good">
             <span class="hierarchy-label">✓ Works</span>
-            <ol><li>Owner</li><li><strong>Aegis</strong></li><li>Moderator</li><li>Member</li></ol>
+            <ol><li>Owner</li><li><strong>Thalor</strong></li><li>Moderator</li><li>Member</li></ol>
           </div>
         </div>
       </section>
@@ -301,8 +301,8 @@ export function renderTroubleshooting(cfg: SiteConfig): string {
 </div>`;
 
   return page(cfg, {
-    title: "Troubleshooting | Aegis",
-    description: "Fixes for common Aegis problems: missing permissions, role order, missing slash commands, automod, tickets, logging, Premium and billing, and self-hosting.",
+    title: "Troubleshooting | Thalor",
+    description: "Fixes for common Thalor problems: missing permissions, role order, missing slash commands, automod, tickets, logging, Premium and billing, and self-hosting.",
     path: "/troubleshooting",
     body,
   });

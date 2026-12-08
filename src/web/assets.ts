@@ -46,7 +46,7 @@ export const ogImageSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
   <rect width="1200" height="630" fill="#0c0d0f"/>
   <path d="M96 112H1104M96 534H1104" stroke="#2a2d31" stroke-width="1"/>
   <path d="M96 112H260" stroke="#c5cdc8" stroke-width="3"/>
-  <text x="96" y="84" font-family="${MONO}" font-size="20" letter-spacing="3" fill="#8e908c">AEGIS / DISCORD MODERATION</text>
+  <text x="96" y="84" font-family="${MONO}" font-size="20" letter-spacing="3" fill="#8e908c">THALOR / DISCORD MODERATION</text>
   <text x="96" y="262" font-family="${SERIF}" font-size="76" fill="#f2f0ea">A moderation bot</text>
   <text x="96" y="350" font-family="${SERIF}" font-size="76" fill="#f2f0ea">for Discord.</text>
   <text x="96" y="418" font-family="${SANS}" font-size="27" fill="#a9aba7">Cases, automod, appeals, tickets and logging,</text>
@@ -56,13 +56,13 @@ export const ogImageSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
     <path fill="#c5cdc8" d="${SHIELD_HALF}"/>
   </g>
   <text x="96" y="580" font-family="${MONO}" font-size="22" fill="#c5cdc8">/warn <tspan fill="#8e908c">user:</tspan>@spammer <tspan fill="#8e908c">reason:</tspan>invites</text>
-  <text x="1104" y="580" text-anchor="end" font-family="${MONO}" font-size="20" fill="#8e908c">Aegis</text>
+  <text x="1104" y="580" text-anchor="end" font-family="${MONO}" font-size="20" fill="#8e908c">Thalor</text>
 </svg>`;
 
 export const manifest = JSON.stringify(
   {
-    name: "Aegis — Discord Moderation Bot",
-    short_name: "Aegis",
+    name: "Thalor — Discord Moderation Bot",
+    short_name: "Thalor",
     description:
       "A Discord moderation bot: cases, automod, appeals, tickets and logging, set up with slash commands.",
     start_url: "/",

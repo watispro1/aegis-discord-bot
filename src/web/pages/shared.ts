@@ -84,13 +84,13 @@ export function page(cfg: SiteConfig, opts: {
 
 /**
  * BreadcrumbList for every indexable page below the home page (Home > Page),
- * named from the page title without the " | Aegis" suffix. Skipped when the
+ * named from the page title without the " | Thalor" suffix. Skipped when the
  * page already supplies its own.
  */
 export function breadcrumbLd(opts: { title: string; path: string; noindex?: boolean; headExtra?: string }): string {
   if (opts.path === "/" || opts.noindex || opts.headExtra?.includes("BreadcrumbList")) return "";
   const base = siteBaseUrl();
-  const name = opts.title.replace(/\s*\|\s*Aegis\s*$/, "").trim() || opts.path;
+  const name = opts.title.replace(/\s*\|\s*Thalor\s*$/, "").trim() || opts.path;
   return jsonLd({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -112,7 +112,7 @@ export function breadcrumb(label: string): string {
   return `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span>${label}</span></nav>`;
 }
 
-/** "Is Aegis really free?" -> "faq-is-aegis-really-free", for linking straight to one answer. */
+/** "Is Thalor really free?" -> "faq-is-thalor-really-free", for linking straight to one answer. */
 export function faqId(question: string): string {
   const slug = question.toLowerCase().replace(/&[a-z]+;/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
   return `faq-${slug || "item"}`;

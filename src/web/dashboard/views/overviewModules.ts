@@ -17,7 +17,7 @@ export interface OverviewModel {
   snapshot?: SettingsSnapshot | null;
   rolePanels?: number;
   hidden?: ReadonlySet<string>;
-  /** Permissions Aegis's role is missing server-wide (labels). */
+  /** Permissions Thalor's role is missing server-wide (labels). */
   missingBotPermissions?: string[];
   /** Bot websocket ping in ms, or null if unavailable. */
   pingMs?: number | null;
@@ -54,7 +54,7 @@ export interface ModuleCard extends ModuleState {
 
 /**
  * Readiness from the same facts the setup checklist reads: a saved channel
- * Aegis can't see (or a missing role permission) is a problem; a switched-on
+ * Thalor can't see (or a missing role permission) is a problem; a switched-on
  * module with nothing to post to needs setup; a switched-off one is not in use.
  */
 export function moduleReadiness(st: ModuleState, m: OverviewModel): { readiness: Readiness; note: string } {
@@ -72,12 +72,12 @@ export function moduleReadiness(st: ModuleState, m: OverviewModel): { readiness:
     suggestions: s.guild.suggestionsChannelId,
   };
   const ch = channelOf[st.key];
-  if (ch && hidden.has(ch)) return { readiness: "problem", note: "Aegis can't see its channel" };
+  if (ch && hidden.has(ch)) return { readiness: "problem", note: "Thalor can't see its channel" };
   if (st.key === "logging" && Object.values(s.guild.logChannels ?? {}).some(id => id && hidden.has(id))) {
-    return { readiness: "problem", note: "A log channel is hidden from Aegis" };
+    return { readiness: "problem", note: "A log channel is hidden from Thalor" };
   }
   const needsRoles = st.key === "verification" || st.key === "panels" || (st.key === "welcome" && Boolean(s.guild.welcomeRoleId));
-  if (needsRoles && st.on !== false && missing.some(p => /manage roles/i.test(p))) return { readiness: "problem", note: "Aegis is missing Manage Roles" };
+  if (needsRoles && st.on !== false && missing.some(p => /manage roles/i.test(p))) return { readiness: "problem", note: "Thalor is missing Manage Roles" };
   if (st.key === "verification" && !s.verification) return { readiness: "setup", note: "Post the verification panel" };
   if (st.on === false) return { readiness: "off", note: "" };
   const needsChannel: Record<string, string> = {

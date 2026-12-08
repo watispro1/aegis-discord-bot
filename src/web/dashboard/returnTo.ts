@@ -12,7 +12,7 @@ export const HOST_RETURN_COOKIE = "__Host-aegis_next";
 export const RETURN_PATH_MAX = 300;
 
 /**
- * The path if it is a dashboard page Aegis may send someone back to after
+ * The path if it is a dashboard page Thalor may send someone back to after
  * login, else null. Accepts "/dashboard/<…>" with an optional query string;
  * refuses other sites ("//host", "\\host", schemes), dot segments, control
  * characters, and the auth endpoints themselves (which would loop).
@@ -22,7 +22,7 @@ export function safeReturnPath(raw: unknown): string | null {
   const value = raw.trim();
   if (!value || value.length > RETURN_PATH_MAX) return null;
   if (!value.startsWith("/dashboard/")) return null;
-  // Control characters, backslashes and whitespace never appear in a path Aegis builds.
+  // Control characters, backslashes and whitespace never appear in a path Thalor builds.
   for (const ch of value) {
     const code = ch.charCodeAt(0);
     if (code < 0x20 || code === 0x7f || ch === "\\" || /\s/.test(ch)) return null;

@@ -157,7 +157,7 @@ export function mongoModuleData(client: Client): ModuleData {
     if (!ch || isObfuscatedChannel(ch) || (ch.type !== ChannelType.GuildText && ch.type !== ChannelType.GuildAnnouncement)) return null;
     return ch as TextChannel;
   };
-  /** Whether Aegis may view, send and embed in the channel (what /automation and /announce check). */
+  /** Whether Thalor may view, send and embed in the channel (what /automation and /announce check). */
   const canPost = (channel: TextChannel): boolean => {
     const me = channel.guild.members.me;
     return Boolean(me && channel.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks]));
@@ -198,7 +198,7 @@ export function mongoModuleData(client: Client): ModuleData {
     async addAutoResponder(guildId, input, actor) {
       const existing = await getAutoResponders(guildId);
       const max = await premiumLimit(guildId, "autoresponders");
-      if (existing.length >= max) return { ok: false, error: `This server already has ${max} autoresponders, the most Aegis keeps. Delete one first.${premiumUpsell("autoresponders", max)}` };
+      if (existing.length >= max) return { ok: false, error: `This server already has ${max} autoresponders, the most Thalor keeps. Delete one first.${premiumUpsell("autoresponders", max)}` };
       if (await autoResponderExists(guildId, input.trigger, input.matchType)) return { ok: false, error: "An autoresponder with that trigger and match type already exists." };
       const created = await addAutoResponder({ guildId, ...input, createdBy: actor.userId });
       if (!created) return { ok: false, error: "The autoresponder could not be saved. Try again in a moment." };
@@ -281,7 +281,7 @@ export function mongoModuleData(client: Client): ModuleData {
     async reviewSuggestion(guildId, id, action, note, actor) {
       const guild = client.guilds?.cache?.get(guildId);
       const moderator = await client.users.fetch(actor.userId).catch(() => null);
-      if (!guild || !moderator) return { ok: false, error: "Aegis could not reach this server or your Discord account just now." };
+      if (!guild || !moderator) return { ok: false, error: "Thalor could not reach this server or your Discord account just now." };
       const result = await (await suggestions()).applySuggestionReview(client, guild, id, action, moderator, note);
       return result.ok ? { ok: true } : { ok: false, error: result.error };
     },
