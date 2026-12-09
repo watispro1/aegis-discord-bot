@@ -42,6 +42,9 @@ export interface RoutableInteraction {
   deferred: boolean;
   reply(options: { content: string; flags: MessageFlags.Ephemeral }): Promise<unknown>;
   editReply(options: { content: string }): Promise<unknown>;
+  followUp?(options: { content: string; flags: MessageFlags.Ephemeral }): Promise<unknown>;
+  /** True for buttons and select menus, false for modal submits. */
+  isMessageComponent?(): boolean;
 }
 
 /** What a member sees when a button, menu or modal handler throws: a known Discord refusal explained, else a retry hint, plus the error ID. */
@@ -94,6 +97,11 @@ export class InteractionRouter {
       if (!message) return true;
       if (!interaction.replied && !interaction.deferred) {
         await interaction.reply({ content: message, flags: MessageFlags.Ephemeral }).catch(() => null);
+      } else if (interaction.isMessageComponent?.() && interaction.followUp) {
+        // A button or menu that deferred may have deferred an update of a public
+        // message (a suggestion, a poll); editing it would replace that message
+        // with the error, so answer privately instead.
+        await interaction.followUp({ content: message, flags: MessageFlags.Ephemeral }).catch(() => null);
       } else if (interaction.deferred && !interaction.replied) {
         await interaction.editReply({ content: message }).catch(() => null);
       }

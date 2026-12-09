@@ -7,6 +7,7 @@ import { isObfuscatedChannel } from "../utils/channels";
 import { shouldAssignWelcomeRole } from "../bot/eventFilters";
 import { softFail } from "../utils/softFail";
 import { describeStay } from "./templateText";
+import { dangerousRolePermissions } from "./roleSafety";
 
 /**
  * Gives a new member the welcome auto-role. Adding a role during membership
@@ -14,9 +15,13 @@ import { describeStay } from "./templateText";
  * role above Aegis is skipped with a warning instead of an API error per join.
  */
 export async function assignWelcomeRole(member: GuildMember, roleId: string): Promise<void> {
-  const role = member.guild.roles.cache.get(roleId);
+  const role = member.guild.roles.cache.get(roleId) ?? await member.guild.roles.fetch(roleId).catch(() => null);
   if (role && !role.editable) {
     logger.warn(`Auto-role ${roleId} in ${member.guild.id} is above Aegis's highest role (or managed); skipping it.`);
+    return;
+  }
+  if (role && dangerousRolePermissions(role).length) {
+    logger.warn(`Auto-role ${roleId} in ${member.guild.id} has staff permissions; skipping it.`);
     return;
   }
   if (member.roles.cache.has(roleId)) return;

@@ -32,7 +32,7 @@ import { caseActionsRow, modLogRow } from "../../services/modLogLinks";
 import { softFail } from "../../utils/softFail";
 import { actAfterNotice, dmOutcome, dmSentLabel, dmSentText } from "../../services/dmNotice";
 import type { Message } from "discord.js";
-import { replyEphemeralPrompt } from "./lib/prompt";
+import { deferEphemeral, replyEphemeralPrompt, replyPrivate } from "./lib/prompt";
 
 export const command: Command = {
   data: new SlashCommandBuilder()
@@ -60,6 +60,7 @@ export const command: Command = {
   autocomplete: handleReasonAutocomplete,
 
   execute: async (interaction: ChatInputCommandInteraction) => {
+    await deferEphemeral(interaction);
     let target = interaction.options.getMember("user") as GuildMember | null;
     if (!target) {
       const user = interaction.options.getUser("user");
@@ -73,19 +74,19 @@ export const command: Command = {
     const guildId = interaction.guildId!;
 
     if (!target || typeof target === "string") {
-      return interaction.reply({ content: "❌ Member not found in this server.", flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: "❌ Member not found in this server." });
     }
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ You cannot kick yourself.", flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: "❌ You cannot kick yourself." });
     }
     if (target.id === interaction.client.user?.id) {
-      return interaction.reply({ content: "❌ You cannot kick me.", flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: "❌ You cannot kick me." });
     }
     if (target.id === interaction.guild?.ownerId) {
-      return interaction.reply({ content: "❌ You cannot kick the server owner.", flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: "❌ You cannot kick the server owner." });
     }
     if (!target.kickable) {
-      return interaction.reply({ content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "kick", target.user.tag), flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "kick", target.user.tag) });
     }
 
     const [hierarchyOk, botHierarchyOk] = await Promise.all([
@@ -94,10 +95,10 @@ export const command: Command = {
     ]);
 
     if (!hierarchyOk) {
-      return interaction.reply({ content: await hierarchyRefusalText(interaction.guild!, "you", interaction.user.id, target.id, "kick", target.user.tag), flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: await hierarchyRefusalText(interaction.guild!, "you", interaction.user.id, target.id, "kick", target.user.tag) });
     }
     if (!botHierarchyOk) {
-      return interaction.reply({ content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "kick", target.user.tag), flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "kick", target.user.tag) });
     }
 
     const confirmEmbed = new EmbedBuilder()

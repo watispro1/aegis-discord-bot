@@ -210,6 +210,18 @@ export function patchCase(db: AegisDbEngine, guildId: string, caseId: string, bo
   return res(200, next);
 }
 
+/** Removes one case (number or case_ref) and its case_ref index entry. */
+export function deleteCase(db: AegisDbEngine, guildId: string, caseId: string): OpResult {
+  if (!isSnowflake(guildId)) return badRequest("guild id must be a Discord snowflake");
+  if (!/^\d+$/.test(caseId) && !isCaseRef(caseId)) return badRequest("invalid case id");
+  const found = resolveCase(db, guildId, caseId);
+  if (!found) return res(404, { error: "Case not found" });
+  const [key, current] = found;
+  db.delete("cases", key);
+  if (current.case_ref) db.delete("case_refs", caseRefKey(guildId, current.case_ref));
+  return res(200, { status: "deleted", guild_id: guildId, case_id: current.case_id });
+}
+
 // ── Warnings ────────────────────────────────────────────────────────────────
 
 export function createWarning(db: AegisDbEngine, guildId: string, body: Record<string, unknown>): OpResult {

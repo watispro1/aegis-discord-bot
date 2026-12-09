@@ -22,6 +22,7 @@ import { memberTopRolePosition, roleAboveActor } from "../../permissions/hierarc
 import { logger } from "../../utils/logger";
 import { botChannelProblem, botRoleProblem, dashboardRow, replyError, type PermissionList } from "../config/kit/setupKit";
 import { buildWelcomeButtons, buildWelcomeStatus, unknownVariables, welcomeMessageProblem, WELCOME_MESSAGE_MAX } from "./welcome/view";
+import { dangerousRoleProblem } from "../../services/roleSafety";
 
 const PAGE = "settings/welcome" as const;
 
@@ -152,7 +153,7 @@ async function setRole(interaction: ChatInputCommandInteraction): Promise<void> 
   }
   if (role && clear) return replyError(interaction, "❌ Pick a `role` **or** set `clear`, not both.");
   if (role) {
-    const problem = botRoleProblem(guild, role, "as the welcome role");
+    const problem = botRoleProblem(guild, role, "as the welcome role") ?? dangerousRoleProblem(role, "as the welcome role");
     if (problem) return replyError(interaction, problem);
     const tooHigh = roleAboveActor({
       ownerId: guild.ownerId, actorId: interaction.user.id,

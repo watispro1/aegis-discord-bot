@@ -104,12 +104,13 @@ export function handleAegisDbRequest(
         return send(ops.createCase(db, decodeParam(casesListMatch[1]), body));
       }
 
-      // Single case: GET / PATCH /api/guilds/:guildId/cases/:caseId (number or case_ref)
+      // Single case: GET / PATCH / DELETE /api/guilds/:guildId/cases/:caseId (number or case_ref)
       const singleCaseMatch = pathname.match(/^\/api\/guilds\/([^/]+)\/cases\/([^/]+)$/);
-      if (singleCaseMatch && (req.method === "GET" || req.method === "PATCH")) {
+      if (singleCaseMatch && (req.method === "GET" || req.method === "PATCH" || req.method === "DELETE")) {
         const guildId = decodeParam(singleCaseMatch[1]);
         const caseId = decodeParam(singleCaseMatch[2]);
         if (req.method === "GET") return send(ops.getCase(db, guildId, caseId));
+        if (req.method === "DELETE") return send(ops.deleteCase(db, guildId, caseId));
         const body = await readJsonObject(req);
         return send(ops.patchCase(db, guildId, caseId, body));
       }

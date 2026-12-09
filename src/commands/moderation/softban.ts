@@ -2,7 +2,7 @@ import { plural, userWithId } from "../../utils/format";
 import { confirmationExpiredText } from "../../utils/confirmation";
 import { safeListener } from "../../utils/safeListener";
 import { COLORS, caseFooter, confirmFooter, noticeFooter } from "../../utils/embedStyle";
-import { replyEphemeralPrompt } from "./lib/prompt";
+import { deferEphemeral, replyEphemeralPrompt, replyPrivate } from "./lib/prompt";
 import {
   SlashCommandBuilder,
   ChatInputCommandInteraction,
@@ -49,6 +49,7 @@ export const command: Command = {
   autocomplete: handleReasonAutocomplete,
 
   execute: async (interaction: ChatInputCommandInteraction) => {
+    await deferEphemeral(interaction);
     const guild = interaction.guild!;
     const guildId = guild.id;
     const target = interaction.options.getUser("user", true);
@@ -65,7 +66,7 @@ export const command: Command = {
       ownerId: guild.ownerId,
       banStatus,
     });
-    if (blocked) return interaction.reply({ content: blocked, flags: MessageFlags.Ephemeral });
+    if (blocked) return replyPrivate(interaction, { content: blocked });
 
     const checkHierarchy = async (): Promise<string | null> => {
       const member = await guild.members.fetch(target.id).catch(() => null);
@@ -79,7 +80,7 @@ export const command: Command = {
       return null;
     };
     const hierarchyError = await checkHierarchy();
-    if (hierarchyError) return interaction.reply({ content: hierarchyError, flags: MessageFlags.Ephemeral });
+    if (hierarchyError) return replyPrivate(interaction, { content: hierarchyError });
 
     const confirmEmbed = new EmbedBuilder()
       .setColor(COLORS.caution)

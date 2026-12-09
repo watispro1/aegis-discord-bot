@@ -129,6 +129,39 @@ export async function revokeModerationCase(guildId: string, caseId: string, revo
   }
 }
 
+/** The parts of a deleted case callers log. */
+export interface DeletedCase {
+  userId: string;
+  moderatorId: string;
+  action: string;
+  reason: string | null;
+}
+
+/**
+ * Permanently remove a moderation case (`/case delete`). Mirrors the delete to
+ * AegisDB and refreshes the member's trust score, like every other case write.
+ * Returns the removed case, or null when there was none.
+ */
+export async function deleteModerationCase(guildId: string, caseId: string): Promise<DeletedCase | null> {
+  if (!isValidObjectId(caseId)) return null;
+  try {
+    const removed = await ModerationCaseModel.findOneAndDelete({ guildId, _id: caseId }).lean();
+    if (!removed) return null;
+    const record = removed as unknown as DeletedCase;
+    noteTrustChange(guildId, record.userId);
+    void mirrorToAegis({
+      key: `case:${guildId}`,
+      label: `deleteCase ${guildId}/${caseId}`,
+      // Null means AegisDB never had it (mirroring was off when it was made): nothing to remove.
+      run: () => getAegisDbClient().deleteCase(guildId, caseId),
+    });
+    return { userId: record.userId, moderatorId: record.moderatorId, action: record.action, reason: record.reason ?? null };
+  } catch (error) {
+    logger.error(`Failed to delete case ${caseId} in guild ${guildId}:`, error);
+    return null;
+  }
+}
+
 /**
  * Change the reason on a moderation case or, if no case has that ID, on a
  * warning (warnings live in their own collection). Shared by `/case edit` and

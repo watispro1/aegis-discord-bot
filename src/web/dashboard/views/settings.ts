@@ -69,7 +69,7 @@ function sectionForm(
           </div>
         </fieldset>`).join("");
       return `<fieldset><legend>Escalation</legend>
-        ${f.checkbox("enabled", "Act automatically when a member reaches a warning count", "A step fires once, when the count is reached exactly. Revoked warnings never count.")}
+        ${f.checkbox("enabled", "Act automatically when a member reaches a warning count", "A step fires once, when the count reaches or passes it (the highest step not yet applied). Revoked warnings never count.")}
         ${f.number("warnExpiryDays", "Warnings stop counting after (days)", 0, MAX_WARN_EXPIRY_DAYS, "0 means warnings never expire for escalation. They are still deleted after a year.")}
       </fieldset>
       ${rows}`;

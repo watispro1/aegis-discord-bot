@@ -123,7 +123,7 @@ export function parseWelcome(body: FormBody, ctx: ValidationContext, saved: { we
   else if (welcomeMessage.length > WELCOME_MESSAGE_MAX) {
     errors.add("welcomeMessage", `Keep the message under ${WELCOME_MESSAGE_MAX} characters (it is ${welcomeMessage.length}).`);
   }
-  const welcomeRoleId = role(body, "welcomeRoleId", ctx, errors, false, "join role", { saved: saved.welcomeRoleId ?? null });
+  const welcomeRoleId = role(body, "welcomeRoleId", ctx, errors, false, "join role", { saved: saved.welcomeRoleId ?? null, noStaffPermissions: true });
   return finish(errors, { welcomeEnabled, welcomeChannelId, welcomeMessage, welcomeRoleId });
 }
 
@@ -159,7 +159,7 @@ export interface VerificationSettingsInput {
 export function parseVerification(body: FormBody, ctx: ValidationContext, saved: { verifiedRoleId?: string | null } = {}): Parsed<VerificationSettingsInput> {
   const errors = new Errors();
   const enabled = checkbox(body, "enabled");
-  const verifiedRoleId = role(body, "verifiedRoleId", ctx, errors, true, "verified role", { saved: saved.verifiedRoleId ?? null }) ?? "";
+  const verifiedRoleId = role(body, "verifiedRoleId", ctx, errors, true, "verified role", { saved: saved.verifiedRoleId ?? null, noStaffPermissions: true }) ?? "";
   const typeRaw = field(body, "type");
   if (typeRaw !== "button" && typeRaw !== "captcha") errors.add("type", "Pick button or captcha.");
   const kickUnverifiedMinutes = integer(body, "kickUnverifiedMinutes", 0, MAX_KICK_UNVERIFIED_MINUTES, "Auto-kick delay", errors, { blank: 0 });

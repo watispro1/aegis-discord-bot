@@ -22,6 +22,7 @@ import {
   type RolePanelStyle,
 } from "./rolePanelLogic";
 import { isObfuscatedChannel } from "../utils/channels";
+import { dangerousRolePermissions } from "./roleSafety";
 
 export interface RolePanelOptions {
   /** "button" (default) or "dropdown" (select menu). */
@@ -169,17 +170,22 @@ export async function applyRolePanelPick(
     throw new Error("That role is not part of this panel.");
   }
 
-  const resolve = async (roleId: string) => {
+  const resolve = async (roleId: string, adding: boolean) => {
     const role = guild.roles.cache.get(roleId) ?? await guild.roles.fetch(roleId).catch(() => null);
     if (!role) throw new Error("Role no longer exists.");
     if (role.managed || !role.editable) {
       throw new Error("I cannot manage that role. Check my role position and permissions.");
     }
+    // Checked on every click: staff may have given the role new permissions after
+    // the panel was posted. Taking such a role away is still allowed.
+    if (adding && dangerousRolePermissions(role).length) {
+      throw new Error("That role has staff permissions now, so Aegis won't hand it out from a panel. Ask staff to fix the panel.");
+    }
     return role;
   };
 
-  const toAdd = await Promise.all(plan.add.map(resolve));
-  const toRemove = await Promise.all(plan.remove.map(resolve));
+  const toAdd = await Promise.all(plan.add.map(id => resolve(id, true)));
+  const toRemove = await Promise.all(plan.remove.map(id => resolve(id, false)));
 
   if (toRemove.length) await member.roles.remove(toRemove, "Role panel");
   if (toAdd.length) await member.roles.add(toAdd, "Role panel");

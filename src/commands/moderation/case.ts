@@ -15,7 +15,8 @@ import type { Command } from "../../types/discord";
 import { isValidObjectId } from "mongoose";
 import { ModerationCaseModel } from "../../database/mongo";
 import { sendGuildLog } from "../../services/logging";
-import { editCaseReason } from "../../services/moderationCases";
+import { deleteModerationCase, editCaseReason } from "../../services/moderationCases";
+import { caseAuthorityRefusal } from "./lib/caseAuthority";
 import { CASE_USER_ACTIONS } from "../../services/casePaging";
 import { premiumLimit } from "../../services/premium";
 import { premiumUpsell } from "../../services/premiumLimits";
@@ -232,6 +233,16 @@ export const command: Command = {
 
       // Acknowledge before the database write so a slow lookup never shows "This interaction failed".
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const existing = await findCaseOrWarning(interaction.guild.id, caseId);
+      if (!existing) {
+        await interaction.editReply({ content: caseIdHelp(caseId, "missing") });
+        return;
+      }
+      const editRefusal = await caseAuthorityRefusal(interaction.guild, { id: interaction.user.id, permissions: interaction.memberPermissions }, existing.moderatorId, "edit");
+      if (editRefusal) {
+        await interaction.editReply({ content: editRefusal, allowedMentions: { parse: [] } });
+        return;
+      }
       const edited = await editCaseReason(interaction.guild.id, caseId, newReason);
 
       if (!edited) {
@@ -281,6 +292,12 @@ export const command: Command = {
         return;
       }
 
+      const deleteRefusal = await caseAuthorityRefusal(interaction.guild, { id: interaction.user.id, permissions: interaction.memberPermissions }, record.moderatorId, "delete");
+      if (deleteRefusal) {
+        await interaction.editReply({ content: deleteRefusal, allowedMentions: { parse: [] } });
+        return;
+      }
+
       const icon = CASE_ACTION_ICONS[record.action.toLowerCase()] ?? "📜";
       const answer = await requestConfirmation(interaction, {
         embeds: [
@@ -298,8 +315,8 @@ export const command: Command = {
       });
       if (answer !== "confirmed") return;
 
-      const res = await ModerationCaseModel.deleteOne({ guildId: interaction.guild.id, _id: caseId }).catch(() => null);
-      if (!res || res.deletedCount === 0) {
+      const removed = await deleteModerationCase(interaction.guild.id, caseId);
+      if (!removed) {
         await interaction.editReply({ content: caseIdHelp(caseId, "missing"), embeds: [] });
         return;
       }

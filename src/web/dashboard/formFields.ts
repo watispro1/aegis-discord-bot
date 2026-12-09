@@ -81,9 +81,12 @@ export function channel(body: FormBody, key: string, ctx: ValidationContext, err
 export const ROLE_ABOVE_VIEWER_ERROR =
   "That role is equal to or above your highest role in this server, so you can't hand it out. Pick a role below your highest role (only the server owner can pick any role).";
 
+export const ROLE_STAFF_PERMISSIONS_ERROR =
+  "That role has staff permissions (like Administrator, Manage Roles or Ban Members). Every member who joins or verifies would get them, so pick a role without staff permissions.";
+
 export function role(
   body: FormBody, key: string, ctx: ValidationContext, errors: Errors, required: boolean, label: string,
-  opts: { anyRole?: boolean; saved?: string | null } = {},
+  opts: { anyRole?: boolean; saved?: string | null; noStaffPermissions?: boolean } = {},
 ): string | null {
   const raw = field(body, key);
   if (raw === "") {
@@ -106,6 +109,11 @@ export function role(
   // blocked by a role the owner chose.
   if (found.aboveViewer && raw !== opts.saved) {
     errors.add(key, ROLE_ABOVE_VIEWER_ERROR);
+    return null;
+  }
+  // Roles handed to anyone who joins or verifies must not carry staff permissions.
+  if (opts.noStaffPermissions && found.dangerous && raw !== opts.saved) {
+    errors.add(key, ROLE_STAFF_PERMISSIONS_ERROR);
     return null;
   }
   return raw;

@@ -35,7 +35,7 @@ import { clearTimedUnbans, scheduleTimedUnban } from "../../services/tempBan";
 import type { AutocompleteInteraction } from "discord.js";
 import { parseBanDuration, TEMP_BAN_PRESETS } from "./ban/logic";
 import { appealFieldText, banNoticeEmbed, issueAppealCode, sendBanNotice } from "./ban/notices";
-import { replyEphemeralPrompt } from "./lib/prompt";
+import { deferEphemeral, replyEphemeralPrompt, replyPrivate } from "./lib/prompt";
 import { actAfterNotice, dmOutcome, dmSentLabel } from "../../services/dmNotice";
 export { parseBanDuration } from "./ban/logic";
 
@@ -95,6 +95,7 @@ export const command: Command = {
   },
 
   execute: async (interaction: ChatInputCommandInteraction) => {
+    await deferEphemeral(interaction);
     const target       = interaction.options.getUser("user", true);
     const preset       = interaction.options.getString("preset");
     const customReason = interaction.options.getString("reason");
@@ -106,26 +107,25 @@ export const command: Command = {
     const reason = combineReason(preset, customReason) ?? "No reason provided.";
     const parsedDuration = parseBanDuration(interaction.options.getString("duration"));
     if (!parsedDuration.ok) {
-      return interaction.reply({ content: parsedDuration.error, flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: parsedDuration.error });
     }
     const durationSeconds = parsedDuration.seconds;
     const durationLabel = durationSeconds ? formatDurationLong(durationSeconds) : "Permanent";
 
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ You cannot ban yourself.", flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: "❌ You cannot ban yourself." });
     }
     if (target.id === interaction.client.user?.id) {
-      return interaction.reply({ content: "❌ You cannot ban me.", flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: "❌ You cannot ban me." });
     }
     if (target.id === interaction.guild?.ownerId) {
-      return interaction.reply({ content: "❌ You cannot ban the server owner.", flags: MessageFlags.Ephemeral });
+      return replyPrivate(interaction, { content: "❌ You cannot ban the server owner." });
     }
 
     const existingBan = await interaction.guild!.bans.fetch(target.id).catch(() => null);
     if (existingBan) {
-      return interaction.reply({
+      return replyPrivate(interaction, {
         content: `ℹ️ ${target.tag} is already banned${existingBan.reason ? ` (reason: ${existingBan.reason.slice(0, 200)})` : ""}. Use \`/unban\` first if you want to change the ban.`,
-        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -136,10 +136,10 @@ export const command: Command = {
         isBotHierarchyValid(interaction.client, guildId, target.id),
       ]);
       if (!hierarchyOk) {
-        return interaction.reply({ content: await hierarchyRefusalText(interaction.guild!, "you", interaction.user.id, target.id, "ban", target.tag), flags: MessageFlags.Ephemeral });
+        return replyPrivate(interaction, { content: await hierarchyRefusalText(interaction.guild!, "you", interaction.user.id, target.id, "ban", target.tag) });
       }
       if (!botHierarchyOk) {
-        return interaction.reply({ content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "ban", target.tag), flags: MessageFlags.Ephemeral });
+        return replyPrivate(interaction, { content: await hierarchyRefusalText(interaction.guild!, "bot", interaction.client.user.id, target.id, "ban", target.tag) });
       }
     }
 
