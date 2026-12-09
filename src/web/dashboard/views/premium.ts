@@ -59,6 +59,7 @@ function statusPill(v: PremiumView): string {
   if (v.premium && isAlphaGrant(e)) return pill(`${PREMIUM_BADGE} (alpha access)`, "ok");
   if (v.premium) return pill(PREMIUM_BADGE, "ok");
   if (e?.status === "paused") return pill("Paused", "off");
+  if (e?.status === "incomplete") return pill("Payment pending", "off");
   return pill("Not active", "off");
 }
 
@@ -76,6 +77,7 @@ function statusText(v: PremiumView): string {
   if (v.premium && e.cancelAt) return `Cancelled. Premium stays on until ${fmtDate(e.cancelAt)}, then ends.`;
   if (v.premium) return e.currentPeriodEnd ? `Active. Renews ${fmtDate(e.currentPeriodEnd)}.` : "Active.";
   if (e.status === "paused") return "Premium is paused.";
+  if (e.status === "incomplete") return "The payment hasn't cleared yet. Premium turns on as soon as Stripe confirms it.";
   return "Premium has ended for this server. Nothing it unlocked was deleted; you just can't add more past the free limits.";
 }
 

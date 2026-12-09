@@ -74,24 +74,29 @@ export async function premiumSummary(guildId: string, nowMs = Date.now()): Promi
 export type EventOutcome = "duplicate" | "applied" | "ignored";
 
 /**
- * Apply one verified Stripe event. Idempotent by event ID: a redelivery returns
- * "duplicate" without touching anything. The event is recorded only after it
- * was applied, so a failure part-way lets Stripe's retry try again.
+ * Apply one verified Stripe event. Idempotent by event ID: the event is claimed
+ * first by inserting it on the unique eventId index, and a duplicate-key answer
+ * means "duplicate" (a redelivery, or a concurrent delivery of the same event),
+ * so two deliveries can never both apply it. If applying fails, the claim is
+ * released so Stripe's retry is applied.
  */
 export async function handleStripeEvent(event: StripeEvent, s: PremiumStore = premiumStore(), nowMs = Date.now()): Promise<{ outcome: EventOutcome; reason?: string; guildId?: string }> {
-  if (await s.hasEvent(event.eventId)) return { outcome: "duplicate" };
-  const subId = subscriptionIdOf(event);
-  const existing = subId ? await s.bySubscription(subId) : null;
   const now = new Date(nowMs);
-  const t = applyStripeEvent(existing, event, now);
-  if (t.kind === "ignore") {
-    await s.recordEvent(event.eventId, event.eventType, now);
-    return { outcome: "ignored", reason: t.reason };
+  if (!(await s.claimEvent(event.eventId, event.eventType, now))) return { outcome: "duplicate" };
+  try {
+    const subId = subscriptionIdOf(event);
+    const existing = subId ? await s.bySubscription(subId) : null;
+    const t = applyStripeEvent(existing, event, now);
+    if (t.kind === "ignore") return { outcome: "ignored", reason: t.reason };
+    await s.save(t.entitlement);
+    clearPremiumCache(t.entitlement.guildId);
+    return { outcome: "applied", guildId: t.entitlement.guildId };
+  } catch (err) {
+    await s.releaseEvent(event.eventId).catch(releaseErr => {
+      logger.warn(`Stripe event ${event.eventId}: could not release the claim after a failure: ${releaseErr instanceof Error ? releaseErr.message : String(releaseErr)}`);
+    });
+    throw err;
   }
-  await s.save(t.entitlement);
-  await s.recordEvent(event.eventId, event.eventType, now);
-  clearPremiumCache(t.entitlement.guildId);
-  return { outcome: "applied", guildId: t.entitlement.guildId };
 }
 
 /** premiumLimit bounded in time like isPremiumQuick, for text in a reply that can't wait. Slow means the free cap. */

@@ -216,6 +216,12 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
     next();
   });
   app.use(compression);
+  // Stripe webhook for subscriptions bought on the website (web checkout). Raw body,
+  // verified signature; 503 until STRIPE_WEBHOOK_SECRET is set. Premium is sold both
+  // in Discord (in-app subscription) and on the website (Stripe), each only when configured.
+  // Registered before the /api limiter: Stripe's bursts and retries come from a few shared
+  // IPs, and a 429 would delay billing; every request is signature-checked instead.
+  registerStripeWebhook(app);
   // In-memory by default; RATE_LIMIT_STORE=mongo shares the API and dashboard counts across instances.
   const rateLimits = rateLimitStoreFromEnv();
   app.use("/api", rateLimitStoreKind() === "mongo" ? sharedApiRateLimit(rateLimits) : apiRateLimit);
@@ -250,10 +256,6 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
   registerApiRoutes(app, {
     online, databaseReady: opts.databaseReady ?? databaseConnected, stats: () => collectStats(client), version: SITE_VERSION, startedAt: STARTED_AT,
   });
-  // Stripe webhook for subscriptions bought on the website (web checkout). Raw body,
-  // verified signature; 503 until STRIPE_WEBHOOK_SECRET is set. Premium is sold both
-  // in Discord (in-app subscription) and on the website (Stripe), each only when configured.
-  registerStripeWebhook(app);
   if (!discordPremiumOffer()) logger.info("Aegis Premium: \"Subscribe in Discord\" is hidden; set DISCORD_PREMIUM_SKU_ID (and DISCORD_APPLICATION_ID) to sell it as a Discord in-app subscription.");
   if (readStripeConfig()) logger.info("Aegis Premium: web checkout (Stripe) is on.");
   else {

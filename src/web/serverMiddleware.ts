@@ -9,6 +9,7 @@ import { gzip, gzipSync } from "node:zlib";
 import type { NextFunction, Request, Response } from "express";
 import { logger } from "../utils/logger";
 import { clientIp } from "./securityHeaders";
+import { rateLimitKey } from "./clientIp";
 
 const COMPRESSIBLE = /^(text\/|application\/(json|xml|manifest\+json|atom\+xml|rss\+xml)|image\/svg)/;
 /**
@@ -48,32 +49,54 @@ export function siteErrorHandler(err: unknown, req: Request, res: Response, _nex
 
 const RATE_WINDOW_MS = 60_000;
 const API_REQUESTS_PER_WINDOW = 120;
+/** Most clients tracked at once; past it the least recently seen is dropped (LRU). */
+export const API_RATE_MAX_CLIENTS = 10_000;
+/**
+ * Per-client counts, kept in least-recently-seen order: a hit re-inserts its key at the
+ * end, so the first key is always the one to evict. Expired windows are swept by an
+ * unref'd timer once a window, never on the request path.
+ */
 const requestCounts = new Map<string, { count: number; windowStartedAt: number }>();
+let sweepTimer: ReturnType<typeof setInterval> | null = null;
+
+/** Drop every client whose window has ended. Runs on the timer; exported for tests. */
+export function sweepApiRateLimits(now = Date.now()): void {
+  for (const [key, value] of requestCounts) {
+    if (now - value.windowStartedAt >= RATE_WINDOW_MS) requestCounts.delete(key);
+  }
+}
+
+/** How many clients the in-memory /api limiter is tracking (tests). */
+export function apiRateLimitSize(): number {
+  return requestCounts.size;
+}
+
+/** Forget every count and stop the sweep timer (tests). */
+export function resetApiRateLimit(): void {
+  requestCounts.clear();
+  if (sweepTimer) clearInterval(sweepTimer);
+  sweepTimer = null;
+}
 
 export function apiRateLimit(req: Request, res: Response, next: NextFunction): void {
   const now = Date.now();
+  if (!sweepTimer) {
+    sweepTimer = setInterval(() => sweepApiRateLimits(), RATE_WINDOW_MS);
+    sweepTimer.unref?.();
+  }
   // req.ip honours `trust proxy` (TRUST_PROXY); a header is read only when TRUSTED_PROXY_HEADER names it.
-  const key = clientIp(req);
+  // IPv6 is keyed by its /64, so rotating addresses inside one allocation shares a count.
+  const key = rateLimitKey(clientIp(req));
   const current = requestCounts.get(key);
   const entry = !current || now - current.windowStartedAt >= RATE_WINDOW_MS
     ? { count: 0, windowStartedAt: now }
     : current;
   entry.count++;
+  requestCounts.delete(key);
   requestCounts.set(key, entry);
-  if (requestCounts.size > 10_000) {
-    for (const [address, value] of requestCounts) {
-      if (now - value.windowStartedAt >= RATE_WINDOW_MS) requestCounts.delete(address);
-    }
-    // If still over the cap after removing expired entries, evict oldest entries.
-    if (requestCounts.size > 10_000) {
-      const overage = requestCounts.size - 10_000;
-      let dropped = 0;
-      for (const address of requestCounts.keys()) {
-        if (dropped >= overage) break;
-        requestCounts.delete(address);
-        dropped++;
-      }
-    }
+  if (requestCounts.size > API_RATE_MAX_CLIENTS) {
+    const oldest = requestCounts.keys().next().value;
+    if (oldest !== undefined) requestCounts.delete(oldest);
   }
   if (entry.count > API_REQUESTS_PER_WINDOW) {
     const retryAfter = Math.max(1, Math.ceil((entry.windowStartedAt + RATE_WINDOW_MS - now) / 1000));
@@ -90,7 +113,7 @@ export function apiRateLimit(req: Request, res: Response, next: NextFunction): v
  */
 export function sharedApiRateLimit(store: RateLimitStore) {
   return (req: Request, res: Response, next: NextFunction): void => {
-    store.hit("api", clientIp(req), API_REQUESTS_PER_WINDOW, RATE_WINDOW_MS, Date.now()).then((r) => {
+    store.hit("api", rateLimitKey(clientIp(req)), API_REQUESTS_PER_WINDOW, RATE_WINDOW_MS, Date.now()).then((r) => {
       if (r.allowed) return next();
       res.setHeader("Retry-After", String(r.retryAfterSeconds));
       res.status(429).json({ error: "rate_limited" });

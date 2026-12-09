@@ -73,3 +73,23 @@ export function clientIp(req: ClientIpRequest, header: string = trustedProxyHead
   }
   return req.ip || req.socket?.remoteAddress || "unknown";
 }
+
+/**
+ * The rate-limit bucket for an address. IPv4 is kept as it is. An IPv6 client
+ * usually holds a whole /64 and can rotate through it freely, so IPv6 is keyed
+ * by its /64 prefix ("2001:db8:1:2::/64"). An IPv4-mapped address
+ * (::ffff:1.2.3.4) counts as the IPv4 address. Anything else is returned unchanged.
+ */
+export function rateLimitKey(ip: string): string {
+  const addr = ip.split("%")[0];
+  if (isIP(addr) !== 6) return ip;
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(addr);
+  if (mapped) return mapped[1];
+  const [head, tail = ""] = addr.toLowerCase().split("::");
+  const left = head ? head.split(":") : [];
+  const right = addr.includes("::") && tail ? tail.split(":") : [];
+  // An embedded IPv4 tail (a.b.c.d) takes two groups; it only ever sits past the /64.
+  const width = (parts: string[]) => parts.reduce((n, p) => n + (p.includes(".") ? 2 : 1), 0);
+  const groups = addr.includes("::") ? [...left, ...Array(Math.max(0, 8 - width(left) - width(right))).fill("0"), ...right] : left;
+  return `${groups.slice(0, 4).map(g => (g.includes(".") ? "0" : g.replace(/^0+(?=.)/, ""))).join(":")}::/64`;
+}

@@ -13,6 +13,19 @@ export interface PremiumStore {
   hasEvent(eventId: string): Promise<boolean>;
   /** Record an event as handled. A second call for the same ID is harmless. */
   recordEvent(eventId: string, eventType: string, at: Date): Promise<void>;
+  /**
+   * Claim an event before applying it: true when this call inserted it, false when
+   * it was already there (a redelivery, or a concurrent delivery of the same event).
+   * Atomic on the unique eventId index, so two deliveries can't both apply it.
+   */
+  claimEvent(eventId: string, eventType: string, at: Date): Promise<boolean>;
+  /** Give a claim back after a failed apply, so Stripe's retry is applied. */
+  releaseEvent(eventId: string): Promise<void>;
+}
+
+/** Mongo's duplicate-key error, raised when an insert hits a unique index. */
+export function isDuplicateKeyError(err: unknown): boolean {
+  return Boolean(err && typeof err === "object" && (err as { code?: unknown }).code === 11000);
 }
 
 const copy = (e: Entitlement): Entitlement => ({ ...e });
@@ -27,6 +40,8 @@ export function memoryPremiumStore(): PremiumStore & { events: Map<string, strin
     async save(e) { rows.set(e.subscriptionId, copy(e)); },
     async hasEvent(id) { return events.has(id); },
     async recordEvent(id, type) { if (!events.has(id)) events.set(id, type); },
+    async claimEvent(id, type) { if (events.has(id)) return false; events.set(id, type); return true; },
+    async releaseEvent(id) { events.delete(id); },
   };
 }
 
@@ -68,6 +83,18 @@ export function mongoPremiumStore(): PremiumStore {
     },
     async recordEvent(id, type, at) {
       await StripeEventModel.updateOne({ eventId: String(id) }, { $setOnInsert: { eventId: String(id), eventType: type, processedAt: at } }, { upsert: true });
+    },
+    async claimEvent(id, type, at) {
+      try {
+        await StripeEventModel.create({ eventId: String(id), eventType: type, processedAt: at });
+        return true;
+      } catch (err) {
+        if (isDuplicateKeyError(err)) return false;
+        throw err;
+      }
+    },
+    async releaseEvent(id) {
+      await StripeEventModel.deleteOne({ eventId: String(id) });
     },
   };
 }
