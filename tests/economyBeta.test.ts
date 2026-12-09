@@ -51,7 +51,7 @@ test("betaDescription is idempotent and refuses descriptions Discord would rejec
 test("beta is visible in /help, the features page and the dashboard sidebar", () => {
   assert.match(CATEGORIES.economy, /Economy \(Beta\)/);
   assert.doesNotMatch(CATEGORIES.moderation, /Beta/);
-  const card = FEATURE_CATEGORIES.flatMap(c => c.cards).find(c => c.id === "economy")!;
+  const card = FEATURE_CATEGORIES.flatMap(c => c.cards).find(c => c.commands.includes("profile"))!;
   assert.match(card.title, /Beta/);
   assert.ok(card.commands?.includes("profile"));
   const item = MODULE_NAV.flatMap(g => g.items).find(i => i.key === "economy")!;

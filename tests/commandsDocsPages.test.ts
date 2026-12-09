@@ -23,11 +23,11 @@ function ids(html: string): string[] {
   return [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 }
 
-test("commands page: one card per registered command, one anchor per subcommand, ids unique", () => {
+test("commands page: one entry per registered command, one anchor per subcommand, ids unique", () => {
   const html = renderCommands(cfg);
   const catalog = buildCatalog();
   assert.equal(catalog.length, commands.size);
-  assert.equal((html.match(/<details class="cmd-card"/g) ?? []).length, catalog.length);
+  assert.equal((html.match(/<details class="cref-cmd"/g) ?? []).length, catalog.length);
   for (const cmd of catalog) {
     assert.ok(html.includes(`id="${commandAnchor(cmd.name)}"`), `/${cmd.name} card`);
     for (const sub of cmd.subcommands) {
@@ -42,17 +42,19 @@ test("commands page: one card per registered command, one anchor per subcommand,
 test("commands page shows options, permissions, cooldown and copy-link from the definitions", () => {
   const html = renderCommands(cfg);
   const ban = html.slice(html.indexOf('id="cmd-ban"'), html.indexOf("</details>", html.indexOf('id="cmd-ban"')));
-  assert.match(ban, /<dt>Who can run it<\/dt><dd><strong>Ban Members<\/strong>/);
+  assert.match(ban, /<dt>Who can use it<\/dt><dd><strong>Ban Members<\/strong>/);
   assert.match(ban, /<dt>Thalor needs<\/dt><dd>Ban Members/);
-  assert.match(ban, /<dt>Cooldown<\/dt><dd>1\.5s per member/);
+  assert.match(ban, /<dt>Cooldown<\/dt><dd>1\.5 s per member/);
   assert.match(ban, /data-copy-link="#cmd-ban"/);
-  assert.match(ban, /<code>user<\/code><\/td>\s*<td>user<\/td>\s*<td><span class="opt-req">yes/);
-  assert.match(ban, /From 0 to 7\./, "numeric range from the definition");
-  assert.match(ban, /Suggests values as you type\./, "autocomplete from the definition");
+  assert.match(ban, /<li><code>user<\/code> <span class="cref-type">user<\/span> <span class="cref-req">Required<\/span>/);
+  assert.match(ban, /<p class="cref-usage"><code>\/ban user:<i>user<\/i>/, "usage line, required options first");
+  assert.match(ban, /0 to 7\./, "numeric range from the definition");
+  assert.match(ban, /Suggests values as you type/, "autocomplete from the definition");
   const ar = html.slice(html.indexOf('id="cmd-autoresponder"'));
   assert.match(ar, /Up to 100 characters\./, "max length from the definition");
-  // Subcommand groups get their own heading and blocks.
-  assert.match(html, /<code>\/automod words add<\/code>/);
+  // Subcommand groups get a label and each subcommand its own linked heading.
+  assert.match(html, /<p class="cref-group-label">\/automod words<\/p>/);
+  assert.match(html, /<h3><a href="#cmd-automod-words-add" class="cref-self"><code>\/automod words add<\/code><\/a><\/h3>/);
   assert.match(html, /Manage Server/);
   assert.ok(!html.includes("Manage Guild"), "Discord's UI name is used");
 });
@@ -65,16 +67,17 @@ test("commands page keeps CSP and phone rules: no inline script or style, 16px s
   assert.match(html, /id="cmd-empty" class="empty-state" hidden/);
   assert.match(html, /data-cmd-clear/);
   assert.match(html, /aria-describedby="cmd-keys"/);
-  assert.ok(/@media \(max-width: 860px\), \(pointer: coarse\) \{\s*\.search input/.test(styles));
-  assert.ok(/\.cmd-sticky \{[^}]*position: sticky/.test(styles));
-  assert.ok(/\.examples code \{[^}]*overflow-wrap: anywhere/.test(styles), "long examples wrap instead of widening the page");
-  assert.ok(/\.cmd-facts \{[^}]*minmax\(min\(12rem, 100%\), 1fr\)/.test(styles), "facts grid fits 360px");
+  assert.ok(/\.cref-bar \{[^}]*position: sticky/.test(styles), "filter bar stays in view on wide screens");
+  assert.ok(/@media \(max-width: 720px\) \{\s*\.cref-bar \{[^}]*position: static/.test(styles), "and scrolls away on phones");
+  assert.ok(/\.cref-field input, \.cref-field select \{[^}]*min-height: 44px/.test(styles), "44px search and filters");
+  assert.ok(/\.cref-examples code \{[^}]*overflow-wrap: anywhere/.test(styles), "long examples wrap instead of widening the page");
+  assert.ok(/\.cref-facts \{[^}]*minmax\(min\(11rem, 100%\), 1fr\)/.test(styles), "facts grid fits 360px");
   assert.ok(/\.linklike \{[^}]*min-height: 44px/.test(styles));
 });
 
 test("client script: keyboard navigation, copy-link, did-you-mean, expand all, subcommand deep links", () => {
   assert.doesNotThrow(() => new Function(clientScript));
-  for (const needle of ["'Enter'", "'ArrowDown'", "'ArrowUp'", "data-copy-link", "cmd-didyoumean", "cmd-expand", "hashchange", "searchParams.set('q'"]) {
+  for (const needle of ["'Escape'", "'ArrowDown'", "'ArrowUp'", "data-copy-link", "cmd-didyoumean", "cmd-expand", "hashchange", "url.searchParams.set(k, v)", "getElementById('cmdf-cat')", "getElementById('cmdf-access')"]) {
     assert.ok(clientScript.includes(needle), needle);
   }
 });

@@ -77,8 +77,8 @@ async function main() {
   const filtered = await fetch(origin + "/commands?q=ban&access=moderator");
   const filteredHtml = await filtered.text();
   check("/commands?q= filters server-side", filtered.status === 200 && /<input id="cmd-search" name="q" type="search" value="ban"/.test(filteredHtml)
-    && /<details class="cmd-card" id="cmd-ban"[^>]*data-access="moderator"[^>]*>/.test(filteredHtml)
-    && /<details class="cmd-card" id="cmd-ping"[^>]*\shidden>/.test(filteredHtml));
+    && /<details class="cref-cmd" id="cmd-ban"[^>]*data-access="moderator"[^>]*>/.test(filteredHtml)
+    && /<details class="cref-cmd" id="cmd-ping"[^>]*\shidden>/.test(filteredHtml));
   check("/commands?q= escapes the query", !(await (await fetch(origin + "/commands?q=%3Cscript%3Ex")).text()).includes("<script>x"));
   const nf = await fetch(origin + "/no/such/%3Cb%3Epage");
   const nfHtml = await nf.text();
@@ -289,9 +289,10 @@ async function main() {
 
   console.log("\nAccessibility");
   const commandsHtml = await (await fetch(origin + "/commands")).text();
-  // Filters are links (they work without JavaScript); the active one carries aria-current.
-  check("filters are labelled link navs", commandsHtml.includes('<nav class="tabs" id="cmd-filter" aria-label="Filter by category">'));
-  check("active filter uses aria-current", /<a class="tab"[^>]*data-cat="all" aria-current="true"/.test(commandsHtml));
+  // Filters are a labelled GET form (they work without JavaScript); each control has a <label>, and the active category is selected.
+  check("filters are a labelled search form", commandsHtml.includes('<form class="cref-bar" id="cmd-form" role="search" action="/commands" method="get" aria-label="Filter commands">'));
+  check("filter controls are labelled", ["cmd-search", "cmdf-cat", "cmdf-access", "cmdf-premium"].every((id) => commandsHtml.includes(`for="${id}"`)));
+  check("active category is selected", /<select id="cmdf-cat"[^>]*>\s*<option value="all" selected>/.test(commandsHtml));
   check("no role=tablist", !commandsHtml.includes('role="tablist"'));
   check("no aria-selected on filters", !commandsHtml.includes("aria-selected"));
   check("per-command anchors exist", commandsHtml.includes('id="cmd-ban"'));

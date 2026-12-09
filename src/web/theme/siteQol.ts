@@ -73,7 +73,6 @@ html.js .cl-page .toc-mobile { display: none; }
 
 /* Commands: the Premium tag and its note */
 .tag.tag-premium { color: var(--accent); border-color: var(--accent); }
-.cmd-premium-note { margin: 0; padding: .55rem .8rem; font-size: .88rem; color: var(--text-2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--r); background: var(--bg-sunk); }
 
 /* Pricing: how much more Premium gives */
 .limit-x { font: 500 .8rem var(--mono); color: var(--muted); white-space: nowrap; }
@@ -109,10 +108,10 @@ html.js .cl-page .toc-mobile { display: none; }
 }
 
 @media print {
-  .to-top, .h-anchor, .copy-btn, .cmd-pin, .cl-toolbar, .cl-pickers, .st-actions, .st-refresh, .skip-link, #toast-container, .end-note .btn-row { display: none !important; }
+  .to-top, .h-anchor, .copy-btn, .cl-toolbar, .cl-pickers, .st-actions, .st-refresh, .skip-link, #toast-container, .end-note .btn-row { display: none !important; }
   .ext-link::after { content: " (" attr(href) ")"; opacity: 1; font-size: .85em; }
   h1, h2, h3 { break-after: avoid; }
-  pre, table, .release, .cmd-card, .panel-card, .pricing-card, .component { break-inside: avoid; }
+  pre, table, .release, .panel-card, .pricing-card, .component { break-inside: avoid; }
   a { color: #000; }
 }
 `;

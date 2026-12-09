@@ -17,9 +17,70 @@ export interface AuditEntry {
   createdAt: Date;
 }
 
+/** Optional narrowing for the activity log: one kind of change and/or one person. */
+export interface AuditFilter {
+  kind?: AuditKind | null;
+  userId?: string | null;
+}
+
 export interface AuditStore {
   record(entry: Omit<AuditEntry, "createdAt"> & { createdAt?: Date }): Promise<void>;
-  list(guildId: string, opts: { page: number; perPage: number }): Promise<{ items: AuditEntry[]; total: number }>;
+  list(guildId: string, opts: { page: number; perPage: number } & AuditFilter): Promise<{ items: AuditEntry[]; total: number }>;
+}
+
+/** Kinds of change, in the order the activity filter offers them. */
+export const AUDIT_KINDS = ["Settings", "Moderation", "Messages", "Community", "Safety", "Other"] as const;
+export type AuditKind = (typeof AUDIT_KINDS)[number];
+
+/** Which kind an action belongs to; the first match wins and anything unmatched is "Other". */
+const AUDIT_GROUPS: Array<[RegExp, Exclude<AuditKind, "Other">]> = [
+  [/^settings\.|^modules\.|^module\./, "Settings"],
+  [/^case\.|^cases\.|^member\.|^appeal\.|^watchlist\.|^modmail\.(block|unblock|transcript)/, "Moderation"],
+  [/^panel\.|^announce\.|^automation\.|^autoresponder\./, "Messages"],
+  [/^giveaway\.|^suggestion\.|^economy\./, "Community"],
+  [/^incident\.|^trust\./, "Safety"],
+  [/^modmail\.|^digest\.|^onboarding\./, "Settings"],
+  [/^activity\./, "Moderation"],
+];
+
+/** The kind (filter chip) an audit action belongs to. */
+export function auditGroup(action: string): AuditKind {
+  for (const [re, label] of AUDIT_GROUPS) if (re.test(action)) return label;
+  return "Other";
+}
+
+/**
+ * A kind as one regular expression over the action name, for a database query.
+ * "Other" is the negation of every pattern (`negate`). Earlier groups win, so a
+ * later group's pattern excludes the actions an earlier group already claims.
+ */
+export function auditKindPattern(kind: AuditKind): { re: RegExp; negate: boolean } {
+  const all = new RegExp(AUDIT_GROUPS.map(([re]) => re.source).join("|"));
+  if (kind === "Other") return { re: all, negate: true };
+  const parts: string[] = [];
+  AUDIT_GROUPS.forEach(([re, label], i) => {
+    if (label !== kind) return;
+    const earlier = AUDIT_GROUPS.slice(0, i).filter(([, l]) => l !== kind).map(([r]) => r.source);
+    parts.push(earlier.length ? `(?!${earlier.join("|")})(?:${re.source})` : `(?:${re.source})`);
+  });
+  return { re: new RegExp(parts.join("|")), negate: false };
+}
+
+/** Reads ?kind= and ?user= safely: an unknown kind or a malformed ID is ignored. */
+export function parseAuditFilter(query: Record<string, unknown>): { kind: AuditKind | null; userId: string | null } {
+  const one = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const kind = one(query.kind);
+  const user = one(query.user);
+  return {
+    kind: (AUDIT_KINDS as readonly string[]).includes(kind) ? (kind as AuditKind) : null,
+    userId: /^\d{17,20}$/.test(user) ? user : null,
+  };
+}
+
+/** The same test the database query applies, for the memory store. */
+export function matchesAuditFilter(entry: AuditEntry, f: AuditFilter): boolean {
+  if (f.userId && entry.userId !== f.userId) return false;
+  return !f.kind || auditGroup(entry.action) === f.kind;
 }
 
 export const AUDIT_SUMMARY_MAX = 600;
@@ -42,8 +103,8 @@ export function memoryAuditStore(): AuditStore & { all(): AuditEntry[] } {
     async record(entry) {
       rows.push(clean(entry));
     },
-    async list(guildId, { page, perPage }) {
-      const mine = rows.filter(r => r.guildId === guildId).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    async list(guildId, { page, perPage, ...filter }) {
+      const mine = rows.filter(r => r.guildId === guildId && matchesAuditFilter(r, filter)).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
       return { items: mine.slice((page - 1) * perPage, page * perPage), total: mine.length };
     },
     all: () => rows.slice(),
@@ -59,10 +120,17 @@ export function mongoAuditStore(): AuditStore {
         logger.warn(`Dashboard audit write failed: ${(err as Error)?.message ?? err}`);
       }
     },
-    async list(guildId, { page, perPage }) {
+    async list(guildId, { page, perPage, kind, userId }) {
+      // Only fixed patterns and a validated ID reach the query; nothing user-typed is used as a regex.
+      const query: Record<string, unknown> = { guildId };
+      if (userId) query.userId = String(userId);
+      if (kind) {
+        const { re, negate } = auditKindPattern(kind);
+        query.action = negate ? { $not: re } : { $regex: re };
+      }
       const [docs, total] = await Promise.all([
-        DashboardAuditModel.find({ guildId }).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * perPage).limit(perPage).lean(),
-        DashboardAuditModel.countDocuments({ guildId }),
+        DashboardAuditModel.find(query).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * perPage).limit(perPage).lean(),
+        DashboardAuditModel.countDocuments(query),
       ]);
       return {
         items: docs.map(d => ({

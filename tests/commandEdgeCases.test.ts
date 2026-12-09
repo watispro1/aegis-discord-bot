@@ -44,7 +44,8 @@ test("reminder snooze: a double press is ignored while the first snooze is saved
   assert.ok(mod.snoozingMessages instanceof Set);
   const s = src("src/bot/interactions/reminders.ts");
   assert.match(s, /snoozingMessages\.has\(lockKey\)/);
-  assert.match(s, /finally \{\s*snoozingMessages\.delete\(lockKey\);/);
+  // Released at once when the snooze was not saved; held for a minute after it was (see botBackendFixes).
+  assert.match(s, /finally \{\s*if \(saved\) setTimeout\(\(\) => snoozingMessages\.delete\(lockKey\), SNOOZE_LOCK_HOLD_MS\)[^\n]*\n\s*else snoozingMessages\.delete\(lockKey\);/);
 });
 
 test("member join: a failed settings read still schedules the verification auto-kick", () => {

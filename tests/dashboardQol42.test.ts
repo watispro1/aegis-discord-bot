@@ -26,7 +26,7 @@ import { styles } from "../src/web/theme";
 import { createDashboardRouter } from "../src/web/dashboard/router";
 import { readDashboardConfig } from "../src/web/dashboard/config";
 import { memorySessionStore } from "../src/web/dashboard/sessions";
-import { memoryAuditStore } from "../src/web/dashboard/audit";
+import { AUDIT_KINDS, auditKindPattern, memoryAuditStore, parseAuditFilter } from "../src/web/dashboard/audit";
 import type { BotView } from "../src/web/dashboard/botView";
 import type { DashboardData } from "../src/web/dashboard/data";
 import type { SiteConfig } from "../src/web/pages";
@@ -295,4 +295,43 @@ test("an unknown page inside a server gets a dashboard 404 with the way back", a
 test("cases: an empty filtered list says which filter matched nothing", () => {
   assert.equal(describeFilter({ type: "ban", userId: USER, moderatorId: null, page: 1, from: "2026-01-01", query: "spam" }), `this filter (type ban, member ${USER}, from 2026-01-01, reason containing "spam")`);
   assert.equal(describeFilter({ type: null, userId: null, moderatorId: null, page: 1 }), "this filter");
+});
+
+test("activity filter: each kind's database pattern picks exactly the actions the page groups under it", () => {
+  const actions = ["settings.automod", "settings.automod.exemptions", "modules.save", "module.suggestions", "case.revoke", "cases.export", "member.ban",
+    "appeal.approved", "watchlist.remove", "modmail.block", "modmail.transcript.download", "modmail.settings", "panel.role", "announce.post",
+    "automation.create", "autoresponder.add", "giveaway.end", "suggestion.deny", "economy.give", "incident.start", "trust.settings",
+    "digest.settings", "onboarding.dismiss", "activity.export", "something.new"];
+  for (const action of actions) {
+    const kind = auditGroup(action);
+    for (const k of AUDIT_KINDS) {
+      const { re, negate } = auditKindPattern(k);
+      assert.equal(negate ? !re.test(action) : re.test(action), k === kind, `${action} under ${k}`);
+    }
+  }
+  assert.deepEqual(parseAuditFilter({ kind: "Moderation", user: ` ${USER} ` }), { kind: "Moderation", userId: USER });
+  assert.deepEqual(parseAuditFilter({ kind: "moderation", user: "12" }), { kind: null, userId: null }, "unknown kind and short ID are ignored");
+  assert.deepEqual(parseAuditFilter({ kind: ["Settings"], user: { $ne: 1 } }), { kind: null, userId: null }, "arrays and objects are ignored");
+});
+
+test("activity filter: by kind and by person, server-side, kept by the pager and the CSV", async () => {
+  const OTHER = "910000000000000002";
+  await audit.record({ guildId: GUILD, userId: OTHER, username: "bo", action: "case.revoke", target: "c1", summary: "ban for member 1" });
+  await audit.record({ guildId: GUILD, userId: USER, username: "aj", action: "giveaway.end", target: "g1", summary: "ended" });
+  const mod = await (await get(`/dashboard/${GUILD}/activity?kind=Moderation`)).text();
+  assert.match(mod, /<select id="a-kind" name="kind">[\s\S]*<option value="Moderation" selected>/);
+  assert.match(mod, /Revoked a case/);
+  assert.doesNotMatch(mod, /Ended a giveaway early/);
+  assert.match(mod, /activity\/export\.csv\?kind=Moderation/, "the CSV link follows the filter");
+  const mine = await (await get(`/dashboard/${GUILD}/activity?user=${OTHER}`)).text();
+  assert.match(mine, /Revoked a case/);
+  assert.doesNotMatch(mine, /Ended a giveaway early/);
+  const none = await (await get(`/dashboard/${GUILD}/activity?kind=Safety&user=${OTHER}`)).text();
+  assert.match(none, /Nothing matches\./);
+  assert.match(none, /Clear the filter/);
+  const bogus = await get(`/dashboard/${GUILD}/activity?kind=%24where&user=x`);
+  assert.equal(bogus.status, 200, "a bad filter is ignored, not an error");
+  const csv = await (await get(`/dashboard/${GUILD}/activity/export.csv?kind=Community`)).text();
+  assert.match(csv, /Ended a giveaway early/);
+  assert.doesNotMatch(csv, /Revoked a case/);
 });

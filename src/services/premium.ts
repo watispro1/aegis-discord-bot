@@ -17,6 +17,14 @@ let store: PremiumStore | null = null;
 let injected = false;
 const cache = new Map<string, { premium: boolean; at: number }>();
 const MAX_CACHE = 5_000;
+/**
+ * Bumped whenever cached answers are cleared. A lookup that started before a
+ * clear (a Stripe webhook that just turned Premium on or off) does not store
+ * its now-stale answer, which used to keep the old state for PREMIUM_CACHE_MS.
+ */
+let generation = 0;
+/** One store read per server at a time; concurrent misses share it. */
+const inflight = new Map<string, Promise<boolean>>();
 
 export function premiumStore(): PremiumStore {
   if (!store) store = mongoPremiumStore();
@@ -27,12 +35,18 @@ export function premiumStore(): PremiumStore {
 export function setPremiumStore(next: PremiumStore | null): void {
   store = next;
   injected = next !== null;
-  cache.clear();
+  clearPremiumCache();
 }
 
 export function clearPremiumCache(guildId?: string): void {
-  if (guildId) cache.delete(guildId);
-  else cache.clear();
+  generation++;
+  if (guildId) {
+    cache.delete(guildId);
+    inflight.delete(guildId);
+  } else {
+    cache.clear();
+    inflight.clear();
+  }
 }
 
 /** Whether a server has Premium right now (cached briefly). */
@@ -42,17 +56,29 @@ export async function isPremium(guildId: string | null | undefined, nowMs = Date
   if (!injected && mongoose.connection.readyState !== 1) return false;
   const hit = cache.get(guildId);
   if (hit && nowMs - hit.at < PREMIUM_CACHE_MS) return hit.premium;
-  try {
-    const rows = await premiumStore().forGuild(guildId);
-    const now = new Date(nowMs);
-    const premium = rows.some(r => entitlementActive(r, now));
-    if (cache.size >= MAX_CACHE) cache.clear();
-    cache.set(guildId, { premium, at: nowMs });
-    return premium;
-  } catch (err) {
-    logger.warn(`Premium lookup failed for ${guildId}: ${err instanceof Error ? err.message : String(err)}`);
-    return false;
-  }
+  const pending = inflight.get(guildId);
+  if (pending) return pending;
+  const startedAt = generation;
+  // Started on a microtask so the finally below never runs before `lookup` is assigned.
+  const lookup: Promise<boolean> = Promise.resolve().then(async () => {
+    try {
+      const rows = await premiumStore().forGuild(guildId);
+      const now = new Date(nowMs);
+      const premium = rows.some(r => entitlementActive(r, now));
+      if (generation === startedAt) {
+        if (cache.size >= MAX_CACHE) cache.clear();
+        cache.set(guildId, { premium, at: nowMs });
+      }
+      return premium;
+    } catch (err) {
+      logger.warn(`Premium lookup failed for ${guildId}: ${err instanceof Error ? err.message : String(err)}`);
+      return false;
+    } finally {
+      if (inflight.get(guildId) === lookup) inflight.delete(guildId);
+    }
+  });
+  inflight.set(guildId, lookup);
+  return lookup;
 }
 
 /** The cap for one limit in this server. */
@@ -101,6 +127,8 @@ async function applyOneStripeEvent(event: StripeEvent, s: PremiumStore, now: Dat
     if (t.kind === "ignore") return { outcome: "ignored", reason: t.reason };
     await s.save(t.entitlement);
     clearPremiumCache(t.entitlement.guildId);
+    // An entitlement moved to another server: the old one loses Premium now, not after the cache expires.
+    if (existing?.guildId && existing.guildId !== t.entitlement.guildId) clearPremiumCache(existing.guildId);
     return { outcome: "applied", guildId: t.entitlement.guildId };
   } catch (err) {
     await s.releaseEvent(event.eventId).catch(releaseErr => {

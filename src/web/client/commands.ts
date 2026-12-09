@@ -1,4 +1,4 @@
-/** Copy buttons and the command reference (search, category filter, keyboard, deep links). */
+/** Copy buttons and the command reference (search, category and access filters, keyboard, deep links). */
 export const jsCommands = String.raw`  /* ── Copy buttons ([data-copy] text, [data-copy-link] page links) ─── */
   function copyText(btn, text, label) {
     var hasChildren = btn.children && btn.children.length > 0;
@@ -66,436 +66,154 @@ export const jsCommands = String.raw`  /* ── Copy buttons ([data-copy] text,
     };
   }
 
-  /* Command reference: search, filters, pins, keyboard, deep links */
+  /* Command reference: instant search and filters, deep links, keyboard */
   var search = document.getElementById('cmd-search');
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.cmd-card'));
-  var groups = Array.prototype.slice.call(document.querySelectorAll('.cmd-group'));
-  var filterBar = document.getElementById('cmd-filter');
-  var accessBar = document.getElementById('cmd-access');
+  var entries = Array.prototype.slice.call(document.querySelectorAll('.cref-cmd'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.cref-group'));
   var countEl = document.getElementById('cmd-count');
 
-  if (search && cards.length) {
-    var PINS_KEY = 'aegis-command-pins';
-    var activeCat = 'all';
-    var activeAccess = 'all';
-    var flags = { pinned: false, subs: false, autocomplete: false, premium: false };
-    var chips = filterBar ? Array.prototype.slice.call(filterBar.querySelectorAll('.tab')) : [];
-    var accessChips = accessBar ? Array.prototype.slice.call(accessBar.querySelectorAll('[data-access]')) : [];
-    var flagChips = accessBar ? Array.prototype.slice.call(accessBar.querySelectorAll('[data-flag]')) : [];
-    var expandBtn = document.getElementById('cmd-expand');
+  if (search && entries.length) {
+    var catSel = document.getElementById('cmdf-cat');
+    var accessSel = document.getElementById('cmdf-access');
+    var form = document.getElementById('cmd-form');
+    var emptyEl = document.getElementById('cmd-empty');
     var suggestEl = document.getElementById('cmd-didyoumean');
     var suggestDefault = suggestEl ? suggestEl.textContent : '';
-    var names = cards.map(function (c) { return c.getAttribute('data-name') || ''; });
+    var expandBtn = document.getElementById('cmd-expand');
+    /* ?subs=1 and ?auto=1 only arrive from a shared link; the form keeps them as hidden inputs. */
+    var flagOn = function (name) { var el = form && form.querySelector('input[type="hidden"][name="' + name + '"]'); return !!el; };
+    var premiumBox = document.getElementById('cmdf-premium');
+    var flags = { subs: flagOn('subs'), auto: flagOn('auto'), premium: false };
+    /* The searchable text is the entry itself: name, description, subcommands, options, choices and permissions. */
+    var texts = entries.map(function (el) { return (el.textContent || '').replace(/\s+/g, ' ').toLowerCase(); });
+    var names = entries.map(function (el) { return el.getAttribute('data-name') || ''; });
 
-    var readPins = function () {
-      try {
-        var raw = JSON.parse(localStorage.getItem(PINS_KEY) || '[]');
-        return Array.isArray(raw) ? raw.filter(function (n) { return typeof n === 'string'; }) : [];
-      } catch (err) { return []; }
-    };
-    var pins = readPins();
-    var isPinned = function (name) { return pins.indexOf(name) !== -1; };
-    var setPinned = function (name, on) {
-      if (on && !isPinned(name)) pins.push(name);
-      if (!on) pins = pins.filter(function (n) { return n !== name; });
-      try { localStorage.setItem(PINS_KEY, JSON.stringify(pins)); } catch (err) {}
-    };
-
-    var pinCountEl = document.querySelector('[data-pin-count]');
-    var syncPins = function () {
-      if (pinCountEl) {
-        pinCountEl.textContent = String(pins.filter(function (n) { return names.indexOf(n) !== -1; }).length);
-      }
-      var buttons = document.querySelectorAll('[data-pin]');
-      Array.prototype.forEach.call(buttons, function (b) {
-        var name = b.getAttribute('data-pin') || '';
-        var on = isPinned(name);
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        b.setAttribute('aria-label', (on ? 'Unpin /' : 'Pin /') + name);
-        b.setAttribute('title', on ? 'Unpin /' + name : 'Pin /' + name + ' to the top of this page');
-      });
+    var matches = function (i, q, cat, access) {
+      var el = entries[i];
+      if (cat !== 'all' && el.getAttribute('data-cat') !== cat) return false;
+      if (access !== 'all' && el.getAttribute('data-access') !== access) return false;
+      if (flags.subs && !el.hasAttribute('data-subs')) return false;
+      if (flags.auto && !el.hasAttribute('data-auto')) return false;
+      if (premiumBox && premiumBox.checked && !el.hasAttribute('data-premium')) return false;
+      return !q || texts[i].indexOf(q) !== -1;
     };
 
-    var highlight = function (card, query) {
-      var nameEl = card.querySelector('[data-cmd-name]');
-      if (!nameEl) return;
-      if (nameEl.getAttribute('data-original') === null) nameEl.setAttribute('data-original', nameEl.textContent);
-      var original = nameEl.getAttribute('data-original');
-      var i = query ? original.toLowerCase().indexOf(query) : -1;
-      if (i === -1) {
-        nameEl.textContent = original;
-        return;
-      }
-      nameEl.innerHTML =
-        escapeHtml(original.slice(0, i)) +
-        '<mark>' + escapeHtml(original.slice(i, i + query.length)) + '</mark>' +
-        escapeHtml(original.slice(i + query.length));
-    };
-
-    /* Edit distance, capped, for "did you mean" on an empty search. */
-    var distance = function (a, b) {
-      if (Math.abs(a.length - b.length) > 3) return 99;
-      var prev = [];
-      for (var j = 0; j <= b.length; j++) prev.push(j);
-      for (var i = 1; i <= a.length; i++) {
-        var cur = [i];
-        for (var k = 1; k <= b.length; k++) {
-          cur.push(Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)));
-        }
-        prev = cur;
-      }
-      return prev[b.length];
-    };
-
-    var showSuggestions = function (query) {
-      if (!suggestEl) return;
-      var q = query.replace(/^\//, '').split(' ')[0];
-      var near = q ? names
-        .map(function (n) { return { n: n, d: distance(q, n) }; })
-        .filter(function (x) { return x.d <= 2; })
-        .sort(function (a, b) { return a.d - b.d; })
-        .slice(0, 3) : [];
-      if (!near.length) {
-        suggestEl.textContent = suggestDefault;
-        return;
-      }
-      suggestEl.textContent = 'Did you mean ';
-      near.forEach(function (x, idx) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'linklike';
-        b.setAttribute('data-cmd-suggest', x.n);
-        b.textContent = '/' + x.n;
-        suggestEl.appendChild(b);
-        suggestEl.appendChild(document.createTextNode(idx < near.length - 1 ? ', ' : '?'));
-      });
-    };
-
-    /* q, category, access level and the feature toggles all live in the URL. */
-    var syncUrl = function () {
+    var syncUrl = function (q, cat, access) {
       if (!window.history || !window.history.replaceState) return;
-      try {
-        var url = new URL(window.location.href);
-        var query = search.value.trim();
-        if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');
-        if (activeCat !== 'all') url.searchParams.set('cat', activeCat); else url.searchParams.delete('cat');
-        if (activeAccess !== 'all') url.searchParams.set('access', activeAccess); else url.searchParams.delete('access');
-        if (flags.pinned) url.searchParams.set('pinned', '1'); else url.searchParams.delete('pinned');
-        if (flags.subs) url.searchParams.set('subs', '1'); else url.searchParams.delete('subs');
-        if (flags.autocomplete) url.searchParams.set('auto', '1'); else url.searchParams.delete('auto');
-        if (flags.premium) url.searchParams.set('premium', '1'); else url.searchParams.delete('premium');
-        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-      } catch (e) {}
+      var url = new URL(window.location.href);
+      var set = function (k, v, off) { if (v && v !== off) url.searchParams.set(k, v); else url.searchParams.delete(k); };
+      set('q', q, '');
+      set('cat', cat, 'all');
+      set('access', access, 'all');
+      set('premium', premiumBox && premiumBox.checked ? '1' : '', '');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
     };
 
-    /* Filter chips are links (so they work without JavaScript); the active one carries aria-current. */
-    var setCurrent = function (el, on) {
-      if (on) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
-    };
-    var syncControls = function () {
-      chips.forEach(function (c) {
-        setCurrent(c, (c.getAttribute('data-cat') || 'all') === activeCat);
+    var apply = function (fromUser) {
+      var raw = search.value.trim();
+      var q = raw.toLowerCase().replace(/^\//, '');
+      var cat = catSel ? catSel.value : 'all';
+      var access = accessSel ? accessSel.value : 'all';
+      var shown = 0;
+      entries.forEach(function (el, i) {
+        var on = matches(i, q, cat, access);
+        el.hidden = !on;
+        if (on) shown++;
       });
-      accessChips.forEach(function (c) {
-        setCurrent(c, (c.getAttribute('data-access') || 'all') === activeAccess);
+      sections.forEach(function (sec) {
+        sec.hidden = !sec.querySelector('.cref-cmd:not([hidden])');
       });
-      flagChips.forEach(function (c) {
-        setCurrent(c, Boolean(flags[c.getAttribute('data-flag')]));
-      });
-    };
-
-    var visibleCards = function () {
-      return cards.filter(function (c) { return !c.hidden; });
-    };
-
-    var apply = function () {
-      var query = search.value.trim().toLowerCase();
-      var visible = 0;
-      var visibleGroups = {};
-
-      var catCounts = {};
-      var allCount = 0;
-      cards.forEach(function (card) {
-        var haystack = card.getAttribute('data-search') || '';
-        var cat = card.getAttribute('data-category') || '';
-        var access = card.getAttribute('data-access') || 'everyone';
-        var name = card.getAttribute('data-name') || '';
-        var q = query.charAt(0) === '/' ? query.slice(1) : query;
-        /* Everything but the category, so each category chip can say how many match there. */
-        var matchesRest = (!q || haystack.indexOf(q) !== -1) &&
-          (activeAccess === 'all' || access === activeAccess) &&
-          (!flags.pinned || isPinned(name)) &&
-          (!flags.subs || card.getAttribute('data-subs') === '1') &&
-          (!flags.autocomplete || card.getAttribute('data-autocomplete') === '1') &&
-          (!flags.premium || card.getAttribute('data-premium') === '1');
-        if (matchesRest) {
-          catCounts[cat] = (catCounts[cat] || 0) + 1;
-          allCount++;
+      if (countEl) countEl.textContent = shown === 1 ? '1 command' : shown + ' commands';
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+      if (suggestEl) {
+        var hint = suggestDefault;
+        if (!shown && q && q.indexOf(' ') === -1 && typeof editDistance === 'function') {
+          var best = null;
+          names.forEach(function (n) { var d = editDistance(q, n); if (d <= 2 && (!best || d < best.d)) best = { n: n, d: d }; });
+          if (best) hint = 'Did you mean /' + best.n + '?';
         }
-        var show = matchesRest && (activeCat === 'all' || cat === activeCat);
-        card.hidden = !show;
-        if (show) {
-          visible++;
-          visibleGroups[cat] = true;
-        }
-        highlight(card, q);
-      });
-
-      groups.forEach(function (group) {
-        group.hidden = !visibleGroups[group.getAttribute('data-cmd-group')];
-      });
-
-      chips.forEach(function (chip) {
-        var n = chip.querySelector('.n');
-        if (!n) return;
-        var key = chip.getAttribute('data-cat') || 'all';
-        var count = key === 'all' ? allCount : (catCounts[key] || 0);
-        n.textContent = String(count);
-        chip.classList.toggle('is-empty', count === 0 && key !== activeCat);
-      });
-
-      if (countEl) countEl.textContent = visible === 1 ? '1 command' : visible + ' commands';
-      var empty = document.getElementById('cmd-empty');
-      if (empty) empty.hidden = visible !== 0;
-      if (visible === 0) {
-        if (flags.pinned && !pins.length && suggestEl) {
-          suggestEl.textContent = 'You have not pinned any commands yet. Press ★ on a command to keep it at hand here.';
-        } else {
-          showSuggestions(query);
-        }
+        suggestEl.textContent = hint;
       }
+      if (fromUser) syncUrl(raw, cat, access);
     };
 
-    var selectChip = function (chip) {
-      activeCat = chip.getAttribute('data-cat') || 'all';
-      syncControls();
-      apply();
-      syncUrl();
+    search.addEventListener('input', debounce(function () { apply(true); }, 60));
+    if (catSel) catSel.addEventListener('change', function () { apply(true); });
+    if (accessSel) accessSel.addEventListener('change', function () { apply(true); });
+    if (premiumBox) premiumBox.addEventListener('change', function () { apply(true); });
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      apply(true);
+      var first = entries.filter(function (el) { return !el.hidden; })[0];
+      if (first) { first.open = true; first.querySelector('summary').focus(); }
+    });
+    var visibleSummaries = function () {
+      return entries.filter(function (el) { return !el.hidden; }).map(function (el) { return el.querySelector('summary'); });
     };
-
-    var clearAll = function () {
-      search.value = '';
-      activeCat = 'all';
-      activeAccess = 'all';
-      flags = { pinned: false, subs: false, autocomplete: false, premium: false };
-      syncControls();
-      apply();
-      syncUrl();
-      search.focus();
-    };
-
-    var focusCard = function (card) {
-      if (!card) return;
-      var summary = card.querySelector('summary');
-      if (summary) summary.focus();
-    };
-
-    /* The toolbar is a GET form for browsers without JavaScript; here it filters in place. */
-    var cmdForm = document.getElementById('cmd-form');
-    if (cmdForm) {
-      cmdForm.addEventListener('submit', function (e) { e.preventDefault(); });
-    }
-
-    search.addEventListener('input', debounce(function () {
-      apply();
-      syncUrl();
-    }, 80));
-
     search.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        if (search.value) {
-          e.preventDefault();
-          search.value = '';
-          apply();
-          syncUrl();
-        }
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        var first = visibleCards()[0];
-        if (first) {
-          first.open = true;
-          first.scrollIntoView({ block: 'start' });
-          focusCard(first);
-        }
-      } else if (e.key === 'ArrowDown') {
-        var firstCard = visibleCards()[0];
-        if (firstCard) {
-          e.preventDefault();
-          focusCard(firstCard);
-        }
-      }
+      if (e.key === 'Escape' && search.value) { e.preventDefault(); search.value = ''; apply(true); }
+      if (e.key === 'ArrowDown') { var s = visibleSummaries()[0]; if (s) { e.preventDefault(); s.focus(); } }
     });
-
-    /* Up and down move between the visible commands; Escape goes back to the search box. */
+    /* Up and down arrows move between the commands that are showing; up from the first returns to the search box. */
     document.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       var t = document.activeElement;
-      if (!t || t.tagName !== 'SUMMARY' || !t.parentNode || !t.parentNode.classList.contains('cmd-card')) return;
-      var list = visibleCards();
-      var at = list.indexOf(t.parentNode);
-      if (e.key === 'ArrowDown' && at < list.length - 1) {
-        e.preventDefault();
-        focusCard(list[at + 1]);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (at > 0) focusCard(list[at - 1]); else search.focus();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        search.focus();
-      }
+      if (!t || t.tagName !== 'SUMMARY' || !t.parentNode.classList.contains('cref-cmd')) return;
+      var list = visibleSummaries();
+      var i = list.indexOf(t);
+      e.preventDefault();
+      if (e.key === 'ArrowDown' && list[i + 1]) list[i + 1].focus();
+      if (e.key === 'ArrowUp') { if (i > 0) list[i - 1].focus(); else search.focus(); }
+    });
+    var clear = document.querySelector('[data-cmd-clear]');
+    if (clear) clear.addEventListener('click', function (e) {
+      e.preventDefault();
+      search.value = '';
+      if (catSel) catSel.value = 'all';
+      if (accessSel) accessSel.value = 'all';
+      flags.subs = flags.auto = false;
+      if (premiumBox) premiumBox.checked = false;
+      apply(true);
+      search.focus();
     });
 
-    if (filterBar) {
-      filterBar.addEventListener('click', function (e) {
-        var chip = e.target.closest('.tab');
-        if (!chip) return;
-        e.preventDefault();
-        selectChip(chip);
-      });
-      filterBar.addEventListener('keydown', function (e) {
-        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-        var current = chips.indexOf(document.activeElement);
-        if (current === -1) return;
-        e.preventDefault();
-        var next = e.key === 'ArrowRight'
-          ? chips[(current + 1) % chips.length]
-          : chips[(current - 1 + chips.length) % chips.length];
-        next.focus();
-        selectChip(next);
-      });
-    }
-
-    if (accessBar) {
-      accessBar.addEventListener('click', function (e) {
-        var accessChip = e.target.closest('[data-access]');
-        if (accessChip || e.target.closest('[data-flag]')) e.preventDefault();
-        if (accessChip) {
-          activeAccess = accessChip.getAttribute('data-access') || 'all';
-          syncControls();
-          apply();
-          syncUrl();
-          return;
-        }
-        var flagChip = e.target.closest('[data-flag]');
-        if (flagChip) {
-          var key = flagChip.getAttribute('data-flag');
-          flags[key] = !flags[key];
-          syncControls();
-          apply();
-          syncUrl();
-        }
-      });
-      accessBar.addEventListener('keydown', function (e) {
-        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-        var chips2 = accessChips.concat(flagChips);
-        var current = chips2.indexOf(document.activeElement);
-        if (current === -1) return;
-        e.preventDefault();
-        chips2[e.key === 'ArrowRight'
-          ? (current + 1) % chips2.length
-          : (current - 1 + chips2.length) % chips2.length].focus();
-      });
-    }
-
-    document.addEventListener('click', function (e) {
-      var clear = e.target.closest && e.target.closest('[data-cmd-clear]');
-      if (clear) {
-        e.preventDefault();
-        clearAll();
-        return;
-      }
-      var pin = e.target.closest && e.target.closest('[data-pin]');
-      if (pin) {
-        e.preventDefault();
-        var pinnedName = pin.getAttribute('data-pin') || '';
-        var on = !isPinned(pinnedName);
-        setPinned(pinnedName, on);
-        syncPins();
-        showToast(on ? 'Pinned /' + pinnedName : 'Unpinned /' + pinnedName);
-        if (flags.pinned) apply();
-        return;
-      }
-      var pick = e.target.closest && e.target.closest('[data-cmd-suggest]');
-      if (pick) {
-        e.preventDefault();
-        search.value = pick.getAttribute('data-cmd-suggest') || '';
-        activeCat = 'all';
-        syncControls();
-        apply();
-        syncUrl();
-      }
+    if (expandBtn) expandBtn.addEventListener('click', function () {
+      var open = expandBtn.getAttribute('aria-pressed') !== 'true';
+      entries.forEach(function (el) { if (!el.hidden) el.open = open; });
+      expandBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
+      expandBtn.textContent = open ? 'Collapse all' : 'Expand all';
     });
 
-    if (expandBtn) {
-      expandBtn.addEventListener('click', function () {
-        var open = expandBtn.getAttribute('aria-pressed') !== 'true';
-        visibleCards().forEach(function (c) { c.open = open; });
-        expandBtn.setAttribute('aria-pressed', String(open));
-        expandBtn.textContent = open ? 'Collapse all' : 'Expand all';
-      });
-    }
-
-    var flash = function (el) {
-      el.classList.add('flash');
-      setTimeout(function () { el.classList.remove('flash'); }, 1600);
-    };
-
-    /* #cmd-ban opens /ban; #cmd-automod-words-add opens /automod and marks that subcommand. */
+    /* #cmd-ban or #cmd-automod-words-add opens the entry, clears a filter hiding it, and scrolls to it. */
     var openHash = function () {
-      var hash = window.location.hash;
-      if (hash.indexOf('#cmd-') !== 0) return;
-      var target = document.getElementById(hash.slice(1));
+      var id = decodeURIComponent((window.location.hash || '').slice(1));
+      if (id.indexOf('cmd-') !== 0) return;
+      var target = document.getElementById(id);
       if (!target) return;
-      var card = target.classList.contains('cmd-card') ? target : target.closest('.cmd-card');
-      if (!card) return;
-      if (card.hidden) clearAll();
-      card.open = true;
-      flash(target === card ? card : target);
+      var entry = target.closest ? target.closest('.cref-cmd') : null;
+      if (!entry) return;
+      if (entry.hidden) {
+        search.value = '';
+        if (catSel) catSel.value = 'all';
+        if (accessSel) accessSel.value = 'all';
+        flags.subs = flags.auto = false;
+        if (premiumBox) premiumBox.checked = false;
+        apply(false);
+      }
+      entry.open = true;
+      target.classList.add('flash');
+      setTimeout(function () { target.classList.remove('flash'); }, 1600);
       target.scrollIntoView({ block: 'start' });
     };
-
-    /* Read q, cat, access and toggles from the URL so filters can be shared. */
-    var params = null;
-    try { params = new URLSearchParams(window.location.search); } catch (err) {}
-    if (params) {
-      var initialQuery = (params.get('q') || '').slice(0, 100);
-      if (initialQuery) search.value = initialQuery;
-      var initialCat = params.get('cat');
-      if (initialCat && chips.some(function (c) { return c.getAttribute('data-cat') === initialCat; })) {
-        activeCat = initialCat;
-      }
-      var initialAccess = params.get('access');
-      if (['everyone', 'moderator', 'admin'].indexOf(initialAccess) !== -1) activeAccess = initialAccess;
-      flags.pinned = params.get('pinned') === '1';
-      flags.subs = params.get('subs') === '1';
-      flags.autocomplete = params.get('auto') === '1';
-      flags.premium = params.get('premium') === '1';
-    }
-    syncControls();
-    syncPins();
-    apply();
+    apply(false);
     openHash();
     window.addEventListener('hashchange', openHash);
-
-    /* The permalink sits inside <summary>, so it must not toggle the card. */
-    document.addEventListener('click', function (e) {
-      var link = e.target.closest && e.target.closest('.cmd-anchor');
-      if (!link) return;
-      e.preventDefault();
-      var card = link.closest('details');
-      if (card) {
-        card.open = true;
-        flash(card);
-      }
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', link.getAttribute('href'));
-      }
-    });
 
     /* "/" jumps to the search box unless you are already typing. */
     document.addEventListener('keydown', function (e) {
       if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
       var t = document.activeElement;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
       e.preventDefault();
       search.focus();
       search.select();

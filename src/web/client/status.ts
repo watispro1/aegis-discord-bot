@@ -213,7 +213,7 @@ export const statusScript = String.raw`
         var stale = q('[data-status-stale]');
         if (stale) {
           stale.hidden = false;
-          /* A dropped connection on this side is not an Thalor outage: say which it is. */
+          /* A dropped connection on this side is not a Thalor outage: say which it is. */
           stale.textContent = navigator.onLine === false
             ? 'Your device is offline, so this page cannot check right now. The values below are from the last successful check; it checks again when you are back online.'
             : 'Could not reach the status API on the last check. The values below are from the last successful check; retrying automatically.';

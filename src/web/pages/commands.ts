@@ -1,330 +1,219 @@
+/**
+ * Public /commands reference, generated from the live command registry
+ * (`buildCatalog()`), so a new command, subcommand or option shows up here
+ * the moment it is registered. Grouped by category, filterable without
+ * JavaScript (query string) and instantly with it (client/commands.ts).
+ *
+ * Anchors are part of the public contract: the bot links to
+ * `/commands#cmd-<name>` and `/commands#cmd-<name>-<sub path>`.
+ */
 import { siteBaseUrl } from "../../config/links";
 import { buildCatalog, groupByCategory, catalogStats, type CommandInfo, type OptionInfo, type SubcommandInfo } from "../catalog";
 import { examplesFor, examplesForPath } from "../commandExamples";
-import { type CommandAccess, commandAccess, commandSearchText, filterHref, hasAutocomplete, hasPremiumLimit, matchesFilter, parseCommandFilter, premiumNotes } from "./commandFilter";
-import { type SiteConfig, breadcrumb, endNote, escapeHtml, fmtNum, jsonLd, page, statStrip } from "./shared";
+import { type CommandAccess, commandAccess, hasAutocomplete, hasPremiumLimit, matchesFilter, parseCommandFilter, premiumNotes } from "./commandFilter";
+import { type SiteConfig, breadcrumb, endNote, escapeHtml as esc, fmtNum, jsonLd, page, statStrip } from "./shared";
 
-/* Commands */
-
-function optHint(o: OptionInfo): string {
-  return `${o.name}:${o.type.toLowerCase()}`;
-}
-
-/** One usage line per subcommand (or one for the command), optional options in brackets. */
-function usageLine(prefix: string, opts: OptionInfo[]): string {
-  return [
-    escapeHtml(prefix),
-    ...opts.map(o => (o.required ? escapeHtml(optHint(o)) : `<span class="opt">[${escapeHtml(optHint(o))}]</span>`)),
-  ].join(" ");
-}
-
-/** Plain text of a usage line, for the copy button: required options as `name:`. */
-function usageCopy(prefix: string, opts: OptionInfo[]): string {
-  return [prefix, ...opts.filter(o => o.required).map(o => `${o.name}:`)].join(" ");
-}
-
-function synopsis(cmd: CommandInfo): string {
-  const lines = cmd.subcommands.length
-    ? cmd.subcommands.map(s => ({ html: usageLine(`/${cmd.name} ${s.path}`, s.options), copy: usageCopy(`/${cmd.name} ${s.path}`, s.options) }))
-    : [{ html: usageLine(`/${cmd.name}`, cmd.options), copy: usageCopy(`/${cmd.name}`, cmd.options) }];
-  return `<ul class="usage" aria-label="Usage">
-      ${lines.map(l => `<li><pre class="synopsis">${l.html}</pre><button class="copy-btn usage-copy" type="button" data-js-only data-copy="${escapeHtml(l.copy)}" aria-label="Copy ${escapeHtml(l.copy)}">Copy</button></li>`).join("\n      ")}
-    </ul>`;
-}
+export { commandAccess, commandSearchText, hasPremiumLimit, matchesFilter, parseCommandFilter, premiumNotes, type CommandAccess, type CommandFilter } from "./commandFilter";
 
 /** Anchor for a command or one of its subcommands: #cmd-ban, #cmd-automod-words-add. */
 export function commandAnchor(name: string, path = ""): string {
   return `cmd-${[name, ...path.split(" ").filter(Boolean)].join("-")}`;
 }
 
-/** Choices, autocomplete, numeric range and text length, read from the option definition. */
-function optionExtras(o: OptionInfo): string {
-  const notes: string[] = [];
-  if (o.choices.length) notes.push(`Choices: ${o.choices.map(escapeHtml).join(", ")}`);
-  if (o.autocomplete) notes.push("Suggests values as you type.");
-  if (o.min !== undefined && o.max !== undefined) notes.push(`From ${o.min} to ${o.max}.`);
-  else if (o.min !== undefined) notes.push(`At least ${o.min}.`);
-  else if (o.max !== undefined) notes.push(`At most ${o.max}.`);
-  if (o.maxLength !== undefined) notes.push(`Up to ${o.maxLength} characters.`);
-  return notes.map(n => `<br><span class="faint">${n}</span>`).join("");
+export const ACCESS_LABEL: Record<CommandAccess, string> = { everyone: "Everyone", moderator: "Moderators", admin: "Admins" };
+
+const ACCESS_HELP: Record<CommandAccess, string> = {
+  everyone: "No permission needed",
+  moderator: "Needs a moderation permission",
+  admin: "Needs Manage Server or Administrator",
+};
+
+/** Every permission a member needs, declared (hidden in Discord) or checked when it runs. */
+function memberPerms(cmd: CommandInfo): string[] {
+  return [...new Set([...cmd.declaredPermissions, ...cmd.enforcedPermissions])];
 }
 
-function optionsTable(options: OptionInfo[]): string {
-  if (options.length === 0) return `<p class="faint">No options.</p>`;
+function accessBadge(cmd: CommandInfo): string {
+  const a = commandAccess(cmd);
+  const perms = memberPerms(cmd);
+  return `<span class="cref-access cref-access-${a}" title="${esc(perms.length ? `Needs ${perms.join(", ")}` : ACCESS_HELP[a])}">${ACCESS_LABEL[a]}</span>`;
+}
 
-  // Required options first, as Discord lists them.
-  const sorted = [...options.filter(o => o.required), ...options.filter(o => !o.required)];
-  return `<div class="table-wrap">
-    <table class="opt-table">
-      <thead><tr><th>Option</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
-      <tbody>
-        ${sorted.map(o => `<tr>
-          <td><code>${escapeHtml(o.name)}</code></td>
-          <td>${escapeHtml(o.type)}</td>
-          <td>${o.required ? `<span class="opt-req">yes</span>` : `<span class="opt-opt">no</span>`}</td>
-          <td>${escapeHtml(o.description)}${optionExtras(o)}</td>
-        </tr>`).join("\n        ")}
-      </tbody>
-    </table>
-  </div>`;
+/* Usage lines */
+
+/** `/ban user:<User> [reason:<Text>]`, required options first, as Discord lists them. */
+function sortedOptions(opts: OptionInfo[]): OptionInfo[] {
+  return [...opts.filter(o => o.required), ...opts.filter(o => !o.required)];
+}
+
+function usage(prefix: string, opts: OptionInfo[]): string {
+  const sorted = sortedOptions(opts);
+  const html = [esc(prefix), ...sorted.map(o => {
+    const part = `${esc(o.name)}:<i>${esc(o.type.toLowerCase())}</i>`;
+    return o.required ? part : `<span class="cref-optional">[${part}]</span>`;
+  })].join(" ");
+  const copy = [prefix, ...sorted.filter(o => o.required).map(o => `${o.name}:`)].join(" ");
+  return `<p class="cref-usage"><code>${html}</code><button class="copy-btn" type="button" data-js-only data-copy="${esc(copy)}" aria-label="Copy ${esc(copy)}">Copy</button></p>`;
+}
+
+/** Choices, autocomplete, numeric range and text length, read from the option definition. */
+function optionNotes(o: OptionInfo): string[] {
+  const notes: string[] = [];
+  if (o.choices.length) notes.push(`Choices: ${o.choices.join(", ")}`);
+  if (o.autocomplete) notes.push("Suggests values as you type");
+  if (o.min !== undefined && o.max !== undefined) notes.push(`${o.min} to ${o.max}`);
+  else if (o.min !== undefined) notes.push(`At least ${o.min}`);
+  else if (o.max !== undefined) notes.push(`At most ${o.max}`);
+  if (o.maxLength !== undefined) notes.push(`Up to ${o.maxLength} characters`);
+  return notes;
+}
+
+function optionList(opts: OptionInfo[]): string {
+  if (!opts.length) return `<p class="cref-none">No options.</p>`;
+  return `<ul class="cref-opts" aria-label="Options">${sortedOptions(opts).map(o => {
+    const notes = optionNotes(o);
+    return `<li><code>${esc(o.name)}</code> <span class="cref-type">${esc(o.type)}</span>${o.required ? ` <span class="cref-req">Required</span>` : ""}<span class="cref-odesc">${esc(o.description)}${notes.length ? ` <span class="cref-note">${esc(notes.join(". "))}.</span>` : ""}</span></li>`;
+  }).join("")}</ul>`;
 }
 
 function exampleList(examples: string[]): string {
-  if (examples.length === 0) return "";
-  return `<ul class="examples">
-      ${examples.map(e => `<li><code>${escapeHtml(e)}</code><button class="copy-btn" type="button" data-copy="${escapeHtml(e)}" aria-label="Copy example: ${escapeHtml(e)}">Copy</button></li>`).join("\n      ")}
-    </ul>`;
+  if (!examples.length) return "";
+  return `<ul class="cref-examples" aria-label="Examples">${examples.map(e => `<li><code>${esc(e)}</code><button class="copy-btn" type="button" data-js-only data-copy="${esc(e)}" aria-label="Copy example: ${esc(e)}">Copy</button></li>`).join("")}</ul>`;
 }
 
-/** Who can run it, what Thalor needs, cooldown and where it works, as a short definition list. */
-function commandFacts(cmd: CommandInfo): string {
-  const perms = [...new Set([...cmd.declaredPermissions, ...cmd.enforcedPermissions])];
-  const cooldown = cmd.cooldownSeconds > 0
-    ? `${Number.isInteger(cmd.cooldownSeconds) ? cmd.cooldownSeconds : cmd.cooldownSeconds.toFixed(1)}s per member`
-    : "None";
-  return `<dl class="cmd-facts">
-      <div><dt>Who can run it</dt><dd>${perms.length ? perms.map(p => `<strong>${escapeHtml(p)}</strong>`).join(", ") : "Anyone in the server"}${cmd.declaredPermissions.length ? `<span class="faint"> · hidden in Discord from members without it</span>` : ""}</dd></div>
-      <div><dt>Thalor needs</dt><dd>${cmd.botPermissions.length ? cmd.botPermissions.map(escapeHtml).join(", ") : `<span class="faint">None checked before it runs</span>`}</dd></div>${cmd.featurePermissions.length ? `
-      <div><dt>Some parts use</dt><dd>${cmd.featurePermissions.map(escapeHtml).join(", ")}<span class="faint"> · checked when that part runs</span></dd></div>` : ""}
-      <div><dt>Cooldown</dt><dd>${cooldown}</dd></div>
-      <div><dt>Where</dt><dd>${cmd.guildOnly ? "Servers only, not in DMs" : "Servers and DMs"}</dd></div>
-    </dl>`;
+/* One command */
+
+function facts(cmd: CommandInfo): string {
+  const perms = memberPerms(cmd);
+  const cd = cmd.cooldownSeconds;
+  const row = (dt: string, dd: string) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
+  return `<dl class="cref-facts">${[
+    row("Who can use it", perms.length
+      ? `${perms.map(p => `<strong>${esc(p)}</strong>`).join(", ")}${cmd.declaredPermissions.length ? ` <span class="cref-note">Hidden in Discord from members without it.</span>` : ""}`
+      : "Anyone in the server"),
+    row("Thalor needs", cmd.botPermissions.length ? cmd.botPermissions.map(esc).join(", ") : "Nothing extra"),
+    ...(cmd.featurePermissions.length ? [row("Some parts use", `${cmd.featurePermissions.map(esc).join(", ")} <span class="cref-note">Checked when that part runs.</span>`)] : []),
+    row("Cooldown", cd > 0 ? `${Number.isInteger(cd) ? cd : cd.toFixed(1)} s per member` : "None"),
+    row("Works in", cmd.guildOnly ? "Servers only" : "Servers and DMs"),
+  ].join("")}</dl>`;
 }
 
-function subcommandBlocks(cmd: CommandInfo, examples: string[]): string {
-  const name = escapeHtml(cmd.name);
-  const groups: { group: string | null; subs: SubcommandInfo[] }[] = [];
-  for (const sub of cmd.subcommands) {
-    const last = groups[groups.length - 1];
-    if (last && last.group === sub.group) last.subs.push(sub);
-    else groups.push({ group: sub.group, subs: [sub] });
+function subcommand(cmd: CommandInfo, s: SubcommandInfo, examples: string[]): string {
+  const anchor = commandAnchor(cmd.name, s.path);
+  const label = `/${cmd.name} ${s.path}`;
+  return `<div class="cref-sub" id="${anchor}"><h3><a href="#${anchor}" class="cref-self"><code>${esc(label)}</code></a></h3><p>${esc(s.description)}</p>${usage(label, s.options)}${optionList(s.options)}${exampleList(examplesForPath(examples, cmd.name, s.path))}</div>`;
+}
+
+function subcommands(cmd: CommandInfo, examples: string[]): string {
+  let out = "";
+  let group: string | null = null;
+  for (const s of cmd.subcommands) {
+    if (s.group && s.group !== group) out += `<p class="cref-group-label">/${esc(cmd.name)} ${esc(s.group)}</p>`;
+    group = s.group;
+    out += subcommand(cmd, s, examples);
   }
-
-  return groups.map(g => `<div class="sub-group">
-      ${g.group ? `<div class="cmd-section-title">${name} ${escapeHtml(g.group)}</div>` : ""}
-      ${g.subs.map(s => {
-        const anchor = commandAnchor(cmd.name, s.path);
-        return `<section class="cmd-sub" id="${anchor}" data-sub-path="${escapeHtml(s.path)}">
-        <h3 class="cmd-sub-title"><a class="sub-anchor" href="#${anchor}" aria-label="Link to /${name} ${escapeHtml(s.path)}">#</a> <code>/${name} ${escapeHtml(s.path)}</code></h3>
-        <p class="cmd-sub-desc">${escapeHtml(s.description)}</p>
-        ${optionsTable(s.options)}
-        ${exampleList(examplesForPath(examples, cmd.name, s.path))}
-      </section>`;
-      }).join("\n      ")}
-    </div>`).join("\n    ");
+  return out;
 }
 
-const ACCESS_LABEL: Record<CommandAccess, string> = { everyone: "Everyone", moderator: "Moderator", admin: "Admin" };
-
-export { commandAccess, commandSearchText, hasPremiumLimit, matchesFilter, parseCommandFilter, premiumNotes, type CommandAccess, type CommandFilter } from "./commandFilter";
-
-const current = (on: boolean) => (on ? ` aria-current="true"` : "");
-
-function permBadge(cmd: CommandInfo): string {
-  const perms = [...new Set([...cmd.declaredPermissions, ...cmd.enforcedPermissions])];
-  const access = commandAccess(cmd);
-  const title = perms.length ? `Needs ${perms.join(", ")}` : "No permission needed";
-  return `<span class="perm-badge perm-${access}" title="${escapeHtml(title)}"><span class="perm-level">${ACCESS_LABEL[access]}</span>${perms.length ? `<span class="perm-name">${escapeHtml(perms[0])}${perms.length > 1 ? ` +${perms.length - 1}` : ""}</span>` : ""}</span>`;
-}
-
-function commandCard(cmd: CommandInfo, catalog: CommandInfo[], hidden: boolean): string {
+function commandEntry(cmd: CommandInfo, catalog: CommandInfo[], hidden: boolean): string {
   const examples = examplesFor(cmd, catalog);
   const anchor = commandAnchor(cmd.name);
-  const name = escapeHtml(cmd.name);
-  const auto = hasAutocomplete(cmd);
-  const topLevelExamples = cmd.subcommands.length ? [] : examples;
-  const access = commandAccess(cmd);
+  const name = esc(cmd.name);
   const premium = premiumNotes(cmd.name);
-
-  return `<details class="cmd-card" id="${anchor}" data-category="${escapeHtml(cmd.category)}" data-name="${name}" data-access="${access}" data-subs="${cmd.subcommands.length ? "1" : "0"}" data-autocomplete="${auto ? "1" : "0"}" data-premium="${premium.length ? "1" : "0"}" data-search="${escapeHtml(commandSearchText(cmd))}"${hidden ? " hidden" : ""}>
-  <summary>
-    <a class="cmd-anchor" href="#${anchor}" aria-label="Link to /${name}">#</a>
-    <span class="cmd-slash" data-cmd-name>/${name}</span>
-    <span class="cmd-summary-text"><span class="cmd-desc">${escapeHtml(cmd.description)}</span></span>
-    <span class="cmd-meta">
-      ${permBadge(cmd)}
-      ${cmd.subcommands.length ? `<span class="tag">${cmd.subcommands.length} sub</span>` : ""}
-      ${auto ? `<span class="tag">autocomplete</span>` : ""}
-      ${premium.length ? `<span class="tag tag-premium" title="Thalor Premium raises a limit here">✦ Premium</span>` : ""}
-    </span>
-    <button class="cmd-pin" type="button" data-pin="${name}" data-js-only aria-pressed="false" aria-label="Pin /${name}" title="Pin to the top of this page">★</button>
-    <span class="cmd-chevron" aria-hidden="true"></span>
-  </summary>
-  <div class="cmd-body">
-    ${commandFacts(cmd)}
-    ${premium.length ? `<p class="cmd-premium-note"><strong>✦ With <a href="/pricing">Thalor Premium</a>:</strong> ${premium.map(escapeHtml).join("; ")}. Everything else stays free.</p>` : ""}
-    <div>
-      <div class="cmd-section-title">Usage</div>
-      ${synopsis(cmd)}
-      <p class="usage-legend faint">Options in <span class="opt">[brackets]</span> are optional.</p>
-    </div>
-    <div class="cmd-run">
-      <button class="copy-btn" type="button" data-js-only data-copy="/${name}" aria-label="Copy /${name}">Copy /${name}</button>
-      <button class="copy-btn" type="button" data-js-only data-copy-link="#${anchor}" aria-label="Copy a link to /${name}">Copy link</button>
-      <a class="copy-btn" href="/api/commands/${encodeURIComponent(cmd.name)}">JSON</a>
-    </div>
-    ${cmd.subcommands.length ? `<div>
-      <div class="cmd-section-title">Subcommands</div>
-      ${subcommandBlocks(cmd, examples)}
-    </div>` : `<div>
-      <div class="cmd-section-title">Options</div>
-      ${optionsTable(cmd.options)}
-    </div>
-    ${topLevelExamples.length ? `<div>
-      <div class="cmd-section-title">Examples</div>
-      ${exampleList(topLevelExamples)}
-    </div>` : ""}`}
-  </div>
+  const subs = cmd.subcommands.length;
+  const flags = [subs ? ` data-subs="1"` : "", hasAutocomplete(cmd) ? ` data-auto="1"` : "", premium.length ? ` data-premium="1"` : ""].join("");
+  return `<details class="cref-cmd" id="${anchor}" data-name="${name}" data-cat="${esc(cmd.category)}" data-access="${commandAccess(cmd)}"${flags}${hidden ? " hidden" : ""}>
+<summary><span class="cref-name">/${name}</span><span class="cref-desc">${esc(cmd.description)}</span><span class="cref-meta">${accessBadge(cmd)}${subs ? `<span class="tag">${subs} subcommand${subs === 1 ? "" : "s"}</span>` : ""}${premium.length ? `<span class="tag tag-premium" title="Thalor Premium raises a limit here">✦ Premium</span>` : ""}</span></summary>
+<div class="cref-body">${facts(cmd)}${premium.length ? `<p class="cref-premium"><strong>With <a href="/pricing">Thalor Premium</a>:</strong> ${premium.map(esc).join("; ")}. Everything else stays free.</p>` : ""}${subs ? subcommands(cmd, examples) : `${usage(`/${cmd.name}`, cmd.options)}${optionList(cmd.options)}${exampleList(examples)}`}
+<p class="cref-links"><button class="copy-btn" type="button" data-js-only data-copy-link="#${anchor}" aria-label="Copy a link to /${name}">Copy link</button><a class="copy-btn" href="/api/commands/${encodeURIComponent(cmd.name)}">JSON</a></p></div>
 </details>`;
 }
 
-const searchIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+/* Page */
+
+const option = (value: string, label: string, on: boolean) => `<option value="${esc(value)}"${on ? " selected" : ""}>${esc(label)}</option>`;
 
 export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>): string {
   const catalog = buildCatalog();
-  const cat = groupByCategory(catalog);
+  const groups = groupByCategory(catalog);
   const s = catalogStats();
-  const f = parseCommandFilter(query, cat.map(g => g.category));
+  const f = parseCommandFilter(query, groups.map(g => g.category));
   const filtering = f.q !== "" || f.cat !== "all" || f.access !== "all" || f.subs || f.auto || f.premium;
   const shown = new Set(catalog.filter(c => matchesFilter(c, f)).map(c => c.name));
-  const accessCount = (a: CommandAccess) => catalog.filter(c => commandAccess(c) === a).length;
-  const subsCount = catalog.filter(c => c.subcommands.length > 0).length;
-  const autoCount = catalog.filter(hasAutocomplete).length;
-  const premiumCount = catalog.filter(hasPremiumLimit).length;
+  const count = (a: CommandAccess) => catalog.filter(c => commandAccess(c) === a).length;
+  const countText = shown.size === 1 ? "1 command" : `${fmtNum(shown.size)} commands`;
+  const hidden = (name: string, on: boolean) => (on ? `<input type="hidden" name="${name}" value="1">` : "");
 
-  const filterChips = [
-    `<a class="tab" href="${filterHref({ ...f, cat: "all" })}" data-cat="all"${current(f.cat === "all")}>All<span class="n">${s.commands}</span></a>`,
-    ...cat.map(
-      g => `<a class="tab" href="${filterHref({ ...f, cat: g.category })}" data-cat="${escapeHtml(g.category)}"${current(f.cat === g.category)}>${escapeHtml(g.label)}<span class="n">${g.commands.length}</span></a>`
-    ),
-  ].join("\n      ");
-
-  const accessChips = ([
-    ["all", "Any access", ""],
-    ["everyone", "Everyone", "Commands without a required permission"],
-    ["moderator", "Moderator", "Commands that need Ban Members, Kick Members, Moderate Members, Manage Messages, Manage Channels, Manage Roles or Manage Nicknames"],
-    ["admin", "Admin", "Commands that need Administrator or Manage Server"],
-  ] as const).map(([value, label, title]) =>
-    `<a class="tab${value === "all" ? "" : ` access-${value}`}" href="${filterHref({ ...f, access: value })}" data-access="${value}"${current(f.access === value)}${title ? ` title="${title}"` : ""}>${value === "all" ? "" : `<span class="perm-dot" aria-hidden="true"></span>`}${label}${value === "all" ? "" : `<span class="n">${accessCount(value)}</span>`}</a>`
-  ).join("\n      ");
-
-  const sideNav = cat.map(
-    g => `<li><a href="#${escapeHtml(g.category)}"><span>${escapeHtml(g.label)}</span><span class="toc-d">${g.commands.length}</span></a></li>`
-  ).join("\n        ");
-
-  const jumpNav = cat.map(
-    g => `<li><a href="#${escapeHtml(g.category)}">${escapeHtml(g.label)}</a> <span class="faint">${g.commands.length}</span></li>`
-  ).join("\n      ");
-
-  const groups = cat.map(g => {
-    const visible = g.commands.filter(c => shown.has(c.name)).length;
-    return `<section class="cmd-group" data-cmd-group="${escapeHtml(g.category)}" id="${escapeHtml(g.category)}" aria-labelledby="${escapeHtml(g.category)}-title"${visible ? "" : " hidden"}>
-  <div class="cmd-group-head">
-    <h2 id="${escapeHtml(g.category)}-title"><a class="group-anchor" href="#${escapeHtml(g.category)}">${escapeHtml(g.label)}</a></h2>
-    <span class="blurb">${escapeHtml(g.blurb)}</span>
-    <span class="n">${g.commands.length}</span>
-  </div>
-  ${g.commands.map(c => commandCard(c, catalog, !shown.has(c.name))).join("\n  ")}
+  const sections = groups.map(g => {
+    const id = esc(g.category);
+    const visible = g.commands.some(c => shown.has(c.name));
+    return `<section class="cref-group" id="${id}" data-cmd-group="${id}" aria-labelledby="${id}-h"${visible ? "" : " hidden"}>
+<h2 id="${id}-h"><a href="#${id}" class="cref-self">${esc(g.label)}</a> <span class="cref-n">${g.commands.length}</span></h2>
+${g.blurb ? `<p class="cref-blurb">${esc(g.blurb)}</p>` : ""}
+${g.commands.map(c => commandEntry(c, catalog, !shown.has(c.name))).join("\n")}
 </section>`;
-  }).join("\n\n");
-
-  const hidden = (name: string, value: string, on: boolean) => (on ? `<input type="hidden" name="${name}" value="${escapeHtml(value)}">` : "");
-  const countText = shown.size === 1 ? "1 command" : `${shown.size} commands`;
+  }).join("\n");
 
   const body = `
-<div class="wrap">
+<div class="wrap cref">
   ${breadcrumb("Commands")}
-  <header class="cl-head ph-head">
-    <div class="cl-head-text">
-      <h1>Commands</h1>
-      <p class="lead">Every slash command Thalor has. Type <code class="inline">/</code> in Discord to use one. Click a command to see who can use it, what each option does, and examples you can copy.</p>
-    </div>
+  <header class="cref-head">
+    <h1>Commands</h1>
+    <p class="lead">Every slash command Thalor has right now, read straight from the bot. Type <code class="inline">/</code> in Discord to use one. Open a command to see who can use it, every subcommand and option, and examples you can copy.</p>
   </header>
   ${statStrip([
     { label: "Commands", value: fmtNum(s.commands), note: `in ${s.categories} categories` },
     { label: "Subcommands", value: fmtNum(s.subcommands) },
     { label: "Options", value: fmtNum(s.options) },
-    { label: "Open to everyone", value: fmtNum(accessCount("everyone")), note: `${accessCount("moderator")} for moderators, ${accessCount("admin")} for admins` },
+    { label: "Open to everyone", value: fmtNum(count("everyone")), note: `${count("moderator")} for moderators, ${count("admin")} for admins` },
   ], "Command reference in numbers")}
 
-  <nav class="cmd-jump" aria-label="Command categories">
-    <p class="side-title">Jump to</p>
-    <ul>
-      ${jumpNav}
-    </ul>
-  </nav>
-
-  <div class="split cmd-split">
-    <aside class="toc cmd-side" aria-label="Command categories (sidebar)">
-      <p class="side-title">Categories</p>
-      <ul>
-        ${sideNav}
-      </ul>
-      <p class="side-title">Who can run it</p>
-      <ul class="perm-legend">
-        <li><span class="perm-badge perm-everyone"><span class="perm-level">Everyone</span></span> no permission needed</li>
-        <li><span class="perm-badge perm-moderator"><span class="perm-level">Moderator</span></span> a moderation permission</li>
-        <li><span class="perm-badge perm-admin"><span class="perm-level">Admin</span></span> Manage Server or Administrator</li>
-      </ul>
-      <p class="side-title">Also</p>
-      <ul>
-        <li><a href="/docs#permissions">Permissions guide</a></li>
-        <li><a href="/api/commands">All commands as JSON</a></li>
-        <li><a href="/troubleshooting#cat-commands">Commands missing?</a></li>
-      </ul>
-    </aside>
-
-    <div class="cmd-main">
-      <div class="cmd-sticky">
-        <form class="cmd-toolbar" id="cmd-form" role="search" action="/commands" method="get">
-          <div class="search">
-            <span class="icon" aria-hidden="true">${searchIcon}</span>
-            <label class="visually-hidden" for="cmd-search">Search commands</label>
-            <input id="cmd-search" name="q" type="search" value="${escapeHtml(f.q)}" placeholder="Filter by name, option or permission" autocomplete="off" spellcheck="false" maxlength="100" aria-describedby="cmd-keys" aria-controls="cmd-list" aria-keyshortcuts="/">
-            <span class="hint" aria-hidden="true" data-js-only><kbd>/</kbd></span>
-          </div>
-          ${hidden("cat", f.cat, f.cat !== "all")}${hidden("access", f.access, f.access !== "all")}${hidden("subs", "1", f.subs)}${hidden("auto", "1", f.auto)}${hidden("premium", "1", f.premium)}
-          <button class="btn sm nojs-only" type="submit">Search</button>
-          <span class="cmd-count" id="cmd-count" role="status" aria-live="polite">${countText}</span>
-          <button class="copy-btn" type="button" id="cmd-expand" data-js-only aria-pressed="false">Expand all</button>
-        </form>
-        <p class="visually-hidden" id="cmd-keys">Press Enter to open the first match, the down arrow to move through results, and Escape to clear.</p>
-
-        <nav class="tabs" id="cmd-filter" aria-label="Filter by category">
-      ${filterChips}
-        </nav>
-
-        <nav class="tabs cmd-tabs-secondary" id="cmd-access" aria-label="Filter by access and features">
-      ${accessChips}
-          <span class="tabs-sep" aria-hidden="true"></span>
-          <a class="tab" href="${filterHref(f)}" data-flag="pinned" data-js-only>★ Pinned<span class="n" data-pin-count>0</span></a>
-          <a class="tab" href="${filterHref({ ...f, subs: !f.subs })}" data-flag="subs"${current(f.subs)}>Has subcommands<span class="n">${subsCount}</span></a>
-          <a class="tab" href="${filterHref({ ...f, auto: !f.auto })}" data-flag="autocomplete"${current(f.auto)}>Autocomplete<span class="n">${autoCount}</span></a>
-          <a class="tab" href="${filterHref({ ...f, premium: !f.premium })}" data-flag="premium"${current(f.premium)} title="Commands with a limit Thalor Premium raises">✦ Premium limits<span class="n">${premiumCount}</span></a>
-        </nav>
-      </div>
-
-      <div id="cmd-empty" class="empty-state"${shown.size === 0 ? "" : " hidden"}>
-        <strong>No commands match.</strong>
-        <span id="cmd-didyoumean">Try a shorter word, or set the filter back to All.</span>
-        <div class="btn-row"><a class="copy-btn" href="/commands" data-cmd-clear>Clear search and filter</a></div>
-      </div>
-      ${filtering ? `<p class="cmd-filtered nojs-only">Showing ${countText} for this filter. <a href="/commands">Show all ${s.commands}</a>.</p>` : ""}
-
-      <div id="cmd-list">
-      ${groups}
-      </div>
-
-      <p class="faint">Each command is also available as JSON at <code class="inline">/api/commands/ban</code> (swap in any name), and the full list at <a href="/api/commands">/api/commands</a>. Setup guides are in the <a href="/docs">docs</a>. Release notes are in the <a href="/changelog.xml">Atom feed</a>.</p>
+  <form class="cref-bar" id="cmd-form" role="search" action="/commands" method="get" aria-label="Filter commands">
+    <div class="cref-field cref-search">
+      <label for="cmd-search">Search</label>
+      <input id="cmd-search" name="q" type="search" value="${esc(f.q)}" placeholder="Name, option or permission" autocomplete="off" spellcheck="false" maxlength="100" aria-describedby="cmd-keys" aria-controls="cmd-list" aria-keyshortcuts="/">
     </div>
+    <div class="cref-field">
+      <label for="cmdf-cat">Category</label>
+      <select id="cmdf-cat" name="cat" aria-controls="cmd-list">${option("all", `All categories (${s.commands})`, f.cat === "all")}${groups.map(g => option(g.category, `${g.label} (${g.commands.length})`, f.cat === g.category)).join("")}</select>
+    </div>
+    <div class="cref-field">
+      <label for="cmdf-access">Who can use it</label>
+      <select id="cmdf-access" name="access" aria-controls="cmd-list">${option("all", "Anyone", f.access === "all")}${(["everyone", "moderator", "admin"] as const).map(a => option(a, `${ACCESS_LABEL[a]} (${count(a)})`, f.access === a)).join("")}</select>
+    </div>
+    ${hidden("subs", f.subs)}${hidden("auto", f.auto)}
+    <div class="cref-actions">
+      <label class="check cref-check" for="cmdf-premium"><input type="checkbox" id="cmdf-premium" name="premium" value="1"${f.premium ? " checked" : ""} aria-controls="cmd-list"> <span>Only limits Premium raises (${catalog.filter(hasPremiumLimit).length})</span></label>
+      <button class="btn sm nojs-only" type="submit">Filter</button>
+      <button class="copy-btn" type="button" id="cmd-expand" data-js-only aria-pressed="false">Expand all</button>
+      <span class="cref-count" id="cmd-count" role="status" aria-live="polite">${countText}</span>
+    </div>
+    <p class="visually-hidden" id="cmd-keys">Results update as you type. Press Enter to open the first match, the down arrow to move through the results, and Escape to clear. Press slash anywhere on the page to jump here.</p>
+  </form>
+
+  <nav class="cref-cats" aria-label="Jump to a category"><ul>${groups.map(g => `<li><a href="#${esc(g.category)}">${esc(g.label)} <span class="cref-n">${g.commands.length}</span></a></li>`).join("")}</ul></nav>
+
+  <div id="cmd-empty" class="empty-state"${shown.size ? " hidden" : ""}>
+    <strong>No commands match.</strong>
+    <span id="cmd-didyoumean">Try a shorter word, or set the filters back to All.</span>
+    <div class="btn-row"><a class="copy-btn" href="/commands" data-cmd-clear>Clear search and filters</a></div>
   </div>
-  ${endNote(cfg, "In Discord, type <code class=\"inline\">/</code> to see the same list with autocomplete.")}
+  ${filtering ? `<p class="cref-filtered nojs-only">Showing ${countText} for this filter. <a href="/commands">Show all ${s.commands}</a>.</p>` : ""}
+
+  <div id="cmd-list">
+${sections}
+  </div>
+
+  <aside class="cref-foot" aria-label="More about commands">
+    <p><strong>Who can use it:</strong> <span class="cref-access cref-access-everyone">${ACCESS_LABEL.everyone}</span> ${ACCESS_HELP.everyone.toLowerCase()}, <span class="cref-access cref-access-moderator">${ACCESS_LABEL.moderator}</span> ${ACCESS_HELP.moderator.toLowerCase()}, <span class="cref-access cref-access-admin">${ACCESS_LABEL.admin}</span> ${ACCESS_HELP.admin.toLowerCase().replace("needs ", "need ")}.</p>
+    <p>Every command is also JSON at <code class="inline">/api/commands/ban</code> (swap in any name), and the full list is at <a href="/api/commands">/api/commands</a>. A command missing in Discord? See <a href="/troubleshooting#cat-commands">Troubleshooting</a>. Setup guides are in the <a href="/docs">docs</a> and the <a href="/docs#permissions">permissions guide</a>.</p>
+  </aside>
+  ${endNote(cfg, `In Discord, type <code class="inline">/</code> to see the same list with autocomplete.`)}
 </div>`;
 
   return page(cfg, {
     title: "Commands | Thalor",
-    description:
-      "Searchable reference for every Thalor slash command: usage, subcommands, options, permissions, cooldowns and examples.",
+    description: "Searchable reference for every Thalor slash command, by category: subcommands, options, permissions, cooldowns and examples.",
     path: "/commands",
     body,
     noindex: filtering,
@@ -332,10 +221,10 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
       "@context": "https://schema.org",
       "@type": "TechArticle",
       headline: "Thalor command reference",
-      description:
-        "Searchable reference for every Thalor slash command, including subcommands, options, required permissions and examples.",
+      description: "Every Thalor slash command with its subcommands, options, required permissions and examples.",
       url: `${siteBaseUrl()}/commands`,
       softwareVersion: cfg.version,
     }),
   });
 }
+

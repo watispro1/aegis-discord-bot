@@ -131,19 +131,14 @@ test("commands: Premium filter, counts on every chip, Premium note on the card",
   assert.equal(filterHref(f), "/commands?premium=1");
 
   const html = renderCommands(cfg);
-  assert.match(html, new RegExp(`data-flag="premium"[^>]*>✦ Premium limits<span class="n">${premium.length}</span>`));
-  assert.match(html, /data-flag="subs"[^>]*>Has subcommands<span class="n">\d+<\/span>/);
-  assert.match(html, /data-flag="autocomplete"[^>]*>Autocomplete<span class="n">\d+<\/span>/);
-  assert.match(html, /data-flag="pinned"[^>]*>★ Pinned<span class="n" data-pin-count>0<\/span>/);
+  assert.match(html, new RegExp(`Only limits Premium raises \\(${premium.length}\\)`));
   assert.match(html, /id="cmd-autoresponder"[^>]*data-premium="1"/);
-  assert.match(html, /id="cmd-ban"[^>]*data-premium="0"/);
-  assert.ok(html.includes('class="cmd-premium-note"'));
-  assert.ok(clientScript.includes("url.searchParams.set('premium', '1')"));
-  assert.ok(clientScript.includes("catCounts[cat]"), "category chips count matches for the current search");
-  assert.ok(clientScript.includes("You have not pinned any commands yet"));
+  assert.doesNotMatch(html, /id="cmd-ban"[^>]*data-premium/);
+  assert.ok(html.includes('class="cref-premium"'));
+  assert.ok(clientScript.includes("set('premium', premiumBox && premiumBox.checked ? '1' : '', '')"));
 
   const filtered = renderCommands(cfg, { premium: "1" });
-  assert.match(filtered, /<input type="hidden" name="premium" value="1">/, "no-JS form keeps the filter");
+  assert.match(filtered, /id="cmdf-premium" name="premium" value="1" checked/, "no-JS form keeps the filter");
   assert.match(filtered, /<meta name="robots" content="noindex, follow">/);
 });
 
