@@ -19,6 +19,7 @@ import { PremiumEntitlementModel } from "../../database/premiumModels";
 import { GuildPurgeModel } from "../../database/guildPurgeModels";
 import { DiscordAutomodStateModel } from "../../database/discordAutomodModels";
 import { FrameworkConfigModel } from "../../database/frameworkModels";
+import { AutoChannelModel, DehoistConfigModel, StickyMessageModel } from "../../database/featureModels";
 import { IncidentModel } from "../incidentStore";
 import { MemberFlowModel } from "../memberFlow";
 import { TRANSACTION_TTL_DAYS } from "../economyLogic";
@@ -70,6 +71,9 @@ export const MONGO_GUILD_STORES: readonly MongoGuildStore[] = [
   { model: "StarboardConfig", label: "starboard settings" },
   { model: "EconomyConfig", label: "economy settings" },
   { model: "FrameworkConfig", label: "plugin settings" },
+  { model: "StickyMessage", label: "sticky messages" },
+  { model: "AutoChannel", label: "auto-thread and auto-publish channels" },
+  { model: "DehoistConfig", label: "nickname cleanup settings" },
   { model: "AutoResponder", label: "auto-responders" },
   { model: "RolePanel", label: "role panels" },
   { model: "ModmailSnippet", label: "ModMail snippets" },
@@ -127,6 +131,7 @@ export const MEMORY_GUILD_STORES = [
   { name: "trustCache", label: "cached Trust Scores", when: "after" },
   { name: "watchlistCache", label: "cached watchlist", when: "after" },
   { name: "frameworkCache", label: "cached plugin settings and permission overrides", when: "after" },
+  { name: "channelFeatureCache", label: "sticky, auto-channel and nickname cleanup settings in memory", when: "after" },
 ] as const;
 
 export type MemoryStoreName = (typeof MEMORY_GUILD_STORES)[number]["name"];
@@ -154,7 +159,8 @@ const MODELS: Readonly<Record<string, unknown>> = {
   EconomyTransaction: EconomyTransactionModel, EconomyShopItem: ShopItemModel, EconomyInventory: InventoryModel,
   MemberFlow: MemberFlowModel, DashboardAudit: DashboardAuditModel, DigestRun: DigestRunModel, JoinWelcome: JoinWelcomeModel,
   PremiumEntitlement: PremiumEntitlementModel, GuildPurge: GuildPurgeModel, DiscordAutomodState: DiscordAutomodStateModel,
-  FrameworkConfig: FrameworkConfigModel,
+  FrameworkConfig: FrameworkConfigModel, StickyMessage: StickyMessageModel, AutoChannel: AutoChannelModel,
+  DehoistConfig: DehoistConfigModel,
 };
 
 /** The real Mongoose model for a registry entry. */

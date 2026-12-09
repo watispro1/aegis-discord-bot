@@ -26,6 +26,24 @@ export const CURATED_EXAMPLES: Record<string, string[]> = {
     "/temprole remove user:@member role:@Muted",
     "/temprole list user:@member",
   ],
+  sticky: [
+    "/sticky set message:Read #rules before posting.\\nAsk questions in #help. channel:#general",
+    "/sticky set message:Post your clips here, one per message. style:Plain text",
+    "/sticky remove channel:#general",
+    "/sticky list",
+  ],
+  autochannel: [
+    "/autochannel thread add channel:#suggestions name:{user} - {content} archive:3 days",
+    "/autochannel publish add channel:#announcements include_bots:true",
+    "/autochannel thread remove channel:#suggestions",
+    "/autochannel list",
+  ],
+  dehoist: [
+    "/dehoist enable fallback_name:Member",
+    "/dehoist member user:@member",
+    "/dehoist preview name:!!!Aaron",
+    "/dehoist status",
+  ],
   timeout: [
     "/timeout user:@member duration:1 hour reason:Arguing with staff",
     "/timeout user:@member duration:10 minutes preset:Excessive Spamming / Chat Flooding",

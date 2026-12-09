@@ -11,6 +11,24 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [Unreleased]
+
+### In short
+
+- `/sticky` keeps a message (rules, a how-to, a link) at the bottom of a channel. Free servers get 3, Premium servers 10.
+- `/autochannel` opens a thread on every new post in a channel, or publishes every message in an announcement channel to following servers.
+- `/dehoist` cleans names that start with `!`, `.` or blank characters to jump to the top of the member list.
+- All three are off until staff turn them on, so nothing changes in a server that doesn't use them.
+
+No change to the invite permissions. Auto-thread channels need **Create Public Threads**, which is not on the invite; `/autochannel thread add` checks for it in the channel and says how to grant it.
+
+### Added
+- `/sticky set|remove|list` (Manage Messages, `src/commands/community/sticky.ts`): one sticky message per channel, as a card or plain text, re-posted at the bottom 8 seconds after the first new message and at most every 15 seconds per channel, with the previous copy deleted. Thalor's own posts and system messages never trigger a re-post, and a sticky never pings (`allowedMentions: { parse: [] }`). Capped by the new Premium limit `stickyMessages` (3 free, 10 Premium). Only the IDs of channels with a sticky are held in memory; the text is read from MongoDB when a re-post runs (`src/services/stickyService.ts`, `src/services/stickyLogic.ts`).
+- `/autochannel thread add|remove`, `/autochannel publish add|remove` and `/autochannel list` (Manage Channels, `src/commands/automation/autochannel.ts`): auto-thread channels open a thread on each new message with a name template (`{user}`, `{content}`, `{date}`; mentions, links and markdown are stripped) and an archive time; auto-publish crossposts each new message in an announcement channel, staying inside Discord's 10 per channel per hour (`PublishLimiter`). Bot and webhook posts are skipped unless `include_bots` is set; Thalor's own messages are never handled. Up to 15 channels per server. Configured channels are held in memory, so other channels cost one map lookup (`src/services/autoChannelService.ts`, `src/services/autoChannelLogic.ts`).
+- `/dehoist enable|disable|status|member|preview` (Manage Server, `src/commands/moderation/dehoist.ts`): when on, a member who joins or changes their name with a leading symbol or invisible character (zero-width spaces, Hangul fillers, the braille blank) gets a nickname without it, or the fallback name when nothing is left. Bots, the owner, staff with Manage Nicknames and members above Thalor's role are skipped. Settings are cached per server for a minute (`src/services/dehoistService.ts`, `src/services/dehoistLogic.ts`).
+- New MongoDB collections `StickyMessage`, `AutoChannel` and `DehoistConfig` (`src/database/featureModels.ts`), registered in the server data purge with an in-memory purge step (`channelFeatureCache`). Gateway listeners for all three live in `src/bot/events/channelFeatures.ts`; deleting a channel removes its sticky and auto-channel settings.
+- Create Public Threads is listed as an optional permission (`OPTIONAL_BOT_PERMISSIONS`) and on the docs page; the invite integer is unchanged.
+
 ## [4.3.0] - 2026-12-09
 
 ### In short

@@ -33,6 +33,7 @@ export const PREMIUM_LIMITS = {
   dailyQuests: { free: 3, premium: 5, label: "Daily economy quests in /quests" },
   transactionHistory: { free: 250, premium: 1_000, label: "Transactions loaded in /transactions" },
   dailyBonusPercent: { free: 0, premium: 25, label: "Extra /daily coins bonus (%)" },
+  stickyMessages: { free: 3, premium: 10, label: "Channels with a sticky message" },
 } as const;
 
 export type PremiumLimitKey = keyof typeof PREMIUM_LIMITS;

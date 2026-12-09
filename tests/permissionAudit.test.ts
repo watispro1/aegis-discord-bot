@@ -57,6 +57,11 @@ const AUDIT: Record<string, Audit> = {
   rolepanel: { bot: [], feature: ["ManageRoles"] },
   shop: { bot: [], feature: ["ManageRoles"] },
   use: { bot: [], feature: ["ManageRoles"] },
+  // New in Unreleased: all inside the existing invite (Create Public Threads for
+  // /autochannel thread is optional and checked per channel, see OPTIONAL_BOT_PERMISSIONS).
+  sticky: { bot: [], feature: [] },
+  autochannel: { bot: [], feature: ["ManageMessages"] },
+  dehoist: { bot: [], feature: ["ManageNicknames"] },
 };
 
 const names = (list: readonly PermissionResolvable[] | undefined) =>
