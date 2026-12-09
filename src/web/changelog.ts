@@ -243,10 +243,7 @@ export function loadChangelog(fileName: string): Changelog {
   const hit = cache.get(fileName);
   if (hit) return hit;
   const file = repoFilePath(fileName);
-  const read = file ? readChangelogFile(file) : EMPTY;
-  // The site, feeds and JSON list shipped releases only: an "Unreleased" section at the
-  // top of the file (work merged since the last release) is not shown until it ships.
-  const log = { ...read, releases: read.releases.filter((r) => r.date !== null) };
+  const read = file ? readChangelogFile(file) : EMPTY, log = { ...read, releases: read.releases.filter((r) => r.date !== null) }; // no "Unreleased" until it ships
   cache.set(fileName, log);
   return log;
 }
