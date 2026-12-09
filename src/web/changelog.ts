@@ -243,8 +243,7 @@ export function loadChangelog(fileName: string): Changelog {
   const hit = cache.get(fileName);
   if (hit) return hit;
   const file = repoFilePath(fileName);
-  const read = file ? readChangelogFile(file) : EMPTY;
-  const log = { ...read, releases: read.releases.filter((r) => r.date !== null) }; // an "Unreleased" section is not shown until it ships
+  const read = file ? readChangelogFile(file) : EMPTY, log = { ...read, releases: read.releases.filter((r) => r.date !== null) }; // no "Unreleased" until it ships
   cache.set(fileName, log);
   return log;
 }
