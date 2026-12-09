@@ -4,13 +4,19 @@
  * Files use `ts-` names (kept for compatibility with existing data
  * directories). Appends are fsynced in small batches; snapshots are written to a
  * temp file, fsynced, renamed, and the directory fsynced before the WAL is cut.
+ * The newest three snapshots are kept (snapshots.ts).
  */
 import fs from "node:fs";
 import path from "node:path";
-import type { CollectionName, WalEntry } from "./types";
+import type { WalEntry } from "./types";
 import { logger } from "../../utils/logger";
+import { fsyncDir, writeFileAtomic } from "./atomicFile";
+import { loadNewestSnapshot, writeRotatedSnapshot, type SnapshotData } from "./snapshots";
+
+export { fsyncDir, writeFileAtomic };
 
 export const TS_WAL_FILE = "ts-wal.jsonl";
+/** Legacy single snapshot; new snapshots rotate as ts-snapshot.<ts>.json (see snapshots.ts). */
 export const TS_SNAPSHOT_FILE = "ts-snapshot.json";
 export const TS_LOCK_FILE = "ts-aegis-db.lock";
 /** A single WAL line longer than this is treated as corruption. */
@@ -27,59 +33,66 @@ function isWalEntry(v: unknown): v is WalEntry {
     (e.op === "delete" || e.val !== undefined);
 }
 
-export function fsyncDir(dir: string): void {
-  let fd: number | null = null;
-  try {
-    fd = fs.openSync(dir, "r");
-    fs.fsyncSync(fd);
-  } catch {
-    // Not supported on every platform (e.g. Windows); the rename is still atomic.
-  } finally {
-    if (fd !== null) fs.closeSync(fd);
-  }
-}
-
 export interface ReplayResult {
   entries: WalEntry[];
+  /** Bytes up to the end of the last complete (newline-terminated) line. */
   validBytes: number;
   fileBytes: number;
+  /** 1-based line numbers of complete lines that were malformed and skipped. */
+  badLines: number[];
 }
 
-/** Parses a JSON-lines WAL, stopping at the first torn, oversized, or malformed line. */
+/**
+ * Parses a JSON-lines WAL.
+ *
+ * Only a torn final line (bytes after the last newline, from a crash mid-write)
+ * ends the parse; `validBytes` stops before it. A complete line that is
+ * oversized, not JSON, or not a WAL entry is real corruption in the middle of
+ * the log: it is recorded in `badLines` and skipped, and every later entry is
+ * still returned, so one bad record never silently drops the writes after it.
+ */
 export function parseWal(buf: Buffer): ReplayResult {
   const entries: WalEntry[] = [];
+  const badLines: number[] = [];
   let offset = 0;
+  let lineNo = 0;
   while (offset < buf.length) {
     const nl = buf.indexOf(0x0a, offset);
     if (nl === -1) break; // torn tail: the final line never got its newline
-    if (nl - offset > MAX_WAL_LINE_BYTES) break;
-    const line = buf.toString("utf8", offset, nl).trim();
-    if (line) {
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(line);
-      } catch {
-        break;
-      }
-      if (!isWalEntry(parsed)) break;
-      entries.push(parsed);
-    }
+    lineNo++;
+    const start = offset;
     offset = nl + 1;
+    if (nl - start > MAX_WAL_LINE_BYTES) {
+      badLines.push(lineNo);
+      continue;
+    }
+    const line = buf.toString("utf8", start, nl).trim();
+    if (!line) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      badLines.push(lineNo);
+      continue;
+    }
+    if (!isWalEntry(parsed)) {
+      badLines.push(lineNo);
+      continue;
+    }
+    entries.push(parsed);
   }
-  return { entries, validBytes: offset, fileBytes: buf.length };
+  return { entries, validBytes: offset, fileBytes: buf.length, badLines };
 }
 
 export class WalStorage {
   private dir: string;
   private walPath: string;
-  private snapshotPath: string;
   private fd: number | null = null;
   private syncTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(dir: string) {
     this.dir = dir;
     this.walPath = path.join(dir, TS_WAL_FILE);
-    this.snapshotPath = path.join(dir, TS_SNAPSHOT_FILE);
     fs.mkdirSync(this.dir, { recursive: true });
   }
 
@@ -111,13 +124,30 @@ export class WalStorage {
     }
   }
 
-  /** Replays the WAL and truncates it at the last intact line. */
+  /**
+   * Replays the WAL. A torn final line is truncated away. Malformed lines in
+   * the middle are corruption: the whole WAL is first copied to
+   * `<wal>.corrupt-<timestamp>` for inspection, each bad line is logged as an
+   * error and skipped, and the WAL is rewritten without them so later entries
+   * are kept and the same lines are not reported again on the next start.
+   */
   replay(): WalEntry[] {
     if (!fs.existsSync(this.walPath)) return [];
-    const result = parseWal(fs.readFileSync(this.walPath));
-    if (result.validBytes < result.fileBytes) {
+    const buf = fs.readFileSync(this.walPath);
+    const result = parseWal(buf);
+    if (result.badLines.length > 0) {
+      const backup = `${this.walPath}.corrupt-${Date.now()}`;
+      fs.copyFileSync(this.walPath, backup);
+      fsyncDir(this.dir);
+      logger.error(
+        `AegisDB WAL CORRUPTION: ${result.badLines.length} malformed line(s) (line ${result.badLines.join(", ")}) ` +
+          `skipped; ${result.entries.length} good entr(ies) kept. Original saved as ${path.basename(backup)}.`,
+      );
+      const clean = result.entries.map((e) => JSON.stringify(e) + "\n").join("");
+      writeFileAtomic(this.walPath, clean);
+    } else if (result.validBytes < result.fileBytes) {
       logger.warn(
-        `AegisDB WAL has ${result.fileBytes - result.validBytes} unreadable trailing byte(s) after ${result.entries.length} entr(ies); truncating.`,
+        `AegisDB WAL has a torn final line (${result.fileBytes - result.validBytes} byte(s)) after ${result.entries.length} entr(ies); truncating it.`,
       );
       fs.truncateSync(this.walPath, result.validBytes);
       const fd = fs.openSync(this.walPath, "r+");
@@ -126,27 +156,14 @@ export class WalStorage {
     return result.entries;
   }
 
-  loadSnapshot(): Record<CollectionName, Record<string, unknown>> | null {
-    if (!fs.existsSync(this.snapshotPath)) return null;
-    const content = fs.readFileSync(this.snapshotPath, "utf8");
-    // A snapshot only ever appears via an atomic rename, so a parse failure is
-    // real corruption: refuse to start rather than silently start empty.
-    return JSON.parse(content) as Record<CollectionName, Record<string, unknown>>;
+  /** The newest snapshot that parses (falling back loudly to older ones), or null. */
+  loadSnapshot(): SnapshotData | null {
+    return loadNewestSnapshot(this.dir);
   }
 
-  saveSnapshot(data: Record<CollectionName, Record<string, unknown>>): void {
-    fs.mkdirSync(this.dir, { recursive: true });
+  saveSnapshot(data: SnapshotData): void {
     this.flush();
-    const tmp = `${this.snapshotPath}.tmp`;
-    const fd = fs.openSync(tmp, "w");
-    try {
-      fs.writeSync(fd, JSON.stringify(data));
-      fs.fsyncSync(fd);
-    } finally {
-      fs.closeSync(fd);
-    }
-    fs.renameSync(tmp, this.snapshotPath);
-    fsyncDir(this.dir);
+    writeRotatedSnapshot(this.dir, data);
 
     // Only now is the WAL redundant. Compaction runs synchronously, so no
     // append can land between the in-memory copy and this truncate.

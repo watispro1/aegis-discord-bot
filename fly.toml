@@ -1,6 +1,12 @@
 app = "aegisdeno"
 primary_region = "dfw"
 
+# Give the graceful shutdown (src/utils/shutdown.ts, 20 s deadline) time to
+# close AegisDB cleanly: checkpoint the snapshot and fsync the WAL. Fly's
+# default is SIGINT with a 5 s grace period, which can kill the process mid-close.
+kill_signal = "SIGTERM"
+kill_timeout = 30
+
 [build]
   dockerfile = 'Dockerfile'
 

@@ -1,7 +1,8 @@
 /**
  * Graceful shutdown: runs each step in order, once, with a hard deadline.
  *
- * Fly.io sends SIGINT/SIGTERM and kills the machine a few seconds later. Before
+ * Fly.io sends SIGTERM (fly.toml kill_signal) and kills the machine
+ * kill_timeout (30 s) later. Before
  * this helper a second signal started a second shutdown in parallel (closing
  * the database twice), a hung step (a stalled Mongo flush) kept the process
  * alive until it was killed, and the gateway stayed connected while the
@@ -16,6 +17,41 @@ import { logger } from "./logger";
 export interface ShutdownStep {
   name: string;
   run(): unknown | Promise<unknown>;
+  /**
+   * Cap for this step alone. When it runs longer, the step is abandoned (logged
+   * as failed) and the next step starts, so one slow step (a mirror drain
+   * against a down backend) cannot starve the steps after it (closing AegisDB).
+   */
+  timeoutMs?: number;
+}
+
+/** Thrown into the step log when a step outlives its own `timeoutMs`. */
+export class StepTimeoutError extends Error {
+  constructor(name: string, ms: number) {
+    super(`step "${name}" gave up after ${ms}ms`);
+    this.name = "StepTimeoutError";
+  }
+}
+
+/** Runs one step, rejecting with StepTimeoutError once its own cap passes. */
+export async function runStep(step: ShutdownStep): Promise<void> {
+  const work = Promise.resolve().then(() => step.run());
+  if (step.timeoutMs === undefined) {
+    await work;
+    return;
+  }
+  const ms = step.timeoutMs;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const cap = new Promise<never>((_, reject) => {
+    // Kept referenced (and cleared once the step settles): a hung step with no
+    // handles of its own must still hit its cap instead of letting Node exit.
+    timer = setTimeout(() => reject(new StepTimeoutError(step.name, ms)), ms);
+  });
+  try {
+    await Promise.race([work, cap]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export interface ShutdownOptions {
@@ -57,7 +93,7 @@ export function createShutdown(options: ShutdownOptions): (signal: string) => Pr
         current = step.name;
         const stepStart = Date.now();
         try {
-          await step.run();
+          await runStep(step);
         } catch (err) {
           failedSteps.push(step.name);
           log.warn(`shutdown step "${step.name}" failed:`, err);
@@ -71,8 +107,10 @@ export function createShutdown(options: ShutdownOptions): (signal: string) => Pr
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const deadline = new Promise<ShutdownResult>((resolve) => {
+      // Referenced on purpose: if a hung step leaves no other handle, the
+      // deadline still fires, logs the stuck step and exits 1 (it is cleared
+      // as soon as the steps finish, so it never delays a clean exit).
       timer = setTimeout(() => resolve("timeout"), timeoutMs);
-      timer.unref?.();
     });
 
     running = Promise.race([work, deadline]).then((result) => {
