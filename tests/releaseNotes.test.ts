@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { parseChangelog, readChangelogFile } from "../src/web/changelog";
 import { DASHBOARD_VERSION, VERSION } from "../src/version";
 
-const bot = parseChangelog(readFileSync(join(__dirname, "..", "CHANGELOG.md"), "utf8")).releases;
+// Released versions only: an "Unreleased" section at the top is work since the last release.
+const bot = parseChangelog(readFileSync(join(__dirname, "..", "CHANGELOG.md"), "utf8")).releases.filter((r) => r.date !== null);
 const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).releases;
 const botRelease = (v: string) => bot.find((r) => r.version === v)!;
 const dashRelease = (v: string) => dash.find((r) => r.version === v)!;

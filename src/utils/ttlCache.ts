@@ -17,6 +17,8 @@ export class TtlCache<V> {
    * ever deleted stayed in memory.)
    */
   private readonly loading = new Map<string, Promise<V>>();
+  /** When expired entries were last swept (see set). */
+  private lastPrune = 0;
 
   constructor(
     private readonly ttlMs: number,
@@ -37,6 +39,7 @@ export class TtlCache<V> {
   /** Remove all entries that have already expired. Called lazily to bound staleness. */
   prune(): number {
     const now = this.now();
+    this.lastPrune = now;
     let removed = 0;
     for (const [key, entry] of this.entries) {
       if (now >= entry.expiresAt) {
@@ -48,6 +51,10 @@ export class TtlCache<V> {
   }
 
   set(key: string, value: V): void {
+    // Expired entries used to stay until the cache filled up (only a read of that
+    // same key dropped one), so a 500-guild ban list cache could keep hundreds of
+    // dead lists in memory. Sweep them at most once per TTL, on writes.
+    if (this.now() - this.lastPrune >= this.ttlMs) this.prune();
     this.entries.delete(key);
     this.entries.set(key, { value, expiresAt: this.now() + this.ttlMs });
     if (this.entries.size > this.maxEntries) {
