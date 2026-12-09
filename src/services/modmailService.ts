@@ -24,6 +24,7 @@ import { shouldDmHelp } from "./entryPointLogic";
 import { logger } from "../utils/logger";
 import { softFail } from "../utils/softFail";
 import { attachmentFlagReasons, channelIsNsfw, guardModeFor } from "./mediaSafety";
+import { ModmailEligibility } from "./modmailEligibility";
 
 /** 5 DMs per 10 s per member, and 3 new tickets per hour. */
 const dmLimiter = new SlidingLimiter(5, 10_000);
@@ -70,16 +71,30 @@ function templateValues(guild: Guild, user: User) {
   return { user: `<@${user.id}>`, username: user.username, server: guild.name, memberCount: guild.memberCount };
 }
 
+/** Discord's "Unknown Member": the user is not in that server. */
+const UNKNOWN_MEMBER = 10007;
+
+let eligibility: ModmailEligibility | null = null;
+
+/** ModMail servers the member shares with Thalor, within a member-fetch budget (modmailEligibility.ts). */
 async function eligibleGuilds(client: Client, user: User): Promise<string[]> {
-  const out: string[] = [];
-  for (const guild of client.guilds.cache.values()) {
-    const cfg = (await getGuildConfig(guild.id)).modmail;
-    if (!cfg || !modmailReady(cfg) || isBlocked(cfg, user.id)) continue;
-    const member = guild.members.cache.get(user.id) ?? await guild.members.fetch(user.id).catch(() => null);
-    if (member) out.push(guild.id);
-    if (out.length >= 25) break;
-  }
-  return out;
+  eligibility ??= new ModmailEligibility({
+    guilds: () => [...client.guilds.cache.values()].map((guild) => ({
+      id: guild.id,
+      cached: (userId: string) => guild.members.cache.has(userId),
+      fetch: (userId: string) => guild.members.fetch(userId).then(
+        () => true,
+        (err: unknown) => ((err as { code?: unknown } | null)?.code === UNKNOWN_MEMBER ? false : null),
+      ),
+    })),
+    accepts: async (guildId, userId) => {
+      const cfg = (await getGuildConfig(guildId)).modmail;
+      return Boolean(cfg && modmailReady(cfg) && !isBlocked(cfg, userId));
+    },
+  });
+  const { guildIds, complete } = await eligibility.find(user.id);
+  if (!complete) logger.debug(`ModMail: server lookup for ${user.id} stopped at the member-fetch budget (${guildIds.length} found).`);
+  return guildIds;
 }
 
 export type OpenResult = { ok: true; ticket: TicketDoc; thread: ThreadChannel } | { ok: false; error: string; duplicate?: true };

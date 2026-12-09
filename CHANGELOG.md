@@ -11,13 +11,56 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
-**Next release, not yet released: renamed to Thalor.** Aegis is now Thalor. The bot's
-replies, embeds, footers and command descriptions, the website, the dashboard and
-the docs use the new name, and the package is now `thalor-discord-bot`. Slash
-command names, environment variables, dashboard sign-ins, stored data and the web
-address are unchanged. Discord AutoMod rules named `Aegis: …`, the `aegis help`
-trigger and the "Aegis Blue" colour name are still recognised. Releases below keep
-the name they shipped under.
+## [4.3.0] - 2026-12-09
+
+### In short
+
+- Aegis is now Thalor: the bot's replies, the website, the dashboard and the docs use the new name. Commands and settings are unchanged.
+- The database survives crashes better: damaged log lines are set aside instead of losing later writes, and three snapshots are kept as backups.
+- Moderation fixes: ban, kick and timeout prompts survive a slow Discord, warn buttons answer in time, and role panels refuse staff roles.
+- Premium is safer: an unpaid website checkout no longer turns Premium on, and a late Stripe update can no longer switch paid Premium off.
+- Thalor uses less memory on small hosts: it trims caches near the memory limit, and DMs to ModMail no longer look you up in every server.
+
+The rename keeps slash command names, environment variables, dashboard cookies,
+stored data, database names and the web address as they were. Discord AutoMod rules
+named `Aegis: …`, the `aegis help` trigger and the "Aegis Blue" colour name are still
+recognised. Releases below keep the name they shipped under. No slash command
+changes and no new bot permissions. Dashboard stays at 2.5.0.
+
+### Added
+- Memory guard for 256 MB hosts (`src/utils/memoryGuard.ts`): reads the container limit (cgroup v2 `memory.max`, then cgroup v1), and past 80% of it drops cached messages and trust scores (both rebuilt on demand) and logs a `memory:` warning at most every 10 minutes. At startup it warns, with the right `--max-old-space-size`, when V8's heap limit is above 75% of the container limit. `DEPLOYMENT.md` recommends `NODE_OPTIONS="--max-old-space-size=192"` on the FadeHost free plan.
+- AegisDB guild index: `prefixScan` with a guild-scoped prefix (`case:<guildId>:`, `eco:<guildId>:`) reads only that guild's keys, so `listCases`, the leaderboard and the server purge no longer scan every key in the collection. New `guildKeys()` and `guildIds()` on the engine; `purgeAegisGuild` and `aegisGuildIds` use them and still fall back to a scan for an engine without them.
+- CI: a `docker` job builds the production image and checks it starts as the `node` user, and a format ratchet (`npm run format:check:changed`, `scripts/format-changed.sh`) fails when a pull request adds an unformatted file or un-formats a file that was formatted. `npm run format:check` still reports the older drift.
+
+### Changed
+- Renamed from Aegis to Thalor in user-facing text: bot replies, embeds, footers and command descriptions, the website (copy, titles, meta and OG tags, badges), the dashboard and the docs. The package is now `thalor-discord-bot`. `AEGIS_*` variables, internal identifiers, cookies (`aegis_dash`, `aegis-theme`, …), database names, storage keys, domains, historical changelog entries and slash command names are unchanged.
+- AegisDB compaction streams the snapshot to disk one record at a time (`snapshotJsonChunks`, `writeChunksAtomic`) instead of copying the whole database and building one JSON string, so it no longer doubles memory use. The file is byte-for-byte what `JSON.stringify` wrote before.
+- ModMail looks up the servers a member shares with Thalor within a budget (`src/services/modmailEligibility.ts`): cached members first, at most 10 member fetches per DM and 60 per minute across all DMs, a 2-minute answer per member and a 10-minute "not a member" per server. An answer cut short is used for that DM but not remembered.
+- Stripe webhook events for the same subscription are applied one at a time (`serializeByKey`), so two arriving together can no longer both start from the same stored entitlement.
+- The Docker entrypoint only changes the owner of files under `/data` that the `node` user does not already own, instead of a recursive `chown` on every boot.
+
+### Fixed
+- AegisDB WAL corruption: only a torn final line (no newline) is truncated. A malformed line in the middle is logged, the WAL is first copied to `ts-wal.jsonl.corrupt-<ts>`, and the line is skipped so every later write is still replayed.
+- AegisDB snapshot backups: each compaction writes `ts-snapshot.<ts>.json` and the newest three are kept; startup falls back loudly to the newest one that parses instead of refusing to start or starting empty.
+- AegisDB idle compaction: the 5-minute compaction is skipped when the WAL is empty, so an idle bot no longer rotates good snapshots out for identical copies.
+- Safe shutdown: the Mongo close (5 s) and the AegisDB mirror drain (4 s) are capped inside the 20 s shutdown deadline, so the engine always gets to checkpoint and close its WAL; the deadline and step timers stay referenced so a hung step still times out. `fly.toml` (for Fly deployments) stops with SIGTERM and a 30 s `kill_timeout`.
+- Moderation prompts (ban, kick, timeout, softban) defer privately up front, and `replyEphemeralPrompt` accepts the `Message` the slow-command guard's follow-up returns, so their confirm buttons keep working when Discord is slow.
+- Role panels, the verified role and the welcome auto-role refuse roles with staff permissions (the economy shop's `dangerousPermissionNames` list: Administrator, Manage Server, Ban Members and the like), when the role is chosen and again when it would be granted. A panel click can still take such a role away.
+- `/warn` quick-action buttons (undo, 10-minute timeout) call `deferUpdate` right after the moderator check, so database and Discord lookups can no longer run past the three-second deadline.
+- `/case edit` and `/case delete`: only the case's moderator, someone who outranks them, the owner or Manage Server may change a case (delete still needs Administrator too). Deletes go through `deleteModerationCase`, which mirrors the delete to AegisDB and refreshes the member's trust score.
+- A routed button or menu that fails after acknowledging answers with an ephemeral follow-up instead of overwriting the public message (a suggestion, a poll).
+- Escalation applies the highest step at or below the member's active warnings that is above every step already applied, instead of firing only on an exact match; a step is never repeated or followed by a lower one. It checks the member is moderatable, kickable or bannable first and skips the step when not.
+- `TtlCache` kept a counter for every key ever deleted (for example every closed ModMail thread) and never pruned it. A load now stores its value only while it is still the registered load for its key, with the same protection against stale data and no per-key leftovers.
+- Stripe: a late `customer.subscription.created` with status `incomplete` (the same second as the update that activated it, or a redelivery) no longer switches a paid server's Premium off. Stripe never moves a subscription back to incomplete, so it is ignored once the entitlement has moved on.
+
+### Security
+- An unpaid website checkout (`payment_status` `unpaid`, a delayed payment method) no longer unlocks Premium; it is recorded as incomplete until `checkout.session.async_payment_succeeded`.
+- Dashboard case edit and revoke need Moderate Members as well as Manage Server.
+- The Stripe webhook is exempt from the `/api` rate limiter and keeps its own 256 KB body limit, so Stripe's retries are never refused.
+- IPv6 clients are rate-limited per /64 instead of per address, closing the dodge of rotating addresses inside one allocation; the `/api` limiter stays bounded without scanning on every request.
+- Dashboard forms check the session before parsing the body.
+- Stripe events are idempotent: each is claimed on the unique event-ID index before it is applied, and the claim is released if applying fails so Stripe's retry is applied.
+- Lint tooling: `minimatch` 11.0.9 → 11.0.12 in `tools/lint` (GHSA-3924-r96c-gp9w, low; development only).
 
 ## [4.2.0] - 2026-12-07
 

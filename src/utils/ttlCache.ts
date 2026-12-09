@@ -9,9 +9,14 @@
  */
 export class TtlCache<V> {
   private readonly entries = new Map<string, { value: V; expiresAt: number }>();
+  /**
+   * Loads in flight. delete/clear drop a key's entry here, and a load only
+   * stores its value while it is still the registered load for its key, so a
+   * load that started before a write cannot repopulate stale data. (This used
+   * to be a per-key generation counter that was never pruned, so every key
+   * ever deleted stayed in memory.)
+   */
   private readonly loading = new Map<string, Promise<V>>();
-  /** Bumped by delete/clear so a load that started before a write cannot repopulate stale data. */
-  private generation = new Map<string, number>();
 
   constructor(
     private readonly ttlMs: number,
@@ -58,13 +63,11 @@ export class TtlCache<V> {
   delete(key: string): void {
     this.entries.delete(key);
     this.loading.delete(key);
-    this.generation.set(key, (this.generation.get(key) ?? 0) + 1);
   }
 
   clear(): void {
     this.entries.clear();
     this.loading.clear();
-    this.generation = new Map();
   }
 
   get size(): number {
@@ -78,10 +81,9 @@ export class TtlCache<V> {
     const inflight = this.loading.get(key);
     if (inflight) return inflight;
 
-    const startGen = this.generation.get(key) ?? 0;
-    const promise = load()
+    const promise: Promise<V> = load()
       .then((value) => {
-        if ((this.generation.get(key) ?? 0) === startGen) this.set(key, value);
+        if (this.loading.get(key) === promise) this.set(key, value);
         return value;
       })
       .finally(() => {

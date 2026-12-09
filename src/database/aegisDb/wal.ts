@@ -11,7 +11,7 @@ import path from "node:path";
 import type { WalEntry } from "./types";
 import { logger } from "../../utils/logger";
 import { fsyncDir, writeFileAtomic } from "./atomicFile";
-import { loadNewestSnapshot, writeRotatedSnapshot, type SnapshotData } from "./snapshots";
+import { loadNewestSnapshot, writeRotatedSnapshot, type SnapshotData, type SnapshotSource } from "./snapshots";
 
 export { fsyncDir, writeFileAtomic };
 
@@ -161,7 +161,7 @@ export class WalStorage {
     return loadNewestSnapshot(this.dir);
   }
 
-  saveSnapshot(data: SnapshotData): void {
+  saveSnapshot(data: SnapshotSource): void {
     this.flush();
     writeRotatedSnapshot(this.dir, data);
 

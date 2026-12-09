@@ -10,6 +10,7 @@ import mongoose from "mongoose";
 import { logger } from "../utils/logger";
 import { applyStripeEvent, entitlementActive, primaryEntitlement, subscriptionIdOf, type Entitlement, type StripeEvent } from "./premiumState";
 import { mongoPremiumStore, type PremiumStore } from "./premiumStore";
+import { serializeByKey } from "../utils/keyedQueue";
 
 let store: PremiumStore | null = null;
 /** Set when a test or caller injected its own store; the default is Mongo. */
@@ -82,6 +83,16 @@ export type EventOutcome = "duplicate" | "applied" | "ignored";
  */
 export async function handleStripeEvent(event: StripeEvent, s: PremiumStore = premiumStore(), nowMs = Date.now()): Promise<{ outcome: EventOutcome; reason?: string; guildId?: string }> {
   const now = new Date(nowMs);
+  // Events for one subscription are applied one at a time: each reads the stored
+  // entitlement, so two at once (Stripe sends them in parallel) could otherwise
+  // both start from the same copy and the slower save would undo the other.
+  const subKey = subscriptionIdOf(event) ?? event.eventId;
+  let result!: { outcome: EventOutcome; reason?: string; guildId?: string };
+  await serializeByKey(`stripe:${subKey}`, async () => { result = await applyOneStripeEvent(event, s, now); });
+  return result;
+}
+
+async function applyOneStripeEvent(event: StripeEvent, s: PremiumStore, now: Date): Promise<{ outcome: EventOutcome; reason?: string; guildId?: string }> {
   if (!(await s.claimEvent(event.eventId, event.eventType, now))) return { outcome: "duplicate" };
   try {
     const subId = subscriptionIdOf(event);

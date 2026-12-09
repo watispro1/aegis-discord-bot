@@ -117,6 +117,12 @@ CONTACT_EMAIL="you@example.com"
 DISCORD_CLEAR_GUILD_IDS="guild-id-1,guild-id-2"
 ```
 
+**Memory (256 MB plan).** Also set `NODE_OPTIONS="--max-old-space-size=192"`, so Node
+collects garbage before the host's 256 MB limit kills the process. At startup Thalor
+reads the container's limit and logs a `memory:` warning with the right value when the
+heap could outgrow it. While running, past 80% of the limit it drops cached messages and
+trust scores (both rebuilt on demand) and logs a `memory:` line at most every 10 minutes.
+
 > **Do not set `DISCORD_TEST_GUILD_ID` in production.** It registers commands guild-only and they won't appear globally.
 
 ### 4c. Deploy
