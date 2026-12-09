@@ -11,9 +11,41 @@ import fs from "node:fs";
 import path from "node:path";
 import type { CollectionName } from "./types";
 import { logger } from "../../utils/logger";
-import { writeFileAtomic } from "./atomicFile";
+import { writeChunksAtomic } from "./atomicFile";
 
 export type SnapshotData = Record<CollectionName, Record<string, unknown>>;
+/** What a snapshot is written from: plain objects, or the engine's live maps. */
+export type SnapshotSource =
+  | SnapshotData
+  | ReadonlyMap<string, ReadonlyMap<string, unknown>>;
+
+function entriesOf<V>(v: ReadonlyMap<string, V> | Record<string, V>): Iterable<[string, V]> {
+  return v instanceof Map ? v.entries() : Object.entries(v as Record<string, V>);
+}
+
+/**
+ * The snapshot as JSON text in pieces, one record at a time. Joined, the pieces
+ * equal `JSON.stringify` of the same data (a record whose value is undefined is
+ * left out, as JSON.stringify does), so the files read back exactly as before.
+ */
+export function* snapshotJsonChunks(data: SnapshotSource): Generator<string> {
+  yield "{";
+  let firstCol = true;
+  const collections: ReadonlyMap<string, ReadonlyMap<string, unknown> | Record<string, unknown>> | SnapshotData = data;
+  for (const [name, records] of entriesOf<ReadonlyMap<string, unknown> | Record<string, unknown>>(collections)) {
+    yield `${firstCol ? "" : ","}${JSON.stringify(name)}:{`;
+    firstCol = false;
+    let firstRec = true;
+    for (const [key, value] of entriesOf<unknown>(records)) {
+      const json = JSON.stringify(value);
+      if (json === undefined) continue;
+      yield `${firstRec ? "" : ","}${JSON.stringify(key)}:${json}`;
+      firstRec = false;
+    }
+    yield "}";
+  }
+  yield "}";
+}
 
 export const LEGACY_SNAPSHOT_FILE = "ts-snapshot.json";
 export const SNAPSHOTS_KEPT = 3;
@@ -78,13 +110,13 @@ export function loadNewestSnapshot(dir: string): SnapshotData | null {
 }
 
 /** Writes a new rotated snapshot and prunes all but the newest SNAPSHOTS_KEPT. */
-export function writeRotatedSnapshot(dir: string, data: SnapshotData, now = Date.now()): string {
+export function writeRotatedSnapshot(dir: string, data: SnapshotSource, now = Date.now()): string {
   fs.mkdirSync(dir, { recursive: true });
   const existing = listSnapshots(dir);
   // Keep names strictly increasing even when two compactions share a millisecond.
   const ts = Math.max(now, (existing[0]?.ts ?? -1) + 1);
   const file = snapshotFileName(ts);
-  writeFileAtomic(path.join(dir, file), JSON.stringify(data));
+  writeChunksAtomic(path.join(dir, file), snapshotJsonChunks(data));
   pruneSnapshots(dir);
   return file;
 }

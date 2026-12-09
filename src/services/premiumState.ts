@@ -268,6 +268,10 @@ export function applyStripeEvent(existing: Entitlement | null, event: StripeEven
 
   const status = statusOf(d.status);
   if (!status) return { kind: "ignore", reason: "bad-status" };
+  // Stripe never moves a subscription back to incomplete: it is only the first
+  // state. A late customer.subscription.created (same second as the update that
+  // activated it, or redelivered) must not switch a paid server's Premium off.
+  if (status === "incomplete" && existing && existing.status !== "incomplete") return { kind: "ignore", reason: "stale" };
   const periodEnd = status === "canceled" ? null : (subscriptionPeriodEnd(d) ?? (status === "paused" ? null : existing?.currentPeriodEnd ?? null));
   const cancelAt = dateFromSeconds(d.cancel_at) ?? (d.cancel_at_period_end ? periodEnd : null);
 

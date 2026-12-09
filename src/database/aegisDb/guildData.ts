@@ -8,8 +8,12 @@
 import type { AegisDbEngine } from "./engine";
 import type { CollectionName } from "./types";
 
-/** The engine surface these functions need, so tests can pass a fake. */
-export type AegisEngineLike = Pick<AegisDbEngine, "prefixScan" | "delete">;
+/**
+ * The engine surface these functions need, so tests can pass a fake. The
+ * guild index (guildKeys/guildIds) is optional: without it they scan.
+ */
+export type AegisEngineLike = Pick<AegisDbEngine, "prefixScan" | "delete"> &
+  Partial<Pick<AegisDbEngine, "guildKeys" | "guildIds">>;
 
 export interface AegisSweepResult {
   store: string;
@@ -34,15 +38,17 @@ export const AEGIS_RETENTION: Readonly<Partial<Record<CollectionName, { field: s
 export function purgeAegisGuild(engine: AegisEngineLike, guildId: string): number {
   let deleted = 0;
   for (const col of AEGIS_GUILD_COLLECTIONS) {
-    for (const [key] of engine.prefixScan(col, "")) {
-      if (key.split(":")[1] === guildId && engine.delete(col, key)) deleted++;
-    }
+    const keys = engine.guildKeys
+      ? engine.guildKeys(col, guildId)
+      : engine.prefixScan(col, "").map(([key]) => key).filter((key) => key.split(":")[1] === guildId);
+    for (const key of keys) if (engine.delete(col, key)) deleted++;
   }
   return deleted;
 }
 
 /** Guild IDs that have at least one AegisDB key. */
-export function aegisGuildIds(engine: Pick<AegisDbEngine, "prefixScan">): string[] {
+export function aegisGuildIds(engine: Pick<AegisDbEngine, "prefixScan"> & Partial<Pick<AegisDbEngine, "guildIds">>): string[] {
+  if (engine.guildIds) return engine.guildIds();
   const ids = new Set<string>();
   for (const col of AEGIS_GUILD_COLLECTIONS) {
     for (const [key] of engine.prefixScan(col, "")) {

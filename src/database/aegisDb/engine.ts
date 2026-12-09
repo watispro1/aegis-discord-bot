@@ -18,8 +18,34 @@ export const VALID_COLLECTIONS: readonly CollectionName[] = [
   "case_refs",
 ];
 
+/**
+ * The guild a key belongs to: its second `:`-separated segment. Every key is
+ * `<kind>:<guildId>[:...]` (see guildData.ts), so this is the per-guild index key.
+ */
+export function guildOfKey(key: string): string | null {
+  const first = key.indexOf(":");
+  if (first < 0) return null;
+  const second = key.indexOf(":", first + 1);
+  const id = second < 0 ? key.slice(first + 1) : key.slice(first + 1, second);
+  return id || null;
+}
+
+/** A scan prefix the guild index can answer: `<kind>:<guildId>:` (or longer). */
+function guildOfPrefix(prefix: string): string | null {
+  const first = prefix.indexOf(":");
+  if (first < 0) return null;
+  const second = prefix.indexOf(":", first + 1);
+  return second < 0 ? null : prefix.slice(first + 1, second) || null;
+}
+
 export class AegisDbEngine {
   private collections = new Map<CollectionName, Map<string, unknown>>();
+  /**
+   * Per-collection guild index: guildId -> the keys stored for it. Lets a
+   * guild-scoped scan (listCases, the leaderboard, a server purge) read only
+   * that guild's keys instead of every key in the collection.
+   */
+  private byGuild = new Map<CollectionName, Map<string, Set<string>>>();
   private wal: WalStorage;
   private startedAt = Date.now();
   private autoCompactTimer: ReturnType<typeof setInterval> | null = null;
@@ -33,6 +59,7 @@ export class AegisDbEngine {
       this.wal = new WalStorage(dataPath);
       for (const name of VALID_COLLECTIONS) {
         this.collections.set(name, new Map());
+        this.byGuild.set(name, new Map());
       }
       this.recover();
     } catch (err) {
@@ -51,6 +78,7 @@ export class AegisDbEngine {
         if (col && typeof entries === "object" && entries !== null) {
           for (const [key, val] of Object.entries(entries)) {
             col.set(key, val);
+            this.indexAdd(colName as CollectionName, key);
           }
         }
       }
@@ -63,12 +91,30 @@ export class AegisDbEngine {
       if (!col) continue;
       if (e.op === "put" && e.val !== undefined) {
         col.set(e.key, e.val);
+        this.indexAdd(e.col, e.key);
       } else if (e.op === "delete") {
-        col.delete(e.key);
+        if (col.delete(e.key)) this.indexRemove(e.col, e.key);
       }
     }
 
     logger.debug(`AegisDB recovered ${this.totalDocuments()} document(s) from snapshot + ${entries.length} WAL op(s).`);
+  }
+
+  private indexAdd(colName: CollectionName, key: string): void {
+    const guild = guildOfKey(key);
+    const index = this.byGuild.get(colName);
+    if (!guild || !index) return;
+    let keys = index.get(guild);
+    if (!keys) index.set(guild, (keys = new Set()));
+    keys.add(key);
+  }
+
+  private indexRemove(colName: CollectionName, key: string): void {
+    const guild = guildOfKey(key);
+    const keys = guild ? this.byGuild.get(colName)?.get(guild) : undefined;
+    if (!keys) return;
+    keys.delete(key);
+    if (keys.size === 0) this.byGuild.get(colName)!.delete(guild!);
   }
 
   private startAutoCompact(): void {
@@ -104,6 +150,7 @@ export class AegisDbEngine {
     const col = this.collections.get(colName);
     if (!col) throw new Error(`Unknown collection: ${colName}`);
     col.set(key, val);
+    this.indexAdd(colName, key);
     const entry: WalEntry = { ts: Date.now(), op: "put", col: colName, key, val };
     this.wal.append(entry);
   }
@@ -126,16 +173,29 @@ export class AegisDbEngine {
     if (!col) return false;
     const deleted = col.delete(key);
     if (deleted) {
+      this.indexRemove(colName, key);
       const entry: WalEntry = { ts: Date.now(), op: "delete", col: colName, key };
       this.wal.append(entry);
     }
     return deleted;
   }
 
+  /**
+   * Every [key, value] whose key starts with `prefix`. A guild-scoped prefix
+   * (`case:<guildId>:`) reads only that guild's keys from the index; any other
+   * prefix scans the collection. Results are a copy, safe to delete while iterating.
+   */
   prefixScan(colName: CollectionName, prefix: string): Array<[string, unknown]> {
     const col = this.collections.get(colName);
     if (!col) return [];
     const results: Array<[string, unknown]> = [];
+    const guild = guildOfPrefix(prefix);
+    if (guild) {
+      for (const key of this.byGuild.get(colName)?.get(guild) ?? []) {
+        if (key.startsWith(prefix)) results.push([key, col.get(key)]);
+      }
+      return results;
+    }
     for (const [key, val] of col.entries()) {
       if (key.startsWith(prefix)) {
         results.push([key, val]);
@@ -144,16 +204,25 @@ export class AegisDbEngine {
     return results;
   }
 
+  /** Every key stored for one guild in a collection (from the index, no scan). */
+  guildKeys(colName: CollectionName, guildId: string): string[] {
+    return [...(this.byGuild.get(colName)?.get(guildId) ?? [])];
+  }
+
+  /** Guild IDs with at least one key in any collection (from the index, no scan). */
+  guildIds(): string[] {
+    const ids = new Set<string>();
+    for (const index of this.byGuild.values()) for (const id of index.keys()) ids.add(id);
+    return [...ids];
+  }
+
+  /**
+   * Writes a snapshot and cuts the WAL. The collections are streamed to disk
+   * record by record (see snapshots.ts), so compaction no longer builds a copy
+   * of the whole database plus one giant JSON string in memory.
+   */
   compact(): { status: string; message: string } {
-    const data: Record<string, Record<string, unknown>> = {};
-    for (const [name, col] of this.collections.entries()) {
-      const records: Record<string, unknown> = {};
-      for (const [k, v] of col.entries()) {
-        records[k] = v;
-      }
-      data[name] = records;
-    }
-    this.wal.saveSnapshot(data as Record<CollectionName, Record<string, unknown>>);
+    this.wal.saveSnapshot(this.collections);
     return { status: "success", message: "compacted" };
   }
 

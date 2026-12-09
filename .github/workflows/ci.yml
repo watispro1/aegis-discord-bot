@@ -20,6 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Two commits: a pull request's merge commit and its base (HEAD^1),
+          # which the format check compares against.
+          fetch-depth: 2
 
       - uses: actions/setup-node@v7
         with:
@@ -46,6 +50,12 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # A ratchet (scripts/format-changed.sh): new files must be formatted and
+      # files that were formatted must stay so. On a push to main HEAD^1 is the
+      # previous main commit.
+      - name: Format check (files this change touches)
+        run: npm run format:check:changed -- HEAD^1
+
       - run: npm run typecheck
 
       # Same as `npm test` (unit tests, build, web smoke test), with coverage.
@@ -58,3 +68,16 @@ jobs:
       - name: Smoke test web routes
         run: npx tsx scripts/smoke-web.ts
 
+  # The production image builds: Dockerfile stages, the git dependency, tsc.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the Docker image
+        run: docker build --pull --tag thalor:ci .
+
+      - name: The image starts as the node user with its data directory
+        run: |
+          docker run --rm --entrypoint sh thalor:ci -c 'test -d /data/aegis-db && test -f dist/main.js && test -f CHANGELOG.md'
+          docker run --rm thalor:ci id -un | grep -qx node

@@ -1,7 +1,7 @@
 // First import: loads .env (outside production) before any module reads process.env.
 import { validateEnv, envWarnings, EnvValidationError } from "./config/env";
 import { safeListener } from "./utils/safeListener";
-import { Events, REST, Routes } from "discord.js";
+import { Events, REST, Routes, Sweepers } from "discord.js";
 import { loadCommands, commands } from "./commands/loader";
 import { commandRegistrationData } from "./commands/registration";
 import { createClient, setupEvents } from "./bot/client";
@@ -26,6 +26,8 @@ import { VERSION } from "./version";
 import { webCheckoutEnabled } from "./config/stripe";
 import { discordPremiumOffer } from "./config/discordSku";
 import { commandRegistrationHint, discordLoginHint, formatStartupSummary } from "./utils/startupHints";
+import { createMemoryGuard, heapLimitWarning, memoryLimitBytes } from "./utils/memoryGuard";
+import { clearTrustCache } from "./services/trustService";
 
 // Set by main() once the environment has been validated.
 let TOKEN = "";
@@ -109,6 +111,20 @@ async function main(): Promise<void> {
   setupEvents(client);
   const web = startWebServer(client);
 
+  // 256 MB hosts: trim rebuildable caches before the host's memory limit kills the process.
+  const memoryLimit = memoryLimitBytes();
+  const heapWarning = heapLimitWarning(memoryLimit);
+  if (heapWarning) logger.warn(heapWarning);
+  const memoryGuard = createMemoryGuard({
+    limitBytes: memoryLimit,
+    log: logger,
+    trims: [
+      { name: "cached messages", run: () => { const f = Sweepers.outdatedMessageSweepFilter(60)(); if (f) client.sweepers.sweepMessages(f); } },
+      { name: "trust scores", run: () => clearTrustCache() },
+    ],
+  });
+  memoryGuard.start();
+
   try {
     await registerCommands();
     statusMonitor().setRegistration(true, commands.size);
@@ -163,6 +179,7 @@ async function main(): Promise<void> {
       { name: "web server", run: () => web.stop() },
       { name: "scheduler", run: () => shutdownScheduler() },
       { name: "retention sweep", run: () => stopRetentionSweep() },
+      { name: "memory guard", run: () => memoryGuard.stop() },
       { name: "framework plugins", run: () => aegisFramework.unload() },
       { name: "giveaway timers", run: () => shutdownGiveawayTimers() },
       { name: "low-trust sync", run: () => stopLowTrustSync() },

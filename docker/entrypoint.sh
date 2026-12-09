@@ -4,7 +4,9 @@
 set -e
 if [ "$(id -u)" = "0" ]; then
   mkdir -p "${AEGIS_DB_PATH:-/data/aegis-db}"
-  chown -R node:node /data
+  # Only what is not already node's: a recursive chown of every snapshot and
+  # WAL backup on every boot slowed restarts as the volume grew.
+  find /data ! -user node -exec chown node:node {} +
   exec su-exec node "$@"
 fi
 exec "$@"
