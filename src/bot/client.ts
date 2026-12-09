@@ -19,6 +19,7 @@ import { componentRouter } from "./interactions";
 import { answerExpiredComponent } from "./interactions/expired";
 import { registerStarboardEvents } from "./events/starboard";
 import { registerServerLogs } from "./events/serverLogs";
+import { registerChannelFeatureEvents } from "./events/channelFeatures";
 import {
   watchlistOnJoin,
   watchlistOnLeave,
@@ -84,6 +85,8 @@ export function setupEvents(client: Client): void {
   registerClientDiagnostics(client);
   registerStarboardEvents(client);
   registerServerLogs(client);
+  // Opt-in sticky messages, auto-thread/auto-publish channels and nickname cleanup.
+  registerChannelFeatureEvents(client);
   registerDiscordEntitlementEvents(client);
 
   // Ready

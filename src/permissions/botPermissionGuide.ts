@@ -28,10 +28,16 @@ export const IMPLICIT_BOT_PERMISSIONS = [
 
 /**
  * Used by an optional part of a feature and deliberately not requested on the
- * invite. Thalor works without them and says so where they matter. Empty since
- * 3.16.0, when Manage Server joined the invite for Discord AutoMod rules.
+ * invite. Thalor works without them and says so where they matter. (Empty from
+ * 3.16.0, when Manage Server joined the invite, until auto-thread channels.)
  */
-export const OPTIONAL_BOT_PERMISSIONS: { flag: bigint; name: string; why: string }[] = [];
+export const OPTIONAL_BOT_PERMISSIONS: { flag: bigint; name: string; why: string }[] = [
+  {
+    flag: PermissionFlagsBits.CreatePublicThreads,
+    name: "Create Public Threads",
+    why: "only for /autochannel thread; give it to Thalor's role in the channels that should get a thread per post",
+  },
+];
 
 /** Why Thalor asks for each invite permission, keyed by discord.js flag name. */
 export const BOT_PERMISSION_WHY: Record<string, string> = {

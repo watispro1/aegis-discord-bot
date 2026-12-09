@@ -6,8 +6,8 @@ import { PREMIUM_GRACE_DAYS } from "../../config/premium";
 /* Legal */
 
 /** Shown on /terms and /privacy. Change both pages together. */
-export const LEGAL_LAST_UPDATED = "December 4, 2026";
-const LEGAL_LAST_UPDATED_ISO = "2026-12-04";
+export const LEGAL_LAST_UPDATED = "December 9, 2026";
+const LEGAL_LAST_UPDATED_ISO = "2026-12-09";
 
 /** How to reach the maintainer, built only from what is actually configured. */
 function contactLine(cfg: SiteConfig, topic: string): string {
@@ -251,7 +251,7 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
       <table>
         <thead><tr><th>Data</th><th>What is in it</th><th>How long it is kept</th></tr></thead>
         <tbody>
-          ${row("Server settings", "Logging, welcome, escalation, ticket, verification, starboard, flagged media, automod, Trust Score, Incident Mode, ModMail (including blocked member IDs) and staff digest settings, including blocked word lists and exempt roles and channels; auto-responders; role panels; ModMail snippets; and whether staff dismissed the dashboard's Get started checklist (a yes/no flag).", "Until staff change or remove them, or until the server's records are deleted (see below).")}
+          ${row("Server settings", "Logging, welcome, escalation, ticket, verification, starboard, flagged media, automod, Trust Score, Incident Mode, ModMail (including blocked member IDs), staff digest and nickname cleanup settings, including blocked word lists and exempt roles and channels; auto-responders; role panels; ModMail snippets; sticky messages (their text and the ID of the last copy posted); auto-thread and auto-publish channels; and whether staff dismissed the dashboard's Get started checklist (a yes/no flag).", "Until staff change or remove them, or until the server's records are deleted (see below).")}
           ${row("Discord AutoMod rules", "When staff turn on <code class=\"inline\">/automod discord</code>: which rule kinds they chose, the block message text, the IDs of the rules Thalor created in Discord, and when and by whom they were last changed. The rules themselves are kept by Discord.", "Until staff remove the rules or the server's records are deleted (see below). When Thalor is removed, the stored rule IDs are cleared at once. Discord keeps the rules Thalor made after it is removed; staff can delete them in Server Settings → AutoMod.")}
           ${row("Warnings", "Member's user ID, moderator's user ID, reason, optional proof (see below), and whether it was revoked.", "Deleted automatically one year after it was issued, or earlier with <code class=\"inline\">/clearwarnings</code>.")}
           ${row("Moderation cases", "Timeouts, kicks, bans, unbans and similar: member and moderator IDs, action, reason, details, optional proof (see below), revoked state.", "Deleted automatically after one year. Revoking a case keeps it, marked revoked.")}

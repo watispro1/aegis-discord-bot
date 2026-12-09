@@ -94,6 +94,7 @@ export const PREMIUM_LIMIT_WHERE: Record<PremiumLimitKey, { page?: string; text:
   dailyQuests: { text: "/quests" },
   transactionHistory: { text: "/transactions" },
   dailyBonusPercent: { text: "/daily" },
+  stickyMessages: { text: "/sticky" },
 };
 
 function benefitsTable(guildId: string): string {

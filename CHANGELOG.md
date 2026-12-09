@@ -25,8 +25,14 @@ separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 - The Features page is reorganised into ten areas, so it is easier to see what Thalor does.
 - The website now starts in the Light theme unless you pick another one; System still follows your device when chosen.
 - The dashboard activity log can be filtered by kind of change and by member, and the CSV export and page links keep that filter.
+- `/sticky` keeps a message (rules, a how-to, a link) at the bottom of a channel. Free servers get 3, Premium servers 10.
+- `/autochannel` opens a thread on every new post in a channel, or publishes every message in an announcement channel to following servers.
+- `/dehoist` cleans names that start with `!`, `.` or blank characters to jump to the top of the member list.
+- All three are off until staff turn them on, so nothing changes in a server that doesn't use them.
 
-No slash command, environment variable, cookie, database or domain changes. Dashboard stays at 2.5.0.
+Three new slash commands (`/sticky`, `/autochannel`, `/dehoist`) and three new MongoDB collections; no environment variable, cookie or domain changes. Dashboard stays at 2.5.0.
+
+No change to the invite permissions. Auto-thread channels need **Create Public Threads**, which is not on the invite; `/autochannel thread add` checks for it in the channel and says how to grant it.
 
 ### Added
 - `src/web/dashboard/tokenCrypto.ts`: AES-256-GCM sealing for the Discord access token in a dashboard session, keyed by HKDF-SHA256 from the raw session ID salted with `DASHBOARD_SESSION_SECRET`.
@@ -35,6 +41,12 @@ No slash command, environment variable, cookie, database or domain changes. Dash
 - Dashboard activity filters: `?kind=` (Settings, Moderation, Messages, Community, Safety, Other) and `?user=` (a member ID) on `/dashboard/:guildId/activity`, filtered in the database query (`parseAuditFilter`, `auditKindPattern` in `src/web/dashboard/audit.ts`). `export.csv` applies the same filter and records it in the activity entry, and the pager keeps it.
 - `docs/DOMAIN_MOVE.md`: what to change outside the code (Developer Portal Terms and Privacy URLs, bot lists, `SITE_URL`) when a Terms or Privacy link is dead.
 - A coverage test for the Features page: every command in the registry (operator tools aside) must appear on a feature card, so the page cannot fall behind the bot.
+- `/sticky set|remove|list` (Manage Messages, `src/commands/community/sticky.ts`): one sticky message per channel, as a card or plain text, re-posted at the bottom 8 seconds after the first new message and at most every 15 seconds per channel, with the previous copy deleted. Thalor's own posts and system messages never trigger a re-post, and a sticky never pings (`allowedMentions: { parse: [] }`). Capped by the new Premium limit `stickyMessages` (3 free, 10 Premium). Only the IDs of channels with a sticky are held in memory; the text is read from MongoDB when a re-post runs (`src/services/stickyService.ts`, `src/services/stickyLogic.ts`).
+- `/autochannel thread add|remove`, `/autochannel publish add|remove` and `/autochannel list` (Manage Channels, `src/commands/automation/autochannel.ts`): auto-thread channels open a thread on each new message with a name template (`{user}`, `{content}`, `{date}`; mentions, links and markdown are stripped) and an archive time; auto-publish crossposts each new message in an announcement channel, staying inside Discord's 10 per channel per hour (`PublishLimiter`). Bot and webhook posts are skipped unless `include_bots` is set; Thalor's own messages are never handled. Up to 15 channels per server. Configured channels are held in memory, so other channels cost one map lookup (`src/services/autoChannelService.ts`, `src/services/autoChannelLogic.ts`).
+- `/dehoist enable|disable|status|member|preview` (Manage Server, `src/commands/moderation/dehoist.ts`): when on, a member who joins or changes their name with a leading symbol or invisible character (zero-width spaces, Hangul fillers, the braille blank) gets a nickname without it, or the fallback name when nothing is left. Bots, the owner, staff with Manage Nicknames and members above Thalor's role are skipped. Settings are cached per server for a minute (`src/services/dehoistService.ts`, `src/services/dehoistLogic.ts`).
+- New MongoDB collections `StickyMessage`, `AutoChannel` and `DehoistConfig` (`src/database/featureModels.ts`), registered in the server data purge with an in-memory purge step (`channelFeatureCache`). Gateway listeners for all three live in `src/bot/events/channelFeatures.ts`; deleting a channel removes its sticky and auto-channel settings.
+- Create Public Threads is listed as an optional permission (`OPTIONAL_BOT_PERMISSIONS`) and on the docs page; the invite integer is unchanged.
+- The Features page covers the new commands: a "Sticky messages and auto channels" card under Community (`/sticky`, `/autochannel`) and a "Name cleanup (dehoist)" card under Automod & Safety (`/dehoist`).
 
 ### Changed
 - The public page cache (`src/web/pageCache.ts`, split out of `serverMiddleware.ts`, which still re-exports it) keys and renders each page from only the query parameters it reads (`/commands`: `q`, `cat`, `access`, `subs`, `auto`, `premium`; every other page: none), first value only, trimmed and length-capped, so `?utm_source=…`, `?fbclid=…` and junk parameters share one entry. It is also capped at 8 MB (HTML plus gzip) and sweeps expired entries on writes.
