@@ -86,7 +86,7 @@ export const mongoAutoChannelStore: AutoChannelStore = {
     const doc = await AutoChannelModel.findOneAndUpdate(
       { channelId: String(channelId) },
       { $set: { ...cleanPatch(patch), guildId: String(guildId), updatedAt: new Date() } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: "after" },
     ).lean();
     const row = toRow(doc);
     if (!row.thread && !row.publish) {
