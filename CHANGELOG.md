@@ -56,7 +56,7 @@ No slash command, environment variable, cookie, database or domain changes. Dash
 - The database ping on `/status` clears its 2-second timer when the ping answers.
 - Privacy page on phones: the data retention table becomes one card per record instead of a table that scrolled sideways.
 - "an Thalor" corrected to "a Thalor" in the status page, the dashboard settings import and its errors.
-- The changelog loader leaves out an "Unreleased" section, so the public changelog page shows only shipped releases.
+- The changelog loader leaves out the pending section at the top (work merged but not yet released), so the public changelog page shows only shipped releases.
 
 ### Removed
 - Dead CSS for the old Commands and Features layouts and other unused rules in `src/web/theme/`.
