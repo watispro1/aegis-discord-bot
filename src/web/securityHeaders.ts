@@ -41,7 +41,7 @@ export function isPremiumCheckoutPath(path: string): boolean {
   return /^\/dashboard\/\d{17,20}\/premium(\/(checkout|portal))?\/?$/.test(path);
 }
 
-const PERMISSIONS_POLICY = "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()";
+const PERMISSIONS_POLICY = "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()";
 
 /** Paths other sites may legitimately embed or fetch (share images, status badges, the public JSON API). */
 export function isCrossOriginResource(path: string): boolean {

@@ -24,7 +24,9 @@ test("mobile: the dashboard command palette keeps a touch entry point", () => {
 });
 
 test("deep links: /commands#cmd-x-y clears the sticky toolbar (no bare section[id] offset)", () => {
-  assert.match(styles, /\.cmd-group, \.cmd-card, \.cmd-sub \{ scroll-margin-top: calc\(var\(--nav-h\) \+ 8\.5rem\); \}/);
+  for (const cls of ["cref-group", "cref-cmd", "cref-sub"]) {
+    assert.match(styles, new RegExp(`\\.${cls} \\{[^}]*scroll-margin-top: calc\\(var\\(--nav-h\\) \\+ 9rem\\)`), cls);
+  }
   for (const m of styles.matchAll(/([^{}]*)\{[^}]*scroll-margin-top/g)) {
     for (const sel of m[1].split(",")) {
       if (/(^|\s)section\[id\]\s*$/.test(sel.trim()) || /^section\[id\]/.test(sel.trim())) {

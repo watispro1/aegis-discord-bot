@@ -33,7 +33,7 @@ test("case table cells carry data-label so the phone layout can label each line"
 
 test("stylesheet keeps the phone fixes", () => {
   // Opened /commands cards must not widen the page.
-  assert.ok(/\.cmd-body \{[^}]*grid-template-columns: minmax\(0, 1fr\)/.test(styles));
+  assert.ok(/\.cref-body \{[^}]*grid-template-columns: minmax\(0, 1fr\)/.test(styles));
   // 16px form text on small and touch screens stops iOS zooming on focus.
   assert.ok(/@media \(max-width: 860px\), \(pointer: coarse\) \{[^}]*\.field textarea[^}]*font-size: 16px/.test(styles));
   assert.ok(styles.includes("env(safe-area-inset-left)"));

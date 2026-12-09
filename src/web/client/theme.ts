@@ -1,6 +1,6 @@
 /** Theme picker (fragment of the site.js IIFE opened in core): applies, saves and reflects the chosen theme. */
 export const jsTheme = String.raw`
-  /* Theme picker: System (default), Light, Dark, Steel & Ink, Glass (beta).
+  /* Theme picker: Light (default), System, Dark, Steel & Ink, Glass (beta).
      theme-init.js applies the saved choice before paint; this keeps it in sync. */
   var STORAGE_KEY = 'aegis-theme';
   var THEME_LABELS = { system: 'System', light: 'Light', dark: 'Dark', steel: 'Steel & Ink', glass: 'Glass (beta)' };
@@ -9,7 +9,7 @@ export const jsTheme = String.raw`
   function getSavedTheme() {
     var t = null;
     try { t = localStorage.getItem(STORAGE_KEY); } catch (e) {}
-    return t && Object.prototype.hasOwnProperty.call(THEME_LABELS, t) ? t : 'system';
+    return t && Object.prototype.hasOwnProperty.call(THEME_LABELS, t) ? t : 'light';
   }
 
   function resolveSystemDark() {

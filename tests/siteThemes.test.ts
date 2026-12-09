@@ -198,7 +198,7 @@ test("picker: every theme offered, Glass labelled Beta, Aurora gone, no inline s
   assert.ok(html.indexOf('src="/assets/theme-init.js') < html.indexOf("<body>"));
 });
 
-test("theme-init: applies every saved theme before paint and falls back to the system preference", () => {
+test("theme-init: applies every saved theme before paint; Light is the default, System only when picked", () => {
   for (const id of THEME_IDS) assert.ok(themeInitScript.includes(`"${id}"`), `init knows ${id}`);
   assert.ok(themeInitScript.includes('localStorage.getItem("aegis-theme")'));
   assert.ok(themeInitScript.includes("prefers-color-scheme: dark"));
@@ -216,18 +216,20 @@ test("theme-init: applies every saved theme before paint and falls back to the s
   assert.deepEqual(run("steel"), { "data-theme": "steel", "data-theme-setting": "steel", meta: "#0c0d0f" });
   assert.deepEqual(run("glass"), { "data-theme": "glass", "data-theme-setting": "glass", meta: "#0b0d12" });
   // Aurora was removed on 2026-11-29: a visitor who saved it gets the default and the stale value is cleared.
-  assert.deepEqual(run("aurora"), { "data-theme": "light", "data-theme-setting": "system", meta: "#fbfaf8" });
+  assert.deepEqual(run("aurora"), { "data-theme": "light", "data-theme-setting": "light", meta: "#fbfaf8" });
   assert.ok(removed, "the stale aurora choice is cleared");
-  assert.deepEqual(run("aurora", true), { "data-theme": "dark", "data-theme-setting": "system", meta: "#161716" });
-  run("system");
+  assert.deepEqual(run("aurora", true), { "data-theme": "light", "data-theme-setting": "light", meta: "#fbfaf8" }, "a dark OS does not override the Light default");
+  assert.deepEqual(run("system", true), { "data-theme": "dark", "data-theme-setting": "system", meta: "#161716" }, "System follows the OS when picked");
   assert.ok(!removed, "a saved system choice is kept");
-  assert.deepEqual(run(null, true), { "data-theme": "dark", "data-theme-setting": "system", meta: "#161716" });
-  assert.deepEqual(run("bogus"), { "data-theme": "light", "data-theme-setting": "system", meta: "#fbfaf8" });
+  assert.deepEqual(run("system"), { "data-theme": "light", "data-theme-setting": "system", meta: "#fbfaf8" });
+  assert.deepEqual(run(null, true), { "data-theme": "light", "data-theme-setting": "light", meta: "#fbfaf8" }, "no saved choice: Light");
+  assert.deepEqual(run("bogus"), { "data-theme": "light", "data-theme-setting": "light", meta: "#fbfaf8" });
 });
 
 test("site.js: picker saves to localStorage and accepts only known themes", () => {
   assert.ok(clientScript.includes("'aegis-theme'"));
   for (const id of ["system", ...THEME_IDS]) assert.ok(clientScript.includes(`${id}:`), `client knows ${id}`);
+  assert.ok(clientScript.includes("hasOwnProperty.call(THEME_LABELS, t) ? t : 'light'"), "the picker also treats no saved choice as Light");
   assert.ok(clientScript.includes("closest('.theme-picker')"));
   assert.ok(!clientScript.includes("cycleTheme"), "the old cycling toggle is gone");
 });
@@ -245,7 +247,7 @@ test("brand: shield mark, favicon and a 1200x630 PNG social preview", () => {
 });
 
 test("tokens: hard-coded white is gone from status fills; every fill uses --on-fill or --accent-ink", () => {
-  for (const sel of [".btn.danger {", ".opt-req {", ".check-icon {"]) {
+  for (const sel of [".btn.danger {", ".check-icon {"]) {
     const i = styles.indexOf(sel);
     assert.ok(i >= 0, `${sel} present`);
     const body = styles.slice(i, styles.indexOf("}", i));

@@ -79,7 +79,8 @@ export const manifest = JSON.stringify(
 
 /**
  * Runs in <head> before first paint (served as /assets/theme-init.js, so it
- * stays within the CSP): applies the saved theme, or the system light/dark
- * preference, so the page never flashes the wrong palette.
+ * stays within the CSP): applies the saved theme, or Light when nothing is
+ * saved ("System" follows the OS light/dark preference only when picked), so
+ * the page never flashes the wrong palette.
  */
-export const themeInitScript = `(function(){var r=document.documentElement;r.classList.add("js");var t=null;try{t=localStorage.getItem("aegis-theme");}catch(e){}var c=${JSON.stringify(THEME_COLORS)};var a=t;if(!t||!c.hasOwnProperty(t)){if(t&&t!=="system"){try{localStorage.removeItem("aegis-theme");}catch(e){}}t="system";a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}r.setAttribute("data-theme",a);r.setAttribute("data-theme-setting",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c[a]);})();`;
+export const themeInitScript = `(function(){var r=document.documentElement;r.classList.add("js");var t=null;try{t=localStorage.getItem("aegis-theme");}catch(e){}var c=${JSON.stringify(THEME_COLORS)};var a=t;if(t==="system"){a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}else if(!t||!c.hasOwnProperty(t)){if(t){try{localStorage.removeItem("aegis-theme");}catch(e){}}t="light";a="light";}r.setAttribute("data-theme",a);r.setAttribute("data-theme-setting",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c[a]);})();`;

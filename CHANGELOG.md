@@ -20,17 +20,31 @@ separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 - Dashboard sign-ins are safer: the Discord token kept for your session is now encrypted on the server.
 - Thalor holds less in memory and writes less to the database: the public page cache ignores tracking tags, shared rate limits are written in batches, and expired cache entries are dropped sooner.
 - Snoozing a reminder no longer shows "This interaction failed" on a slow database, and a quick double press no longer makes two reminders.
+- Terms and Privacy links work again everywhere: nothing points at the old `aegisdeno.fly.dev` address any more.
+- The Commands page is rebuilt from the bot's own command list, with search, filters and keyboard navigation. Old `#cmd-…` links still open the right command.
+- The Features page is reorganised into ten areas, so it is easier to see what Thalor does.
+- The website now starts in the Light theme unless you pick another one; System still follows your device when chosen.
+- The dashboard activity log can be filtered by kind of change and by member, and the CSV export and page links keep that filter.
 
 No slash command, environment variable, cookie, database or domain changes. Dashboard stays at 2.5.0.
 
 ### Added
 - `src/web/dashboard/tokenCrypto.ts`: AES-256-GCM sealing for the Discord access token in a dashboard session, keyed by HKDF-SHA256 from the raw session ID salted with `DASHBOARD_SESSION_SECRET`.
 - `runMassBan` (`src/services/massBan.ts`) and `TimeoutActionState` (`src/commands/moderation/timeout/logic.ts`), with tests in `tests/botBackendFixes.test.ts`.
+- `termsUrl()` and `privacyUrl()` in `src/config/links.ts` (optionally at a section anchor), used for the Terms and Privacy links built by the bot and the site.
+- Dashboard activity filters: `?kind=` (Settings, Moderation, Messages, Community, Safety, Other) and `?user=` (a member ID) on `/dashboard/:guildId/activity`, filtered in the database query (`parseAuditFilter`, `auditKindPattern` in `src/web/dashboard/audit.ts`). `export.csv` applies the same filter and records it in the activity entry, and the pager keeps it.
+- `docs/DOMAIN_MOVE.md`: what to change outside the code (Developer Portal Terms and Privacy URLs, bot lists, `SITE_URL`) when a Terms or Privacy link is dead.
+- A coverage test for the Features page: every command in the registry (operator tools aside) must appear on a feature card, so the page cannot fall behind the bot.
 
 ### Changed
 - The public page cache (`src/web/pageCache.ts`, split out of `serverMiddleware.ts`, which still re-exports it) keys and renders each page from only the query parameters it reads (`/commands`: `q`, `cat`, `access`, `subs`, `auto`, `premium`; every other page: none), first value only, trimmed and length-capped, so `?utm_source=…`, `?fbclid=…` and junk parameters share one entry. It is also capped at 8 MB (HTML plus gzip) and sweeps expired entries on writes.
 - Shared rate limits (`RATE_LIMIT_STORE=mongo`) no longer upsert on every request. Hits far below the limit are counted in memory and written in batches (a tenth of the limit, or every 2 s); within one batch of the limit every hit is written and checked against the shared total; once the total is over, the rest of the window is refused without writes. Each instance can let through at most one batch before it sees the shared total. A database failure answers from an in-memory count of every hit for 30 s.
 - `/massban` uses Discord's bulk ban (`guild.bans.bulkCreate`) when Thalor has Ban Members and Manage Server, and falls back to one ban at a time (with progress) when it does not or the bulk call is refused. Each ban still gets its own case.
+- `/commands` is generated from the command registry: grouped by category, each command a collapsible entry with who can use it, permissions, options, subcommands and Premium limits. Filters for search, category, who can use it and Premium limits work without JavaScript (query string `q`, `cat`, `access`, `subs`, `auto`, `premium`) and instantly with it; `/` focuses search and arrow keys move between commands. Every old `#cmd-<name>` and `#cmd-<name>-<sub>` anchor still resolves. Styles moved to `src/web/theme/commandsPage.ts`.
+- `/features` is rebuilt around ten areas, each with cards that name their commands and dashboard page (`featuresData.ts`, styles in `src/web/theme/featuresPage.ts`).
+- Light is the default site theme: `theme-init.js` and the theme picker use Light when nothing (or an unknown value) is saved, and follow the OS preference only when System is picked.
+- `SITE_URL` pointing at a host that no longer answers (`DEAD_SITE_HOSTS`, currently `aegisdeno.fly.dev`) is ignored and the default address is used.
+- `browsing-topics` dropped from the `Permissions-Policy` header (browsers warn on the unknown feature). The Content Security Policy is unchanged.
 
 ### Fixed
 - Timeout Undo button: revokes the timeout's case and every "+1h" extension case made from the same buttons (they used to stay active and count toward history), and Undo and Extend presses run one at a time; a press after Undo is refused. Case History never waits behind them.
@@ -40,6 +54,12 @@ No slash command, environment variable, cookie, database or domain changes. Dash
 - Reminder snooze acknowledges the press before reading and saving reminders (it could miss Discord's 3 seconds and show "This interaction failed" while still saving), and keeps the message locked for a minute after a saved snooze so a second press cannot add a second reminder.
 - The in-memory dashboard `RateLimiter` evicts the least recently seen client when full instead of scanning every key on each new client.
 - The database ping on `/status` clears its 2-second timer when the ping answers.
+- Privacy page on phones: the data retention table becomes one card per record instead of a table that scrolled sideways.
+- "an Thalor" corrected to "a Thalor" in the status page, the dashboard settings import and its errors.
+- The changelog loader leaves out the pending section at the top (work merged but not yet released), so the public changelog page shows only shipped releases.
+
+### Removed
+- Dead CSS for the old Commands and Features layouts and other unused rules in `src/web/theme/`.
 
 ### Security
 - Discord OAuth access tokens are no longer stored in plain text in `dashboardsessions`. A copy of the collection cannot be decrypted without the visitor's session cookie and the server's secret; a tampered or undecryptable token ends that session (the visitor signs in again). Sessions saved before this change keep working until they expire. The token never reaches the browser, and the cookie is unchanged.

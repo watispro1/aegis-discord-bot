@@ -8,7 +8,9 @@ import assert from "node:assert/strict";
 import { loadCommands } from "../src/commands/loader";
 import { clearCatalogCache } from "../src/web/catalog";
 import { renderCommands, type SiteConfig } from "../src/web/pages";
-import { renderFeatures, featureCommandRefs, resolveCommandRef } from "../src/web/pages/features";
+import { renderFeatures, featureCommandRefs, resolveCommandRef, uncoveredCommands } from "../src/web/pages/features";
+import { PREMIUM_LIMITS, num } from "../src/config/premium";
+import { catalogStats } from "../src/web/catalog";
 import { FEATURE_CATEGORIES, FEATURE_ICONS } from "../src/web/pages/featuresData";
 import { VERSION } from "../src/version";
 
@@ -37,15 +39,15 @@ test("every command link points at an anchor that exists on /commands", () => {
 test("categories, in-page nav, icons, badges and CTAs", () => {
   const html = renderFeatures(cfg);
   const ids = FEATURE_CATEGORIES.map(c => c.id);
-  assert.deepEqual(ids, ["moderation", "automod", "incident", "trust", "community", "tickets", "dashboard", "reliability"]);
-  for (const id of [...ids, "why"]) {
+  assert.deepEqual(ids, ["moderation", "automod", "incident", "trust", "community", "economy", "tickets", "dashboard", "utility", "reliability"]);
+  for (const id of [...ids, "premium", "why", "replies", "examples"]) {
     assert.ok(html.includes(`id="${id}"`), id);
     assert.ok(html.includes(`href="#${id}"`), `nav ${id}`);
   }
   for (const c of FEATURE_CATEGORIES) for (const card of c.cards) assert.ok(card.icon in FEATURE_ICONS, card.id);
   assert.match(html, /<use href="#fi-gauge"\/>/);
   assert.match(html, /<symbol id="fi-gauge"/);
-  assert.match(html, /class="f-badge"[^>]*>On the dashboard: Trust Score/);
+  assert.match(html, /<p class="feat-dash">On the dashboard: <a href="\/dashboard">Trust Score<\/a><\/p>/);
   assert.match(html, /href="\/invite"/);
   assert.match(html, /href="\/dashboard"/);
   assert.equal((html.match(/<h1/g) ?? []).length, 1);
@@ -60,4 +62,18 @@ test("CSP-clean: no inline styles, event handlers or inline scripts", () => {
   const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>/g)].filter(m => !/application\/ld\+json/.test(m[1]));
   assert.equal(inline.length, 0);
   assert.match(html, /aria-hidden="true" focusable="false"/);
+});
+
+test("accurate to the bot today: every command (bar operator tools) is covered by a feature", () => {
+  assert.deepEqual(uncoveredCommands(), [], "add these commands to a feature card in featuresData.ts");
+});
+
+test("numbers on the page come from the registry and PREMIUM_LIMITS", () => {
+  const html = renderFeatures(cfg);
+  const s = catalogStats();
+  assert.match(html, new RegExp(`<dt>Slash commands</dt><dd><strong>${s.commands}</strong>`));
+  for (const l of Object.values(PREMIUM_LIMITS)) {
+    assert.ok(html.includes(`<th scope="row">${l.label.replace(/&/g, "&amp;")}</th><td>${num(l.free)}</td><td>${num(l.premium)}</td>`), l.label);
+  }
+  assert.match(html, /<nav class="feat-nav" aria-label="On this page">/);
 });
