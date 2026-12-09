@@ -9,6 +9,26 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [2.6.0] - 2026-12-09
+
+### In short
+
+- The activity log can be filtered by kind of change and by member, and the CSV export and page links keep that filter.
+- Signing in is safer: the Discord token kept for your session is now encrypted on the server.
+- The Premium page lists the new sticky message limit (`/sticky`: 3 free, 10 Premium).
+
+Dashboard 2.6.0. Released alongside bot version 4.4.0. No new OAuth scopes and no new environment variables.
+
+### Added
+- Activity filters: `?kind=` (Settings, Moderation, Messages, Community, Safety, Other) and `?user=` (a member ID) on `/dashboard/:guildId/activity`, filtered in the database query (`parseAuditFilter`, `auditKindPattern` in `audit.ts`; `routes/activity.ts`, `views/activity.ts`). `export.csv` applies the same filter and records it in the activity entry, and the pager keeps it.
+- `views/premium.ts`: `stickyMessages` entry in `PREMIUM_LIMIT_WHERE`.
+
+### Fixed
+- "an Thalor" corrected to "a Thalor" in the settings import and its errors (`settingsTransfer.ts`).
+
+### Security
+- `tokenCrypto.ts`: the Discord OAuth access token in a dashboard session is sealed with AES-256-GCM (key derived with HKDF-SHA256 from the session ID and `DASHBOARD_SESSION_SECRET`) instead of being stored in plain text in `dashboardsessions`. A tampered or undecryptable token ends that session; sessions saved before this change keep working until they expire. The cookie is unchanged.
+
 ## [2.5.0] - 2026-12-07
 
 ### In short

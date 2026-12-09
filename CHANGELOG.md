@@ -11,26 +11,18 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
-## [Unreleased]
+## [4.4.0] - 2026-12-09
 
 ### In short
 
-- `/massban` bans everyone in one request when Thalor has Manage Server, so raid clean-up finishes in seconds.
-- Undoing a timeout from its buttons also revokes the "+1h" extension cases, and an Extend pressed during an Undo no longer times the member out again.
-- Dashboard sign-ins are safer: the Discord token kept for your session is now encrypted on the server.
-- Thalor holds less in memory and writes less to the database: the public page cache ignores tracking tags, shared rate limits are written in batches, and expired cache entries are dropped sooner.
-- Snoozing a reminder no longer shows "This interaction failed" on a slow database, and a quick double press no longer makes two reminders.
-- Terms and Privacy links work again everywhere: nothing points at the old `aegisdeno.fly.dev` address any more.
-- The Commands page is rebuilt from the bot's own command list, with search, filters and keyboard navigation. Old `#cmd-…` links still open the right command.
-- The Features page is reorganised into ten areas, so it is easier to see what Thalor does.
-- The website now starts in the Light theme unless you pick another one; System still follows your device when chosen.
-- The dashboard activity log can be filtered by kind of change and by member, and the CSV export and page links keep that filter.
-- `/sticky` keeps a message (rules, a how-to, a link) at the bottom of a channel. Free servers get 3, Premium servers 10.
-- `/autochannel` opens a thread on every new post in a channel, or publishes every message in an announcement channel to following servers.
-- `/dehoist` cleans names that start with `!`, `.` or blank characters to jump to the top of the member list.
-- All three are off until staff turn them on, so nothing changes in a server that doesn't use them.
+- New opt-in tools: `/sticky` keeps a message at the bottom of a channel, `/autochannel` auto-threads or auto-publishes posts, `/dehoist` cleans hoisted names.
+- Moderation fixes: `/massban` bans everyone in one request, and undoing a timeout also revokes its "+1h" extensions.
+- The Commands page is rebuilt with search and filters, the Features page has ten areas, and the website starts in the Light theme.
+- Dashboard sign-ins are safer (your session's Discord token is encrypted), and the activity log can be filtered by kind of change and member.
+- Terms and Privacy links work again everywhere, and snoozing a reminder no longer fails on a slow database or makes two reminders.
+- Thalor holds less in memory and writes less to the database: the page cache ignores tracking tags and shared rate limits are written in batches.
 
-Three new slash commands (`/sticky`, `/autochannel`, `/dehoist`) and three new MongoDB collections; no environment variable, cookie or domain changes. Dashboard stays at 2.5.0.
+Three new slash commands (`/sticky`, `/autochannel`, `/dehoist`) and three new MongoDB collections; no environment variable, cookie or domain changes. Released alongside dashboard 2.6.0; the details are in `DASHBOARD_CHANGELOG.md`.
 
 No change to the invite permissions. Auto-thread channels need **Create Public Threads**, which is not on the invite; `/autochannel thread add` checks for it in the channel and says how to grant it.
 
