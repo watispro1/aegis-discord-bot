@@ -97,14 +97,14 @@ test("commands: the query string filters the page server-side, so it works witho
   assertCspClean(html, "commands filtered");
   const expected = all.filter(c => matchesFilter(c, { q: "ban", cat: "all", access: "moderator", subs: false, auto: false, premium: false }));
   assert.ok(expected.length > 0);
-  const visible = [...html.matchAll(/<details class="cmd-card"[^>]*>/g)].filter(m => !/\shidden>/.test(m[0]));
-  assert.equal(visible.length, expected.length, "only matching cards are visible");
+  const visible = [...html.matchAll(/<details class="cref-cmd"[^>]*>/g)].filter(m => !/\shidden>/.test(m[0]));
+  assert.equal(visible.length, expected.length, "only matching commands are visible");
   assert.ok(html.includes(`id="cmd-count" role="status" aria-live="polite">${expected.length === 1 ? "1 command" : `${expected.length} commands`}`));
-  assert.match(html, /<form class="cmd-toolbar" id="cmd-form" role="search" action="\/commands" method="get">/);
+  assert.match(html, /<form class="cref-bar" id="cmd-form" role="search" action="\/commands" method="get" aria-label="Filter commands">/);
   assert.match(html, /<input id="cmd-search" name="q" type="search" value="ban"/);
-  assert.match(html, /<input type="hidden" name="access" value="moderator">/, "active filter carried by the search form");
-  assert.match(html, /<a class="tab access-moderator" href="\/commands\?q=ban&amp;access=moderator" data-access="moderator" aria-current="true"/);
-  assert.match(html, /<a class="tab" href="\/commands\?q=ban&amp;cat=moderation&amp;access=moderator" data-cat="moderation"/, "chips keep the other filters");
+  assert.match(html, /<select id="cmdf-access" name="access"[^>]*>[\s\S]*?<option value="moderator" selected>/, "active filter carried by the form");
+  assert.match(html, /<select id="cmdf-cat" name="cat"[^>]*><option value="all" selected>/, "one form holds search, category and access");
+  assert.match(renderCommands(cfg, { subs: "1" }), /<input type="hidden" name="subs" value="1">/, "a shared ?subs=1 link keeps its flag");
   assert.match(html, /content="noindex/, "filtered views are not indexed");
   assert.ok(!/content="noindex/.test(renderCommands(cfg)), "the full reference is indexed");
 
@@ -121,17 +121,19 @@ test("commands: the search text is escaped everywhere it is echoed", () => {
   assert.ok(html.includes("value=\"&quot;&gt;&lt;script&gt;"), "input value escaped");
 });
 
-test("commands: permission badges, copyable usage and anchors on every card", () => {
+test("commands: access badge, copyable usage and a copy-link on every entry, grouped by category", () => {
   const html = renderCommands(cfg);
   for (const cmd of buildCatalog()) {
     const card = html.slice(html.indexOf(`id="cmd-${cmd.name}"`));
     const body = card.slice(0, card.indexOf("</details>"));
-    assert.match(body, new RegExp(`class="perm-badge perm-${commandAccess(cmd)}"`), `/${cmd.name} badge`);
-    assert.match(body, /class="copy-btn usage-copy" type="button" data-js-only data-copy="\//, `/${cmd.name} usage copy`);
-    assert.match(body, new RegExp(`class="cmd-anchor" href="#cmd-${cmd.name}"`), `/${cmd.name} anchor`);
+    assert.match(body, new RegExp(`class="cref-access cref-access-${commandAccess(cmd)}"`), `/${cmd.name} badge`);
+    assert.match(body, /<p class="cref-usage"><code>[^]*?<button class="copy-btn" type="button" data-js-only data-copy="\//, `/${cmd.name} usage copy`);
+    assert.match(body, new RegExp(`data-copy-link="#cmd-${cmd.name}"`), `/${cmd.name} link`);
+    assert.match(card, new RegExp(`^id="cmd-${cmd.name}" data-name="${cmd.name}" data-cat="${cmd.category}"`), `/${cmd.name} category`);
   }
   assert.match(html, /data-copy="\/ban user:"/, "usage copy fills required options");
-  assert.ok(/\.cmd-side a \{/.test(styles) && /\.toc \{[^}]*position: sticky/.test(styles), "category sidebar is sticky");
+  assert.match(html, /<nav class="cref-cats" aria-label="Jump to a category">/);
+  assert.ok(/\.cref-cats ul \{[^}]*flex-wrap: wrap/.test(styles), "category links wrap instead of scrolling sideways");
 });
 
 test("docs: sticky TOC with a filter, start-here links that resolve, readable stats and copyable blocks", () => {
@@ -190,5 +192,4 @@ test("styles and script: no-JS fallbacks, reduced motion and a script that parse
   assert.ok(styles.includes('html:not(.js) [data-js-only] { display: none; }'));
   assert.ok(styles.includes('.tab[aria-current="true"]'), "link chips show their state");
   assert.doesNotThrow(() => new Function(clientScript));
-  assert.ok(clientScript.includes("setCurrent"), "chips toggle aria-current");
 });

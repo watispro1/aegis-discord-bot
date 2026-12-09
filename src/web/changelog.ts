@@ -238,12 +238,12 @@ export function repoFilePath(fileName: string): string | null {
 
 const cache = new Map<string, Changelog>();
 
-/** Parsed changelog for a root-level file, read once per process. */
+/** Parsed changelog for a root-level file (released versions only), read once per process. */
 export function loadChangelog(fileName: string): Changelog {
   const hit = cache.get(fileName);
   if (hit) return hit;
   const file = repoFilePath(fileName);
-  const log = file ? readChangelogFile(file) : EMPTY;
+  const read = file ? readChangelogFile(file) : EMPTY, log = { ...read, releases: read.releases.filter((r) => r.date !== null) }; // no "Unreleased" until it ships
   cache.set(fileName, log);
   return log;
 }

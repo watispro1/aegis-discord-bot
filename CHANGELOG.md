@@ -11,6 +11,39 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [Unreleased]
+
+### In short
+
+- Terms and Privacy links work again everywhere: nothing points at the old `aegisdeno.fly.dev` address any more.
+- The Commands page is rebuilt from the bot's own command list, with search, filters and keyboard navigation. Old `#cmd-…` links still open the right command.
+- The Features page is reorganised into ten areas, so it is easier to see what Thalor does.
+- The website now starts in the Light theme unless you pick another one; System still follows your device when chosen.
+- The dashboard activity log can be filtered by kind of change and by member, and the CSV export and page links keep that filter.
+
+No slash command, environment variable, cookie, database or domain changes. Dashboard stays at 2.5.0.
+
+### Added
+- `termsUrl()` and `privacyUrl()` in `src/config/links.ts` (optionally at a section anchor), used for the Terms and Privacy links built by the bot and the site.
+- Dashboard activity filters: `?kind=` (Settings, Moderation, Messages, Community, Safety, Other) and `?user=` (a member ID) on `/dashboard/:guildId/activity`, filtered in the database query (`parseAuditFilter`, `auditKindPattern` in `src/web/dashboard/audit.ts`). `export.csv` applies the same filter and records it in the activity entry, and the pager keeps it.
+- `docs/DOMAIN_MOVE.md`: what to change outside the code (Developer Portal Terms and Privacy URLs, bot lists, `SITE_URL`) when a Terms or Privacy link is dead.
+- A coverage test for the Features page: every command in the registry (operator tools aside) must appear on a feature card, so the page cannot fall behind the bot.
+
+### Changed
+- `/commands` is generated from the command registry: grouped by category, each command a collapsible entry with who can use it, permissions, options, subcommands and Premium limits. Filters for search, category, who can use it and Premium limits work without JavaScript (query string `q`, `cat`, `access`, `subs`, `auto`, `premium`) and instantly with it; `/` focuses search and arrow keys move between commands. Every old `#cmd-<name>` and `#cmd-<name>-<sub>` anchor still resolves. Styles moved to `src/web/theme/commandsPage.ts`.
+- `/features` is rebuilt around ten areas, each with cards that name their commands and dashboard page (`featuresData.ts`, styles in `src/web/theme/featuresPage.ts`).
+- Light is the default site theme: `theme-init.js` and the theme picker use Light when nothing (or an unknown value) is saved, and follow the OS preference only when System is picked.
+- `SITE_URL` pointing at a host that no longer answers (`DEAD_SITE_HOSTS`, currently `aegisdeno.fly.dev`) is ignored and the default address is used.
+- `browsing-topics` dropped from the `Permissions-Policy` header (browsers warn on the unknown feature). The Content Security Policy is unchanged.
+
+### Fixed
+- Privacy page on phones: the data retention table becomes one card per record instead of a table that scrolled sideways.
+- "an Thalor" corrected to "a Thalor" in the status page, the dashboard settings import and its errors.
+- The changelog loader leaves out an "Unreleased" section, so the public changelog page shows only shipped releases.
+
+### Removed
+- Dead CSS for the old Commands and Features layouts and other unused rules in `src/web/theme/`.
+
 ## [4.3.0] - 2026-12-09
 
 ### In short

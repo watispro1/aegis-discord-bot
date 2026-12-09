@@ -42,6 +42,8 @@ import { cssDashboardOverview } from "./dashboardOverview";
 import { cssSimple } from "./simple";
 import { cssDashboardRevamp } from "./dashboardRevamp";
 import { cssSiteQol } from "./siteQol";
+import { cssCommandsPage } from "./commandsPage";
+import { cssFeaturesPage } from "./featuresPage";
 
 /* Concatenated in this order; later rules override earlier ones. */
 export const styles =
@@ -73,5 +75,7 @@ export const styles =
   cssGlass +
   cssGlassDashboard +
   cssSiteQol +
+  cssCommandsPage +
+  cssFeaturesPage +
   cssResponsive +
   cssSimple;

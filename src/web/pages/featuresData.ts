@@ -59,71 +59,88 @@ export const HEADLINE: Array<{ icon: IconId; title: string; outcome: string; tex
 
 export const FEATURE_CATEGORIES: FeatureCategory[] = [
   {
-    id: "moderation", title: "Moderation", lead: "Careful versions of the basics. Every action checks role hierarchy and becomes a case you can look up later.",
+    id: "moderation", title: "Moderation", lead: "Careful versions of the basics. Every action checks role hierarchy, asks before anything drastic and becomes a numbered case.",
     cards: [
-      { id: "actions", icon: "gavel", title: "Warn, timeout, kick and ban", text: "Reason suggestions, proof attachments, bulk mass bans and an Undo button on reversible actions. Softban clears a member's recent messages without keeping them out.", commands: ["warn", "timeout", "kick", "ban", "massban", "softban", "unban", "removetimeout"], dashboard: "Members" },
-      { id: "cases", icon: "chart", title: "Cases and history", text: "Numbered cases with moderator, reason and proof; look them up, search by moderator, action or date, edit, export (CSV from the dashboard) or page through a member's record.", commands: ["case view", "case search", "case user", "case export", "modhistory", "infractions"], dashboard: "Cases" },
-      { id: "warnings", icon: "bell", title: "Warnings and escalation", text: "Warnings that expire if you want them to, and rules that turn repeat warnings into timeouts or bans.", commands: ["warnings", "clearwarnings", "escalation add", "escalation expiry"], dashboard: "Moderation" },
-      { id: "temproles", icon: "role", title: "Temporary roles", text: "Give a role for a set time, from a minute to a year. Thalor takes it off when it runs out, even after a restart, and logs it.", commands: ["temprole add", "temprole remove", "temprole list"] },
-      { id: "channels", icon: "lock", title: "Channel control", text: "Lock a channel, a category or the whole server with exact restore, set slowmode, and bulk-delete with filters.", commands: ["lock channel", "lock server", "slowmode set", "purge"] },
-      { id: "notes", icon: "mail", title: "Staff notes and watchlist", text: "Private notes on members and a Ghost Watch list that alerts staff when a watched member joins or changes roles.", commands: ["note add", "note view", "watchlist add", "watchlist list"], dashboard: "Ghost Watch" },
-      { id: "reports", icon: "chart", title: "Reports", text: "Weekly-style moderation reports, per-moderator stats and an activity summary.", commands: ["modreport", "modstats", "activitysummary"], dashboard: "Analytics" },
-      { id: "digest", icon: "bell", title: "Weekly staff digest", text: "Opt-in: one post a week with cases by type and moderator, joins and leaves, automod hits, incidents, trust changes and what is still open, on the day and hour you pick in your time zone.", commands: ["digest setup", "digest preview"], dashboard: "Staff digest" },
+      { id: "actions", icon: "gavel", title: "Warn, timeout, kick and ban", text: "Reason suggestions, proof attachments and an Undo button on reversible actions. Mass ban for raids, softban to clear a member's recent messages without keeping them out, and nickname changes.", commands: ["warn", "timeout", "kick", "ban", "massban", "softban", "unban", "removetimeout", "nickname"], dashboard: "Members" },
+      { id: "cases", icon: "chart", title: "Cases and history", text: "Numbered cases with moderator, reason and proof. Look one up, search by member, moderator, action, reason or date, edit or delete it, export a CSV, or page through a member's record.", commands: ["case view", "case search", "case user", "case edit", "case export", "modhistory", "infractions"], dashboard: "Cases" },
+      { id: "warnings", icon: "bell", title: "Warnings and escalation", text: "Warnings can expire after a set time, and escalation rules turn repeat warnings into timeouts, kicks or bans, never repeating a step or going back down.", commands: ["warnings", "clearwarnings", "escalation add", "escalation expiry", "escalation status"], dashboard: "Escalation" },
+      { id: "channels", icon: "lock", title: "Locks, slowmode and purge", text: "Lock a channel, a category or every text channel and restore exactly what was there, set slowmode, and bulk-delete messages with filters.", commands: ["lock channel", "lock category", "lock server", "lock unlock", "slowmode set", "purge"] },
+      { id: "temproles", icon: "role", title: "Temporary roles", text: "Give a role for anything from a minute to a year. Thalor takes it off when time runs out, even after a restart, and logs it.", commands: ["temprole add", "temprole remove", "temprole list"] },
+      { id: "notes", icon: "eye", title: "Staff notes and Ghost Watch", text: "Private staff notes on members, and a watchlist that alerts staff when a watched member joins or changes roles.", commands: ["note add", "note view", "watchlist add", "watchlist list"], dashboard: "Ghost Watch" },
+      { id: "reports", icon: "chart", title: "Reports and the staff digest", text: "Moderation reports, per-moderator stats, an activity summary, and an opt-in weekly digest posted on the day and hour you pick in your time zone.", commands: ["modreport", "modstats", "activitysummary", "digest setup", "digest preview"], dashboard: "Staff digest" },
     ],
   },
   {
     id: "automod", title: "Automod & Safety", lead: "Filters that act before a human has to, with exemptions for the roles and channels you trust.",
     cards: [
-      { id: "filters", icon: "filter", title: "Content filters", text: "Blocked words, links (with an allowed-domains list), invites to other servers, mention spam, message spam, repeated messages, caps floods, emoji walls and zalgo text, each with its own action and an adjustable timeout length.", commands: ["automod words add", "automod links allow", "automod invites toggle", "automod duplicates limit", "automod emoji limit", "automod timeout"], dashboard: "Automod" },
-      { id: "exempt", icon: "check", title: "Exemptions and presets", text: "Exempt staff roles and channels, or start from a ready-made preset.", commands: ["automod exempt addrole", "preset apply"] },
-      { id: "verification", icon: "shield", title: "Verification", text: "Button or captcha verification with an optional kick for members who never verify.", commands: ["verify setup", "verify autokick"], dashboard: "Verification" },
+      { id: "filters", icon: "filter", title: "Content filters", text: "Blocked words, links (with an allowed-domains list), invites to other servers, mention spam, message spam, repeated messages, caps floods, emoji walls and zalgo text. Each rule has its own action and an adjustable timeout.", commands: ["automod words add", "automod links allow", "automod invites toggle", "automod duplicates limit", "automod emoji limit", "automod timeout", "automod status"], dashboard: "Automod" },
+      { id: "exempt", icon: "check", title: "Exemptions and presets", text: "Exempt staff roles and channels, or start from a ready-made preset and adjust it.", commands: ["automod exempt addrole", "preset apply", "preset view"], dashboard: "Automod" },
+      { id: "verification", icon: "shield", title: "Verification", text: "A button or captcha panel that gives a verified role, verifying members by hand or 50 at a time, and an optional kick for members who never verify.", commands: ["verify setup", "verify user", "verify batch", "verify autokick", "verify info"], dashboard: "Verification" },
+      { id: "media-safety", icon: "eye", title: "Flagged media", text: "Choose what reposts (the starboard, ModMail and ticket transcripts) do with images Discord flags as unsafe.", commands: ["config media-safety"], dashboard: "Settings" },
     ],
   },
   {
     id: "incident", title: "Incident Mode", lead: "Raid response in one command, recorded and reversible.",
     cards: [
       { id: "incident-switch", icon: "alert", title: "One switch for raids", text: "Slowmode, lockdown of public or picked channels, a join gate for new accounts and paused invites. Ending it restores exactly what it changed, even after a restart.", commands: ["incident start", "incident end", "incident status"], dashboard: "Incident Mode" },
-      { id: "incident-auto", icon: "pulse", title: "Auto-trigger and reports", text: "Optionally starts on a join burst. Every incident keeps a timeline and a report for 90 days.", commands: ["incident auto"], dashboard: "Incident Mode" },
+      { id: "incident-auto", icon: "pulse", title: "Auto-trigger and reports", text: "Optionally starts by itself on a burst of joins. Every incident keeps a timeline and a report for 90 days.", commands: ["incident auto"], dashboard: "Incident Mode" },
     ],
   },
   {
     id: "trust", title: "Trust Score", lead: "Who is likely fine and who to watch, with the reasons shown. Counts and dates only, never message content.",
     cards: [
-      { id: "trust-score", icon: "gauge", title: "Explainable score", text: "Account age, time in the server, verification, activity, cases and warnings by severity and recency, automod hits and join-gate flags, each shown as + or − points.", commands: ["trust user", "userinfo"], dashboard: "Trust Score" },
-      { id: "trust-integrations", icon: "role", title: "Opt-in integrations", text: "Link filtering only for low-trust members, a trust threshold for Incident Mode's join gate, and a low-trust role that is given and taken away as scores change. All off until you turn them on.", commands: ["trust config"], dashboard: "Trust Score" },
+      { id: "trust-score", icon: "gauge", title: "Explainable score", text: "Account age, time in the server, verification, activity, cases and warnings by severity and recency, automod hits and join-gate flags, each shown as plus or minus points.", commands: ["trust user", "userinfo"], dashboard: "Trust Score" },
+      { id: "trust-integrations", icon: "role", title: "Opt-in integrations", text: "Link filtering only for low-trust members, a trust threshold for Incident Mode's join gate, and a low-trust role given and taken away as scores change. All off until you turn them on.", commands: ["trust config"], dashboard: "Trust Score" },
     ],
   },
   {
     id: "community", title: "Community", lead: "The friendly side of running a server.",
     cards: [
-      { id: "welcome", icon: "people", title: "Welcome and goodbye", text: "Messages with embeds, placeholders like the member's place ({memberOrdinal}) and how long they stayed ({timeInServer}), a real test post, and a join role that waits for membership screening.", commands: ["welcome channel", "welcome message", "welcome preview", "welcome test"], dashboard: "Welcome & Goodbye" },
-      { id: "roles", icon: "role", title: "Role panels", text: "Self-assign roles with buttons or menus, limited to roles below yours and Thalor's.", commands: ["rolepanel create"], dashboard: "Role panels" },
-      { id: "engage", icon: "star", title: "Polls, giveaways, starboard, suggestions", text: "Polls, giveaways with bonus entries for a role, rerolls and cancelling, a starboard for great posts that leaves out images Discord flags as unsafe, and a suggestion queue staff can approve or deny.", commands: ["poll", "giveaway start", "giveaway cancel", "starboard setup", "suggest submit"], dashboard: "Giveaways" },
-      { id: "economy", icon: "star", title: "Economy (Beta)", text: "Open beta: free for every server and on by default, so anyone can try it and report bugs in the support server. Per-server coins with /daily streaks, /weekly, /work, riskier /crime or /rob, bank interest, /pay limits, optional gambling, a shop and inventory, /profile, a leaderboard and /transactions history. Staff can turn it off with /economy toggle.", commands: ["economy toggle", "daily", "weekly", "work", "crime", "deposit", "withdraw", "pay", "gamble coinflip", "shop buy", "use", "profile", "leaderboard", "rob", "interest", "transactions"], dashboard: "Economy" },
-      { id: "automation", icon: "clock", title: "Reminders and scheduled messages", text: "Personal reminders, repeating announcements and autoresponders.", commands: ["remindme set", "remindme edit", "automation message", "autoresponder add", "announce", "embed builder"], dashboard: "Scheduled messages" },
+      { id: "welcome", icon: "people", title: "Welcome and goodbye", text: "Messages with embeds and placeholders like the member's place ({memberOrdinal}) and how long they stayed ({timeInServer}), a private preview, a real test post, and a join role that waits for membership screening.", commands: ["welcome channel", "welcome message", "welcome preview", "welcome test", "welcome role"], dashboard: "Welcome & Goodbye" },
+      { id: "roles", icon: "role", title: "Role panels", text: "Self-assign roles with buttons or menus. Only roles below yours and Thalor's, and never roles with staff permissions.", commands: ["rolepanel create", "rolepanel list"], dashboard: "Role panels" },
+      { id: "engage", icon: "star", title: "Polls, giveaways, starboard and suggestions", text: "Polls, giveaways with bonus entries for a role, rerolls and cancelling, a starboard with a top list that leaves out images Discord flags as unsafe, and a suggestion queue staff approve, deny or consider.", commands: ["poll", "giveaway start", "giveaway reroll", "starboard setup", "starboard top", "suggest submit", "suggest approve"], dashboard: "Giveaways" },
+      { id: "automation", icon: "clock", title: "Announcements, scheduled messages and autoresponders", text: "Post announcements and custom embeds with a live-preview builder, schedule one-off or repeating channel messages, and reply to keywords automatically.", commands: ["announce", "embed builder", "automation message", "automation repeat", "autoresponder add"], dashboard: "Scheduled messages" },
     ],
   },
   {
-    id: "tickets", title: "Tickets & Appeals", lead: "Private help channels and a fair way back for banned members.",
+    id: "economy", title: "Economy (Beta)", lead: "Open beta, free for every server and on by default. Staff can switch it off with /economy toggle.",
     cards: [
-      { id: "tickets-card", icon: "ticket", title: "Tickets", text: "A ticket panel, claim and rename, add people, and HTML transcripts posted to a log channel when a ticket closes.", commands: ["ticket setup", "ticket claim", "ticket transcript", "ticket settings"], dashboard: "Tickets" },
-      { id: "modmail", icon: "mail", title: "ModMail", text: "Members DM Thalor; staff answer from a private thread or forum post, anonymously if they like, with saved snippets, blocks and 90-day transcripts.", commands: ["modmail setup", "modmail reply", "modmail close", "modmail snippet use"], dashboard: "ModMail" },
-      { id: "appeals", icon: "mail", title: "Ban appeals", text: "Banned members submit an appeal; staff review it with the case attached.", commands: ["appeal submit", "appeal review"], dashboard: "Appeals" },
+      { id: "economy-coins", icon: "star", title: "Coins, bank and rewards (Beta)", text: "Per-server coins with /daily streaks, /weekly and /work, bank deposits with interest, /pay with limits, and a wallet card with your rank and cooldowns.", commands: ["daily", "weekly", "work", "balance", "deposit", "withdraw", "interest", "pay"], dashboard: "Economy" },
+      { id: "economy-play", icon: "gauge", title: "Quests, risk and games (Beta)", text: "Daily quests tracked from server activity, riskier /crime and /rob, and optional coinflip, dice and slots with daily loss limits, only if the server allows gambling.", commands: ["quests", "crime", "rob", "gamble coinflip", "gamble dice", "gamble slots"], dashboard: "Economy" },
+      { id: "economy-shop", icon: "ticket", title: "Shop, inventory and trades (Beta)", text: "A staff-run shop, an inventory to use or sell items from, all-or-nothing trades both sides confirm, profiles, a leaderboard and a transaction history.", commands: ["shop view", "shop buy", "shop add", "inventory", "use", "trade", "profile", "leaderboard", "transactions"], dashboard: "Economy" },
+      { id: "economy-staff", icon: "lock", title: "Staff controls (Beta)", text: "Turn the economy on or off, tune rewards and risk, and give, take or reset a member's coins.", commands: ["economy toggle", "economy config", "economy risk", "economy give", "economy stats"], dashboard: "Economy" },
     ],
   },
   {
-    id: "dashboard", title: "Dashboard", lead: "Everything above, in the browser, for people with Manage Server.",
+    id: "tickets", title: "Tickets, ModMail & Appeals", lead: "Private help channels, a staff inbox in DMs and a fair way back for banned members.",
     cards: [
-      { id: "dash-pages", icon: "layout", title: "Settings and modules", text: "Every module's settings, module switches, settings export and import, and a command palette (Ctrl+K).", commands: ["dashboard", "config overview", "config view"], dashboard: "Settings" },
+      { id: "tickets-card", icon: "ticket", title: "Tickets", text: "A ticket panel, claim and rename, add or remove people, and HTML transcripts posted to a log channel when a ticket closes.", commands: ["ticket setup", "ticket claim", "ticket add", "ticket transcript", "ticket settings"], dashboard: "Tickets" },
+      { id: "modmail", icon: "mail", title: "ModMail", text: "Members DM Thalor; staff answer from a private thread or forum post, anonymously if they like, with saved snippets, blocks and transcripts kept for 90 days.", commands: ["modmail setup", "modmail reply", "modmail close", "modmail block", "modmail snippet use"], dashboard: "ModMail" },
+      { id: "appeals", icon: "check", title: "Ban appeals", text: "Banned members submit an appeal; staff review it with the case attached and approve or deny it.", commands: ["appeal submit", "appeal list", "appeal review"], dashboard: "Appeals" },
+    ],
+  },
+  {
+    id: "dashboard", title: "Dashboard", lead: "Everything above in your browser, with the same permission checks as the commands.",
+    cards: [
+      { id: "dash-pages", icon: "layout", title: "Settings and modules", text: "Every module's settings, module switches, settings export and import, a command palette (Ctrl+K) and a log of every change made through the dashboard.", commands: ["dashboard", "config overview", "config view"], dashboard: "Settings" },
       { id: "dash-members", icon: "people", title: "Members and quick actions", text: "Look up anyone by name or ID, see their cases, warnings, notes and Trust Score, and act with the same hierarchy rules as the commands.", commands: ["userinfo"], dashboard: "Members" },
+      { id: "setup", icon: "check", title: "Setup checks", text: "One card that shows what is on, what needs attention and which permissions Thalor is missing, plus the server's preferred language.", commands: ["config overview", "diagnostics", "config language"], dashboard: "Overview" },
     ],
   },
   {
-    id: "reliability", title: "Status & Reliability", lead: "Built to be checked, not trusted blindly.",
+    id: "utility", title: "Info & Utilities", lead: "Quick answers about your server and members, for everyone.",
     cards: [
-      { id: "status", icon: "pulse", title: "Public status page", text: "Live bot status and incident notices at /status.", commands: ["ping", "about"] },
-      { id: "logging", icon: "eye", title: "Audit logging", text: "Mod actions, joins and leaves, edits with what changed, deletions, bulk deletes with a text transcript, role and nickname changes, channel changes and opt-in voice activity, each routable to its own channel. Dashboard changes are audited too.", commands: ["logging channel", "logging toggle", "logging test"], dashboard: "Logging" },
-      { id: "diagnostics", icon: "check", title: "Diagnostics", text: "Checks how Thalor is set up in your server and says what to fix.", commands: ["diagnostics", "help"] },
+      { id: "info", icon: "eye", title: "Server, member and role info", text: "Server stats, a member's profile, a role's permissions and whether Thalor can assign it, a channel's overwrites, and full-size avatars and banners.", commands: ["serverinfo", "userinfo", "roleinfo", "channelinfo", "avatar"] },
+      { id: "reminders", icon: "clock", title: "Personal reminders", text: "Reminders Thalor DMs you, with edit, snooze and repeat, kept across restarts.", commands: ["remindme set", "remindme edit", "remindme snooze", "remindme list"] },
+      { id: "help", icon: "check", title: "Help and Premium status", text: "Help by category with links to the docs, and this server's Premium status with what it adds.", commands: ["help", "premium"] },
+    ],
+  },
+  {
+    id: "reliability", title: "Logging & Reliability", lead: "Built to be checked, not trusted blindly.",
+    cards: [
+      { id: "logging", icon: "eye", title: "Audit logging", text: "Mod actions, joins and leaves, edits with what changed, deletions, bulk deletes with a text transcript, role and nickname changes, channel changes and opt-in voice activity, each category switchable.", commands: ["logging channel", "logging category", "logging toggle", "logging test"], dashboard: "Logging" },
+      { id: "status", icon: "pulse", title: "Public status page", text: "Live bot status, uptime history and incident notices at /status, plus latency and version in Discord.", commands: ["ping", "about"] },
+      { id: "data", icon: "lock", title: "Your data, your call", text: "Records expire on a fixed schedule, and the server owner can delete everything Thalor stores about the server at once.", commands: ["config delete-data"] },
     ],
   },
 ];

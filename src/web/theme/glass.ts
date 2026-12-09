@@ -121,7 +121,6 @@ export const cssGlass = String.raw`
 [data-theme="glass"] .home-feature,
 [data-theme="glass"] .help-block,
 [data-theme="glass"] .help-ask,
-[data-theme="glass"] .cmd-facts,
 [data-theme="glass"] .component,
 [data-theme="glass"] .status-banner,
 [data-theme="glass"] .cl-stats,
@@ -142,7 +141,6 @@ export const cssGlass = String.raw`
   transition: border-color .3s var(--ease-glass), box-shadow .3s var(--ease-glass);
 }
 [data-theme="glass"] .callout,
-[data-theme="glass"] .cmd-facts,
 [data-theme="glass"] .table-wrap { background-image: var(--glass-sheen); box-shadow: var(--glass-rim); }
 [data-theme="glass"] .panel-card:hover,
 [data-theme="glass"] .home-feature:hover,

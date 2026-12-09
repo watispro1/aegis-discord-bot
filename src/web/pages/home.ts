@@ -1,4 +1,4 @@
-import { siteBaseUrl } from "../../config/links";
+import { siteBaseUrl, termsUrl } from "../../config/links";
 import { catalogStats } from "../catalog";
 import { getReleases } from "../changelog";
 import { features, faqs, quickstart } from "../content";
@@ -175,7 +175,7 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
           url: `${siteBaseUrl()}/`,
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
           // Proprietary, all rights reserved: the terms page states the licence.
-          license: `${siteBaseUrl()}/terms#source`,
+          license: termsUrl("source"),
           featureList: [...new Set([...HEADLINE.map(h => h.title), ...features.map(f => f.title), ...FEATURE_CATEGORIES.flatMap(c => c.cards.map(card => card.title))])],
         },
         {

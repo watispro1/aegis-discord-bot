@@ -12,19 +12,6 @@ export const cssResponsive = String.raw`/* ── Responsive ──────�
   body { font-size: 15.5px; }
   .section { padding: 2.25rem 0; }
   .page-head { padding: 1.75rem 0 1.25rem; margin-bottom: 1.5rem; }
-  .cmd-card > summary { grid-template-columns: minmax(0, 1fr) 1rem; gap: .2rem .5rem; }
-  .cmd-anchor { display: none; }
-  .cmd-meta { grid-column: 1; grid-row: 3; justify-content: flex-start; }
-  .cmd-meta .tag { display: none; }
-  .cmd-slash { grid-column: 1; }
-  .cmd-summary-text { grid-column: 1; grid-row: 2; }
-  .cmd-chevron { grid-column: 2; grid-row: 1; }
-  .cmd-pin { grid-column: 2; grid-row: 2; justify-self: end; }
-  .cmd-body { padding-left: 0; }
-  .cmd-jump { display: none; }
-  .cmd-sticky { padding-top: .4rem; }
-  .cmd-sticky .cmd-toolbar { gap: .5rem; margin-bottom: .5rem; }
-  .cmd-sticky #cmd-expand { display: none; }
   .examples li { align-items: stretch; }
   .toc-mobile ul { columns: 1; }
   .dc-embed { max-width: none; }

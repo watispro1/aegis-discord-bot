@@ -43,3 +43,22 @@ timers can run twice.
 on `SITE_URL` with a 301. The redirect is off by default, health checks are
 never redirected, and a host that matches `SITE_URL` is never redirected to
 itself.
+
+## "Terms" or "Privacy" shows as down
+
+The Fly app is stopped, so `aegisdeno.fly.dev` no longer answers at all and the
+legacy redirect above cannot help. Every link in this repository (the site
+footer, sitemap, OG tags, README and docs) points at the current address, and
+the bot builds its links from `SITE_URL` with the helpers in
+`src/config/links.ts` (`siteUrl()`, and `termsUrl()` / `privacyUrl()` for the
+legal pages). If a Terms or Privacy
+link is dead, it is set outside the code:
+
+- Discord Developer Portal > General Information: **Terms of Service URL** and
+  **Privacy Policy URL**. These are what Discord shows on the bot's profile and
+  in the Add App screen. Set them to `https://aegis-d7af.fadehost.app/terms`
+  and `https://aegis-d7af.fadehost.app/privacy`.
+- Discord App Directory listing, top.gg and any other bot list: the same two
+  links, plus the website and support links.
+- `SITE_URL` on the host: a value still pointing at `aegisdeno.fly.dev` is now
+  ignored (`DEAD_SITE_HOSTS`) and the default address is used instead.

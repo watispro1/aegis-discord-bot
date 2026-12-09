@@ -1,16 +1,19 @@
 /**
- * Public /features page: headline hero, in-page nav, one section per category
- * with feature cards (icon, description, linked commands, dashboard badge), a
- * "why Thalor" comparison and calls to action. No inline styles or scripts:
- * icons are an in-page SVG sprite referenced with <use href="#...">.
+ * Public /features page: what Thalor does today, by job. Every command it
+ * names is looked up in the live command registry (a test fails when one
+ * disappears, and another when a command is not covered by any feature), the
+ * headline numbers are counted from the registry, and the Free vs Premium
+ * table is read from `PREMIUM_LIMITS`. No inline styles or scripts: icons are
+ * an in-page SVG sprite referenced with <use href="#...">.
  */
-import { getCommand } from "../catalog";
+import { PREMIUM_LIMITS, PREMIUM_PRICE_LABEL, num } from "../../config/premium";
+import { buildCatalog, catalogStats, getCommand } from "../catalog";
 import { commandAnchor } from "./commands";
-import { FEATURE_CATEGORIES, HEADLINE, WHY_ROWS } from "./featuresData";
+import { FEATURE_CATEGORIES, HEADLINE, WHY_ROWS, type FeatureCard } from "./featuresData";
 import { dashboardExamples } from "./featuresExamples";
 import { botShowcase } from "./botReplies";
 import { icon, iconSprite } from "./icons";
-import { type SiteConfig, breadcrumb, escapeHtml as esc, page, safeUrl } from "./shared";
+import { type SiteConfig, breadcrumb, escapeHtml as esc, fmtNum, page, safeUrl, statStrip } from "./shared";
 
 /** Resolves "case view" to its catalog entry; null when the command or subcommand does not exist. */
 export function resolveCommandRef(ref: string): { label: string; href: string } | null {
@@ -22,63 +25,91 @@ export function resolveCommandRef(ref: string): { label: string; href: string } 
   return { label: `/${cmd.name}${path ? ` ${path}` : ""}`, href: `/commands#${commandAnchor(cmd.name, path)}` };
 }
 
-/** Every command path the page references, for the drift test. */
+/** Every command path the page references, for the drift tests. */
 export function featureCommandRefs(): string[] {
   return FEATURE_CATEGORIES.flatMap(c => c.cards.flatMap(card => card.commands));
 }
 
-const sprite = () => iconSprite();
+/** Registered commands no feature mentions (operator-only commands are left out on purpose). */
+export function uncoveredCommands(): string[] {
+  const named = new Set(featureCommandRefs().map(r => r.split(/\s+/)[0]));
+  return buildCatalog().filter(c => c.category !== "developer" && !named.has(c.name)).map(c => c.name);
+}
 
-function commandList(refs: string[]): string {
+function commandChips(refs: string[]): string {
   const items = refs.map(ref => {
     const hit = resolveCommandRef(ref);
     // Commands load at startup; before that (or if one were removed) the name is shown unlinked.
     return hit ? `<li><a href="${esc(hit.href)}"><code>${esc(hit.label)}</code></a></li>` : `<li><code>/${esc(ref)}</code></li>`;
   });
-  return `<ul class="f-cmds" aria-label="Related commands">${items.join("")}</ul>`;
+  return `<ul class="feat-cmds" aria-label="Commands">${items.join("")}</ul>`;
+}
+
+function featureItem(card: FeatureCard): string {
+  return `<li class="feat-item" id="${card.id}">
+      <div class="feat-item-head">${icon(card.icon, "f-icon")}<h3>${esc(card.title)}</h3></div>
+      <p>${esc(card.text)}</p>
+      ${commandChips(card.commands)}
+      ${card.dashboard ? `<p class="feat-dash">On the dashboard: <a href="/dashboard">${esc(card.dashboard)}</a></p>` : ""}
+    </li>`;
+}
+
+function premiumTable(): string {
+  const rows = Object.values(PREMIUM_LIMITS).map(l => `<tr><th scope="row">${esc(l.label)}</th><td>${num(l.free)}</td><td>${num(l.premium)}</td></tr>`).join("");
+  return `<section class="feat-section" id="premium" aria-labelledby="premium-h">
+    <h2 id="premium-h"><a class="group-anchor" href="#premium">Free, with Premium for bigger servers</a></h2>
+    <p class="feat-lead">Every feature on this page is free. Thalor Premium (${esc(PREMIUM_PRICE_LABEL)}, in alpha) only raises these limits and adds a badge; nothing is switched off if it lapses.</p>
+    <div class="table-wrap"><table class="feat-table"><caption class="visually-hidden">Limits on the free plan and with Premium</caption>
+      <thead><tr><th scope="col">Limit</th><th scope="col">Free</th><th scope="col">Premium</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <p><a class="text-link" href="/pricing">Pricing and how to subscribe &rarr;</a></p>
+  </section>`;
 }
 
 export function renderFeatures(cfg: SiteConfig): string {
-  const nav = FEATURE_CATEGORIES.map(c => `<li><a href="#${c.id}">${esc(c.title)}</a></li>`).join("");
-  const hero = HEADLINE.map(h => `<li class="f-hero-card"><a href="${h.href}">${icon(h.icon, "f-icon lg")}<strong>${esc(h.title)}</strong><span>${esc(h.text)}</span></a></li>`).join("");
-  const sections = FEATURE_CATEGORIES.map(c => `<section class="f-cat" id="${c.id}" aria-labelledby="${c.id}-title">
-    <h2 id="${c.id}-title"><a class="group-anchor" href="#${c.id}">${esc(c.title)}</a></h2>
-    <p class="f-lead">${esc(c.lead)}</p>
-    <ul class="f-grid">${c.cards.map(card => `<li class="f-card" id="${card.id}">
-      <div class="f-card-head">${icon(card.icon)}<h3>${esc(card.title)}</h3>${card.dashboard ? `<span class="f-badge" title="Also on the dashboard">On the dashboard: ${esc(card.dashboard)}</span>` : ""}</div>
-      <p>${esc(card.text)}</p>
-      ${commandList(card.commands)}
-    </li>`).join("")}</ul>
+  const stats = catalogStats();
+  const nav = [...FEATURE_CATEGORIES.map(c => [c.id, c.title]), ["premium", "Free & Premium"], ["why", "Why Thalor"], ["replies", "Replies"], ["examples", "Examples"]]
+    .map(([id, title]) => `<li><a href="#${id}">${esc(title)}</a></li>`).join("");
+  const headline = HEADLINE.map(h => `<li class="feat-hl"><a href="${h.href}">${icon(h.icon, "f-icon lg")}<strong>${esc(h.title)}</strong><span>${esc(h.text)}</span></a></li>`).join("");
+  const sections = FEATURE_CATEGORIES.map(c => `<section class="feat-section" id="${c.id}" aria-labelledby="${c.id}-h">
+    <h2 id="${c.id}-h"><a class="group-anchor" href="#${c.id}">${esc(c.title)}</a></h2>
+    <p class="feat-lead">${esc(c.lead)}</p>
+    <ul class="feat-list">${c.cards.map(featureItem).join("")}</ul>
   </section>`).join("\n");
-  const why = `<section class="f-cat" id="why" aria-labelledby="why-title">
-    <h2 id="why-title"><a class="group-anchor" href="#why">Why Thalor</a></h2>
-    <div class="table-wrap"><table class="f-why"><caption class="visually-hidden">Thalor compared with doing it by hand or other bots</caption>
+  const why = `<section class="feat-section" id="why" aria-labelledby="why-h">
+    <h2 id="why-h"><a class="group-anchor" href="#why">Why Thalor</a></h2>
+    <div class="table-wrap"><table class="feat-table"><caption class="visually-hidden">Thalor compared with doing it by hand or other bots</caption>
       <thead><tr><th scope="col">What matters</th><th scope="col">Thalor</th><th scope="col">Elsewhere</th></tr></thead>
       <tbody>${WHY_ROWS.map(([a, b, c]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join("")}</tbody></table></div>
     <p><a class="text-link" href="/why">More on why Thalor &rarr;</a></p>
   </section>`;
-  const body = `${sprite()}
-<div class="wrap">
+  const ctas = `<a class="btn" href="/invite">Add to Discord</a>
+      <a class="btn ghost" href="/dashboard">Open the dashboard</a>`;
+
+  const body = `${iconSprite()}
+<div class="wrap feat">
   ${breadcrumb("Features")}
-  <div class="page-head f-head">
+  <header class="feat-head">
     <h1>Features</h1>
-    <p class="lead">Everything Thalor can do for your server, grouped by job. Each command links to its full details.</p>
-    <div class="btn-row">
-      <a class="btn" href="/invite">Add to Discord</a>
-      <a class="btn ghost" href="/dashboard">Open the dashboard</a>
-    </div>
-  </div>
-  <ul class="f-hero" aria-label="Headline features">${hero}</ul>
-  <nav class="f-nav" aria-label="Feature categories"><ul>${nav}<li><a href="#replies">Replies</a></li><li><a href="#examples">Examples</a></li><li><a href="#why">Why Thalor</a></li></ul></nav>
+    <p class="lead">What Thalor does for your server today: moderation with a paper trail, automod, raid response you can undo, an explainable Trust Score, community tools and a web dashboard. Every command below links to its full reference.</p>
+    <div class="btn-row">${ctas}</div>
+  </header>
+  ${statStrip([
+    { label: "Slash commands", value: fmtNum(stats.commands), note: `${fmtNum(stats.subcommands)} subcommands` },
+    { label: "Feature areas", value: String(FEATURE_CATEGORIES.length) },
+    { label: "Price", value: "Free", note: "Premium only raises limits" },
+  ], "Thalor in numbers")}
+  <ul class="feat-hls" aria-label="Headline features">${headline}</ul>
+  <nav class="feat-nav" aria-label="On this page"><ul>${nav}</ul></nav>
   ${sections}
+  ${premiumTable()}
+  ${why}
   ${botShowcase({ id: "replies", title: "What the replies look like", lead: "Two replies recreated from the real bot. The names are made up; the wording, fields and Trust Score maths are the bot's own." })}
   ${dashboardExamples()}
-  ${why}
   <div class="end-note">
     <p>Ready to try it? It works on a test server too.</p>
     <div class="btn-row">
-      <a class="btn" href="/invite">Add to Discord</a>
-      <a class="btn ghost" href="/dashboard">Open the dashboard</a>
+      ${ctas}
       <a class="btn ghost" href="/commands">All commands</a>
       ${cfg.supportUrl ? `<a class="btn ghost" href="${safeUrl(cfg.supportUrl)}" rel="noopener noreferrer">Support server</a>` : ""}
     </div>
@@ -86,7 +117,7 @@ export function renderFeatures(cfg: SiteConfig): string {
 </div>`;
   return page(cfg, {
     title: "Features | Thalor",
-    description: "What the Thalor Discord bot does: cases, automod, Incident Mode, Trust Score, tickets, appeals, community tools and a web dashboard.",
+    description: "What the Thalor Discord bot does today: cases, automod, Incident Mode, Trust Score, tickets, ModMail, appeals, an economy beta and a web dashboard.",
     path: "/features",
     body,
   });

@@ -24,9 +24,23 @@ function normalizeHttpUrl(value: string | undefined, fallback: string): string {
   }
 }
 
+/**
+ * Hosts the site no longer answers on. A SITE_URL left pointing at one would
+ * send every embed, button and Terms/Privacy link to a dead address, so it is
+ * ignored in favour of the default. (The old Fly app was shut down after the
+ * move to FadeHost; see docs/DOMAIN_MOVE.md.)
+ */
+export const DEAD_SITE_HOSTS: readonly string[] = ["aegisdeno.fly.dev"];
+
 /** Origin the public site is served from. `SITE_URL`, or the production default. */
 export function siteBaseUrl(): string {
-  return normalizeHttpUrl(process.env.SITE_URL, DEFAULT_SITE_URL);
+  const url = normalizeHttpUrl(process.env.SITE_URL, DEFAULT_SITE_URL);
+  try {
+    if (DEAD_SITE_HOSTS.includes(new URL(url).hostname.toLowerCase())) return DEFAULT_SITE_URL;
+  } catch {
+    return DEFAULT_SITE_URL;
+  }
+  return url;
 }
 
 /** Support server invite. `SUPPORT_SERVER_URL`, or the production default. */
@@ -38,6 +52,16 @@ export function supportServerUrl(): string {
 export function siteUrl(pathname = "/"): string {
   const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
   return `${siteBaseUrl()}${path}`;
+}
+
+/** Terms of Service, optionally at a section (e.g. "premium", "source"). */
+export function termsUrl(anchor?: string): string {
+  return siteUrl(`/terms${anchor ? `#${anchor}` : ""}`);
+}
+
+/** Privacy Policy, optionally at a section (e.g. "retention", "deletion"). */
+export function privacyUrl(anchor?: string): string {
+  return siteUrl(`/privacy${anchor ? `#${anchor}` : ""}`);
 }
 
 /** Docs page, optionally deep-linked to a section anchor (e.g. "permissions"). */

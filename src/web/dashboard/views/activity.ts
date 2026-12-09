@@ -1,26 +1,12 @@
 import { escapeHtml as esc, type SiteConfig } from "../../pages";
-import type { AuditEntry } from "../audit";
+import { AUDIT_KINDS, auditGroup, type AuditEntry, type AuditKind } from "../audit";
 import { SECTION_TITLES, SETTINGS_SECTIONS, type SettingsSection } from "../validation";
 import { type GuildContext, copyId, emptyState, head, relTime, shell } from "./layout";
 import { pagerNav } from "./parts";
 import { ACTIVITY_EXPORT_MAX } from "../activityCsv";
 import { countBy, helpPanel, listFoot, listTools, pagedTable, rowAttrs, summaryStrip } from "./moduleKit";
 
-const AUDIT_GROUPS: Array<[RegExp, string]> = [
-  [/^settings\.|^modules\.|^module\./, "Settings"],
-  [/^case\.|^cases\.|^member\.|^appeal\.|^watchlist\.|^modmail\.(block|unblock|transcript)/, "Moderation"],
-  [/^panel\.|^announce\.|^automation\.|^autoresponder\./, "Messages"],
-  [/^giveaway\.|^suggestion\.|^economy\./, "Community"],
-  [/^incident\.|^trust\./, "Safety"],
-  [/^modmail\.|^digest\.|^onboarding\./, "Settings"],
-  [/^activity\./, "Moderation"],
-];
-
-/** The filter chip an audit action belongs to. */
-export function auditGroup(action: string): string {
-  for (const [re, label] of AUDIT_GROUPS) if (re.test(action)) return label;
-  return "Other";
-}
+export { auditGroup };
 
 /* Activity */
 
@@ -91,15 +77,37 @@ export function auditLabel(action: string): string {
   return action;
 }
 
+/** The activity filter as a query string ("?kind=Settings&user=123…"), with the page when past the first. */
+export function activityQuery(filter: { kind?: AuditKind | null; userId?: string | null }, page = 1): string {
+  const q = new URLSearchParams();
+  if (filter.kind) q.set("kind", filter.kind);
+  if (filter.userId) q.set("user", filter.userId);
+  if (page > 1) q.set("page", String(page));
+  const s = q.toString();
+  return s ? `?${s}` : "";
+}
+
+function filterForm(base: string, filter: { kind?: AuditKind | null; userId?: string | null }): string {
+  const on = Boolean(filter.kind || filter.userId);
+  return `<form class="filter-bar" method="get" action="${base}" role="search" aria-label="Filter dashboard activity" novalidate>
+    <div><label for="a-kind">Kind of change</label><select id="a-kind" name="kind"><option value="">All kinds</option>${AUDIT_KINDS.map(k => `<option value="${k}"${filter.kind === k ? " selected" : ""}>${k}</option>`).join("")}</select></div>
+    <div><label for="a-user">Person (user ID)</label><input id="a-user" name="user" type="text" inputmode="numeric" autocomplete="off" pattern="\\d{17,20}" data-pattern-message="A user ID is 17 to 20 digits. Right-click them in Discord → Copy User ID." value="${esc(filter.userId ?? "")}" placeholder="123456789012345678"></div>
+    <div class="btn-row"><button class="btn" type="submit">Filter</button>${on ? `<a class="btn ghost" href="${base}">Clear</a>` : ""}</div>
+  </form>`;
+}
+
 export function renderActivity(
   cfg: SiteConfig,
   ctx: GuildContext,
   page: number,
   result: { items: AuditEntry[]; total: number },
   perPage: number,
+  filter: { kind?: AuditKind | null; userId?: string | null } = {},
 ): string {
   const g = ctx.guild;
   const base = `/dashboard/${esc(g.id)}/activity`;
+  const filtered = Boolean(filter.kind || filter.userId);
+  const filterWords = [filter.kind ? `${filter.kind.toLowerCase()} changes` : "", filter.userId ? `by ${filter.userId}` : ""].filter(Boolean).join(" ");
   const pages = Math.max(1, Math.ceil(result.total / perPage));
   const current = Math.min(page, pages);
   const rows = result.items.map(e => `<tr${rowAttrs(auditGroup(e.action), { when: e.createdAt.getTime(), who: e.username.toLowerCase() })}>
@@ -112,7 +120,7 @@ export function renderActivity(
   const groups = [...countBy(result.items, e => auditGroup(e.action))].map(([value, count]) => ({ value, label: value, count }));
   const people = new Set(result.items.map(e => e.userId)).size;
   const stats = summaryStrip([
-    { label: "Changes kept", value: result.total, hint: "Last 180 days" },
+    { label: filtered ? "Matching" : "Changes kept", value: result.total, hint: filtered ? filterWords : "Last 180 days" },
     { label: "On this page", value: result.items.length, hint: `Page ${current} of ${pages}` },
     { label: "People on this page", value: people },
     ...(result.items[0] ? [{ label: "Latest change", value: "", html: relTime(result.items[0].createdAt) }] : []),
@@ -125,7 +133,8 @@ export function renderActivity(
     active: "activity",
     body: `${head("Dashboard activity", "Every change made through this dashboard for this server, newest first. Kept for 180 days. Changes made with slash commands are in your log channel instead.", [["Servers", "/dashboard"], [g.name, `/dashboard/${g.id}`], ["Activity", null]])}
   ${result.items.length ? stats : ""}
-  ${result.total ? `<p class="muted"><a class="text-link" href="${base}/export.csv" download>Download the newest ${Math.min(result.total, ACTIVITY_EXPORT_MAX).toLocaleString("en-US")} change${Math.min(result.total, ACTIVITY_EXPORT_MAX) === 1 ? "" : "s"} as CSV</a></p>` : ""}
+  ${result.total || filtered ? filterForm(base, filter) : ""}
+  ${result.total ? `<p class="muted"><a class="text-link" href="${base}/export.csv${esc(activityQuery(filter))}" download>Download the newest ${Math.min(result.total, ACTIVITY_EXPORT_MAX).toLocaleString("en-US")}${filtered ? " matching" : ""} change${Math.min(result.total, ACTIVITY_EXPORT_MAX) === 1 ? "" : "s"} as CSV</a></p>` : ""}
   ${result.items.length ? `${listTools("audit-table", {
     search: "Filter this page by person, action or detail",
     chips: groups.length > 1 ? groups : undefined,
@@ -135,12 +144,12 @@ export function renderActivity(
     <caption class="visually-hidden">Dashboard changes</caption>
     <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Details</th></tr></thead>
     <tbody>${rows}</tbody>
-  </table></div>${listFoot("audit-table", "No change on this page matches. Clear the search, pick another kind, or try an older page.")}` : emptyState("No dashboard changes yet.", "Saves, revokes, appeal decisions and posted panels show up here.", { label: "Open settings", href: `/dashboard/${g.id}/settings` }, { icon: "⟲" })}
+  </table></div>${listFoot("audit-table", "No change on this page matches. Clear the search, pick another kind, or try an older page.")}` : filtered ? emptyState("Nothing matches.", `No dashboard change fits this filter (${esc(filterWords)}). Try another kind or clear the filter.`, { label: "Clear the filter", href: base }, { icon: "⌕" }) : emptyState("No dashboard changes yet.", "Saves, revokes, appeal decisions and posted panels show up here.", { label: "Open settings", href: `/dashboard/${g.id}/settings` }, { icon: "⟲" })}
   ${helpPanel("About this log", [
     ["What's recorded", "Every save, revoke, appeal decision, posted panel and export made through this dashboard, with who did it."],
     ["What isn't", "Slash-command changes. Those go to your mod log channel."],
-    ["Filters", "Search, kind chips and sort work on the page you're viewing. Use Older for earlier changes."],
+    ["Filters", "The Filter form above searches every change kept, by kind or by person, and the CSV follows it. The search box, kind chips and sort below work on the page you're viewing."],
   ])}
-  ${pagerNav(base, p => (p > 1 ? `?page=${p}` : ""), current, pages, result.total, "change")}`,
+  ${pagerNav(base, p => activityQuery(filter, p), current, pages, result.total, "change", { hidden: Object.fromEntries(new URLSearchParams(activityQuery(filter).slice(1))) })}`,
   });
 }

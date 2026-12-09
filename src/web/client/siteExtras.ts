@@ -19,7 +19,7 @@ export const jsSiteExtras = String.raw`  /* ── Page-wide extras ────
     for (var hi = 0; hi < headings.length; hi++) {
       var h = headings[hi];
       if (h.querySelector('a') || h.classList.contains('visually-hidden')) continue;
-      if (h.closest('[data-no-anchor], .status-banner, .pricing-card, .component, .uptime-card, .cmd-card, .release, .dc, .acc')) continue;
+      if (h.closest('[data-no-anchor], .status-banner, .pricing-card, .component, .uptime-card, .cref-cmd, .cref-group, .release, .dc, .acc')) continue;
       var a = document.createElement('a');
       a.className = 'h-anchor';
       a.href = '#' + h.id;

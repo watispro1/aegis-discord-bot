@@ -2,7 +2,7 @@
  * Settings export and import for the dashboard (Manage Server / owner only).
  *
  * Export is a JSON snapshot of the guild config and automod rules. Import is
- * strict: the file must be an Thalor export, it may not carry Mongo operators,
+ * strict: the file must be a Thalor export, it may not carry Mongo operators,
  * every value is re-normalised by the same functions the bot uses, and every
  * channel or role it names is checked against this server: hidden or unknown
  * channels and roles the viewer could not pick are dropped with a warning
@@ -51,7 +51,7 @@ function rec(v: unknown): Record<string, unknown> {
 }
 
 export function parseSettingsImport(text: string, ctx: ValidationContext): ImportResult {
-  if (typeof text !== "string" || !text.trim()) return { ok: false, error: "Paste the contents of an Thalor settings export, or choose the file." };
+  if (typeof text !== "string" || !text.trim()) return { ok: false, error: "Paste the contents of a Thalor settings export, or choose the file." };
   if (text.length > SETTINGS_IMPORT_MAX_CHARS) return { ok: false, error: `That file is too large (over ${SETTINGS_IMPORT_MAX_CHARS.toLocaleString("en-US")} characters).` };
   let raw: unknown;
   try { raw = JSON.parse(text); } catch { return { ok: false, error: "That is not valid JSON. Use the file the Export button downloads." }; }
@@ -62,7 +62,7 @@ export function parseSettingsImport(text: string, ctx: ValidationContext): Impor
       : `That file is not a valid Thalor export (${problem.slice(0, 120)}).` };
   }
   const doc = rec(raw);
-  if (doc.format !== SETTINGS_FORMAT) return { ok: false, error: "That is not an Thalor settings export." };
+  if (doc.format !== SETTINGS_FORMAT) return { ok: false, error: "That is not a Thalor settings export." };
   if (doc.version !== SETTINGS_FORMAT_VERSION) return { ok: false, error: `Unsupported export version (expected ${SETTINGS_FORMAT_VERSION}).` };
 
   const warnings: string[] = [];

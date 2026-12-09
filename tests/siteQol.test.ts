@@ -43,21 +43,14 @@ test("search palette: fuzzy match, grouped results, recents and keyboard navigat
   assert.ok(styles.includes(".site-search-recent"), "recent chip style");
 });
 
-test("commands page: access filter, feature chips and per-command pins", () => {
+test("commands page: category, access and Premium filters in one form, reflected in the URL", () => {
   const html = renderCommands(cfg);
-  assert.ok(html.includes('id="cmd-access"'), "access filter bar");
-  for (const access of ["all", "everyone", "moderator", "admin"]) {
-    assert.ok(html.includes(`data-access="${access}"`), access);
-  }
-  for (const flag of ["pinned", "subs", "autocomplete"]) {
-    assert.ok(html.includes(`data-flag="${flag}"`), flag);
-  }
-  assert.match(html, /class="cmd-card"[^>]*data-access="(everyone|moderator|admin)"/);
-  assert.match(html, /class="cmd-pin" type="button" data-pin="ban"/);
-  assert.ok(styles.includes(".cmd-pin[aria-pressed=\"true\"]"), "pinned star style");
-  assert.ok(clientScript.includes("aegis-command-pins"), "pins persist locally");
-  assert.ok(clientScript.includes("url.searchParams.set('access'"), "access level is in the URL");
-  assert.ok(clientScript.includes("url.searchParams.set('pinned'"), "pins filter is in the URL");
+  assert.match(html, /<select id="cmdf-access" name="access"/, "access filter");
+  for (const access of ["all", "everyone", "moderator", "admin"]) assert.ok(html.includes(`<option value="${access}"`), access);
+  assert.match(html, /<input type="checkbox" id="cmdf-premium" name="premium" value="1"/);
+  assert.match(html, /class="cref-cmd"[^>]*data-access="(everyone|moderator|admin)"/);
+  for (const key of ["'q'", "'cat'", "'access'", "'premium'"]) assert.ok(clientScript.includes(`set(${key},`), `${key} is in the URL`);
+  assert.ok(!clientScript.includes("aegis-command-pins"), "pins were dropped with the rebuild");
 });
 
 test("docs: copyable headings, section pager and inline command links", () => {

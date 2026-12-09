@@ -6,15 +6,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  DEAD_SITE_HOSTS,
   caseListUrl,
   caseUrl,
   commandUrl,
   dashboardUrl,
   docsUrl,
   inviteUrl,
+  privacyUrl,
   siteBaseUrl,
   siteUrl,
   supportServerUrl,
+  termsUrl,
 } from "../src/config/links";
 import { caseActionsRow, caseLabel, modLogRow } from "../src/services/modLogLinks";
 
@@ -54,6 +57,20 @@ test("links: defaults and SITE_URL override", () => {
     assert.equal(siteUrl("commands"), "https://staging.example.com/commands");
     assert.equal(supportServerUrl(), "https://discord.gg/test");
   });
+});
+
+test("links: a SITE_URL left on the dead Fly address is ignored; Terms and Privacy follow SITE_URL", () => {
+  withEnv({ SITE_URL: "https://aegisdeno.fly.dev/" }, () => {
+    assert.equal(siteBaseUrl(), "https://aegis-d7af.fadehost.app");
+    assert.equal(termsUrl(), "https://aegis-d7af.fadehost.app/terms");
+    assert.equal(privacyUrl("retention"), "https://aegis-d7af.fadehost.app/privacy#retention");
+  });
+  withEnv({ SITE_URL: "https://AEGISDENO.FLY.DEV" }, () => assert.equal(siteBaseUrl(), "https://aegis-d7af.fadehost.app"));
+  withEnv({ SITE_URL: "https://staging.example.com" }, () => {
+    assert.equal(termsUrl("premium"), "https://staging.example.com/terms#premium");
+    assert.equal(privacyUrl(), "https://staging.example.com/privacy");
+  });
+  assert.ok(DEAD_SITE_HOSTS.includes("aegisdeno.fly.dev"));
 });
 
 test("links: malformed values fall back instead of producing broken buttons", () => {
