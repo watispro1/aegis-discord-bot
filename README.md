@@ -22,7 +22,7 @@ review cases and change settings in a web dashboard.
 | Roadmap | https://aegis-d7af.fadehost.app/roadmap |
 | Support server | https://discord.gg/kyRXD5S89N |
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
-| Current version | bot 4.3.0, dashboard 2.5.0 |
+| Current version | bot 4.4.0, dashboard 2.6.0 |
 
 > **Self-hosting and the source.** Thalor is closed source. Copying, modifying, redistributing
 > or running your own copy, public or private, needs written permission from

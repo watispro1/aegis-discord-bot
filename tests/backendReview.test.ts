@@ -141,12 +141,18 @@ test("the database ping clears its 2-second timer", () => {
 
 /* Changelog: an Unreleased section at the top is not shown on the site */
 
-test("the site's changelog lists released versions only, even with an Unreleased section on top", async () => {
+test("the site's changelog lists released versions only, with or without an Unreleased section on top", async () => {
   const { getChangelog, parseChangelog } = await import("../src/web/changelog");
   const { VERSION } = await import("../src/version");
   const md = readFileSync(join(__dirname, "..", "CHANGELOG.md"), "utf8");
-  assert.equal(parseChangelog(md).releases[0].version, "Unreleased", "this branch adds one");
+  const file = parseChangelog(md).releases;
+  const pending = file.filter((r) => r.date === null);
+  assert.ok(
+    pending.length <= 1 && (pending.length === 0 || file[0] === pending[0]),
+    "at most one Unreleased section, first",
+  );
   const site = getChangelog().releases;
   assert.ok(site.every((r) => r.date !== null));
-  assert.equal(site[0].version, VERSION, "no version bump");
+  assert.equal(site.length, file.length - pending.length);
+  assert.equal(site[0].version, VERSION, "the newest shipped release is the running version");
 });

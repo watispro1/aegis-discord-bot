@@ -1,4 +1,4 @@
-/** The newest releases: bot 4.3.0 (Thalor), 4.2.0, 4.1.1 (patch), 4.1.0, 4.0.1 (patch), 4.0.0, 3.16.1 (patch), 3.16.0 and dashboard 2.2.0 (Discord AutoMod, Premium alpha, dashboard revamp, Manage Server on the invite), then 3.15.2 / 2.1.2. */
+/** The newest releases: bot 4.4.0 with dashboard 2.6.0, 4.3.0 (Thalor), 4.2.0, 4.1.1 (patch), 4.1.0, 4.0.1 (patch), 4.0.0, 3.16.1 (patch), 3.16.0 and dashboard 2.2.0 (Discord AutoMod, Premium alpha, dashboard revamp, Manage Server on the invite), then 3.15.2 / 2.1.2. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -12,13 +12,34 @@ const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).
 const botRelease = (v: string) => bot.find((r) => r.version === v)!;
 const dashRelease = (v: string) => dash.find((r) => r.version === v)!;
 
-test("4.3.0: newest bot release, the Thalor rename and fixes with the dashboard unchanged at 2.5.0", () => {
+test("4.4.0: newest bot release, sticky messages, auto channels and dehoist, with dashboard 2.6.0", () => {
   const r = bot[0];
+  assert.equal(r.version, "4.4.0");
+  assert.equal(r.date, "2026-12-09");
+  assert.equal(VERSION, "4.4.0");
+  assert.equal(DASHBOARD_VERSION, "2.6.0");
+  assert.equal(bot[1].version, "4.3.0");
+  assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
+  for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
+  assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed", "Removed", "Security"]);
+  const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
+  for (const needle of [
+    "/sticky", "/autochannel", "/dehoist", "stickyMessages", "Create Public Threads", "tokenCrypto.ts", "runMassBan",
+    "pageCache.ts", "RATE_LIMIT_STORE=mongo", "TtlCache", "termsUrl()", "?kind=", "DOMAIN_MOVE.md", "2.6.0",
+  ]) assert.ok(text.includes(needle), `4.4.0 mentions ${needle}`);
+  const d0 = dash[0];
+  assert.equal(d0.version, "2.6.0");
+  assert.equal(d0.date, "2026-12-09");
+  assert.equal(dash[1].version, "2.5.0");
+  assert.ok(d0.summary.length >= 3 && d0.summary.length <= 8);
+  for (const line of d0.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
+});
+
+test("4.3.0: the Thalor rename and fixes with the dashboard unchanged at 2.5.0", () => {
+  const r = botRelease("4.3.0");
   assert.equal(r.version, "4.3.0");
   assert.equal(r.date, "2026-12-09");
-  assert.equal(VERSION, "4.3.0");
-  assert.equal(DASHBOARD_VERSION, "2.5.0");
-  assert.equal(bot[1].version, "4.2.0");
+  assert.equal(bot[2].version, "4.2.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed", "Security"]);
@@ -39,13 +60,13 @@ test("4.2.0: 190+ QoL improvements and cleanup with dashboard 2.5.0", () => {
   const r = botRelease("4.2.0");
   assert.equal(r.version, "4.2.0");
   assert.equal(r.date, "2026-12-07");
-  assert.equal(bot[2].version, "4.1.1");
+  assert.equal(bot[3].version, "4.1.1");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
-  const d0 = dash[0];
+  const d0 = dashRelease("2.5.0");
   assert.equal(d0.version, "2.5.0");
   assert.equal(d0.date, "2026-12-07");
-  assert.equal(dash[1].version, "2.4.0");
+  assert.equal(dash[dash.indexOf(d0) + 1].version, "2.4.0");
   assert.ok(d0.summary.length >= 3 && d0.summary.length <= 8);
   for (const line of d0.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
 });
@@ -54,7 +75,7 @@ test("4.1.1: help pages and the Glass dropdown fix with the dashboard at 2.4.0",
   const r = botRelease("4.1.1");
   assert.equal(r.version, "4.1.1");
   assert.equal(r.date, "2026-12-04");
-  assert.equal(bot[3].version, "4.1.0");
+  assert.equal(bot[4].version, "4.1.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
@@ -66,7 +87,7 @@ test("4.1.0: Premium sold in Discord and on the website", () => {
   const r = botRelease("4.1.0");
   assert.equal(r.version, "4.1.0");
   assert.equal(r.date, "2026-12-04");
-  assert.equal(bot[4].version, "4.0.1");
+  assert.equal(bot[5].version, "4.0.1");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   const text = r.sections.flatMap(s => s.items).join(" ");
