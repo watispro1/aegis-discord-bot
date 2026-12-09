@@ -223,7 +223,7 @@ export async function processVerification(
     }
     if (dangerousRolePermissions(role).length) {
       logger.warn(`Verified role ${role.id} in ${guild.id} has staff permissions; not handing it out.`);
-      return { success: false, message: "The verified role has staff permissions, so Aegis won't hand it out. Ask staff to pick a different role with `/verify setup`." };
+      return { success: false, message: "The verified role has staff permissions, so Thalor won't hand it out. Ask staff to pick a different role with `/verify setup`." };
     }
 
     await member.roles.add(role, "Completed server verification");
