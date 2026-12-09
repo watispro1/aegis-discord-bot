@@ -11,6 +11,39 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [Unreleased]
+
+### In short
+
+- `/massban` bans everyone in one request when Thalor has Manage Server, so raid clean-up finishes in seconds.
+- Undoing a timeout from its buttons also revokes the "+1h" extension cases, and an Extend pressed during an Undo no longer times the member out again.
+- Dashboard sign-ins are safer: the Discord token kept for your session is now encrypted on the server.
+- Thalor holds less in memory and writes less to the database: the public page cache ignores tracking tags, shared rate limits are written in batches, and expired cache entries are dropped sooner.
+- Snoozing a reminder no longer shows "This interaction failed" on a slow database, and a quick double press no longer makes two reminders.
+
+No slash command, environment variable, cookie, database or domain changes. Dashboard stays at 2.5.0.
+
+### Added
+- `src/web/dashboard/tokenCrypto.ts`: AES-256-GCM sealing for the Discord access token in a dashboard session, keyed by HKDF-SHA256 from the raw session ID salted with `DASHBOARD_SESSION_SECRET`.
+- `runMassBan` (`src/services/massBan.ts`) and `TimeoutActionState` (`src/commands/moderation/timeout/logic.ts`), with tests in `tests/botBackendFixes.test.ts`.
+
+### Changed
+- The public page cache (`src/web/pageCache.ts`, split out of `serverMiddleware.ts`, which still re-exports it) keys and renders each page from only the query parameters it reads (`/commands`: `q`, `cat`, `access`, `subs`, `auto`, `premium`; every other page: none), first value only, trimmed and length-capped, so `?utm_source=…`, `?fbclid=…` and junk parameters share one entry. It is also capped at 8 MB (HTML plus gzip) and sweeps expired entries on writes.
+- Shared rate limits (`RATE_LIMIT_STORE=mongo`) no longer upsert on every request. Hits far below the limit are counted in memory and written in batches (a tenth of the limit, or every 2 s); within one batch of the limit every hit is written and checked against the shared total; once the total is over, the rest of the window is refused without writes. Each instance can let through at most one batch before it sees the shared total. A database failure answers from an in-memory count of every hit for 30 s.
+- `/massban` uses Discord's bulk ban (`guild.bans.bulkCreate`) when Thalor has Ban Members and Manage Server, and falls back to one ban at a time (with progress) when it does not or the bulk call is refused. Each ban still gets its own case.
+
+### Fixed
+- Timeout Undo button: revokes the timeout's case and every "+1h" extension case made from the same buttons (they used to stay active and count toward history), and Undo and Extend presses run one at a time; a press after Undo is refused. Case History never waits behind them.
+- Premium cache race: a lookup that started before a Stripe webhook cleared a server's cached answer no longer stores the stale answer for `PREMIUM_CACHE_MS`; concurrent lookups for one server share one read; an entitlement that moves to another server clears the old server's answer too.
+- `TtlCache` kept expired entries until the cache was full (only a read of the same key dropped one). It now sweeps them at most once per TTL on writes. The `/unban` ban-list cache keeps at most 25 servers' lists (it was 500, each up to 1,000 bans).
+- Gateway dedupe (`isDuplicateEvent`): edit keys holding a whole message are stored as a short hash, each key keeps its own expiry (a longer `ttlMs` used to be swept after 60 s), and both dedupe maps are capped at 50,000 keys.
+- Reminder snooze acknowledges the press before reading and saving reminders (it could miss Discord's 3 seconds and show "This interaction failed" while still saving), and keeps the message locked for a minute after a saved snooze so a second press cannot add a second reminder.
+- The in-memory dashboard `RateLimiter` evicts the least recently seen client when full instead of scanning every key on each new client.
+- The database ping on `/status` clears its 2-second timer when the ping answers.
+
+### Security
+- Discord OAuth access tokens are no longer stored in plain text in `dashboardsessions`. A copy of the collection cannot be decrypted without the visitor's session cookie and the server's secret; a tampered or undecryptable token ends that session (the visitor signs in again). Sessions saved before this change keep working until they expire. The token never reaches the browser, and the cookie is unchanged.
+
 ## [4.3.0] - 2026-12-09
 
 ### In short

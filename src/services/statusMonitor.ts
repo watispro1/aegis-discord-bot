@@ -77,14 +77,18 @@ export function databaseConnected(): boolean {
 export async function databaseLatency(): Promise<number | null> {
   if (!databaseConnected() || !mongoose.connection.db) return null;
   const started = Date.now();
+  // The 2 s timer is cleared once the ping answers; it used to stay armed after every check.
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([
       mongoose.connection.db.admin().ping(),
-      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 2000)),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), 2000); }),
     ]);
     return Date.now() - started;
   } catch {
     return null;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 

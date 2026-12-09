@@ -60,7 +60,7 @@ import { registerStripeWebhook } from "./stripeWebhook";
 import { missingStripeSettings, premiumOffered, readStripeConfig, stripeEnvWarnings, webCheckoutEnabled } from "../config/stripe";
 import { discordPremiumOffer } from "../config/discordSku";
 import { registerSiteRoutes } from "./siteRoutes";
-import { apiRateLimit, sharedApiRateLimit, assetCacheControl, compression, GZIP_MIN_BYTES, gzipAsync, HtmlCache, htmlCacheKey, prepareAsset, sendAsset, siteErrorHandler, type StaticAsset } from "./serverMiddleware";
+import { apiRateLimit, sharedApiRateLimit, assetCacheControl, cacheQuery, compression, GZIP_MIN_BYTES, gzipAsync, HtmlCache, htmlCacheKey, prepareAsset, sendAsset, siteErrorHandler, type StaticAsset } from "./serverMiddleware";
 import { trustProxySetting } from "./clientIp";
 
 export { siteErrorHandler };
@@ -120,6 +120,8 @@ interface RouteDef {
   priority: string;
   /** Pages that embed live metrics must never be served stale. */
   live?: boolean;
+  /** Query parameters the page reads, with each one's maximum length; every other parameter is ignored. */
+  query?: Readonly<Record<string, number>>;
 }
 
 interface RenderContext {
@@ -131,11 +133,14 @@ interface RenderContext {
   query: Record<string, unknown>;
 }
 
+/** The /commands filters (see parseCommandFilter); `q` is cut to 100 characters there too. */
+const COMMANDS_QUERY = { q: 100, cat: 40, access: 16, subs: 4, auto: 4, premium: 4 } as const;
+
 const ROUTES: RouteDef[] = [
   { path: "/", render: (c, x) => renderHome(c, x.stats, x.online), priority: "1.0", live: true },
   { path: "/features", render: c => renderFeatures(c), priority: "0.9" },
   { path: "/why", render: c => renderWhy(c), priority: "0.8" },
-  { path: "/commands", render: (c, x) => renderCommands(c, x.query), priority: "0.9" },
+  { path: "/commands", render: (c, x) => renderCommands(c, x.query), priority: "0.9", query: COMMANDS_QUERY },
   { path: "/docs", render: c => renderDocs(c), priority: "0.8" },
   { path: "/troubleshooting", render: c => renderTroubleshooting(c), priority: "0.7" },
   { path: "/changelog", render: c => renderChangelog(c), priority: "0.6" },
@@ -283,7 +288,8 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
     const cacheable = route.path !== "/status";
     app.get(route.path, async (req, res, next) => {
       try {
-        const query = (req.query ?? {}) as Record<string, unknown>;
+        // Only the parameters the page reads: tracking tags and junk share one cache entry.
+        const query = cacheQuery(req.query ?? {}, route.query ?? {});
         const isOnline = online();
         const key = cacheable ? htmlCacheKey(route.path, query, [isOnline, discordPremiumOffer()?.storeUrl ?? "", webCheckoutEnabled()]) : "";
         let html = cacheable ? htmlCache.get(key) : undefined;
@@ -330,7 +336,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
     bot: cachedBotView(discordBotView(client)),
     data: mongoDashboardData(client),
     modules: mongoModuleData(client),
-    sessions: mongoSessionStore(),
+    sessions: mongoSessionStore({ secret: dashboardConfig?.sessionSecret }),
     rateLimits,
     audit: mongoAuditStore(),
     extras: mongoDashboardExtras(client),

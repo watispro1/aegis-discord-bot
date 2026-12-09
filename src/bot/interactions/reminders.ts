@@ -19,6 +19,13 @@ const MAX_PENDING_REMINDERS_PER_USER = 25;
  */
 export const snoozingMessages = new Set<string>();
 
+/**
+ * How long a snoozed message stays locked after its snooze is saved. The
+ * buttons are removed then, but a second press already in flight (or one on a
+ * client that has not redrawn yet) would otherwise make a second reminder.
+ */
+export const SNOOZE_LOCK_HOLD_MS = 60_000;
+
 export const reminderRoutes: ComponentRoute[] = [
   {
     name: "reminder-snooze",
@@ -45,23 +52,30 @@ export const reminderRoutes: ComponentRoute[] = [
         return;
       }
       snoozingMessages.add(lockKey);
+      let saved = false;
       try {
-        await snooze(interaction, parsed.minutes, text, sourceName);
+        // Acknowledge first: the pending-count read and the save can take longer than
+        // Discord's 3 seconds, and a press that showed "This interaction failed" while
+        // the reminder was still saved invited a second press (and a second reminder).
+        await interaction.deferUpdate();
+        saved = await snooze(interaction, parsed.minutes, text, sourceName);
       } finally {
-        snoozingMessages.delete(lockKey);
+        if (saved) setTimeout(() => snoozingMessages.delete(lockKey), SNOOZE_LOCK_HOLD_MS).unref?.();
+        else snoozingMessages.delete(lockKey);
       }
     },
   },
 ];
 
-async function snooze(interaction: ButtonInteraction, minutes: number, text: string, sourceName: string): Promise<void> {
+/** Saves the snooze after the press was acknowledged; true once the new reminder exists. */
+async function snooze(interaction: ButtonInteraction, minutes: number, text: string, sourceName: string): Promise<boolean> {
       const pending = await getTasksForCreator(interaction.user.id, "personal_reminder");
       if (pending.length >= MAX_PENDING_REMINDERS_PER_USER) {
-        await interaction.reply({
+        await interaction.followUp({
           content: `❌ You already have ${pending.length} pending reminders. Cancel one with \`/remindme cancel\` first.`,
-          flags: MessageFlags.Ephemeral,
-        });
-        return;
+          flags: interaction.guildId ? MessageFlags.Ephemeral : undefined,
+        }).catch(() => null);
+        return false;
       }
 
       const fireAt = new Date(Date.now() + minutes * 60_000);
@@ -76,10 +90,11 @@ async function snooze(interaction: ButtonInteraction, minutes: number, text: str
       scheduleTask(interaction.client, task);
 
       // Snooze once per delivered reminder: drop the buttons from this message.
-      await interaction.update({ components: [] }).catch(() => null);
+      await interaction.editReply({ components: [] }).catch(() => null);
       const ts = Math.floor(fireAt.getTime() / 1000);
       await interaction.followUp({
         content: `💤 Snoozed. I'll remind you again <t:${ts}:R>.`,
         flags: interaction.guildId ? MessageFlags.Ephemeral : undefined,
       }).catch(() => null);
+      return true;
 }

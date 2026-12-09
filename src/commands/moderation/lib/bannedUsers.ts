@@ -28,7 +28,9 @@ export function banChoice(ban: BanLike): AutocompleteItem {
   };
 }
 
-const banCache = new TtlCache<AutocompleteItem[]>(30_000, 500);
+// Each entry can be a 1,000-ban list, so only a few servers' lists are kept at once (it was 500).
+export const BAN_LIST_CACHE_MAX = 25;
+const banCache = new TtlCache<AutocompleteItem[]>(30_000, BAN_LIST_CACHE_MAX);
 
 async function loadBans(guild: Guild): Promise<AutocompleteItem[]> {
   // One page of 1,000 is plenty for picking by name; an ID can always be pasted.

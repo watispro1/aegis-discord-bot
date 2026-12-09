@@ -61,3 +61,34 @@ export function extendedTimeout(currentUntil: Date | null, nowMs: number, addMs 
   const untilMs = Math.min(currentEnd + addMs, nowMs + MAX_TIMEOUT_SECONDS * 1000);
   return { untilMs, durationMs: Math.max(untilMs - nowMs, 60_000) };
 }
+
+/**
+ * What the Undo / Extend buttons under one /timeout result share: the case IDs
+ * to revoke on Undo (the timeout's own and every "+1h" extension case, which
+ * used to stay active after an undo), whether it was undone, and a queue so two
+ * presses never run at once (an Extend landing mid-Undo used to time the member
+ * out again after the undo).
+ */
+export class TimeoutActionState {
+  private readonly extensions: string[] = [];
+  private tail: Promise<void> = Promise.resolve();
+  undone = false;
+
+  constructor(private readonly caseId: string | null) {}
+
+  recordExtension(caseId: string | null): void {
+    if (caseId && !this.extensions.includes(caseId)) this.extensions.push(caseId);
+  }
+
+  /** The cases Undo revokes: the original first, then each extension. */
+  casesToRevoke(): string[] {
+    return [...(this.caseId ? [this.caseId] : []), ...this.extensions];
+  }
+
+  /** Run presses one at a time, in order; a failed press does not block the next. */
+  run<T>(fn: () => Promise<T>): Promise<T> {
+    const result = this.tail.then(fn);
+    this.tail = result.then(() => undefined, () => undefined);
+    return result;
+  }
+}

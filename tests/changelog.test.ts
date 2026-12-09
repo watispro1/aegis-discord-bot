@@ -153,9 +153,12 @@ test("readChangelogFile returns an empty changelog for a missing file", () => {
 
 test("CHANGELOG.md: newest release matches VERSION; 3.6.0 records the /plugins removal, hidden channels, and points at the dashboard changelog", () => {
   const md = readFileSync(join(__dirname, "..", "CHANGELOG.md"), "utf8");
-  const releases = parseChangelog(md).releases;
-  assert.ok(!releases.some((r) => r.date === null || r.version === "Unreleased"), "no Unreleased section");
-  assert.ok(!/unreleased/i.test(md), "the word unreleased is gone");
+  const all = parseChangelog(md).releases;
+  // Work merged since the last release may sit in one "Unreleased" section, at the top only.
+  const pending = all.filter((r) => r.date === null || r.version === "Unreleased");
+  assert.ok(pending.length <= 1 && (pending.length === 0 || all[0] === pending[0]), "at most one Unreleased section, first");
+  assert.ok(!/unreleased/i.test(md.replace(/^## \[Unreleased\]$/m, "")), "unreleased appears only as that heading");
+  const releases = all.filter((r) => r.date !== null);
   assert.equal(releases[0].version, VERSION);
   const latest = releases.find((r) => r.version === "3.6.0")!;
   assert.ok(latest, "3.6.0 is still listed");
@@ -166,7 +169,7 @@ test("CHANGELOG.md: newest release matches VERSION; 3.6.0 records the /plugins r
   assert.ok(removed, "3.6.0 has a Removed section");
   assert.ok(removed.items.some((i) => i.includes("/plugins") && i.includes("/api/plugins")));
   // No release before 3.6.0 ever shipped a plugin framework entry.
-  for (const release of parseChangelog(md).releases.slice(releases.indexOf(latest) + 1)) {
+  for (const release of releases.slice(releases.indexOf(latest) + 1)) {
     for (const section of release.sections) {
       for (const item of section.items) assert.ok(!/\/plugins list|\/api\/plugins|plugin router/.test(item), item);
     }
