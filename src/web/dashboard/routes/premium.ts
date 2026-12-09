@@ -57,10 +57,10 @@ export function registerPremiumRoutes(router: Router, k: RouteKit, p: PremiumDep
     try {
       const authed = res.locals.dash as Authed;
       const guildId = String(req.params.guildId ?? "");
-      if (!alpha() && !discord() && !stripe()) return fail(res, 404, "Premium isn't offered", "Aegis Premium is coming soon. Everything stays free.", authed.viewer);
+      if (!alpha() && !discord() && !stripe()) return fail(res, 404, "Premium isn't offered", "Thalor Premium is coming soon. Everything stays free.", authed.viewer);
       if (!isSnowflake(guildId)) return fail(res, 404, "Server not found", "That is not a server ID.", authed.viewer);
       const guild = deps.bot.guild(guildId);
-      if (!guild) return fail(res, 404, "Aegis is not in that server", "Premium can only be bought for a server Aegis is in.", authed.viewer);
+      if (!guild) return fail(res, 404, "Thalor is not in that server", "Premium can only be bought for a server Thalor is in.", authed.viewer);
       if (await deps.bot.memberCanManage(guildId, authed.session.userId).catch(() => false)) return requireGuild(req, res, next);
       const member = (authed.session.guilds ?? []).some(g => g.id === guildId);
       const buyer = member ? false : (await store().forGuild(guildId)).some(e => e.userId === authed.session.userId);

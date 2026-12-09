@@ -79,7 +79,7 @@ const CUSTOM_ACTIVITY = 4;
 
 /**
  * Status and activity fields for /userinfo, or none at all when there is no
- * presence data. Aegis does not request the GuildPresences intent, so Discord
+ * presence data. Thalor does not request the GuildPresences intent, so Discord
  * sends no presences and these fields are normally left out instead of
  * showing every member as "Offline".
  */

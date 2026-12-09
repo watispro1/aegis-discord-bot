@@ -178,13 +178,13 @@ test("quick actions: permission, hierarchy, owner and CSRF checks before anythin
   assert.equal((await post(`/dashboard/${GUILD}/members/${LOW}/action`, { action: "timeout", minutes: "7", reason: "x" })).status, 400, "only listed lengths");
 });
 
-test("memberActionRefusal: self, bots, absent members, Aegis below the member", () => {
+test("memberActionRefusal: self, bots, absent members, Thalor below the member", () => {
   const m = member(LOW, 2);
   assert.match(memberActionRefusal({ action: "warn", viewerId: LOW, ownerId: OWNER, viewerTop: 5, member: m }) ?? "", /yourself/);
   assert.match(memberActionRefusal({ action: "warn", viewerId: USER, ownerId: OWNER, viewerTop: 5, member: { ...m, bot: true } }) ?? "", /Bots/);
   assert.match(memberActionRefusal({ action: "kick", viewerId: USER, ownerId: OWNER, viewerTop: 5, member: { ...m, inServer: false } }) ?? "", /not in the server/);
   assert.equal(memberActionRefusal({ action: "ban", viewerId: USER, ownerId: OWNER, viewerTop: 5, member: { ...m, inServer: false, botCan: { timeout: false, kick: false, ban: true } } }), null, "people who left can be banned by ID");
-  assert.match(memberActionRefusal({ action: "timeout", viewerId: USER, ownerId: OWNER, viewerTop: 5, member: { ...m, botCan: { timeout: false, kick: true, ban: true } } }) ?? "", /Aegis can't time/);
+  assert.match(memberActionRefusal({ action: "timeout", viewerId: USER, ownerId: OWNER, viewerTop: 5, member: { ...m, botCan: { timeout: false, kick: true, ban: true } } }) ?? "", /Thalor can't time/);
   assert.equal(memberActionRefusal({ action: "timeout", viewerId: OWNER, ownerId: OWNER, viewerTop: null, member: member(HIGH, 9) }), null, "the owner outranks everyone");
 });
 
@@ -226,7 +226,7 @@ test("modules & backup: switches save, export downloads JSON, import validates c
   const imp = await post(`/dashboard/${GUILD}/tools/import`, { json: JSON.stringify(file) });
   assert.equal(imp.status, 200);
   const impHtml = await imp.text();
-  assert.match(impHtml, /Log channel: Aegis can&#39;t see that channel here|Log channel: Aegis can't see that channel here/);
+  assert.match(impHtml, /Log channel: Thalor can&#39;t see that channel here|Log channel: Thalor can't see that channel here/);
   const applied = extras.saved.import.at(-1) as { update: Record<string, unknown>; economy?: unknown };
   assert.equal(applied.update.loggingChannelId, null);
   assert.equal(applied.update.welcomeChannelId, CHANNEL_2);

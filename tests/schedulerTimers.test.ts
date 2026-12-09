@@ -123,7 +123,7 @@ test("a 40-day task waits through chunked timers and fires once at its time, not
 });
 
 test("a failing task doesn't block others; it retries every minute and is dropped after 3 attempts", async () => {
-  const bad = await post("to a channel Aegis lost access to", T0 + 1000, BROKEN);
+  const bad = await post("to a channel Thalor lost access to", T0 + 1000, BROKEN);
   const good = await post("fine", T0 + 1000);
   const later = await post("also fine", T0 + 90_000);
   for (const t of [bad, good, later]) runner.scheduleTask(fakeClient(), t);

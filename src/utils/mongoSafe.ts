@@ -85,7 +85,7 @@ export function plainInputProblem(value: unknown, limits: PlainInputLimits = {})
     const keys = Object.keys(v);
     if (keys.length > lim.maxKeys) return `${path} has more than ${lim.maxKeys} keys`;
     for (const k of keys) {
-      if (isOperatorKey(k)) return `${path} has a key Aegis does not accept`;
+      if (isOperatorKey(k)) return `${path} has a key Thalor does not accept`;
       const inner = walk((v as Record<string, unknown>)[k], depth + 1, `${path}.${k}`);
       if (inner) return inner;
     }
@@ -107,14 +107,14 @@ export function assertPlain(value: unknown, limits?: PlainInputLimits): void {
   if (problem) throw new UnsafeInputError(problem);
 }
 
-/** Operators that run JavaScript on the database server. Aegis never builds them. */
+/** Operators that run JavaScript on the database server. Thalor never builds them. */
 const SERVER_SCRIPT_OPERATORS = new Set(["$where", "$function", "$accumulator"]);
 
 /**
  * Why a query filter or update built by the data layer must not be sent, or
  * null. Operators the code writes itself ($in, $gte, $expr) are fine; what is
  * refused is server-side JavaScript, prototype keys and NUL bytes in keys,
- * none of which Aegis produces, so finding one means input slipped through.
+ * none of which Thalor produces, so finding one means input slipped through.
  */
 export function unsafeQueryProblem(query: unknown, maxDepth = 20): string | null {
   const seen = new Set<unknown>();
@@ -133,7 +133,7 @@ export function unsafeQueryProblem(query: unknown, maxDepth = 20): string | null
     if (proto !== Object.prototype && proto !== null) return null;
     for (const [k, inner] of Object.entries(v as Record<string, unknown>)) {
       if (SERVER_SCRIPT_OPERATORS.has(k)) return `query uses ${k}`;
-      if (PROTOTYPE_KEYS.has(k) || k.includes("\0")) return "query has a key Aegis does not accept";
+      if (PROTOTYPE_KEYS.has(k) || k.includes("\0")) return "query has a key Thalor does not accept";
       const found = walk(inner, depth + 1);
       if (found) return found;
     }

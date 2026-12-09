@@ -204,11 +204,11 @@ test("status: tab title shows trouble, offline is told apart, endpoint URLs copy
 });
 
 test("FAQ answers have stable, unique ids for deep links", () => {
-  assert.equal(faqId("Is Aegis really free?"), "faq-is-aegis-really-free");
+  assert.equal(faqId("Is Thalor really free?"), "faq-is-thalor-really-free");
   assert.equal(faqId("What's new & next?"), "faq-what-s-new-next");
   const html = faqBlock([{ q: "Same?", a: "a" }, { q: "Same?", a: "b" }]);
   assert.ok(html.includes('id="faq-same"') && html.includes('id="faq-same-2"'));
-  assert.match(renderPricing(cfg, null), /<details class="acc" id="faq-is-aegis-really-free">/);
+  assert.match(renderPricing(cfg, null), /<details class="acc" id="faq-is-thalor-really-free">/);
   assert.ok(clientScript.includes("openFaqFromHash"));
 });
 
@@ -260,7 +260,7 @@ test("footer: marks the current page and drops the duplicate support link", () =
   const html = renderPricing(cfg, null);
   const footer = html.slice(html.indexOf('<footer class="site">'));
   assert.ok(footer.includes('<a href="/pricing" aria-current="page">Pricing</a>'));
-  assert.ok(footer.includes('<a href="/premium">Aegis Premium</a>'));
+  assert.ok(footer.includes('<a href="/premium">Thalor Premium</a>'));
   assert.ok(!footer.includes("Report a bug"), "one support-server link, not two");
   assert.ok(footer.includes('<a href="/security">Report a security issue</a>'));
 });

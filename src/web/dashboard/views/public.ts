@@ -12,7 +12,7 @@ export function renderNotConfigured(cfg: SiteConfig): string {
     title: "Dashboard not configured",
     path: "/dashboard",
     scripts: false,
-    body: `${head("The dashboard is not configured", "This copy of Aegis has the web dashboard turned off. Every setting is still available through slash commands in Discord.")}
+    body: `${head("The dashboard is not configured", "This copy of Thalor has the web dashboard turned off. Every setting is still available through slash commands in Discord.")}
   <ul class="notes">
     <li>Server owners: run <code class="inline">/config</code>, <code class="inline">/logging</code> or <code class="inline">/automod</code> in your server.</li>
     <li>Running your own copy? The setup steps are in <code class="inline">DEPLOYMENT.md</code> under Web dashboard.</li>
@@ -34,14 +34,14 @@ export function renderLanding(cfg: SiteConfig, error: string | null, next: strin
     ? `<div class="notice" role="status" data-login-resume><p>Log in to continue. You'll go straight back to the page you were opening.</p></div>`
     : "";
   const facts: Array<[string, string, string]> = [
-    ["◎", "Only what it needs", `Your Discord username and the list of servers you are in. Aegis asks for the <code class="inline">identify</code> and <code class="inline">guilds</code> scopes only. It cannot read your messages or act as you.`],
+    ["◎", "Only what it needs", `Your Discord username and the list of servers you are in. Thalor asks for the <code class="inline">identify</code> and <code class="inline">guilds</code> scopes only. It cannot read your messages or act as you.`],
     ["◷", "Seven-day sessions", "A session cookie keeps you signed in for up to 7 days. Logging out deletes the session."],
     ["⛨", "Checked on every page", "Every page checks that you have Manage Server or Administrator in that server, using a server list re-read from Discord at least every 10 minutes."],
     ["⟲", "Every change is logged", "Changes you make are recorded on the server's Activity page for 180 days."],
   ];
   const steps: Array<[string, string]> = [
-    ["Log in with Discord", "Discord shows what Aegis asks for before you agree. Nothing is posted as you."],
-    ["Pick a server", "Servers where you have Manage Server or Administrator and Aegis is a member are listed first; the rest can add Aegis."],
+    ["Log in with Discord", "Discord shows what Thalor asks for before you agree. Nothing is posted as you."],
+    ["Pick a server", "Servers where you have Manage Server or Administrator and Thalor is a member are listed first; the rest can add Thalor."],
     ["Review and change", "Cases, appeals, automod, logging, welcome messages and the other modules, each on its own page with an on/off switch where the bot supports one."],
   ];
   return shell(cfg, {
@@ -50,9 +50,9 @@ export function renderLanding(cfg: SiteConfig, error: string | null, next: strin
     scripts: false,
     body: `<section class="dash-landing dash-landing-v2">
     <div class="dash-landing-text">
-      <span class="eyebrow">Aegis dashboard</span>
+      <span class="eyebrow">Thalor dashboard</span>
       <h1>Manage your server from the web</h1>
-      <p class="lead">See every warning and ban, and change Aegis settings without typing commands. Log in with Discord. You need the Manage Server permission in that server.</p>
+      <p class="lead">See every warning and ban, and change Thalor settings without typing commands. Log in with Discord. You need the Manage Server permission in that server.</p>
       ${message}${resume}
       <div class="btn-row"><a class="btn" href="${esc(loginHref(back))}">Log in with Discord</a><a class="btn ghost" href="/docs">Read the guides</a></div>
       <p class="faint landing-fine">Details are in the <a href="/privacy#discord-login">privacy policy</a>. By logging in you accept the <a href="/terms">terms</a>.</p>
@@ -76,11 +76,11 @@ export function errorHints(status: number): { label: string; hints: string[] } {
     case 400: return { label: "Bad request", hints: ["Go back and send the form again without editing the address.", "If you pasted a link, open the page from the menu instead."] };
     case 401: return { label: "Signed out", hints: ["Sessions last 7 days, and logging out anywhere ends this one.", "Log in again; anything you had typed was not saved."] };
     case 403: return { label: "No access", hints: ["You need Manage Server or Administrator in the server, or to own it.", "Roles changed in Discord can take a minute to reach the dashboard; reload after that.", "A form open for a long time expires: reload the page, then save again."] };
-    case 404: return { label: "Not found", hints: ["The server, case or item may have been removed.", "Check that Aegis is still in the server, then refresh your server list."] };
+    case 404: return { label: "Not found", hints: ["The server, case or item may have been removed.", "Check that Thalor is still in the server, then refresh your server list."] };
     case 429: return { label: "Slow down", hints: ["The dashboard limits how fast pages and saves can be sent.", "Wait for the time above, then try again. Nothing is lost by waiting."] };
-    case 503: return { label: "Temporarily unavailable", hints: ["Aegis could not reach its database or Discord just now.", "Your settings are safe. Try again in a minute, and check the status page if it continues."] };
+    case 503: return { label: "Temporarily unavailable", hints: ["Thalor could not reach its database or Discord just now.", "Your settings are safe. Try again in a minute, and check the status page if it continues."] };
     default: return status >= 500
-      ? { label: "Something went wrong", hints: ["This one is on our side. Try again in a minute.", "If it keeps happening, the status page shows whether Aegis is having trouble."] }
+      ? { label: "Something went wrong", hints: ["This one is on our side. Try again in a minute.", "If it keeps happening, the status page shows whether Thalor is having trouble."] }
       : { label: "Error", hints: [] };
   }
 }
@@ -159,15 +159,15 @@ export function renderPicker(
         .map(g => `<li data-filter-text="${esc(g.name.toLowerCase())}"><a class="guild-item${g.id === lastGuildId ? " last-used" : ""}" href="/dashboard/${esc(g.id)}">${pickerIcon(g)}<span class="guild-text"><span class="name">${esc(g.name)}</span><span class="guild-role">${esc(role(g))}</span></span>${g.id === lastGuildId ? `<span class="tag">Last opened</span>` : ""}<span class="guild-go" aria-hidden="true">&rarr;</span></a></li>`)
         .join("")}</ul>
   <p class="empty-state" data-list-filter-empty="picker-list" hidden>No server matches that name.</p>`
-    : `<div class="empty-state"><span class="empty-icon" aria-hidden="true">∅</span><div class="empty-body"><strong>No servers to manage yet.</strong> Aegis is not in any server where you have Manage Server or Administrator.${cfg.inviteUrl && /^https:\/\//.test(cfg.inviteUrl) ? ` <a class="text-link" href="${esc(cfg.inviteUrl)}" rel="noopener noreferrer">Add Aegis to a server</a>` : ""}</div></div>`;
+    : `<div class="empty-state"><span class="empty-icon" aria-hidden="true">∅</span><div class="empty-body"><strong>No servers to manage yet.</strong> Thalor is not in any server where you have Manage Server or Administrator.${cfg.inviteUrl && /^https:\/\//.test(cfg.inviteUrl) ? ` <a class="text-link" href="${esc(cfg.inviteUrl)}" rel="noopener noreferrer">Add Thalor to a server</a>` : ""}</div></div>`;
 
   const invites = invitable.length
-    ? `<h2 class="section-title">Servers without Aegis</h2>
-  <p class="muted">You manage these, but Aegis is not in them.</p>
+    ? `<h2 class="section-title">Servers without Thalor</h2>
+  <p class="muted">You manage these, but Thalor is not in them.</p>
   <ul class="guild-list guild-list-invite">${invitable
         .map(({ guild, inviteUrl }) => `<li><div class="guild-item">${pickerIcon(guild)}<span class="guild-text"><span class="name">${esc(guild.name)}</span></span>${
           inviteUrl
-            ? `<span class="guild-actions"><a class="btn ghost sm" href="${esc(inviteUrl)}" rel="noopener noreferrer">Add Aegis<span class="visually-hidden"> to ${esc(guild.name)}</span></a> <button class="copy-btn" type="button" data-copy="${esc(inviteUrl)}" aria-label="Copy the invite link for ${esc(guild.name)}">Copy link</button></span>`
+            ? `<span class="guild-actions"><a class="btn ghost sm" href="${esc(inviteUrl)}" rel="noopener noreferrer">Add Thalor<span class="visually-hidden"> to ${esc(guild.name)}</span></a> <button class="copy-btn" type="button" data-copy="${esc(inviteUrl)}" aria-label="Copy the invite link for ${esc(guild.name)}">Copy link</button></span>`
             : ""
         }</div></li>`)
         .join("")}</ul>
@@ -176,16 +176,16 @@ export function renderPicker(
 
   const strip = statStrip([
     { label: "Ready to manage", value: fmtNum(manageable.length), note: manageable.length === 1 ? "server" : "servers" },
-    { label: "Without Aegis", value: fmtNum(invitable.length), note: invitable.length ? "add it below" : "" },
+    { label: "Without Thalor", value: fmtNum(invitable.length), note: invitable.length ? "add it below" : "" },
   ], "Your servers at a glance");
 
   return shell(cfg, {
     title: "Your servers",
     path: "/dashboard",
     viewer,
-    body: `${head("Your servers", "Servers where you have Manage Server or Administrator and Aegis is a member.", [], { eyebrow: "Dashboard", actions: `<form class="dash-action picker-refresh" method="post" action="/dashboard/refresh">
+    body: `${head("Your servers", "Servers where you have Manage Server or Administrator and Thalor is a member.", [], { eyebrow: "Dashboard", actions: `<form class="dash-action picker-refresh" method="post" action="/dashboard/refresh">
     ${csrfField(viewer)}
-    <button class="btn ghost sm" type="submit" title="Added Aegis somewhere or got a new role? Re-read your servers from Discord">↻ Refresh the list</button>
+    <button class="btn ghost sm" type="submit" title="Added Thalor somewhere or got a new role? Re-read your servers from Discord">↻ Refresh the list</button>
   </form>` })}
   ${notice(noticeCode)}
   ${manageable.length + invitable.length > 0 ? strip : ""}
@@ -193,8 +193,8 @@ export function renderPicker(
     <h2 class="section-title" id="picker-manage-h">Ready to manage</h2>
     ${list}
   </section>
-  ${invites ? `<section class="picker-section picker-invite" aria-label="Servers without Aegis">${invites}</section>` : ""}
-  <p class="muted picker-foot">Added Aegis somewhere or got a new role? Use <strong>Refresh the list</strong> at the top; the dashboard also re-reads it from Discord at least every 10 minutes.</p>`,
+  ${invites ? `<section class="picker-section picker-invite" aria-label="Servers without Thalor">${invites}</section>` : ""}
+  <p class="muted picker-foot">Added Thalor somewhere or got a new role? Use <strong>Refresh the list</strong> at the top; the dashboard also re-reads it from Discord at least every 10 minutes.</p>`,
   });
 }
 

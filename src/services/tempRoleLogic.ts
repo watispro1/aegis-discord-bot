@@ -36,8 +36,8 @@ export interface TempRoleTarget {
 
 /**
  * Why a role can't be given or taken with /temprole, or null when it can.
- * The role must sit strictly below Aegis's highest role and below the
- * moderator's highest role; the server owner may use any role Aegis can.
+ * The role must sit strictly below Thalor's highest role and below the
+ * moderator's highest role; the server owner may use any role Thalor can.
  */
 export function tempRoleBlock(input: {
   role: TempRoleTarget;
@@ -125,7 +125,7 @@ export type TempRoleExpiryDecision =
 /**
  * What the expiry task does. A guild that is not available yet (boot, outage)
  * is retried; a member who left, a deleted role, or a role already taken off
- * end the task quietly. A role that moved above Aegis is skipped and logged.
+ * end the task quietly. A role that moved above Thalor is skipped and logged.
  */
 export function decideTempRoleExpiry(input: {
   guildAvailable: boolean;

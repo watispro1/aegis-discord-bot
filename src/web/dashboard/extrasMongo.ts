@@ -81,7 +81,7 @@ export function mongoDashboardExtras(client: Client): DashboardExtras {
 
     async memberAction(guildId, userId, input, actor) {
       const g = guild(guildId);
-      if (!g) return { ok: false, error: "Aegis is not in that server." };
+      if (!g) return { ok: false, error: "Thalor is not in that server." };
       const member = await fetchMember(g, userId);
       const reason = `${input.reason} (dashboard, by ${actor.username})`.slice(0, 512);
       let caseId: string | null = null;
@@ -117,7 +117,7 @@ export function mongoDashboardExtras(client: Client): DashboardExtras {
         }
       } catch (err) {
         logger.warn(`Dashboard ${input.action} failed in ${guildId}: ${(err as Error)?.message ?? err}`);
-        return { ok: false, error: "Discord refused the action. Check Aegis's permissions and role position." };
+        return { ok: false, error: "Discord refused the action. Check Thalor's permissions and role position." };
       }
       await sendGuildLog(client, guildId, {
         title: `🛡️ ${input.action === "untimeout" ? "Timeout removed" : input.action[0].toUpperCase() + input.action.slice(1)} (dashboard)`,

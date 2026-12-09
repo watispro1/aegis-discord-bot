@@ -144,7 +144,7 @@ async function executeTask(client: Client, task: ScheduledTask): Promise<void> {
 
     if (isObfuscatedChannel(channel)) {
       // Keep the task: the send fails and the normal retry path runs, in case View Channel is given back.
-      throw new Error(`Channel ${task.channelId} is hidden from Aegis (no View Channel).`);
+      throw new Error(`Channel ${task.channelId} is hidden from Thalor (no View Channel).`);
     }
 
     // Text, announcement and thread channels can all take a scheduled post.

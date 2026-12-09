@@ -43,7 +43,7 @@ test("commands page shows options, permissions, cooldown and copy-link from the 
   const html = renderCommands(cfg);
   const ban = html.slice(html.indexOf('id="cmd-ban"'), html.indexOf("</details>", html.indexOf('id="cmd-ban"')));
   assert.match(ban, /<dt>Who can run it<\/dt><dd><strong>Ban Members<\/strong>/);
-  assert.match(ban, /<dt>Aegis needs<\/dt><dd>Ban Members/);
+  assert.match(ban, /<dt>Thalor needs<\/dt><dd>Ban Members/);
   assert.match(ban, /<dt>Cooldown<\/dt><dd>1\.5s per member/);
   assert.match(ban, /data-copy-link="#cmd-ban"/);
   assert.match(ban, /<code>user<\/code><\/td>\s*<td>user<\/td>\s*<td><span class="opt-req">yes/);

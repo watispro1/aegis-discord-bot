@@ -29,10 +29,10 @@ const GUILD_NO_BOT = "800000000000000003";
 const CHANNEL = "700000000000000001";
 const CHANNEL_2 = "700000000000000002";
 const ROLE = "600000000000000001";
-const ROLE_HIGH = "600000000000000002"; // exists, but Aegis cannot assign it
-const ROLE_ABOVE_YOU = "600000000000000003"; // Aegis can assign it, but it is above the viewer's highest role
+const ROLE_HIGH = "600000000000000002"; // exists, but Thalor cannot assign it
+const ROLE_ABOVE_YOU = "600000000000000003"; // Thalor can assign it, but it is above the viewer's highest role
 const OWNER = "900000000000000099";
-const HIDDEN_CHANNEL = "700000000000000050"; // exists, but Discord obfuscates it for Aegis (no View Channel)
+const HIDDEN_CHANNEL = "700000000000000050"; // exists, but Discord obfuscates it for Thalor (no View Channel)
 const SAVED_ELSEWHERE = "700000000000000099"; // exempted with /automod, not a text channel the picker lists
 const APPEAL_CODE = "AGS-K7X2";
 const PANEL_ID = "panel-0a1b2c3d";
@@ -309,7 +309,7 @@ test("full login, server picker, and token stays server-side", async () => {
   assert.ok(html.includes(`href="/dashboard/${GUILD_OK}"`), "manageable server listed");
   assert.ok(html.includes("Test &lt;b&gt;Server&lt;/b&gt;"), "server name escaped");
   assert.ok(!html.includes("<b>Server</b>"));
-  assert.match(html, /No Bot Here[\s\S]*Add Aegis/);
+  assert.match(html, /No Bot Here[\s\S]*Add Thalor/);
   assert.ok(html.includes(`guild_id=${GUILD_NO_BOT}`));
   assert.ok(!html.includes("Just a member"), "servers without Manage Server are hidden");
   assert.ok(!html.includes(TOKEN), "access token never sent to the browser");
@@ -663,7 +663,7 @@ test("panels page and posting: CSRF, permissions, validation", async () => {
   // Verification
   const unassignable = await post(`${pagePath}/verification`, { _csrf: csrf, channelId: CHANNEL, verifiedRoleId: ROLE_HIGH, type: "button" });
   assert.equal(unassignable.status, 400);
-  assert.match(await unassignable.text(), /Aegis cannot assign that role/);
+  assert.match(await unassignable.text(), /Thalor cannot assign that role/);
   granted.delete("ManageRoles");
   try {
     assert.equal((await post(`${pagePath}/verification`, { _csrf: csrf, channelId: CHANNEL, verifiedRoleId: ROLE, type: "button" })).status, 403);
@@ -697,7 +697,7 @@ test("role hierarchy: pickers and server-side validation stop roles at or above 
   const html = await (await get(pagePath)).text();
   assert.ok(html.includes(`<option value="${ROLE_ABOVE_YOU}" disabled>@Senior Mod (above your highest role)</option>`), "role above viewer greyed out");
   assert.ok(html.includes(`<option value="${ROLE}">@Verified</option>`), "role below both stays pickable");
-  assert.ok(html.includes(`<option value="${ROLE_HIGH}" disabled>@Admin (Aegis cannot assign)</option>`));
+  assert.ok(html.includes(`<option value="${ROLE_HIGH}" disabled>@Admin (Thalor cannot assign)</option>`));
   assert.match(html, /data-rolepanel-blocked/, "role panel with a higher role explains why it cannot be re-posted");
 
   // The form is never trusted: posting the greyed-out role directly is refused.
@@ -729,7 +729,7 @@ test("role hierarchy: pickers and server-side validation stop roles at or above 
     viewerTop.value = 5;
   }
 
-  // The server owner may use any role Aegis can assign.
+  // The server owner may use any role Thalor can assign.
   viewerIsOwner.value = true;
   try {
     const ok = await post(`${pagePath}/verification`, { _csrf: csrf, channelId: CHANNEL, verifiedRoleId: ROLE_ABOVE_YOU, type: "button" });
@@ -742,7 +742,7 @@ test("role hierarchy: pickers and server-side validation stop roles at or above 
   }
 });
 
-test("role panel re-post with no channel picked says so instead of blaming Aegis's access", async () => {
+test("role panel re-post with no channel picked says so instead of blaming Thalor's access", async () => {
   await login();
   const pagePath = `/dashboard/${GUILD_OK}/panels`;
   const csrf = await csrfFrom(pagePath);
@@ -829,7 +829,7 @@ test("hidden (obfuscated) channels: never offered, saved ones explained, picks r
     const html = await (await get(path)).text();
     assert.ok(!html.includes(`value="${HIDDEN_CHANNEL}"`), "hidden channel is not a picker option");
     assert.ok(!html.includes("___hidden___"));
-    assert.match(html, /Aegis can&#39;t see the saved log channel|Aegis can't see the saved log channel/);
+    assert.match(html, /Thalor can&#39;t see the saved log channel|Thalor can't see the saved log channel/);
     assert.match(html, /View Channel/);
   } finally {
     snapshot.guild.loggingChannelId = previous;
@@ -838,7 +838,7 @@ test("hidden (obfuscated) channels: never offered, saved ones explained, picks r
   const before = saved.length;
   const refused = await post(path, { _csrf: csrf, loggingEnabled: "on", loggingChannelId: HIDDEN_CHANNEL });
   assert.equal(refused.status, 400);
-  assert.match(await refused.text(), /give Aegis the View Channel permission there/i);
+  assert.match(await refused.text(), /give Thalor the View Channel permission there/i);
   assert.equal(saved.length, before, "nothing saved");
 });
 
@@ -880,7 +880,7 @@ test("automod POST holds each server to its Premium word cap", async () => {
   const list = (n: number) => Array.from({ length: n }, (_, i) => `w${i}`.padEnd(100, "x")).join("\n");
   const free = await post(path, { _csrf: csrf, ...automodBase, words_list: list(501) });
   assert.equal(free.status, 400);
-  assert.match(await free.text(), /Aegis Premium raises it to 1,000; see \/premium/);
+  assert.match(await free.text(), /Thalor Premium raises it to 1,000; see \/premium/);
   const store = memoryPremiumStore();
   setPremiumStore(store);
   try {

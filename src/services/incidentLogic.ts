@@ -26,7 +26,7 @@ export type IncidentTrigger = "command" | "dashboard" | "auto";
 export interface IncidentOptions {
   /** 0 leaves slowmode alone. */
   slowmodeSeconds: number;
-  /** Channels to slow down; empty means every public text channel Aegis can manage. */
+  /** Channels to slow down; empty means every public text channel Thalor can manage. */
   slowmodeChannelIds: string[];
   lockMode: LockMode;
   /** Used when lockMode is "selected". */
@@ -114,19 +114,19 @@ export function normalizeIncidentConfig(value: unknown): IncidentConfig {
 
 export type SendState = "allow" | "deny" | "neutral";
 
-/** What Aegis can see of one channel before or after an incident. */
+/** What Thalor can see of one channel before or after an incident. */
 export interface ChannelSnapshot {
   id: string;
   name: string;
   /** "text" supports slowmode and locking; "announcement" only locking. */
   kind: "text" | "announcement" | "other";
-  /** Discord obfuscated it for Aegis (no View Channel): never touched or listed. */
+  /** Discord obfuscated it for Thalor (no View Channel): never touched or listed. */
   hidden: boolean;
   /** @everyone can view it. */
   isPublic: boolean;
-  /** Aegis has Manage Channels there (slowmode). */
+  /** Thalor has Manage Channels there (slowmode). */
   canEditChannel: boolean;
-  /** Aegis has Manage Roles, View Channel and Send Messages there (the @everyone overwrite). */
+  /** Thalor has Manage Roles, View Channel and Send Messages there (the @everyone overwrite). */
   canEditOverwrites: boolean;
   rateLimitPerUser: number;
   everyoneSend: SendState;
@@ -166,7 +166,7 @@ export function planIncidentChanges(channels: readonly ChannelSnapshot[], option
       : visible.filter(c => c.isPublic && c.kind === "text");
     for (const c of targets) {
       if (c.kind !== "text") { skip(c, "slowmode only works in text channels"); continue; }
-      if (!c.canEditChannel) { skip(c, "Aegis lacks Manage Channels there"); continue; }
+      if (!c.canEditChannel) { skip(c, "Thalor lacks Manage Channels there"); continue; }
       if (c.rateLimitPerUser >= options.slowmodeSeconds) continue; // already at least as slow
       entry(c).slowmode = { from: c.rateLimitPerUser, to: options.slowmodeSeconds };
     }
@@ -178,7 +178,7 @@ export function planIncidentChanges(channels: readonly ChannelSnapshot[], option
       : visible.filter(c => c.isPublic && c.kind !== "other");
     for (const c of targets) {
       if (c.kind === "other") { skip(c, "only text and announcement channels can be locked"); continue; }
-      if (!c.canEditOverwrites) { skip(c, "Aegis lacks Manage Roles or Send Messages there"); continue; }
+      if (!c.canEditOverwrites) { skip(c, "Thalor lacks Manage Roles or Send Messages there"); continue; }
       if (c.everyoneSend === "deny") continue; // already locked; nothing to restore later
       entry(c).lock = { previous: c.everyoneSend, hadOverwrite: c.hasEveryoneOverwrite };
     }
@@ -207,7 +207,7 @@ export interface RestoreStep {
 export function planRestore(change: ChannelChange, now: ChannelSnapshot | null): RestoreStep {
   const step: RestoreStep = { channelId: change.channelId, name: change.name, notes: [] };
   if (!now) { step.notes.push("channel no longer exists"); return step; }
-  if (now.hidden) { step.notes.push("Aegis can no longer see the channel"); return step; }
+  if (now.hidden) { step.notes.push("Thalor can no longer see the channel"); return step; }
   if (change.slowmode) {
     if (now.rateLimitPerUser === change.slowmode.to) step.slowmode = change.slowmode.from;
     // Already back where it was (or never reached, if a restart cut the start short): nothing to do.
@@ -230,7 +230,7 @@ export function planRestore(change: ChannelChange, now: ChannelSnapshot | null):
 export interface JoinFacts {
   isBot: boolean;
   accountCreatedAt: Date;
-  /** Aegis can time out (or kick) this member: their highest role is below Aegis's and they are not the owner. */
+  /** Thalor can time out (or kick) this member: their highest role is below Thalor's and they are not the owner. */
   actionable: boolean;
   /** Opt-in Trust Score gate: joins scoring below the threshold are gated even with an old account. */
   trust?: { score: number; threshold: number } | null;
@@ -246,7 +246,7 @@ export function joinGateDecision(options: Pick<IncidentOptions, "joinGate" | "mi
   const ageDays = (nowMs - facts.accountCreatedAt.getTime()) / 86_400_000;
   const lowTrust = facts.trust ? facts.trust.score < facts.trust.threshold : false;
   if (!(ageDays < options.minAccountAgeDays) && !lowTrust) return { act: "none", why: "account old enough" };
-  if (!facts.actionable) return { act: "none", why: "member is above Aegis in the role list" };
+  if (!facts.actionable) return { act: "none", why: "member is above Thalor in the role list" };
   if (!(ageDays < options.minAccountAgeDays) && facts.trust) {
     return { act: options.joinGate, reason: `Incident join gate: Trust Score ${facts.trust.score} (below ${facts.trust.threshold})` };
   }

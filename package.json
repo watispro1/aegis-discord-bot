@@ -1,7 +1,7 @@
 {
-  "name": "aegis-discord-bot",
+  "name": "thalor-discord-bot",
   "version": "4.2.0",
-  "description": "Aegis - Discord moderation bot",
+  "description": "Thalor - Discord moderation bot",
   "main": "dist/main.js",
   "private": true,
   "engines": {

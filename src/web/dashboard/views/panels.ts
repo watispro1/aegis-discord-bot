@@ -47,7 +47,7 @@ export function renderPanels(
     state?: PanelsState;
     noticeCode?: string | null;
     missing: { tickets: string | null; roles: string | null };
-    /** Channels Discord hides from Aegis (obfuscated); see BotView.hiddenChannelIds. */
+    /** Channels Discord hides from Thalor (obfuscated); see BotView.hiddenChannelIds. */
     hiddenChannelIds?: ReadonlySet<string>;
   },
 ): string {
@@ -100,7 +100,7 @@ export function renderPanels(
   ${sectionJump([["tickets", "Ticket panel"], ["verification", "Verification panel"], ["roles", "Role panels"]])}
   ${channelPickerEmptyNote(o.channels, hidden)}
   <section class="panel-card" id="tickets" aria-labelledby="tickets-h"><h2 id="tickets-h">Ticket panel</h2>
-  <p class="muted">Same as <code class="inline">/ticket setup</code>. Earlier Aegis ticket panels in the channel are removed first.</p>
+  <p class="muted">Same as <code class="inline">/ticket setup</code>. Earlier Thalor ticket panels in the channel are removed first.</p>
   ${permissionNote(o.missing.tickets)}
   ${summaryFor("ticket")}
   <div class="panel-compose">
@@ -112,7 +112,7 @@ export function renderPanels(
       ${t.text("title", "Title", PANEL_TITLE_MAX, "Optional. Default: 🎫 Support Tickets")}
       ${t.textarea("description", "Description", TICKET_PANEL_DESCRIPTION_MAX, "Optional. Default: Need assistance? Click the button below…")}
     </fieldset>
-    <button class="btn" type="submit" data-confirm-button="Post the ticket panel? Earlier Aegis ticket panels in that channel are removed first.">Post ticket panel</button>
+    <button class="btn" type="submit" data-confirm-button="Post the ticket panel? Earlier Thalor ticket panels in that channel are removed first.">Post ticket panel</button>
   </form>
   ${panelPreview("ticket", valuesFor("ticket"))}
   </div>
@@ -121,7 +121,7 @@ export function renderPanels(
   <section class="panel-card" id="verification" aria-labelledby="verification-h"><h2 id="verification-h">Verification panel</h2>
   <p class="muted">Same as <code class="inline">/verify setup</code>. ${o.verificationSetUp
     ? "Verification is set up; posting again moves the panel or changes its text and turns verification on."
-    : "<strong>Verification is not set up yet.</strong> Posting the panel turns it on."} Earlier Aegis verification panels in the channel are removed first.</p>
+    : "<strong>Verification is not set up yet.</strong> Posting the panel turns it on."} Earlier Thalor verification panels in the channel are removed first.</p>
   ${permissionNote(o.missing.roles)}
   ${summaryFor("verification")}
   ${helpPanel("Button or captcha?", [
@@ -144,7 +144,7 @@ export function renderPanels(
       ${v.text("title", "Title", PANEL_TITLE_MAX, "Optional. Default: 🛡️ Server Verification Required")}
       ${v.textarea("description", "Description", VERIFY_PANEL_DESCRIPTION_MAX, "Optional. Default: Click the button below to verify your account…")}
     </fieldset>
-    <button class="btn" type="submit" data-confirm-button="Post the verification panel? Earlier Aegis verification panels in that channel are removed first, and verification is turned on.">Post verification panel</button>
+    <button class="btn" type="submit" data-confirm-button="Post the verification panel? Earlier Thalor verification panels in that channel are removed first, and verification is turned on.">Post verification panel</button>
   </form>
   ${panelPreview("verification", { type: "button", ...valuesFor("verification") })}
   </div>

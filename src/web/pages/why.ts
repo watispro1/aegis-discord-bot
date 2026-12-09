@@ -1,5 +1,5 @@
 /**
- * Public /why page: the reasons to pick Aegis, each tied to what the code
+ * Public /why page: the reasons to pick Thalor, each tied to what the code
  * actually does (a test checks the numbers against the source constants),
  * followed by the comparison table from the features page.
  */
@@ -51,14 +51,14 @@ export const WHY_REASONS: WhyReason[] = [
     id: "permissions",
     icon: "lock",
     title: "Only the permissions it uses",
-    html: `<p>The invite link is built from the permissions each command declares, and Administrator is stripped out even if a command asked for it. Aegis also checks role order before acting, in commands and on the dashboard alike, so a moderator can't act on anyone whose top role is level with or above their own.</p>`,
+    html: `<p>The invite link is built from the permissions each command declares, and Administrator is stripped out even if a command asked for it. Thalor also checks role order before acting, in commands and on the dashboard alike, so a moderator can't act on anyone whose top role is level with or above their own.</p>`,
     proof: `The <a href="/docs#permissions">permissions table</a> lists every permission and the commands that need it.`,
   },
   {
     id: "free",
     icon: "star",
     title: "Free, with nothing locked",
-    html: `<p>No feature is held back. Every command on the <a href="/commands">commands page</a> works in every server. The optional <a href="/premium">Aegis Premium</a> subscription (${PREMIUM_PRICE_LABEL} per server, in Discord or on the website) only raises a few existing limits, such as autoresponders and shop items, and adds a badge.</p>`,
+    html: `<p>No feature is held back. Every command on the <a href="/commands">commands page</a> works in every server. The optional <a href="/premium">Thalor Premium</a> subscription (${PREMIUM_PRICE_LABEL} per server, in Discord or on the website) only raises a few existing limits, such as autoresponders and shop items, and adds a badge.</p>`,
     proof: `The <a href="/commands">commands page</a> is generated from the bot's own command definitions.`,
   },
   {
@@ -80,16 +80,16 @@ export function renderWhy(cfg: SiteConfig): string {
   const table = `<section class="f-cat" id="compare" aria-labelledby="compare-title">
     <h2 id="compare-title"><a class="group-anchor" href="#compare">Side by side</a></h2>
     <p class="f-lead">How these compare with doing it by hand or with a typical moderation bot.</p>
-    <div class="table-wrap why-table"><table class="f-why"><caption class="visually-hidden">Aegis compared with doing it by hand or other bots</caption>
-      <thead><tr><th scope="col">What matters</th><th scope="col">Aegis</th><th scope="col">Elsewhere</th></tr></thead>
-      <tbody>${WHY_ROWS.map(([a, b, c]) => `<tr><th scope="row">${esc(a)}</th><td data-label="Aegis">${esc(b)}</td><td data-label="Elsewhere">${esc(c)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="table-wrap why-table"><table class="f-why"><caption class="visually-hidden">Thalor compared with doing it by hand or other bots</caption>
+      <thead><tr><th scope="col">What matters</th><th scope="col">Thalor</th><th scope="col">Elsewhere</th></tr></thead>
+      <tbody>${WHY_ROWS.map(([a, b, c]) => `<tr><th scope="row">${esc(a)}</th><td data-label="Thalor">${esc(b)}</td><td data-label="Elsewhere">${esc(c)}</td></tr>`).join("")}</tbody></table></div>
   </section>`;
   const body = `${iconSprite(WHY_REASONS.map(r => r.icon))}
 <div class="wrap">
-  ${breadcrumb("Why Aegis")}
+  ${breadcrumb("Why Thalor")}
   <div class="page-head f-head">
-    <h1>Why Aegis</h1>
-    <p class="lead">Six reasons people pick Aegis. Each one says how you can check it yourself.</p>
+    <h1>Why Thalor</h1>
+    <p class="lead">Six reasons people pick Thalor. Each one says how you can check it yourself.</p>
   </div>
   ${jump}
   <h2 class="visually-hidden" id="reasons-title">Reasons</h2>
@@ -105,8 +105,8 @@ export function renderWhy(cfg: SiteConfig): string {
   ${endNote(cfg, `Questions first? The <a href="/docs#faq">FAQ</a> and the <a href="/security">security page</a> cover the details.`)}
 </div>`;
   return page(cfg, {
-    title: "Why Aegis | Aegis",
-    description: "Why Aegis for Discord moderation: reversible actions, an explainable Trust Score, exact Incident Mode restore, no Administrator permission, free.",
+    title: "Why Thalor | Thalor",
+    description: "Why Thalor for Discord moderation: reversible actions, an explainable Trust Score, exact Incident Mode restore, no Administrator permission, free.",
     path: "/why",
     body,
   });

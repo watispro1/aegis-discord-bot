@@ -1,11 +1,11 @@
-# Contributing to Aegis
+# Contributing to Thalor
 
-Thanks for your interest in improving Aegis. Please read this before opening a
+Thanks for your interest in improving Thalor. Please read this before opening a
 pull request.
 
 ## Before you start
 
-- **Licence.** Aegis is source-available, not open source: the code is
+- **Licence.** Thalor is source-available, not open source: the code is
   proprietary and all rights are reserved (see [`LICENSE`](./LICENSE) and the
   [README](./README.md#licence)). Versions before 3.13.0 were MIT-licensed.
   Pull requests are welcome, but the maintainer decides what is merged. For
@@ -39,8 +39,8 @@ npm run dev
 
 New features are built as plugins on
 [MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3), an
-MIT-licensed framework in its own repository that Aegis installs from a git
-tag (`mythicalpluginmk3` in `package.json`). Aegis's plugins are in
+MIT-licensed framework in its own repository that Thalor installs from a git
+tag (`mythicalpluginmk3` in `package.json`). Thalor's plugins are in
 `src/plugins/`, and `src/framework/` connects them to the rest of the bot.
 Changes to the framework itself go to its repository: release a new tag
 there, then bump the tag here.
@@ -118,7 +118,7 @@ Every user-facing change gets a changelog entry in the same pull request.
   (`npm version x.y.z --no-git-tag-version`) for the bot, or
   `DASHBOARD_VERSION` in `src/version.ts` for the dashboard. The tests check
   that the newest changelog entry matches.
-- Write entries for the people who use Aegis: say what changed for them, in
+- Write entries for the people who use Thalor: say what changed for them, in
   plain words, and name commands and settings exactly.
 
 ## Style

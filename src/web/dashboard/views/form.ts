@@ -232,7 +232,7 @@ export class Form {
   multi(key: string, legend: string, options: Array<{ value: string; label: string; group?: string | null }>, help?: string): string {
     const picked = new Set(this.str(key).split(",").filter(Boolean));
     const all = options.slice();
-    for (const id of picked) if (!all.some(o => o.value === id)) all.push({ value: id, label: `Unknown (${id})`, group: "Not visible to Aegis" });
+    for (const id of picked) if (!all.some(o => o.value === id)) all.push({ value: id, label: `Unknown (${id})`, group: "Not visible to Thalor" });
     let html = "";
     let openGroup: string | null | undefined;
     all.forEach((o, i) => {
@@ -285,13 +285,13 @@ export function channelOptions(channels: ChannelOption[], noneLabel: string) {
 
 /**
  * Options for a picker of roles the dashboard hands out (verified role, join
- * role). A role is pickable only when Aegis can assign it and it is below the
+ * role). A role is pickable only when Thalor can assign it and it is below the
  * viewer's own highest role; the rest are listed greyed out with the reason.
  */
 export function roleOptions(roles: RoleOption[], noneLabel: string | null) {
   const opts: Array<{ value: string; label: string; disabled?: boolean }> = noneLabel ? [{ value: "", label: noneLabel }] : [{ value: "", label: "Pick a role" }];
   for (const r of roles) {
-    const reason = !r.assignable ? "Aegis cannot assign" : r.aboveViewer ? "above your highest role" : null;
+    const reason = !r.assignable ? "Thalor cannot assign" : r.aboveViewer ? "above your highest role" : null;
     opts.push({ value: r.id, label: reason ? `@${r.name} (${reason})` : `@${r.name}`, disabled: reason !== null });
   }
   return opts;
@@ -299,11 +299,11 @@ export function roleOptions(roles: RoleOption[], noneLabel: string | null) {
 
 /** Help text for an assignable-role picker. */
 export const ROLE_PICKER_HELP =
-  "Only roles below both Aegis's highest role and your own can be picked; the others are greyed out with the reason. The server owner can pick any role Aegis can assign.";
+  "Only roles below both Thalor's highest role and your own can be picked; the others are greyed out with the reason. The server owner can pick any role Thalor can assign.";
 
 /**
  * Explains an assignable-role picker with nothing to pick, saying which limit
- * emptied it: Aegis's role position or Manage Roles, or the viewer's own
+ * emptied it: Thalor's role position or Manage Roles, or the viewer's own
  * highest role. Empty string when at least one role is pickable.
  */
 export function rolePickerEmptyNote(roles: RoleOption[]): string {
@@ -313,18 +313,18 @@ export function rolePickerEmptyNote(roles: RoleOption[]): string {
   }
   const botBlocked = roles.every(r => !r.assignable);
   const message = botBlocked
-    ? "Aegis can't assign any role here. Give Aegis the <strong>Manage Roles</strong> permission and move its role above the roles it should hand out, then reload this page."
-    : "Every role Aegis can assign is equal to or above your highest role, so there is nothing you can pick. Ask someone with a higher role (or the server owner) to set this, or have them move your role up.";
+    ? "Thalor can't assign any role here. Give Thalor the <strong>Manage Roles</strong> permission and move its role above the roles it should hand out, then reload this page."
+    : "Every role Thalor can assign is equal to or above your highest role, so there is nothing you can pick. Ask someone with a higher role (or the server owner) to set this, or have them move your role up.";
   return `<p class="callout warn" data-role-picker-empty>${message}</p>`;
 }
 
 export function channelPicks(channels: ChannelOption[], hidden: ReadonlySet<string> = new Set(), saved = "") {
   const opts: Array<{ value: string; label: string; group: string | null }> =
     channels.map(c => ({ value: c.id, label: `#${c.name}`, group: c.parent ?? "No category" }));
-  // Saved channels Discord now hides from Aegis stay ticked, with the fix spelled out.
+  // Saved channels Discord now hides from Thalor stay ticked, with the fix spelled out.
   for (const id of saved.split(",").filter(Boolean)) {
     if (hidden.has(id) && !opts.some(o => o.value === id)) {
-      opts.push({ value: id, label: `Hidden channel (${id}): give Aegis View Channel`, group: "Aegis can't see these channels" });
+      opts.push({ value: id, label: `Hidden channel (${id}): give Thalor View Channel`, group: "Thalor can't see these channels" });
     }
   }
   return opts;
@@ -336,26 +336,26 @@ export function rolePicks(roles: RoleOption[]) {
 
 /**
  * Explains channel pickers with nothing in them: either every channel is
- * hidden from Aegis (no View Channel) or the server has no text channels.
+ * hidden from Thalor (no View Channel) or the server has no text channels.
  * Empty string when there is at least one channel to pick.
  */
 export function channelPickerEmptyNote(channels: ChannelOption[], hidden: ReadonlySet<string> = new Set()): string {
   if (channels.length) return "";
   const message = hidden.size
-    ? `Aegis can't see any text channels here: ${hidden.size === 1 ? "1 channel is" : `${hidden.size} channels are`} hidden from it, so the channel lists are empty. Give Aegis the <strong>View Channel</strong> permission in the channels it should use, then reload this page.`
-    : "This server has no text or announcement channels Aegis can use, so the channel lists are empty. Create one (or give Aegis access to one) in Discord, then reload this page.";
+    ? `Thalor can't see any text channels here: ${hidden.size === 1 ? "1 channel is" : `${hidden.size} channels are`} hidden from it, so the channel lists are empty. Give Thalor the <strong>View Channel</strong> permission in the channels it should use, then reload this page.`
+    : "This server has no text or announcement channels Thalor can use, so the channel lists are empty. Create one (or give Thalor access to one) in Discord, then reload this page.";
   return `<p class="callout warn" data-channel-picker-empty>${message}</p>`;
 }
 
-/** Shown where a saved channel is one Discord now hides from Aegis (obfuscated). */
+/** Shown where a saved channel is one Discord now hides from Thalor (obfuscated). */
 export function hiddenChannelNote(id: string, what: string): string {
-  return `<p class="callout warn" data-hidden-channel>Aegis can't see the saved ${what} (<code class="inline">${esc(id)}</code>). Give Aegis the <strong>View Channel</strong> permission there, or pick a new one.</p>`;
+  return `<p class="callout warn" data-hidden-channel>Thalor can't see the saved ${what} (<code class="inline">${esc(id)}</code>). Give Thalor the <strong>View Channel</strong> permission there, or pick a new one.</p>`;
 }
 
 export function missingNote(id: string, list: Array<{ id: string }>, what: string, hidden: ReadonlySet<string> = new Set()): string {
   if (!id || list.some(x => x.id === id)) return "";
   if (hidden.has(id)) return hiddenChannelNote(id, what);
-  return `<p class="callout warn">The saved ${what} (<code class="inline">${esc(id)}</code>) no longer exists or Aegis cannot see it. Pick a new one.</p>`;
+  return `<p class="callout warn">The saved ${what} (<code class="inline">${esc(id)}</code>) no longer exists or Thalor cannot see it. Pick a new one.</p>`;
 }
 
 export const ACTION_OPTIONS = AUTOMOD_ACTIONS.map(a => ({ value: a, label: a === "delete" ? "Delete the message" : a === "warn" ? "Delete and warn" : "Delete and time out" }));

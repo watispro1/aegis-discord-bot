@@ -37,10 +37,10 @@ export const ROADMAP: RoadmapGroup[] = [
   {
     id: "premium",
     icon: "star",
-    title: "Aegis Premium",
+    title: "Thalor Premium",
     items: [
-      { title: "Aegis Premium subscription", text: "A $4.99/month per-server subscription that raises quantitative limits (autoresponders, shop items, ModMail snippets, automod lists, case history and exports, ModMail transcript storage) and adds a Premium badge in /help and the dashboard." },
-      { title: "Sold in Discord and on the website", text: `${billingStatusText(false)} No card details are stored by Aegis.` },
+      { title: "Thalor Premium subscription", text: "A $4.99/month per-server subscription that raises quantitative limits (autoresponders, shop items, ModMail snippets, automod lists, case history and exports, ModMail transcript storage) and adds a Premium badge in /help and the dashboard." },
+      { title: "Sold in Discord and on the website", text: `${billingStatusText(false)} No card details are stored by Thalor.` },
     ],
   },
   {
@@ -91,14 +91,14 @@ export const ROADMAP: RoadmapGroup[] = [
  * under Planned. Newest first.
  */
 export const SHIPPED: ShippedItem[] = [
-  { title: "Daily quests", text: "Small daily goals that pay out coins: 3 a day, 5 with Aegis Premium.", command: "/quests", version: "4.0.0" },
+  { title: "Daily quests", text: "Small daily goals that pay out coins: 3 a day, 5 with Thalor Premium.", command: "/quests", version: "4.0.0" },
   { title: "Buy more than one", text: "A quantity option on the shop's buy and sell commands.", command: "/shop buy quantity", version: "3.14.0" },
   { title: "Slots minigame", text: "A slot machine game using the economy's bet limits and daily loss cap.", command: "/gamble slots", version: "3.8.0" },
 ];
 
 /** Shown under Shipped once Premium is on sale (the Premium group leaves Planned at the same time). */
 export const PREMIUM_SHIPPED: ShippedItem = {
-  title: "Aegis Premium in Discord and on the website",
+  title: "Thalor Premium in Discord and on the website",
   text: "A $4.99/month per-server subscription, bought as a Discord in-app subscription or on the website through Stripe, with billing managed from the server's Premium page.",
   command: "/premium",
   version: "4.1.0",
@@ -147,8 +147,8 @@ export function renderRoadmap(cfg: SiteConfig, premiumOnSale = false): string {
   ${endNote(cfg, `Have an idea or a request? Ask in the <a href="${SUPPORT_SERVER_INVITE}" rel="noopener noreferrer">support server</a>. To hear when something ships, follow the <a href="/changelog.xml">changelog feed</a>.`)}
 </div>`;
   return page(cfg, {
-    title: "What's next | Aegis",
-    description: "What is planned for the Aegis Discord bot and website. Plans, not promises: shipped work appears in the changelog.",
+    title: "What's next | Thalor",
+    description: "What is planned for the Thalor Discord bot and website. Plans, not promises: shipped work appears in the changelog.",
     path: "/roadmap",
     body,
   });

@@ -41,7 +41,7 @@ test("a remove stopped by a rate limit keeps the IDs of rules still in Discord",
   const api = fakeApi();
   const plan = buildNativePlan(config, { ...normalizeNativeSettings(null), active: true }, facts);
   const first = await applyPlan(api, plan, BOT_ID, {}, "r");
-  // Staff renamed one rule, so only its stored ID ties it to Aegis.
+  // Staff renamed one rule, so only its stored ID ties it to Thalor.
   api.rules[0].name = "Renamed by staff";
   api.failWrites = new RuleApiError("rate_limited", "slow down");
   const res = await applyPlan(api, { rules: [], notes: [] }, BOT_ID, first.ruleIds, "r");
@@ -81,7 +81,7 @@ test("auto-sync: edits in a burst give one sync, only for servers that turned na
   const runs: string[] = [];
   const timers = fakeTimers();
   const syncer = createAutoSyncer({
-    store, actor: () => ({ id: BOT_ID, name: "Aegis" }), ...timers,
+    store, actor: () => ({ id: BOT_ID, name: "Thalor" }), ...timers,
     run: async (guildId, req) => { runs.push(`${guildId}:${req.op}:${req.source}`); return { ok: true }; },
   });
   syncer.schedule(GUILD);
@@ -109,7 +109,7 @@ test("auto-sync: a busy server is retried a few times; cancel drops a pending sy
   let calls = 0;
   const timers = fakeTimers();
   const syncer = createAutoSyncer({
-    store, actor: () => ({ id: BOT_ID, name: "Aegis" }), ...timers,
+    store, actor: () => ({ id: BOT_ID, name: "Thalor" }), ...timers,
     run: async (): Promise<NativeOutcome> => { calls++; return { ok: false, refused: "busy" }; },
   });
   syncer.schedule(GUILD);

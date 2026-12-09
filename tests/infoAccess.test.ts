@@ -4,7 +4,7 @@ import { postAccessLabel, roleAssignLabel, type PermissionName } from "../src/se
 
 const base = { isEveryone: false, managed: false, rolePosition: 3, botHighestPosition: 10, botHasManageRoles: true };
 
-test("roleinfo: a role below Aegis with Manage Roles is assignable", () => {
+test("roleinfo: a role below Thalor with Manage Roles is assignable", () => {
   assert.equal(roleAssignLabel(base), "Yes");
 });
 

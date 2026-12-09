@@ -73,7 +73,7 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
       </a>
       <p class="eyebrow">Free Discord moderation bot</p>
       <h1 id="hero-title">Keep your Discord server safe and friendly.</h1>
-      <p class="lead">Aegis helps your mods warn, mute and ban rule-breakers, stops spam on its own, and keeps a record of everything. You set it up with slash commands, or in the web dashboard.</p>
+      <p class="lead">Thalor helps your mods warn, mute and ban rule-breakers, stops spam on its own, and keeps a record of everything. You set it up with slash commands, or in the web dashboard.</p>
       <div class="btn-row">
         <a class="btn" href="${safeUrl(cfg.inviteUrl)}">Add to Discord</a>
         <a class="btn ghost" href="/dashboard">Open dashboard</a>
@@ -88,14 +88,14 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
     </div>
 
     <div class="hero-aside">
-      <div class="dc" role="img" aria-label="Example: a moderator runs /warn and Aegis replies with the warning details">
+      <div class="dc" role="img" aria-label="Example: a moderator runs /warn and Thalor replies with the warning details">
         <div class="dc-bar"><span aria-hidden="true">#</span><b>mod-chat</b></div>
         <div class="dc-body">
           <div class="dc-msg">
             <div class="dc-avatar bot" aria-hidden="true">A</div>
             <div>
               <div class="dc-used">@sam used <code>/warn</code></div>
-              <div class="dc-name">Aegis<span class="dc-tag">BOT</span><small>Today at 21:14</small></div>
+              <div class="dc-name">Thalor<span class="dc-tag">BOT</span><small>Today at 21:14</small></div>
               <div class="dc-embed yellow">
                 <div class="dc-embed-title">Warning issued: medium severity</div>
                 <div class="dc-fields">
@@ -118,7 +118,7 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
 <section class="section" aria-labelledby="what-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="what-title">What Aegis does</h2>
+      <h2 id="what-title">What Thalor does</h2>
       <p>Pick the parts you need. Everything is free. <a href="/features">See every feature</a>.</p>
     </div>
     <ul class="home-features">
@@ -136,7 +136,7 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
     <ol class="home-steps">
       ${steps}
     </ol>
-    <p class="home-tip"><strong>Tip:</strong> Aegis can only act on members whose top role is below its own. In Server Settings, drag the Aegis role above the roles it should moderate.</p>
+    <p class="home-tip"><strong>Tip:</strong> Thalor can only act on members whose top role is below its own. In Server Settings, drag the Thalor role above the roles it should moderate.</p>
   </div>
 </section>
 
@@ -148,17 +148,17 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
   <div class="wrap">
     <div class="section-head">
       <h2 id="faq-title">Questions</h2>
-      <p>More answers in the <a href="/docs">guides</a>, or ask in the support server. Curious why it works this way? Read <a href="/why">Why Aegis</a>.</p>
+      <p>More answers in the <a href="/docs">guides</a>, or ask in the support server. Curious why it works this way? Read <a href="/why">Why Thalor</a>.</p>
     </div>
     ${faqBlock(faqs)}
-    ${endNote(cfg, `By adding Aegis you accept the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.`)}
+    ${endNote(cfg, `By adding Thalor you accept the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.`)}
   </div>
 </section>`;
 
   return page(cfg, {
-    title: "Aegis: a free Discord moderation bot",
+    title: "Thalor: a free Discord moderation bot",
     description:
-      "Aegis is a free Discord bot that helps you warn, mute and ban rule-breakers, stop spam automatically and keep a record of everything.",
+      "Thalor is a free Discord bot that helps you warn, mute and ban rule-breakers, stop spam automatically and keep a record of everything.",
     path: "/",
     body,
     headExtra: jsonLd({
@@ -166,7 +166,7 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
       "@graph": [
         {
           "@type": "SoftwareApplication",
-          name: "Aegis",
+          name: "Thalor",
           applicationCategory: "SocialNetworkingApplication",
           operatingSystem: "Discord",
           description:

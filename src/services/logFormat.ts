@@ -40,7 +40,7 @@ export function editLogEmbed(input: {
 }): LogEmbed {
   const fields: APIEmbedField[] = [];
   if (input.before === null) {
-    fields.push({ name: "Before", value: "*Not cached (sent before Aegis last restarted)*" });
+    fields.push({ name: "Before", value: "*Not cached (sent before Thalor last restarted)*" });
   } else {
     fields.push({ name: "Before", value: codeBlock(input.before || "[no text]", 1024) });
     const diff = wordDiff(input.before, input.after);
@@ -143,7 +143,7 @@ export function nicknameChangeEmbed(userTag: string, userId: string, change: Mem
 export type VoiceMove = { kind: "join"; to: string } | { kind: "leave"; from: string } | { kind: "move"; from: string; to: string };
 
 /**
- * The voice change to log. A channel `isHidden` says Aegis can't see is left
+ * The voice change to log. A channel `isHidden` says Thalor can't see is left
  * out, so moving into one reads as leaving and nothing names it.
  */
 export function voiceMove(rawFrom: string | null, rawTo: string | null, isHidden: (id: string) => boolean = () => false): VoiceMove | null {
@@ -203,7 +203,7 @@ export function channelEmbed(kind: "create" | "delete" | "update", channel: Chan
   };
 }
 
-const NO_ATTACH_NOTE = "*Aegis can't attach files in this log channel (Attach Files is off), so the file was left out.*";
+const NO_ATTACH_NOTE = "*Thalor can't attach files in this log channel (Attach Files is off), so the file was left out.*";
 
 /**
  * Whether a log entry's files can go out, and its description to match. A
@@ -220,7 +220,7 @@ export function logAttachmentPlan(description: string, fileCount: number, canAtt
 /**
  * A log embed that Discord will accept: title, description, field names and
  * values, and the footer cut to their limits, at most 25 fields, and the
- * Aegis footer when none was set. Without this, one long reason made Discord
+ * Thalor footer when none was set. Without this, one long reason made Discord
  * refuse the whole entry and the log was silently lost. Pure.
  */
 export function fitLogEmbed<T extends { title?: string; description?: string; fields?: readonly { name: string; value: string; inline?: boolean }[]; footer?: { text: string } }>(embed: T): T {
@@ -234,7 +234,7 @@ export function fitLogEmbed<T extends { title?: string; description?: string; fi
       value: truncate(f.value || "\u200b", 1024),
     }));
   }
-  out.footer = out.footer?.text ? { ...out.footer, text: truncate(out.footer.text, 2048) } : { text: "Aegis" };
+  out.footer = out.footer?.text ? { ...out.footer, text: truncate(out.footer.text, 2048) } : { text: "Thalor" };
   // Discord also caps the whole embed at 6000 characters; trim the description first.
   const size = (out.title?.length ?? 0) + (out.description?.length ?? 0) + (out.footer?.text.length ?? 0)
     + (out.fields ?? []).reduce((n, f) => n + f.name.length + f.value.length, 0);

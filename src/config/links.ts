@@ -92,7 +92,7 @@ export function inviteUrl(): string {
 
 /**
  * The invite with one server preselected, for "approve the missing
- * permissions" links. Re-approving an invite for a server Aegis is already in
+ * permissions" links. Re-approving an invite for a server Thalor is already in
  * only updates its role's permissions.
  */
 export function guildInviteLink(guildId: string): string {

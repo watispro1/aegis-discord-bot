@@ -13,7 +13,7 @@ export function isGoneError(err: unknown): boolean {
 
 /**
  * Returns a fetcher for fillMissingExcerpts. A deleted message or channel is
- * "gone" so it is recorded and not fetched again; a channel hidden from Aegis
+ * "gone" so it is recorded and not fetched again; a channel hidden from Thalor
  * or a failed request is "unknown" and is tried again on a later load.
  */
 export function discordExcerptFetcher(guild: Guild): (channelId: string, messageId: string) => Promise<ExcerptLookup> {

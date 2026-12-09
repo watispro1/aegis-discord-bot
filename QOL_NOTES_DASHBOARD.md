@@ -136,7 +136,7 @@ Integrator: fold these into DASHBOARD_CHANGELOG.md. No versions were bumped.
 ## Overview
 
 67. The Members, Warnings and Open tickets cards now open the page behind them.
-68. The "Aegis's role is missing permissions" warning links to the list of what Aegis needs.
+68. The "Thalor's role is missing permissions" warning links to the list of what Thalor needs.
 69. The hidden-channels note links to how to fix it.
 
 ### Technical

@@ -1,4 +1,4 @@
-/** Answers for /roleinfo and /channelinfo about what Aegis itself can do. Kept pure so they can be tested. */
+/** Answers for /roleinfo and /channelinfo about what Thalor itself can do. Kept pure so they can be tested. */
 
 export interface RoleAssignInput {
   isEveryone: boolean;
@@ -14,7 +14,7 @@ export function roleAssignLabel(input: RoleAssignInput): string {
   if (input.managed) return "No (managed by a bot or integration)";
   if (input.botHighestPosition === null) return "No";
   if (!input.botHasManageRoles) return "No (missing Manage Roles)";
-  if (input.botHighestPosition <= input.rolePosition) return "No (role is above or equal to Aegis's highest role)";
+  if (input.botHighestPosition <= input.rolePosition) return "No (role is above or equal to Thalor's highest role)";
   return "Yes";
 }
 
@@ -25,11 +25,11 @@ export interface PostAccessInput {
   isPrivateThread: boolean;
   botInThread: boolean;
   locked: boolean;
-  /** Permissions Aegis has in the channel. For a thread these come from its parent channel. */
+  /** Permissions Thalor has in the channel. For a thread these come from its parent channel. */
   has: (permission: PermissionName) => boolean;
 }
 
-/** Text for the "Aegis can send" field, using the permission Discord checks for that kind of channel. */
+/** Text for the "Thalor can send" field, using the permission Discord checks for that kind of channel. */
 export function postAccessLabel(input: PostAccessInput): string {
   if (!input.has("ViewChannel")) return input.isThread ? "No (can't view the parent channel)" : "No (can't view)";
   if (!input.isThread) return input.has("SendMessages") ? "Yes" : "No (missing Send Messages)";

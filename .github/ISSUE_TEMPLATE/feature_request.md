@@ -6,6 +6,6 @@ labels: enhancement
 
 **What problem would this solve for your server?**
 
-**What would you like Aegis to do?**
+**What would you like Thalor to do?**
 
 **Anything you have tried or considered instead?**

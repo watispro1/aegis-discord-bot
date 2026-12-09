@@ -71,8 +71,8 @@ export function yesNo(value: boolean): string {
   return value ? "Yes" : "No";
 }
 
-/** Member count text for a role, flagging that it only counts members Aegis has cached. */
+/** Member count text for a role, flagging that it only counts members Thalor has cached. */
 export function roleMemberCount(cached: number, everyoneRole: boolean, guildMemberCount: number): string {
   if (everyoneRole) return guildMemberCount.toLocaleString("en-US");
-  return `${cached.toLocaleString("en-US")} (members Aegis has loaded)`;
+  return `${cached.toLocaleString("en-US")} (members Thalor has loaded)`;
 }

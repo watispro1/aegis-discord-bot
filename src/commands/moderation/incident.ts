@@ -84,7 +84,7 @@ export const command: Command = {
         { name: "Time them out", value: "timeout" }, { name: "Kick them", value: "kick" }, { name: "Nothing", value: "off" },
       ))
       .addIntegerOption(o => o.setName("min_account_age").setDescription("Gate accounts younger than this many days (default 7)").setMinValue(1).setMaxValue(365))
-      .addBooleanOption(o => o.setName("pause_invites").setDescription("Pause server invites (Aegis needs Manage Server)")))
+      .addBooleanOption(o => o.setName("pause_invites").setDescription("Pause server invites (Thalor needs Manage Server)")))
     .addSubcommand(sub => sub.setName("end").setDescription("End Incident Mode and restore every change it made.")
       .addStringOption(o => o.setName("reason").setDescription("Why it is over").setMaxLength(300)))
     .addSubcommand(sub => sub.setName("status").setDescription("Show the active incident, or the last one."))

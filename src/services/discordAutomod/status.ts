@@ -1,5 +1,5 @@
 /**
- * Reading Aegis-owned native rules back: one line per rule for /automod
+ * Reading Thalor-owned native rules back: one line per rule for /automod
  * discord status, and the cross-server count for /developer automod-stats.
  */
 import type { Client } from "discord.js";
@@ -46,7 +46,7 @@ export function describeRule(rule: RuleBody): string {
   return `${rule.enabled ? "" : "(off) "}Catches ${catches}; ${does.join(", ") || "no action"}${exempt ? ` · ${exempt} exemption${exempt === 1 ? "" : "s"}` : ""}`;
 }
 
-/** Status lines for the rules Aegis owns in one server. */
+/** Status lines for the rules Thalor owns in one server. */
 export async function ownedRuleLines(api: RulesApi, botId: string, stored: Record<string, string>): Promise<{ rules: ApiRule[]; lines: string[]; others: number }> {
   const all = await api.list();
   const rules = ownedRules(all, botId, stored);
@@ -60,14 +60,14 @@ export async function ownedRuleLines(api: RulesApi, botId: string, stored: Recor
 export interface GuildRuleCount {
   guildId: string;
   name: string;
-  /** Enabled rules created by Aegis (what the badge counts), or null when they couldn't be read. */
+  /** Enabled rules created by Thalor (what the badge counts), or null when they couldn't be read. */
   count: number | null;
   note?: string;
 }
 
 /**
- * Count enabled rules whose creator is Aegis in every server, one server at a time
- * (the REST client queues on rate limits). Servers where Aegis lacks Manage
+ * Count enabled rules whose creator is Thalor in every server, one server at a time
+ * (the REST client queues on rate limits). Servers where Thalor lacks Manage
  * Server can't be listed and count as null.
  */
 export async function countAegisRules(client: Client, apiFor: (guildId: string) => RulesApi = id => discordRulesApi(client, id)): Promise<GuildRuleCount[]> {
@@ -96,6 +96,6 @@ export function summarizeCounts(rows: readonly GuildRuleCount[]): { total: numbe
   const left = Math.max(0, BADGE_TARGET - total);
   const progress = left === 0
     ? `${total}/${BADGE_TARGET}: enough for Discord's AutoMod badge (Discord grants it on its own schedule).`
-    : `${total}/${BADGE_TARGET}: ${left} more Aegis-made rules needed for the AutoMod badge.`;
+    : `${total}/${BADGE_TARGET}: ${left} more Thalor-made rules needed for the AutoMod badge.`;
   return { total, servers, unreadable, progress };
 }

@@ -1,5 +1,5 @@
 /**
- * Site content pass: outcome lines on the home page, the Why Aegis page,
+ * Site content pass: outcome lines on the home page, the Why Thalor page,
  * the expanded security page, the roadmap, the FAQ and the status badges.
  * Claims on these pages are checked against the code they describe.
  */
@@ -78,7 +78,7 @@ test("why: every reason renders, CSP-clean, and its numbers come from the code",
 
 test("why: linked from the footer, home and features", () => {
   const shell = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "", version: "1" });
-  assert.ok(shell.includes('<a href="/why">Why Aegis</a>'), "footer");
+  assert.ok(shell.includes('<a href="/why">Why Thalor</a>'), "footer");
   assert.ok(renderHome(cfg, stats, true).includes('href="/why"'));
 });
 
@@ -116,7 +116,7 @@ test("roadmap: the known open items, marked as plans, linked from the changelog 
 
 test("FAQ: role order, hidden channels, registration delays, no Administrator and retention, on home and docs", () => {
   const qs = faqs.map(f => f.q);
-  for (const q of ["Why does Aegis not ask for Administrator?", "Why can't Aegis act on some members?", "Does Aegis work in private or hidden channels?", "I just added Aegis. Why is a command missing or out of date?", "How long is data kept?"]) assert.ok(qs.includes(q), q);
+  for (const q of ["Why does Thalor not ask for Administrator?", "Why can't Thalor act on some members?", "Does Thalor work in private or hidden channels?", "I just added Thalor. Why is a command missing or out of date?", "How long is data kept?"]) assert.ok(qs.includes(q), q);
   for (const html of [renderHome(cfg, stats, true), renderDocs(cfg)]) {
     for (const f of faqs) assert.ok(html.includes(f.q.replace(/'/g, "&#39;")), f.q);
   }

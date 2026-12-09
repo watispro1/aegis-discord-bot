@@ -7,7 +7,7 @@ import type { CommandInfo } from "../catalog";
 import { PREMIUM_LIMITS, num, type PremiumLimitKey } from "../../config/premium";
 import { escapeHtml } from "./shared";
 
-/** Commands whose caps Aegis Premium raises, keyed by command name (see src/config/premium.ts). */
+/** Commands whose caps Thalor Premium raises, keyed by command name (see src/config/premium.ts). */
 const PREMIUM_COMMAND_LIMITS: Record<string, PremiumLimitKey[]> = {
   autoresponder: ["autoresponders"],
   shop: ["shopItems"],

@@ -11,7 +11,7 @@
  *   members per pass, with a cap on role edits and a pause between them.
  *
  * Only the configured role is touched, only while the integration and the
- * role are set, and never when the role is managed or above Aegis.
+ * role are set, and never when the role is managed or above Thalor.
  */
 import type { Client, Guild, GuildMember } from "discord.js";
 import { isLowTrust, type TrustConfig } from "./trustEngine";
@@ -47,7 +47,7 @@ export function lowTrustRoleAction(
   if (low && hasRole) return { action: "none", why: "already has the role" };
   if (!low && !hasRole) return { action: "none", why: "not low trust" };
   if (!role) return { action: "none", why: "role missing" };
-  if (role.managed || !role.editable) return { action: "none", why: "role is above Aegis or managed" };
+  if (role.managed || !role.editable) return { action: "none", why: "role is above Thalor or managed" };
   return low
     ? { action: "add", why: `Trust Score ${score} below ${config.lowThreshold}` }
     : { action: "remove", why: `Trust Score ${score}, no longer below ${config.lowThreshold}` };

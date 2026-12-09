@@ -43,7 +43,7 @@ test("/lock duration takes friendly lengths up to 7 days and never conflicts sil
   assert.ok("error" in lockDurationMinutes(10, "1h"), "both given");
 });
 
-test("/starboard setup names the channel permissions Aegis is missing", () => {
+test("/starboard setup names the channel permissions Thalor is missing", () => {
   assert.deepEqual(missingStarboardPermissions(() => true), []);
   assert.deepEqual(missingStarboardPermissions(f => f !== PermissionFlagsBits.EmbedLinks), ["Embed Links"]);
   assert.deepEqual(missingStarboardPermissions(() => false), ["View Channel", "Send Messages", "Embed Links"]);

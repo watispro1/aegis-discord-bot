@@ -147,7 +147,7 @@ test("search box: a pasted mention or profile link means the ID; @name means the
 
 test("premium: how it was bought, in words", () => {
   const base = { guildId: GUILD, userId: USER, status: "active", currentPeriodEnd: null, pastDueSince: null, cancelAt: null, lastEventAt: new Date(), createdAt: new Date(), updatedAt: new Date() };
-  assert.equal(premiumSource({ ...base, subscriptionId: "sub_1", customerId: "cus_1" } as Entitlement), "The Aegis website (Stripe)");
+  assert.equal(premiumSource({ ...base, subscriptionId: "sub_1", customerId: "cus_1" } as Entitlement), "The Thalor website (Stripe)");
   assert.equal(premiumSource({ ...base, subscriptionId: "discord_1", customerId: "discord_1" } as Entitlement), "Discord");
 });
 
@@ -159,9 +159,9 @@ test("links and helpers: Discord deep links take snowflakes only; tab titles nam
   const viewer = { userId: USER, username: "aj", globalName: null, csrf: "c", sessionEndsAt: Date.now() + 3_600_000 };
   const ctx = { guild: { id: GUILD, name: "Cosy Corner", memberCount: 3 }, viewer, nameOf: () => null };
   const page = shell(site, { title: "Case 42", path: "/x", body: "", viewer, guild: ctx as never, active: "cases" });
-  assert.match(page, /<title>Case 42, Cosy Corner \| Aegis dashboard<\/title>/);
+  assert.match(page, /<title>Case 42, Cosy Corner \| Thalor dashboard<\/title>/);
   assert.match(page, /data-session-ends="\d+"/);
-  assert.match(shell(site, { title: "Cases in Cosy Corner", path: "/x", body: "", viewer, guild: ctx as never }), /<title>Cases in Cosy Corner \| Aegis dashboard<\/title>/);
+  assert.match(shell(site, { title: "Cases in Cosy Corner", path: "/x", body: "", viewer, guild: ctx as never }), /<title>Cases in Cosy Corner \| Thalor dashboard<\/title>/);
   const ins = insertButtons("f-welcomeMessage", MESSAGE_TOKENS);
   assert.match(ins, /data-insert-for="f-welcomeMessage" hidden/);
   assert.match(ins, /data-insert="\{user\}"/);

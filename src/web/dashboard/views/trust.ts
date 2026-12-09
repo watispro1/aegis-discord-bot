@@ -62,7 +62,7 @@ export function renderTrust(cfg: SiteConfig, ctx: GuildContext, o: {
       <tbody>${ov.lowest.map(m => `<tr><td data-label="Member"><a href="/dashboard/${esc(ctx.guild.id)}/members/${esc(m.userId)}">${esc(m.name)}</a> ${copyId(m.userId, "Copy user ID")}</td>
         <td data-label="Score">${m.score}</td><td data-label="Band">${trustPill(m.score, m.bandLabel)}</td></tr>`).join("")}</tbody></table></div>
       <p class="field-help">Open a member to see every factor behind their score and take action.</p>`
-    : emptyState("No members scored yet.", "Scores appear once Aegis can read this server's member list. Check that Aegis has the Server Members intent, then reload.");
+    : emptyState("No members scored yet.", "Scores appear once Thalor can read this server's member list. Check that Thalor has the Server Members intent, then reload.");
   const cfgOn = ov.config.enabled;
   const integrations = [ov.config.linkFilterLowTrustOnly, ov.config.incidentGate, Boolean(ov.config.lowTrustRoleId)].filter(Boolean).length;
   const lowShare = ov.scored ? Math.round((ov.lowCount / ov.scored) * 100) : 0;

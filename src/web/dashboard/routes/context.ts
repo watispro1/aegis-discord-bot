@@ -65,7 +65,7 @@ export interface DashboardDeps {
   modules?: ModuleData;
   /** Members, search, analytics, Incident Mode and settings transfer. Defaults to in-memory; production passes the Mongo version. */
   extras?: DashboardExtras;
-  /** Aegis Premium: entitlement store, Stripe settings and API fetch. Defaults to Mongo and the environment. */
+  /** Thalor Premium: entitlement store, Stripe settings and API fetch. Defaults to Mongo and the environment. */
   premium?: PremiumDeps;
   /** The Discord AutoMod card on the Automod page. Without it the card is hidden. */
   discordAutomod?: DiscordAutomodDashboard;
@@ -322,10 +322,10 @@ export function createRouteKit(deps: DashboardDeps, cfg: DashboardConfig) {
         const invite = guildInviteUrl(deps.site.inviteUrl, guildId);
         return send(res, renderError(deps.site, {
           status: 404,
-          title: "Aegis is not in that server",
-          message: "Aegis was removed from this server, or was never added. Add it, then refresh your server list; or pick another server.",
+          title: "Thalor is not in that server",
+          message: "Thalor was removed from this server, or was never added. Add it, then refresh your server list; or pick another server.",
           viewer: authed.viewer,
-          ...(invite ? { action: { label: "Add Aegis to this server", href: invite, external: true } } : {}),
+          ...(invite ? { action: { label: "Add Thalor to this server", href: invite, external: true } } : {}),
         }), 404);
       }
       const allowed = await deps.bot.memberCanManage(guildId, authed.session.userId);
@@ -335,7 +335,7 @@ export function createRouteKit(deps: DashboardDeps, cfg: DashboardConfig) {
       }
       // The viewer's highest role bounds which roles they may hand out (see rolesFor).
       const roleLimit = await deps.bot.viewerRoleLimit(guildId, authed.session.userId).catch(() => ({ ownerId: null, topPosition: null }));
-      // The switcher lists servers from the login's list that Aegis is in and the viewer may manage (each is re-checked on open).
+      // The switcher lists servers from the login's list that Thalor is in and the viewer may manage (each is re-checked on open).
       const servers = partitionGuilds(authed.session.guilds ?? [], (id) => deps.bot.hasGuild(id)).manageable.map(s => ({ id: s.id, name: s.name, iconUrl: guildIconUrl(s.id, s.icon) }));
       const ctx: GuildContext = { guild, viewer: authed.viewer, nameOf: (id) => deps.bot.userName(id), roleLimit, servers, premium: await premiumFlag(guildId) };
       res.locals.dash = { ...authed, ctx } satisfies GuildLocals;

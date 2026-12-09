@@ -16,13 +16,13 @@ export const CHANNEL_OBFUSCATED_FLAG = 1 << 17;
  */
 export const OBFUSCATED_CHANNEL_NAME = "___hidden___";
 
-/** Shown wherever a saved or picked channel turns out to be hidden from Aegis. */
-export const HIDDEN_CHANNEL_HINT = "Aegis can't see this channel. Give Aegis the View Channel permission there.";
+/** Shown wherever a saved or picked channel turns out to be hidden from Thalor. */
+export const HIDDEN_CHANNEL_HINT = "Thalor can't see this channel. Give Thalor the View Channel permission there.";
 
 /** The same hint for one channel, with a mention so Discord shows its real name to the reader. */
 export function hiddenChannelMessage(channelId?: string | null): string {
   return channelId
-    ? `Aegis can't see <#${channelId}>. Give Aegis the View Channel permission there.`
+    ? `Thalor can't see <#${channelId}>. Give Thalor the View Channel permission there.`
     : HIDDEN_CHANNEL_HINT;
 }
 
@@ -36,7 +36,7 @@ function flagBits(flags: unknown): number | bigint | null {
 }
 
 /**
- * True for a channel whose metadata Discord has obfuscated because Aegis lacks
+ * True for a channel whose metadata Discord has obfuscated because Thalor lacks
  * View Channel on it, read from the CHANNEL_OBFUSCATED flag only. The
  * `___hidden___` name is not a signal: a real channel can carry it. An
  * obfuscated channel's name, topic and permission overwrites are not real.
@@ -52,7 +52,7 @@ export function isObfuscatedChannel(channel: unknown): boolean {
     : (bits & CHANNEL_OBFUSCATED_FLAG) !== 0;
 }
 
-/** The channels Aegis can actually see, in the order given. */
+/** The channels Thalor can actually see, in the order given. */
 export function visibleChannels<T>(channels: Iterable<T>): T[] {
   const out: T[] = [];
   for (const c of channels) if (!isObfuscatedChannel(c)) out.push(c);
@@ -71,7 +71,7 @@ export function channelDisplayName(channel: unknown, fallback = "unknown"): stri
  *
  * Works for cached channels and for the resolved channel objects slash-command
  * options return, so callers can drop `(channel as any).send` casts. A channel
- * Discord has obfuscated (Aegis lacks View Channel) is never sendable.
+ * Discord has obfuscated (Thalor lacks View Channel) is never sendable.
  */
 export function isSendableChannel(channel: unknown): channel is SendableChannels {
   return (

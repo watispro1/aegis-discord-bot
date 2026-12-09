@@ -1,4 +1,4 @@
-# Aegis — Development Context
+# Thalor — Development Context
 
 ## Stack
 
@@ -9,7 +9,7 @@
 - Package manager: npm
 - Web services: Express where required by the existing application
 
-**Do not use Deno or Discordeno.** Aegis (formerly AegisDeno) is a Node.js + TypeScript + discord.js project.
+**Do not use Deno or Discordeno.** Thalor (formerly AegisDeno) is a Node.js + TypeScript + discord.js project.
 
 ## Command Architecture
 
@@ -92,7 +92,7 @@ The web dashboard and public reference pages live under `src/web/`:
 
 ## Exclusive Proprietary Features (v3.4.0+)
 
-Aegis includes unique high-value moderation capabilities not found in standard public bots:
+Thalor includes unique high-value moderation capabilities not found in standard public bots:
 
 - **Ghost Watch (`/watchlist`, `src/services/watchlistService.ts`):** Silent member surveillance tracking messages, edits, deletions, joins, leaves, and role changes via gateway events with direct DM alerts to staff.
 - **Trust Score (`/trust user`, `src/services/trustEngine.ts`):** Explainable 0–100 score from account age, server tenure, verification, active days, warnings and cases by severity and recency, automod hits and Incident Mode join-gate flags, shown with a ten-square band-coloured bar (`scoreBar()` in `src/services/trustScore.ts`). `/trust config` sets the preset and low-trust integrations.
@@ -103,4 +103,4 @@ Aegis includes unique high-value moderation capabilities not found in standard p
 
 ## Project Direction & Distribution
 
-Aegis is proprietary: all rights are reserved (see `LICENSE`, `"license": "UNLICENSED"` in `package.json`). The repository is private (since 2026-12-02), and copying, modifying, redistributing or running a copy, public or private, needs the maintainer's written permission, as section "Source code and licence" of the Terms says. Public pages must not link to the private repository; link the MIT framework MythicalPluginMk3 instead. Do not describe Aegis as open source anywhere, and do not add open-source or copyleft licences. Versions before 3.13.0 were MIT-licensed. Favor predictable behavior, strong typing, explicit permissions, safe moderation, and reusable services over unnecessary abstraction.
+Thalor is proprietary: all rights are reserved (see `LICENSE`, `"license": "UNLICENSED"` in `package.json`). The repository is private (since 2026-12-02), and copying, modifying, redistributing or running a copy, public or private, needs the maintainer's written permission, as section "Source code and licence" of the Terms says. Public pages must not link to the private repository; link the MIT framework MythicalPluginMk3 instead. Do not describe Thalor as open source anywhere, and do not add open-source or copyleft licences. Versions before 3.13.0 were MIT-licensed. Favor predictable behavior, strong typing, explicit permissions, safe moderation, and reusable services over unnecessary abstraction.

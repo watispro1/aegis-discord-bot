@@ -1,6 +1,6 @@
-# Aegis Operational Guide
+# Thalor Operational Guide
 
-This document is for maintainers and operators of Aegis Bot. It covers configuring the bot, managing admin commands, and performing deployment checks.
+This document is for maintainers and operators of Thalor Bot. It covers configuring the bot, managing admin commands, and performing deployment checks.
 
 ## Bot Configuration
 
@@ -42,7 +42,7 @@ The main admin commands:
 
 ## Deployment Checks
 
-Aegis runs on FadeHost (see `DEPLOYMENT.md`). Before a rollout:
+Thalor runs on FadeHost (see `DEPLOYMENT.md`). Before a rollout:
 1. **Secrets Validation**: `DISCORD_TOKEN`, `MONGO_URI` and the rest are set as environment variables on FadeHost.
 2. **Database Availability**: The bot exits at startup if it cannot reach MongoDB. Check your cluster's connection limits and network allowlists.
 3. **Smoke Tests**: Run `npm run test` before deployment to verify web endpoint health and API responses. It checks status codes, cache and security headers (CSP, HSTS) and the JSON endpoints.

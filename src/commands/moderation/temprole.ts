@@ -33,7 +33,7 @@ const LIST_LIMIT = 20;
 export const command: Command = {
   data: new SlashCommandBuilder()
     .setName("temprole")
-    .setDescription("Give a member a role that Aegis takes away after a set time.")
+    .setDescription("Give a member a role that Thalor takes away after a set time.")
     .addSubcommand(sub => sub.setName("add").setDescription("Give a role for a limited time")
       .addUserOption(o => o.setName("user").setDescription("The member").setRequired(true))
       .addRoleOption(o => o.setName("role").setDescription("The role to give").setRequired(true))

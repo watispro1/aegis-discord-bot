@@ -85,7 +85,7 @@ export function renderMember(cfg: SiteConfig, ctx: GuildContext, o: { member: Me
       <div class="field"><label for="f-act-reason">Reason</label><input type="text" id="f-act-reason" name="reason" maxlength="400" data-count-max="400" required aria-required="true" value="${esc(v.reason ?? "")}"${o.errors?.reason ? ' aria-invalid="true"' : ""}>${o.errors?.reason ? `<span class="field-error">${esc(o.errors.reason)}</span>` : ""}</div>
       <button class="btn danger" type="submit">Apply</button>
       <p class="field-help">Every action asks you to confirm first. Kicks and bans can't be undone from here; revoke a ban from its case.</p>
-      <p class="field-help">Checked against your highest role and Aegis's, the same as the slash commands. Needs the matching permission (Moderate Members, Kick Members or Ban Members).</p>
+      <p class="field-help">Checked against your highest role and Thalor's, the same as the slash commands. Needs the matching permission (Moderate Members, Kick Members or Ban Members).</p>
     </form>`;
   const name = m.globalName ?? m.username;
   const activeCases = o.records.cases.filter(c => !c.revoked).length;

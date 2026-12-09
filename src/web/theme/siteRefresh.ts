@@ -1,5 +1,5 @@
 /**
- * Public page refresh: the Security and Why Aegis pages. Theme tokens only,
+ * Public page refresh: the Security and Why Thalor pages. Theme tokens only,
  * so Light, Dark, Steel & Ink and Glass all work; Glass touches at the end.
  */
 export const cssSiteRefresh = String.raw`/* ── Site refresh ─────────────────────────────────────────────────── */
@@ -25,7 +25,7 @@ export const cssSiteRefresh = String.raw`/* ── Site refresh ─────�
 .csp-list li { margin: 0; }
 .csp-list code.inline { display: block; padding: .35rem .55rem; overflow-wrap: anywhere; white-space: normal; }
 
-/* Why Aegis */
+/* Why Thalor */
 .why-jump { margin: -.5rem 0 2rem; }
 .why-jump ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .why-jump a { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .3rem .75rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text-2); font-size: .88rem; text-decoration: none; }

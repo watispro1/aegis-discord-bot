@@ -130,7 +130,7 @@ function clockMinutes(text: string): number | null {
  * When something should happen, for reminders: a length ("2h", "1d 12h",
  * "in 90 minutes", "tomorrow"), a Discord timestamp pasted from a timestamp
  * tool (<t:1767225600:f>), or a clock time with an explicit UTC offset
- * ("9am UTC", "tomorrow 17:30 UTC", "today 9pm UTC+2"). Aegis doesn't know
+ * ("9am UTC", "tomorrow 17:30 UTC", "today 9pm UTC+2"). Thalor doesn't know
  * the member's timezone, so a bare clock time is refused with a hint.
  * Returns seconds from `now`. Pure.
  */

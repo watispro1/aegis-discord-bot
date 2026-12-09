@@ -3,7 +3,7 @@
  *
  * Discord refuses a permission overwrite that allows a permission the bot does
  * not hold itself, so the ticket channel's overwrites are filtered against
- * Aegis's own permissions. A server invited before Attach Files was added still
+ * Thalor's own permissions. A server invited before Attach Files was added still
  * gets a working ticket instead of the whole creation failing.
  */
 import { PermissionFlagsBits } from "discord.js";
@@ -16,7 +16,7 @@ export const TICKET_OPENER_PERMISSIONS = [
   PermissionFlagsBits.AttachFiles,
 ] as const;
 
-/** What Aegis needs inside the channel it just created. */
+/** What Thalor needs inside the channel it just created. */
 export const TICKET_BOT_PERMISSIONS = [
   PermissionFlagsBits.ViewChannel,
   PermissionFlagsBits.SendMessages,
@@ -46,7 +46,7 @@ export interface TicketOverwrite {
   deny?: bigint[];
 }
 
-/** The subset of `wanted` Aegis may grant in an overwrite. */
+/** The subset of `wanted` Thalor may grant in an overwrite. */
 export function grantablePermissions(me: PermissionHolder | null | undefined, wanted: readonly bigint[]): bigint[] {
   if (!me) return [...wanted];
   return wanted.filter(permission => me.permissions.has(permission));
@@ -86,12 +86,12 @@ export function ticketCreationFailureMessage(reason: TicketCreationFailure): str
       return "⏳ A ticket is already being created for you. Check your ticket channel in a moment.";
     case "missing_permissions":
       return (
-        "❌ Aegis couldn't create a ticket because it is missing the **Manage Channels** permission. " +
-        "Ask a server admin to give it to Aegis's role (Server Settings → Roles), then press the button again."
+        "❌ Thalor couldn't create a ticket because it is missing the **Manage Channels** permission. " +
+        "Ask a server admin to give it to Thalor's role (Server Settings → Roles), then press the button again."
       );
     default:
       return (
-        "❌ Aegis couldn't create your ticket. Ask a server admin to check that Aegis has " +
+        "❌ Thalor couldn't create your ticket. Ask a server admin to check that Thalor has " +
         "**Manage Channels**, **View Channel** and **Send Messages**, then press the button again."
       );
   }

@@ -21,7 +21,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 
 /**
  * One line per permission the invite asks for (✅/❌ with what it is for),
- * and the flag names Aegis lacks. Exported for tests.
+ * and the flag names Thalor lacks. Exported for tests.
  */
 export function invitePermissionReport(have: Pick<PermissionsBitField, "has">): { lines: string; missing: string[] } {
   const flags = new PermissionsBitField(botPermissionBitfield()).toArray();
@@ -35,18 +35,18 @@ export function invitePermissionReport(have: Pick<PermissionsBitField, "has">): 
 }
 
 /**
- * Where Aegis's highest role sits, for /diagnostics: how many roles members
- * can hold are above it (Aegis can't moderate anyone holding one). Pure.
+ * Where Thalor's highest role sits, for /diagnostics: how many roles members
+ * can hold are above it (Thalor can't moderate anyone holding one). Pure.
  */
 export function rolePositionReport(botTop: { name: string; position: number }, roles: ReadonlyArray<{ name: string; position: number; managed: boolean; id: string }>, everyoneId: string): { line: string; above: string[] } {
   const above = roles
     .filter(r => r.id !== everyoneId && !r.managed && r.position > botTop.position)
     .sort((a, b) => b.position - a.position)
     .map(r => r.name);
-  if (!above.length) return { line: `✅ **@${botTop.name}** is above every member role, so Aegis can moderate anyone but the owner.`, above };
+  if (!above.length) return { line: `✅ **@${botTop.name}** is above every member role, so Thalor can moderate anyone but the owner.`, above };
   const shown = above.slice(0, 5).map(n => `@${n}`).join(", ");
   return {
-    line: `⚠️ ${plural(above.length, "role")} ${above.length === 1 ? "is" : "are"} above **@${botTop.name}** (${shown}${above.length > 5 ? ", …" : ""}). Aegis can't ban, kick, time out or change roles for members who hold ${above.length === 1 ? "it" : "them"}.`,
+    line: `⚠️ ${plural(above.length, "role")} ${above.length === 1 ? "is" : "are"} above **@${botTop.name}** (${shown}${above.length > 5 ? ", …" : ""}). Thalor can't ban, kick, time out or change roles for members who hold ${above.length === 1 ? "it" : "them"}.`,
     above,
   };
 }
@@ -59,7 +59,7 @@ export function recommendation(text: string, topic?: TroubleshootingTopic): stri
 export const command: Command = {
   data: new SlashCommandBuilder()
     .setName("diagnostics")
-    .setDescription("Check Aegis's permissions and every module's channels, with fixes for anything wrong.")
+    .setDescription("Check Thalor's permissions and every module's channels, with fixes for anything wrong.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
   guildOnly: true,
@@ -70,7 +70,7 @@ export const command: Command = {
     const botMember = guild.members.me ?? await guild.members.fetchMe().catch(() => null);
 
     if (!botMember) {
-      await interaction.reply({ content: "❌ Aegis couldn't read its own member in this server. Try again in a moment; if it keeps failing, re-invite Aegis.", flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: "❌ Thalor couldn't read its own member in this server. Try again in a moment; if it keeps failing, re-invite Thalor.", flags: MessageFlags.Ephemeral });
       return;
     }
 
@@ -165,7 +165,7 @@ export const command: Command = {
           name: "Channel access",
           value: channels.length === 0
             ? "ℹ️ No module is set to post in a channel yet."
-            : channelProblems.length ? fitField(channelProblems) : `✅ Aegis can view, post and embed in all ${channels.length} configured channel${channels.length === 1 ? "" : "s"}.`,
+            : channelProblems.length ? fitField(channelProblems) : `✅ Thalor can view, post and embed in all ${channels.length} configured channel${channels.length === 1 ? "" : "s"}.`,
           inline: false,
         },
         ...(modmailStatus ? [{ name: "ModMail staff channel", value: modmailStatus, inline: false }] : []),
@@ -174,7 +174,7 @@ export const command: Command = {
 
     const recommendations: string[] = [];
     if (missingPermissions) {
-      recommendations.push(recommendation(`Give Aegis's role ${missingFlags.map(f => `**${permissionName(f)}**`).join(", ")} (Server Settings → Roles → Aegis), or approve them with the button below.`, "hierarchy"));
+      recommendations.push(recommendation(`Give Thalor's role ${missingFlags.map(f => `**${permissionName(f)}**`).join(", ")} (Server Settings → Roles → Thalor), or approve them with the button below.`, "hierarchy"));
     }
     if (roleReport.above.length) {
       recommendations.push(recommendation(`Drag **@${botMember.roles.highest.name}** above the roles it should moderate (Server Settings → Roles).`, "hierarchy"));
@@ -187,13 +187,13 @@ export const command: Command = {
       recommendations.push(recommendation("Fix the logging channel shown above, or entries are dropped.", "logging"));
     }
     if (channelProblems.length) {
-      recommendations.push(recommendation("Fix the channels under **Channel access**. From 16 November 2026 Discord hides channels from bots without **View Channel**, so Aegis stops seeing them entirely.", "hierarchy"));
+      recommendations.push(recommendation("Fix the channels under **Channel access**. From 16 November 2026 Discord hides channels from bots without **View Channel**, so Thalor stops seeing them entirely.", "hierarchy"));
     }
     if (modmailStatus?.startsWith("⚠️")) {
-      recommendations.push(recommendation("Give Aegis the permissions listed under **ModMail staff channel**, or members' DMs can't reach staff.", "tickets"));
+      recommendations.push(recommendation("Give Thalor the permissions listed under **ModMail staff channel**, or members' DMs can't reach staff.", "tickets"));
     }
     if (welcomeRoleStatus.startsWith("⚠️")) {
-      recommendations.push(recommendation("Fix the welcome role: it was deleted or sits above Aegis's role, so new members don't get it.", "hierarchy"));
+      recommendations.push(recommendation("Fix the welcome role: it was deleted or sits above Thalor's role, so new members don't get it.", "hierarchy"));
     }
     if (!automodRules.length) {
       recommendations.push(recommendation("Enable some automod features using `/automod <rule> toggle`.", "automod"));

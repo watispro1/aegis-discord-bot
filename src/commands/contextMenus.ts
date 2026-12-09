@@ -71,7 +71,7 @@ export function reportLinks(guildId: string, message: { url: string; author: { i
   );
 }
 
-/** Why a message can't be reported, or null. Aegis's own and Discord system messages aren't member content. Pure. */
+/** Why a message can't be reported, or null. Thalor's own and Discord system messages aren't member content. Pure. */
 export function reportBlock(message: { author: { id: string }; system?: boolean | null }, reporterId: string, botId: string | null | undefined): "own" | "bot-self" | "system" | null {
   if (message.author.id === reporterId) return "own";
   if (botId && message.author.id === botId) return "bot-self";
@@ -82,7 +82,7 @@ export function reportBlock(message: { author: { id: string }; system?: boolean 
 /** What the reporter is told, privately. */
 export function reportReply(outcome: "sent" | "no-log" | "own" | "bot-self" | "system"): string {
   if (outcome === "own") return "❌ You can't report your own message.";
-  if (outcome === "bot-self") return "❌ That's an Aegis message. If something's wrong with it, tell a moderator directly.";
+  if (outcome === "bot-self") return "❌ That's an Thalor message. If something's wrong with it, tell a moderator directly.";
   if (outcome === "system") return "❌ Discord system messages (joins, boosts, pins) can't be reported.";
   if (outcome === "sent") return "✅ Thanks — the message was reported to this server's moderators. The author isn't told who reported it.";
   return "⚠️ This server has no log channel set up (or logging is off or unreachable), so the report couldn't be delivered. Please contact a moderator directly. (Admins: check `/logging status` or `/diagnostics`.)";
@@ -109,7 +109,7 @@ const reportMessage: ContextMenu = {
 
 const remindMe: ContextMenu = {
   data: new ContextMenuCommandBuilder().setName("Remind Me About This").setType(ApplicationCommandType.Message),
-  description: "Right-click a message → Apps → Remind Me About This: pick when, and Aegis DMs you a link back to it.",
+  description: "Right-click a message → Apps → Remind Me About This: pick when, and Thalor DMs you a link back to it.",
   guildOnly: true,
   cooldownMs: 5_000,
   execute: (interaction) => remindAboutMessage(interaction as MessageContextMenuCommandInteraction),

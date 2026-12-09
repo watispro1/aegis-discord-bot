@@ -55,7 +55,7 @@ async function onStarReaction(reaction: MessageReaction | PartialMessageReaction
 
   const guard = await starboardGuardMode(guildId, starboardChannel);
   const posted = await handleStarReaction(message as Message, guildId, config, starboardChannel, guard);
-  // Discord may already have flagged the image on the post Aegis just made.
+  // Discord may already have flagged the image on the post Thalor just made.
   if (posted && guard) await cleanFlaggedOwnPost(posted);
 }
 

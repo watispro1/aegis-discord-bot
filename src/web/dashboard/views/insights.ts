@@ -61,7 +61,7 @@ export function renderTools(cfg: SiteConfig, ctx: GuildContext, o: { switches: M
   return modulePage(cfg, ctx, {
     active: "tools",
     title: "Modules & backup",
-    lead: "Switch whole modules off, and save or restore this server's Aegis settings as a file.",
+    lead: "Switch whole modules off, and save or restore this server's Thalor settings as a file.",
     path: base,
     body: `${notice(o.noticeCode)}
   ${summaryStrip([
@@ -81,7 +81,7 @@ export function renderTools(cfg: SiteConfig, ctx: GuildContext, o: { switches: M
     <p><a class="btn" href="${base}/export" download>Download settings (.json)</a></p>
   </section>
   <section class="panel-card" aria-labelledby="imp-h"><h2 id="imp-h">Import settings</h2>
-    <p class="muted">Restores a file from Export, here or from another server. Channels and roles that don't exist here, that Aegis can't see, or that are above your highest role are skipped and listed. Economy settings are restored; balances, inventory and shop items are not. Verification and starboard are not included.</p>
+    <p class="muted">Restores a file from Export, here or from another server. Channels and roles that don't exist here, that Thalor can't see, or that are above your highest role are skipped and listed. Economy settings are restored; balances, inventory and shop items are not. Verification and starboard are not included.</p>
     ${o.importError ? `<div class="error-summary" role="alert" tabindex="-1" data-error-summary><h2>Nothing was changed.</h2><p>${esc(o.importError)}</p></div>` : ""}
     ${o.importWarnings?.length ? `<div class="callout warn" role="status"><p>Imported, with these adjustments:</p><ul>${o.importWarnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
     <form class="dash-form" method="post" action="${base}/import" data-confirm="Replace this server's settings with the imported file?">

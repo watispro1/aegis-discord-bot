@@ -1,5 +1,5 @@
 /**
- * Bot invite links. Every "Add to Discord" / "Add Aegis" button is a plain
+ * Bot invite links. Every "Add to Discord" / "Add Thalor" button is a plain
  * https link to Discord's own authorize page, so it works without JavaScript,
  * passes the site's CSP and opens in the browser on desktop and mobile.
  * Discord's page offers to continue in the app itself.

@@ -1,8 +1,8 @@
-# Aegis Deployment Checklist
+# Thalor Deployment Checklist
 
-A step-by-step guide for deploying Aegis to production on FadeHost with MongoDB Atlas.
+A step-by-step guide for deploying Thalor to production on FadeHost with MongoDB Atlas.
 
-> Aegis is proprietary (see [`LICENSE`](./LICENSE)). This guide is for the
+> Thalor is proprietary (see [`LICENSE`](./LICENSE)). This guide is for the
 > maintainer's deployment and for anyone the maintainer has given written
 > permission to run a copy. Using the hosted bot needs none of this.
 
@@ -61,7 +61,7 @@ A step-by-step guide for deploying Aegis to production on FadeHost with MongoDB 
 - [ ] Run `npm test` (unit tests plus the web smoke test: routes, asset hashing, CSP and security headers)
 - [ ] Run `npm start` and verify:
   - [ ] `connected to mongodb` appears
-  - [ ] `logged in as Aegis#XXXX` appears
+  - [ ] `logged in as Thalor#XXXX` appears
   - [ ] `Website listening on port 3000` appears
   - [ ] Visit `http://localhost:3000/health` → should return `{"status":"ok",...}`
   - [ ] Slash commands appear in your test guild within seconds
@@ -151,7 +151,7 @@ After first deploy, verify the following in the FadeHost console:
 | `registering X commands globally`                          | Commands being sent to Discord |
 | `registered X global commands`                             | Registration done              |
 | `Website listening on port 8080`                           | Web server up                  |
-| `logged in as Aegis#XXXX`                                  | Bot online                     |
+| `logged in as Thalor#XXXX`                                  | Bot online                     |
 | `Scheduler initialised: X pending, Y overdue`              | Tasks loaded                   |
 
 > Global slash commands can take **up to 1 hour** to propagate to all Discord clients after first registration. This is expected.
@@ -195,7 +195,7 @@ which headers it forwards, so the default is the conservative one:
 
 ### Run one instance
 
-Aegis is built to run as **one process**. Do not run more than one, and do not run a
+Thalor is built to run as **one process**. Do not run more than one, and do not run a
 second copy against the same bot token or database while one is live.
 
 What breaks with two:
@@ -301,13 +301,13 @@ The app's page on FadeHost has the live console (logs), its files under
 
 ## 10. First-Time Server Admin Guide
 
-After inviting Aegis to a server:
+After inviting Thalor to a server:
 
 1. **Set up a logging channel**: run `/logging channel` and pick your log channel so mod actions, member join/leave, and automod triggers are recorded
 2. **Configure welcome messages** (optional): `/welcome channel`, then `/welcome toggle`
 3. **Enable automod**: `/automod status` to see defaults, then configure rules as needed
 4. **Test moderation**: try `/warn`, `/timeout`, `/modhistory` in a private channel first
-5. **Check bot permissions**: run `/diagnostics`; it lists every invite permission Aegis is missing and what it is for. Locks need **Manage Roles** (not Manage Channels)
+5. **Check bot permissions**: run `/diagnostics`; it lists every invite permission Thalor is missing and what it is for. Locks need **Manage Roles** (not Manage Channels)
 6. **Use the dashboard's Get started checklist**: the overview at `/dashboard` lists the setup steps still to do, worked out from the server's settings
 
 Questions go to the support server: https://discord.gg/kyRXD5S89N.
@@ -358,7 +358,7 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `TRUST_PROXY`             | Optional | Express `trust proxy` for the client IP behind FadeHost's proxy: hop count, `true`, `false` or proxy IPs/CIDRs (default: `1`) |
 | `TRUSTED_PROXY_HEADER`    | Optional | One header to read the client IP from, e.g. `cf-connecting-ip`; off by default (see "Client IP behind the proxy") |
 | `RATE_LIMIT_STORE`        | Optional | Dashboard and `/api` rate-limit counters: `memory` (default) or `mongo` (shared across instances) |
-| `RELEASE_ANNOUNCE_CHANNEL_ID` | Optional | Channel for the automatic release post on startup, or `off`. Unset: `#changelog` in the Aegis support server, when the bot is in it |
+| `RELEASE_ANNOUNCE_CHANNEL_ID` | Optional | Channel for the automatic release post on startup, or `off`. Unset: `#changelog` in the Thalor support server, when the bot is in it |
 | `RELEASE_ANNOUNCE_ROLE_ID` | Optional | Role pinged by release posts; no ping when unset |
 | `TOPGG_TOKEN`             | Optional | Posts the server count to Top.gg every 30 minutes               |
 | `TOPGG_WEBHOOK_AUTH`      | Optional | Shared secret for the Top.gg vote webhook                       |
@@ -375,7 +375,7 @@ then every `/dashboard` page says "not configured" and nothing else changes.
 
 ### 1. Discord Developer Portal
 
-1. Open https://discord.com/developers/applications and pick the Aegis application.
+1. Open https://discord.com/developers/applications and pick the Thalor application.
 2. Go to **OAuth2**.
 3. Under **Redirects**, click **Add Redirect** and enter exactly:
    `https://aegis-d7af.fadehost.app/dashboard/callback`
@@ -404,8 +404,8 @@ URL as a redirect in the portal. The two must match character for character.
 
 1. Open https://aegis-d7af.fadehost.app/dashboard. It should show **Log in with Discord**
    instead of "not configured".
-2. Log in. You should see the servers where you have Manage Server and Aegis is a
-   member, and an **Add Aegis** link for servers you manage without it.
+2. Log in. You should see the servers where you have Manage Server and Thalor is a
+   member, and an **Add Thalor** link for servers you manage without it.
 3. The FadeHost console shows `Dashboard: user <id> signed in`. Secrets and
    tokens are never logged.
 
@@ -442,9 +442,9 @@ URL as a redirect in the portal. The two must match character for character.
   add that redirect in the portal, and run `npm run dev`. Cookies drop the
   `Secure` flag only when the redirect URI is plain `http`.
 
-## Aegis Premium (Discord in-app subscription and Stripe web checkout)
+## Thalor Premium (Discord in-app subscription and Stripe web checkout)
 
-Aegis Premium ($4.99/month per server) is sold two ways, side by side, and each is shown only when it is configured:
+Thalor Premium ($4.99/month per server) is sold two ways, side by side, and each is shown only when it is configured:
 
 - **Subscribe in Discord**: a Discord in-app subscription (Discord SKU). Discord handles billing, cancellation and refunds under Discord's terms.
 - **Pay on the website**: Stripe web checkout from the dashboard's Premium page. The buyer manages or cancels it in Stripe's billing portal from that page; refunds within 14 days through the support server.
@@ -462,15 +462,15 @@ With it off, none of those appear and `POST /dashboard/<server ID>/premium/check
 
 ### 1. Discord in-app subscription (Discord SKU)
 
-1. Open https://discord.com/developers/applications and select your Aegis application.
+1. Open https://discord.com/developers/applications and select your Thalor application.
 2. Go to **Monetization → SKUs**.
-3. Create a **Guild Subscription** SKU (e.g. "Aegis Premium Server Subscription") at **USD 4.99/month**, matching the `$4.99 / month` shown on the site (`PREMIUM_PRICE_LABEL` in `src/config/premium.ts`) and the Stripe price. Discord shows each buyer the price in their local currency and adds tax where it applies, so the amount they see in Discord may differ slightly; the site says so.
+3. Create a **Guild Subscription** SKU (e.g. "Thalor Premium Server Subscription") at **USD 4.99/month**, matching the `$4.99 / month` shown on the site (`PREMIUM_PRICE_LABEL` in `src/config/premium.ts`) and the Stripe price. Discord shows each buyer the price in their local currency and adds tax where it applies, so the amount they see in Discord may differ slightly; the site says so.
 4. Copy the SKU ID (a snowflake number) and set it as an environment variable on FadeHost:
    ```env
    DISCORD_PREMIUM_SKU_ID="your-sku-id"
    ```
 5. `DISCORD_APPLICATION_ID` must be set too (it already is for the bot). With both set:
-   - `/premium`, `/pricing` and the dashboard Premium page show **Subscribe in Discord**, linking to `https://discord.com/application-directory/<DISCORD_APPLICATION_ID>/store/<DISCORD_PREMIUM_SKU_ID>`, with how-to copy (open Aegis's profile in Discord → Subscribe, or use `/premium` in a server).
+   - `/premium`, `/pricing` and the dashboard Premium page show **Subscribe in Discord**, linking to `https://discord.com/application-directory/<DISCORD_APPLICATION_ID>/store/<DISCORD_PREMIUM_SKU_ID>`, with how-to copy (open Thalor's profile in Discord → Subscribe, or use `/premium` in a server).
    - The `/premium` slash command shows Discord's native Premium (SKU) button.
    - The bot listens for `entitlementCreate`, `entitlementUpdate` and `entitlementDelete` and syncs entitlements on startup to switch Premium on and off.
 6. Without `DISCORD_PREMIUM_SKU_ID`, the Discord option is hidden and **no Discord entitlement grants Premium**. Only an entitlement to `DISCORD_PREMIUM_SKU_ID` ever grants it; an entitlement to any other SKU of the app is ignored. With neither route configured every surface says **Coming soon** and the roadmap still lists Premium.
@@ -478,7 +478,7 @@ With it off, none of those appear and `POST /dashboard/<server ID>/premium/check
 ### 2. Stripe web checkout
 
 1. **Developers > API keys**: the Secret key (`sk_test_...`/`sk_live_...`) and Publishable key (`pk_test_...`/`pk_live_...`), both in the same mode.
-2. **Product catalog**: the "Aegis Premium" product with a recurring **USD 4.99/month** price; copy its price ID (`price_...`).
+2. **Product catalog**: the "Thalor Premium" product with a recurring **USD 4.99/month** price; copy its price ID (`price_...`).
 3. **Developers > Webhooks**: the endpoint `https://aegis-d7af.fadehost.app/api/stripe/webhook` with events
    `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`,
    `customer.subscription.paused`, `customer.subscription.resumed`, `checkout.session.completed`,

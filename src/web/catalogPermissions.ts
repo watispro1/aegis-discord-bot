@@ -64,7 +64,7 @@ export function botPermissionBitfield(): bigint {
     }
   }
 
-  // Implicitly required to read and post in the channels Aegis is pointed at.
+  // Implicitly required to read and post in the channels Thalor is pointed at.
   for (const flag of IMPLICIT_BOT_PERMISSIONS) bits |= flag;
 
   // Administrator must never be requested on the invite screen.

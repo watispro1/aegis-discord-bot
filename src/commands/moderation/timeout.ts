@@ -274,7 +274,7 @@ export const command: Command = {
         attachTimeoutActions({ interaction, resultMsg, target, guildId, caseId, appliedAt, resultEmbed });
       } catch (err) {
         logger.error(`Failed to timeout user ${target.user.id} in guild ${guildId}`, err);
-        await i.editReply({ content: `❌ Discord refused the timeout. Aegis needs **Timeout Members** (Server Settings → Roles), and its highest role must be above **@${target.roles.highest.name}**, ${target.user.tag}'s highest role. Run \`/diagnostics\` to check.`, embeds: [], components: [], allowedMentions: { parse: [] } });
+        await i.editReply({ content: `❌ Discord refused the timeout. Thalor needs **Timeout Members** (Server Settings → Roles), and its highest role must be above **@${target.roles.highest.name}**, ${target.user.tag}'s highest role. Run \`/diagnostics\` to check.`, embeds: [], components: [], allowedMentions: { parse: [] } });
       }
     }));
 

@@ -1,7 +1,7 @@
 /**
  * Public /features page: headline hero, in-page nav, one section per category
  * with feature cards (icon, description, linked commands, dashboard badge), a
- * "why Aegis" comparison and calls to action. No inline styles or scripts:
+ * "why Thalor" comparison and calls to action. No inline styles or scripts:
  * icons are an in-page SVG sprite referenced with <use href="#...">.
  */
 import { getCommand } from "../catalog";
@@ -51,25 +51,25 @@ export function renderFeatures(cfg: SiteConfig): string {
     </li>`).join("")}</ul>
   </section>`).join("\n");
   const why = `<section class="f-cat" id="why" aria-labelledby="why-title">
-    <h2 id="why-title"><a class="group-anchor" href="#why">Why Aegis</a></h2>
-    <div class="table-wrap"><table class="f-why"><caption class="visually-hidden">Aegis compared with doing it by hand or other bots</caption>
-      <thead><tr><th scope="col">What matters</th><th scope="col">Aegis</th><th scope="col">Elsewhere</th></tr></thead>
+    <h2 id="why-title"><a class="group-anchor" href="#why">Why Thalor</a></h2>
+    <div class="table-wrap"><table class="f-why"><caption class="visually-hidden">Thalor compared with doing it by hand or other bots</caption>
+      <thead><tr><th scope="col">What matters</th><th scope="col">Thalor</th><th scope="col">Elsewhere</th></tr></thead>
       <tbody>${WHY_ROWS.map(([a, b, c]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join("")}</tbody></table></div>
-    <p><a class="text-link" href="/why">More on why Aegis &rarr;</a></p>
+    <p><a class="text-link" href="/why">More on why Thalor &rarr;</a></p>
   </section>`;
   const body = `${sprite()}
 <div class="wrap">
   ${breadcrumb("Features")}
   <div class="page-head f-head">
     <h1>Features</h1>
-    <p class="lead">Everything Aegis can do for your server, grouped by job. Each command links to its full details.</p>
+    <p class="lead">Everything Thalor can do for your server, grouped by job. Each command links to its full details.</p>
     <div class="btn-row">
       <a class="btn" href="/invite">Add to Discord</a>
       <a class="btn ghost" href="/dashboard">Open the dashboard</a>
     </div>
   </div>
   <ul class="f-hero" aria-label="Headline features">${hero}</ul>
-  <nav class="f-nav" aria-label="Feature categories"><ul>${nav}<li><a href="#replies">Replies</a></li><li><a href="#examples">Examples</a></li><li><a href="#why">Why Aegis</a></li></ul></nav>
+  <nav class="f-nav" aria-label="Feature categories"><ul>${nav}<li><a href="#replies">Replies</a></li><li><a href="#examples">Examples</a></li><li><a href="#why">Why Thalor</a></li></ul></nav>
   ${sections}
   ${botShowcase({ id: "replies", title: "What the replies look like", lead: "Two replies recreated from the real bot. The names are made up; the wording, fields and Trust Score maths are the bot's own." })}
   ${dashboardExamples()}
@@ -85,8 +85,8 @@ export function renderFeatures(cfg: SiteConfig): string {
   </div>
 </div>`;
   return page(cfg, {
-    title: "Features | Aegis",
-    description: "What the Aegis Discord bot does: cases, automod, Incident Mode, Trust Score, tickets, appeals, community tools and a web dashboard.",
+    title: "Features | Thalor",
+    description: "What the Thalor Discord bot does: cases, automod, Incident Mode, Trust Score, tickets, appeals, community tools and a web dashboard.",
     path: "/features",
     body,
   });

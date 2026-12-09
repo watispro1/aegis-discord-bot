@@ -82,8 +82,8 @@ test("privacy policy matches what the code stores", () => {
   for (const fact of [
     "<code class=\"inline\">identify</code>", "<code class=\"inline\">guilds</code>",
     "aegis_dash", "aegis_oauth", "10 minutes", "7 days", "180 days", "SHA-256",
-    "one year", "first 200 characters", "anonymous polls", "Aegis does not keep a copy",
-    "FadeHost", "MongoDB", "Top.gg", "13 in most countries", "14 days after Aegis is removed", "/config delete-data",
+    "one year", "first 200 characters", "anonymous polls", "Thalor does not keep a copy",
+    "FadeHost", "MongoDB", "Top.gg", "13 in most countries", "14 days after Thalor is removed", "/config delete-data",
   ]) {
     assert.ok(html.includes(fact), fact);
   }

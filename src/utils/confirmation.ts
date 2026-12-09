@@ -59,7 +59,7 @@ export interface ConfirmationPrompt {
  * Works whether or not the interaction was already deferred: a fresh
  * interaction gets an ephemeral prompt, a deferred one has its reply edited.
  * Listens on the prompt message itself, so it does not depend on the channel
- * being cached or visible to Aegis. On Cancel or timeout the prompt is
+ * being cached or visible to Thalor. On Cancel or timeout the prompt is
  * replaced with a short note and nothing is changed; on Confirm the buttons
  * are removed and the caller edits the reply with the outcome.
  */

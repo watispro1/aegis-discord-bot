@@ -179,7 +179,7 @@ export async function applyRolePanelPick(
     // Checked on every click: staff may have given the role new permissions after
     // the panel was posted. Taking such a role away is still allowed.
     if (adding && dangerousRolePermissions(role).length) {
-      throw new Error("That role has staff permissions now, so Aegis won't hand it out from a panel. Ask staff to fix the panel.");
+      throw new Error("That role has staff permissions now, so Thalor won't hand it out from a panel. Ask staff to fix the panel.");
     }
     return role;
   };

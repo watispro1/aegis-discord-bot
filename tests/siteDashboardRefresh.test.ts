@@ -1,7 +1,7 @@
 /**
  * The site and dashboard refresh: Trust Score v2 copy, shared empty states,
  * the overview's Common settings strip, foldable case filters, toasts that
- * clear the unsaved bar, and the redesigned Security, Why Aegis, sign-in and
+ * clear the unsaved bar, and the redesigned Security, Why Thalor, sign-in and
  * server picker pages. Every page stays CSP-clean.
  */
 import { test, before } from "node:test";
@@ -132,7 +132,7 @@ test("why: jump links to every reason, numbered cards, labelled comparison cells
   for (const r of WHY_REASONS) assert.ok(jump.includes(`href="#${r.id}"`), r.id);
   assert.ok(jump.includes('href="#compare"'));
   assert.equal((html.match(/<p class="faint why-proof"><span class="why-proof-label">Check it<\/span>/g) ?? []).length, WHY_REASONS.length);
-  assert.equal((html.match(/<td data-label="Aegis">/g) ?? []).length, WHY_ROWS.length);
+  assert.equal((html.match(/<td data-label="Thalor">/g) ?? []).length, WHY_ROWS.length);
   assert.equal((html.match(/<td data-label="Elsewhere">/g) ?? []).length, WHY_ROWS.length);
 });
 
@@ -156,7 +156,7 @@ test("server picker: refresh in the header, servers and invites in their own sec
   assert.ok(refresh > 0 && refresh < headEnd, "refresh form is in the page header");
   assert.match(html, /name="_csrf" value="csrf-token"/);
   assert.match(html, /<section class="picker-section" aria-labelledby="picker-manage-h">/);
-  assert.match(html, /<section class="picker-section picker-invite" aria-label="Servers without Aegis">/);
+  assert.match(html, /<section class="picker-section picker-invite" aria-label="Servers without Thalor">/);
   const none = renderPicker(cfg, viewer, [], [], null);
   assert.doesNotMatch(none, /picker-invite/);
   assert.match(none, /No servers to manage yet\./);

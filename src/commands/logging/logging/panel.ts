@@ -99,5 +99,5 @@ export function testFailureReason(cfg: LoggingView, category?: LogCategory | nul
   if (!cfg.loggingEnabled) return "❌ Logging is switched off. Turn it on with `/logging toggle enabled:True`.";
   if (category && !isLogCategoryOn(cfg.logCategories, category)) return `❌ **${categoryLabel(category)}** logging is off. Switch it on with \`/logging category\` or the \`/logging status\` buttons.`;
   const target = (category && cfg.logChannels?.[category]) || cfg.loggingChannelId;
-  return `❌ Aegis couldn't post in <#${target}>. Check it still exists and that Aegis has **View Channel**, **Send Messages** and **Embed Links** there.`;
+  return `❌ Thalor couldn't post in <#${target}>. Check it still exists and that Thalor has **View Channel**, **Send Messages** and **Embed Links** there.`;
 }

@@ -55,7 +55,7 @@ export function badgeSvg(label: string, message: string, color: string): string 
 
 export function statusBadge(p: Pick<StatusPayload, "status">): string {
   const b = STATE_BADGE[p.status] ?? { text: "unknown", color: COLORS.idle };
-  return badgeSvg("aegis", b.text, b.color);
+  return badgeSvg("thalor", b.text, b.color);
 }
 
 export function serversBadge(p: { metrics: Pick<StatusPayload["metrics"], "guilds"> }): string {
@@ -65,8 +65,8 @@ export function serversBadge(p: { metrics: Pick<StatusPayload["metrics"], "guild
 
 /** Badge paths, for the status page's copy-paste snippets. */
 export const BADGES = [
-  { path: "/badge/status.svg", alt: "Aegis status", what: "Overall status: operational, degraded, major outage or maintenance." },
-  { path: "/badge/servers.svg", alt: "Aegis servers", what: "How many servers Aegis is in right now." },
+  { path: "/badge/status.svg", alt: "Thalor status", what: "Overall status: operational, degraded, major outage or maintenance." },
+  { path: "/badge/servers.svg", alt: "Thalor servers", what: "How many servers Thalor is in right now." },
 ] as const;
 
 /** Memoises `load` for `ttlMs`; a failed load is not cached. Concurrent calls after TTL expiry share one in-flight request. */
@@ -91,7 +91,7 @@ export function registerBadgeRoutes(app: Express, statusPayload: () => Promise<S
     try {
       svg = render(await payload());
     } catch {
-      svg = badgeSvg("aegis", "unknown", COLORS.idle);
+      svg = badgeSvg("thalor", "unknown", COLORS.idle);
     }
     res.setHeader("Cache-Control", `public, max-age=${BADGE_CACHE_SECONDS}, stale-while-revalidate=${BADGE_CACHE_SECONDS * 5}`);
     res.setHeader("X-Robots-Tag", "noindex");

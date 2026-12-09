@@ -24,14 +24,14 @@ import { applyIgnoreChange, clippedMentions, ignoreRoleProblem, ignoreChangeMess
 import { replyPagedList } from "../../utils/listPager";
 import { footer } from "../../utils/embedStyle";
 
-/** What Aegis needs in the starboard channel to post there. */
+/** What Thalor needs in the starboard channel to post there. */
 const STARBOARD_CHANNEL_PERMISSIONS: ReadonlyArray<[bigint, string]> = [
   [PermissionFlagsBits.ViewChannel, "View Channel"],
   [PermissionFlagsBits.SendMessages, "Send Messages"],
   [PermissionFlagsBits.EmbedLinks, "Embed Links"],
 ];
 
-/** The permissions from the list above that `has` says Aegis lacks, as labels. */
+/** The permissions from the list above that `has` says Thalor lacks, as labels. */
 export function missingStarboardPermissions(has: (flag: bigint) => boolean): string[] {
   return STARBOARD_CHANNEL_PERMISSIONS.filter(([flag]) => !has(flag)).map(([, label]) => label);
 }
@@ -217,7 +217,7 @@ export const command: Command = {
       const picked = interaction.options.getChannel("channel", true);
       const channel = (interaction.guild?.channels.cache.get(picked.id)
         ?? await interaction.guild?.channels.fetch(picked.id).catch(() => null)) as TextChannel | null | undefined;
-      // A channel Aegis can't see (Discord obfuscates it) can never receive starboard posts.
+      // A channel Thalor can't see (Discord obfuscates it) can never receive starboard posts.
       if (isObfuscatedChannel(channel) || isObfuscatedChannel(picked)) {
         await interaction.reply({ content: `❌ ${hiddenChannelMessage(picked.id)}`, flags: MessageFlags.Ephemeral });
         return;

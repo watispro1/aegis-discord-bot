@@ -125,7 +125,7 @@ test("settings: invalid values are refused with the form kept; valid ones save a
   assert.ok((await auditActions()).includes("economy.settings"));
 });
 
-test("shop editor: role picker lists only roles below Aegis and the viewer; validation enforces it", async () => {
+test("shop editor: role picker lists only roles below Thalor and the viewer; validation enforces it", async () => {
   const html = await (await get(`/dashboard/${GUILD}/economy`)).text();
   assert.match(html, /@Shiny/);
   assert.doesNotMatch(html, /@Senior|@Admin/);

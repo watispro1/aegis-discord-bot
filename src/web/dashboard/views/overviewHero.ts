@@ -21,7 +21,7 @@ export interface Health {
 
 /**
  * "good" when nothing is flagged, "attention" for setup steps and notes,
- * "problem" for a warning on the checklist or a module Aegis can't run.
+ * "problem" for a warning on the checklist or a module Thalor can't run.
  * A module whose problem the checklist already names (the same page, or a
  * missing permission the checklist lists) is counted once, not twice.
  */
@@ -40,9 +40,9 @@ export function overviewHealth(checks: readonly CheckItem[], cards: readonly Mod
     return { level: "problem", title: `${problems} ${problems === 1 ? "problem needs" : "problems need"} fixing`, detail: "Some modules can't do their job until these are fixed. Each one links to the page that fixes it." };
   }
   if (todo > 0) {
-    return { level: "attention", title: `${todo} ${todo === 1 ? "thing" : "things"} to finish setting up`, detail: "Aegis is running. A few settings would make it more useful here." };
+    return { level: "attention", title: `${todo} ${todo === 1 ? "thing" : "things"} to finish setting up`, detail: "Thalor is running. A few settings would make it more useful here." };
   }
-  return { level: "good", title: "Everything looks good", detail: "Aegis can see its channels, has the permissions it needs and every module that's on is configured." };
+  return { level: "good", title: "Everything looks good", detail: "Thalor can see its channels, has the permissions it needs and every module that's on is configured." };
 }
 
 /** Discord-native AutoMod state for the health card (a subset of the Automod page's card). */
@@ -72,10 +72,10 @@ export function healthTiles(guildId: string, model: OverviewModel, cards: readon
   tiles.push(missing.length
     ? tile({
         key: "permissions", tone: "bad", label: "Bot permissions", value: `${missing.length} missing`,
-        detail: `Give Aegis's role ${missing.map(m => `<strong>${esc(m)}</strong>`).join(", ")} in Server Settings → Roles.`,
+        detail: `Give Thalor's role ${missing.map(m => `<strong>${esc(m)}</strong>`).join(", ")} in Server Settings → Roles.`,
         link: model.reinviteUrl ? { href: model.reinviteUrl, text: "Approve them on Discord", external: true } : undefined,
       })
-    : tile({ key: "permissions", tone: "ok", label: "Bot permissions", value: "All granted", detail: "Aegis has every permission its invite asks for." }));
+    : tile({ key: "permissions", tone: "ok", label: "Bot permissions", value: "All granted", detail: "Thalor has every permission its invite asks for." }));
   if (setup && setup.total > 0) {
     const left = setup.total - setup.done;
     tiles.push(tile({
@@ -93,7 +93,7 @@ export function healthTiles(guildId: string, model: OverviewModel, cards: readon
       : !n.botCanManage
         ? tile({ key: "native-automod", tone: "warn", label: "Discord AutoMod", value: "Needs Manage Server", detail: "Discord only lets apps with Manage Server create AutoMod rules.", link: { href: automodHref, text: "How to fix" } })
         : n.active
-          ? tile({ key: "native-automod", tone: "ok", label: "Discord AutoMod", value: `${n.ruleCount} rule${n.ruleCount === 1 ? "" : "s"} active`, detail: "Keeps blocking spam and slurs even while Aegis is offline.", link: { href: automodHref, text: "Manage" } })
+          ? tile({ key: "native-automod", tone: "ok", label: "Discord AutoMod", value: `${n.ruleCount} rule${n.ruleCount === 1 ? "" : "s"} active`, detail: "Keeps blocking spam and slurs even while Thalor is offline.", link: { href: automodHref, text: "Manage" } })
           : tile({ key: "native-automod", tone: "info", label: "Discord AutoMod", value: "Not set up", detail: "Optional rules Discord runs itself, kept in step with your automod.", link: { href: automodHref, text: "Set it up" } }));
   }
   if (cards.length) {

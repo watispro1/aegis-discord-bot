@@ -174,7 +174,7 @@ export function toPollRow(d: Record<string, unknown>): PollRow {
 }
 
 /**
- * Channels whose polls the viewer may see: ones Aegis can see and, when the
+ * Channels whose polls the viewer may see: ones Thalor can see and, when the
  * viewer's own access is known, ones the viewer can open too.
  */
 export function pollChannelIds(aegisChannelIds: Iterable<string>, hidden: ReadonlySet<string>, viewerChannelIds: ReadonlySet<string> | null): string[] {

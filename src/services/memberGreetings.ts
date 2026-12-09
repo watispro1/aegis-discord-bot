@@ -12,12 +12,12 @@ import { dangerousRolePermissions } from "./roleSafety";
 /**
  * Gives a new member the welcome auto-role. Adding a role during membership
  * screening would skip the server's rules gate, so pending members wait; a
- * role above Aegis is skipped with a warning instead of an API error per join.
+ * role above Thalor is skipped with a warning instead of an API error per join.
  */
 export async function assignWelcomeRole(member: GuildMember, roleId: string): Promise<void> {
   const role = member.guild.roles.cache.get(roleId) ?? await member.guild.roles.fetch(roleId).catch(() => null);
   if (role && !role.editable) {
-    logger.warn(`Auto-role ${roleId} in ${member.guild.id} is above Aegis's highest role (or managed); skipping it.`);
+    logger.warn(`Auto-role ${roleId} in ${member.guild.id} is above Thalor's highest role (or managed); skipping it.`);
     return;
   }
   if (role && dangerousRolePermissions(role).length) {
@@ -54,7 +54,7 @@ export async function sendGoodbye(member: GuildMember | PartialGuildMember): Pro
   const channel = member.guild.channels.cache.get(config.goodbyeChannelId)
     ?? await member.guild.channels.fetch(config.goodbyeChannelId).catch(() => null);
   if (!channel || isObfuscatedChannel(channel)) {
-    if (channel) logger.warn(`Goodbye channel ${config.goodbyeChannelId} in ${member.guild.id} is hidden from Aegis (no View Channel); skipping the goodbye message.`);
+    if (channel) logger.warn(`Goodbye channel ${config.goodbyeChannelId} in ${member.guild.id} is hidden from Thalor (no View Channel); skipping the goodbye message.`);
     return;
   }
   if (!channel.isTextBased() || !("send" in channel)) return;

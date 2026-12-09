@@ -65,11 +65,11 @@ export async function sendGreetingTest(member: GuildMember, kind: GreetingKind):
 
   const channel = member.guild.channels.cache.get(s.channelId!) ?? await member.guild.channels.fetch(s.channelId!).catch(() => null);
   if (!channel || !channel.isTextBased() || !("send" in channel)) return `❌ The ${kind} channel no longer exists. Pick a new one.`;
-  if (isObfuscatedChannel(channel)) return `❌ Aegis can't see <#${channel.id}> (no View Channel there).`;
+  if (isObfuscatedChannel(channel)) return `❌ Thalor can't see <#${channel.id}> (no View Channel there).`;
   const me = member.guild.members.me;
   const perms = me ? channel.permissionsFor(me) : null;
   const missing = greetingTestPermissions(Boolean(s.embed)).filter(([bit]) => !perms?.has(bit)).map(([, name]) => name);
-  if (missing.length) return `❌ Aegis is missing **${missing.join(", ")}** in <#${channel.id}>, so real ${kind} messages would fail too.`;
+  if (missing.length) return `❌ Thalor is missing **${missing.join(", ")}** in <#${channel.id}>, so real ${kind} messages would fail too.`;
 
   const values = testValues(member, kind);
   const content = renderTemplate(s.message ?? "", values).slice(0, 1900);
@@ -79,7 +79,7 @@ export async function sendGreetingTest(member: GuildMember, kind: GreetingKind):
     // A test never pings anyone, not even the moderator.
     await channel.send({ content: [header, content].filter(Boolean).join("\n"), embeds, allowedMentions: { parse: [] } });
   } catch {
-    return `❌ Discord refused the message in <#${channel.id}>. Check the embed's image links and Aegis's permissions there.`;
+    return `❌ Discord refused the message in <#${channel.id}>. Check the embed's image links and Thalor's permissions there.`;
   }
   return `✅ Sent a test ${kind} message to <#${channel.id}>.${s.enabled ? "" : ` ${kind === "welcome" ? "Welcome" : "Goodbye"} messages are turned **off**, so real members won't see it until you turn them on.`}`;
 }

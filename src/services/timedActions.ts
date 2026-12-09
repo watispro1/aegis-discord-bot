@@ -153,7 +153,7 @@ export interface TimedUnbanPayload {
   /**
    * Marker written into the ban's audit-log reason (`[temp:<ref>]`). The
    * unban only happens while the member's current ban still carries it, so a
-   * later ban made outside Aegis is never lifted by an old timer.
+   * later ban made outside Thalor is never lifted by an old timer.
    */
   banRef: string | null;
 }

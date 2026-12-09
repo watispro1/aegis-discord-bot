@@ -1,7 +1,7 @@
 /**
  * Discord In-App Subscriptions (SKU) configuration.
  *
- * Aegis Premium is sold as a Discord in-app subscription and, alongside it,
+ * Thalor Premium is sold as a Discord in-app subscription and, alongside it,
  * through Stripe web checkout (./stripe). The SKU is created in the Discord
  * Developer Portal -> Monetization -> SKUs (USD 4.99/month) and set as
  * DISCORD_PREMIUM_SKU_ID. Of Discord entitlements, only one to that SKU grants

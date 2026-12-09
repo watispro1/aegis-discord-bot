@@ -1,4 +1,4 @@
-/** Unit tests for Aegis 4.0.0 economy, quests, trade, rarity, badges, and leaderboards. */
+/** Unit tests for Thalor 4.0.0 economy, quests, trade, rarity, badges, and leaderboards. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PREMIUM_LIMITS } from "../src/config/premium";

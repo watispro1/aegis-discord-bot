@@ -1,7 +1,7 @@
 /**
- * server.md is the setup blueprint for the official support server, "Aegis
+ * server.md is the setup blueprint for the official support server, "Thalor
  * Support & Community". It contains copy-paste slash commands, paste-ready
- * channel topics, per-channel permission overwrites and the Aegis bot role's
+ * channel topics, per-channel permission overwrites and the Thalor bot role's
  * permission list, all of which drift as soon as a command is renamed, a link
  * moves or the invite permissions change. These tests run every documented
  * command through the same validator the /commands page uses and check every
@@ -48,7 +48,7 @@ function topicBlocks(): { channel: string; topic: string }[] {
 }
 
 function sectionFive(): string {
-  return section("## 5. Categories and channels", "## 6. Where Aegis writes");
+  return section("## 5. Categories and channels", "## 6. Where Thalor writes");
 }
 
 /** Every text and forum channel in the blueprint (voice channels have no topic). */
@@ -96,9 +96,9 @@ test("server.md: retired command forms stay retired", () => {
   }
 });
 
-test("server.md: is the blueprint for Aegis Support & Community, with every section", () => {
+test("server.md: is the blueprint for Thalor Support & Community, with every section", () => {
   const text = readDoc();
-  assert.ok(text.startsWith("# Aegis Support & Community"), "title names the real server");
+  assert.ok(text.startsWith("# Thalor Support & Community"), "title names the real server");
   assert.ok(text.includes("1572786815339991121"), "names the server ID");
   for (const heading of [
     "## 1. Overview",
@@ -106,7 +106,7 @@ test("server.md: is the blueprint for Aegis Support & Community, with every sect
     "## 3. Server settings",
     "## 4. Roles",
     "## 5. Categories and channels",
-    "## 6. Where Aegis writes: logs and staff tools",
+    "## 6. Where Thalor writes: logs and staff tools",
     "## 7. Server rules",
     "## 8. Getting help and reporting bugs",
     "## 9. What exists today and what to create",
@@ -174,7 +174,7 @@ test("server.md: roles keep the real staff roles, and only the owner role has Ad
   }
 });
 
-test("server.md: the Aegis role lists exactly the invite permissions", () => {
+test("server.md: the Thalor role lists exactly the invite permissions", () => {
   const roles = section("#### `AegisDeno` (bot role)", "#### `Bots`");
   assert.ok(roles.includes(String(BOT_INVITE_PERMISSIONS)), "names the invite integer");
   const documented = [...roles.matchAll(/^\| [^|]+ \| `([A-Za-z]+)` \|$/gm)].map((m) => m[1]).sort();
@@ -185,7 +185,7 @@ test("server.md: the Aegis role lists exactly the invite permissions", () => {
 });
 
 test("server.md: each log channel names what writes to it", () => {
-  const six = section("## 6. Where Aegis writes", "## 7. Server rules");
+  const six = section("## 6. Where Thalor writes", "## 7. Server rules");
   for (const channel of ["#mod-logs", "#message-logs", "#server-logs", "#member-logs", "#ticket-transcripts", "#automod-logs", "#modmail", "#appeals-review", "#bot-status"]) {
     assert.ok(six.includes(`| \`${channel}\` |`), `${channel} is in the mapping table`);
   }
@@ -215,7 +215,7 @@ test("server.md section 5: every channel topic is plain text under Discord's 102
   }
 });
 
-test("server.md section 5: topics name only real commands and real Aegis links", () => {
+test("server.md section 5: topics name only real commands and real Thalor links", () => {
   const known = new Set<string>();
   for (const cmd of catalog) {
     known.add(cmd.name);

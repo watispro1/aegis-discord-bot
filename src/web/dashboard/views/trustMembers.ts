@@ -52,7 +52,7 @@ export function trustMemberList(ctx: GuildContext, base: string, q: TrustMemberQ
     ? `<strong aria-current="true">${n}</strong>`
     : `<a href="${esc(href(base, { per: n, lowOnly: q.lowOnly }))}">${n}</a>`).join(" · ");
   if (!page) {
-    return `${tabs}<p class="callout warn">Aegis couldn't load the member list just now. Reload the page in a minute.</p>`;
+    return `${tabs}<p class="callout warn">Thalor couldn't load the member list just now. Reload the page in a minute.</p>`;
   }
   const rows = page.rows.map(m => `<tr${rowAttrs(m.bandLabel, { score: m.score, name: m.name.toLowerCase() })}>
       <td data-label="Member"><a href="/dashboard/${g}/members/${esc(m.userId)}">${esc(m.name)}</a> ${copyId(m.userId, "Copy user ID")}</td>
@@ -71,7 +71,7 @@ export function trustMemberList(ctx: GuildContext, base: string, q: TrustMemberQ
       <tbody>${rows}</tbody></table></div>${listFoot("trust-member-table", "Nobody on this page matches. Clear the search or pick another band.")}`
     : q.lowOnly && page.scanned
       ? emptyState("Nobody on this page is below the threshold.", page.next ? "Try the next page." : "That was the last page.")
-      : emptyState("No members to show.", q.after ? "That was the last page." : "Aegis sees no members in this server yet.");
+      : emptyState("No members to show.", q.after ? "That was the last page." : "Thalor sees no members in this server yet.");
   const nav = [
     q.after ? `<a class="btn sm ghost" href="${esc(href(base, { per: q.per, lowOnly: q.lowOnly }))}">First page</a>` : "",
     page.next ? `<a class="btn sm" href="${esc(href(base, { per: q.per, lowOnly: q.lowOnly, after: page.next }))}" rel="next">Next page</a>` : "",

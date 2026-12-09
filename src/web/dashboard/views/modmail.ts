@@ -56,11 +56,11 @@ export function renderModmail(cfg: SiteConfig, ctx: GuildContext, o: { overview:
   return modulePage(cfg, ctx, {
     active: "modmail",
     title: "ModMail",
-    lead: "Members DM Aegis and staff answer from a private thread (or forum post). Same as <code class=\"inline\">/modmail</code>.",
+    lead: "Members DM Thalor and staff answer from a private thread (or forum post). Same as <code class=\"inline\">/modmail</code>.",
     path: base,
     body: `${notice(o.noticeCode)}
   ${summaryStrip([
-    { label: "Status", value: live ? "On" : "Off", tone: live ? "ok" : ov.config.enabled ? "warn" : "off", hint: live ? "Members can DM Aegis" : ov.config.enabled ? "Pick a staff channel" : "Turned off" },
+    { label: "Status", value: live ? "On" : "Off", tone: live ? "ok" : ov.config.enabled ? "warn" : "off", hint: live ? "Members can DM Thalor" : ov.config.enabled ? "Pick a staff channel" : "Turned off" },
     { label: "Open", value: ov.open.length, tone: ov.open.length ? "warn" : undefined, hint: ov.open.length ? "Waiting for staff" : "Nothing waiting" },
     { label: "Transcripts", value: ov.closed.length, hint: `Kept ${limitValue("modmailTranscriptDays", ctx.premium === true)} days` },
     { label: "Blocked", value: ov.config.blockedUserIds.length },
@@ -68,7 +68,7 @@ export function renderModmail(cfg: SiteConfig, ctx: GuildContext, o: { overview:
   ${sectionJump([["mm-open-h", "Open"], ["mm-closed-h", "Transcripts"], ["mm-cfg-h", "Settings"], ["mm-block-h", "Blocked"]])}
   ${ov.config.enabled && !ov.config.channelId ? `<p class="callout warn">ModMail is on but has no staff channel, so DMs can't reach staff. <a href="#f-mm-channelId">Pick one in Settings</a>.</p>` : ""}
   <section class="panel-card" aria-labelledby="mm-open-h"><h2 id="mm-open-h">Open conversations ${ov.open.length ? pill(`${ov.open.length} waiting`, "warn") : ""}</h2>
-    ${ov.open.length ? ticketTable(ctx, "mm-open", ov.open, false) : live ? emptyState("No open conversations.", "New DMs to Aegis show up here.") : emptyState("No open conversations.", "ModMail is off, so members can't open one yet.", { label: "Set up ModMail", href: "#mm-cfg-h" })}</section>
+    ${ov.open.length ? ticketTable(ctx, "mm-open", ov.open, false) : live ? emptyState("No open conversations.", "New DMs to Thalor show up here.") : emptyState("No open conversations.", "ModMail is off, so members can't open one yet.", { label: "Set up ModMail", href: "#mm-cfg-h" })}</section>
   <section class="panel-card" aria-labelledby="mm-closed-h"><h2 id="mm-closed-h">Transcripts</h2>
     <p class="faint">${transcriptKeepText(ctx)}</p>
     ${ov.closed.length ? ticketTable(ctx, "mm-closed", ov.closed, true) : emptyState("No transcripts yet.", "They appear when a conversation is closed.")}</section>
@@ -77,12 +77,12 @@ export function renderModmail(cfg: SiteConfig, ctx: GuildContext, o: { overview:
       ["Staff channel", "Each conversation opens as a private thread here (or a post, if you set a forum with <code class=\"inline\">/modmail setup</code>). Keep it staff-only."],
       ["Replying", "Staff reply with <code class=\"inline\">/modmail reply</code>, or by starting a thread message with the reply prefix. Other thread messages stay internal."],
       ["Anonymous replies", "The member sees “Staff” instead of the moderator's name. Staff can still choose per reply."],
-      ["Greeting and close message", "Optional embeds the member gets when a conversation opens or closes. Off uses Aegis's short default text."],
+      ["Greeting and close message", "Optional embeds the member gets when a conversation opens or closes. Off uses Thalor's short default text."],
     ])}
     ${errorSummary(o.state?.errors ?? {}, "f-mm-")}
     <form class="dash-form" method="post" action="${base}/settings" novalidate data-track-changes>
       ${csrfField(ctx.viewer)}
-      ${f.checkbox("enabled", "Turn on ModMail", "Members who share this server with Aegis can DM it to reach staff.")}
+      ${f.checkbox("enabled", "Turn on ModMail", "Members who share this server with Thalor can DM it to reach staff.")}
       <div class="field-row two">
         ${f.select("channelId", "Staff channel", channelOptions(o.channels, "Pick a channel"), "Private threads open here. Keep it staff-only. Use /modmail setup to pick a forum instead.")}
         ${f.select("staffRoleId", "Staff role", roleOptions(o.roles, "Manage Server only"), "Members with this role can answer and close.")}
@@ -99,7 +99,7 @@ export function renderModmail(cfg: SiteConfig, ctx: GuildContext, o: { overview:
   </section>
   <section class="panel-card" aria-labelledby="mm-block-h"><h2 id="mm-block-h">Blocked members</h2>
     ${blocked}
-    <form class="dash-form inline-form" method="post" action="${base}/block" novalidate data-confirm="Block this user from ModMail? Their DMs to Aegis are ignored until unblocked.">${csrfField(ctx.viewer)}
+    <form class="dash-form inline-form" method="post" action="${base}/block" novalidate data-confirm="Block this user from ModMail? Their DMs to Thalor are ignored until unblocked.">${csrfField(ctx.viewer)}
       <label for="mm-block-id">User ID</label> <input id="mm-block-id" name="userId" inputmode="numeric" pattern="\\d{17,20}" data-pattern-message="A user ID is 17 to 20 digits. Right-click them in Discord → Copy User ID." maxlength="20" autocomplete="off" required aria-required="true">
       <button class="btn sm danger" type="submit">Block</button></form>
   </section>`,

@@ -1,5 +1,5 @@
 /**
- * /premium: this server's Aegis Premium status, what it adds, and how to buy
+ * /premium: this server's Thalor Premium status, what it adds, and how to buy
  * it: Discord's native Subscribe button (when the Discord SKU is configured)
  * and a "Pay on the website" link to the server's dashboard Premium page, where
  * Stripe checkout starts (when web checkout is on). Each is hidden when not
@@ -60,7 +60,7 @@ export function premiumStatusLine(s: PremiumSummary | null): string {
 export function howToGetLine(discordOnSale: boolean, webOnSale = false): string {
   if (!discordOnSale && !webOnSale) return `**${PREMIUM_PRICE_LABEL} per server** once purchases open. ${PURCHASES_OPEN_SOON_TEXT} Nothing is charged during the alpha.`;
   const ways: string[] = [];
-  if (discordOnSale) ways.push("subscribe in Discord: press **Subscribe** below, or open Aegis's profile and choose **Subscribe**. Discord handles billing, cancellation and refunds");
+  if (discordOnSale) ways.push("subscribe in Discord: press **Subscribe** below, or open Thalor's profile and choose **Subscribe**. Discord handles billing, cancellation and refunds");
   if (webOnSale) ways.push(`pay on the website: press **${PAY_ON_WEBSITE_LABEL}** below to open this server's Premium page on the dashboard, where Stripe takes the payment and the buyer can manage or cancel it later`);
   const price = discordOnSale ? `**${PREMIUM_PRICE_LABEL} per server** (Discord shows the price in your local currency).` : `**${PREMIUM_PRICE_LABEL} per server**.`;
   return `${price} Anyone in the server can ${ways.join("; or ")}.`;
@@ -91,7 +91,7 @@ export function premiumButtons(o: { discordSkuId: string | null; web: boolean; p
 export const command: Command = {
   data: new SlashCommandBuilder()
     .setName("premium")
-    .setDescription("This server's Aegis Premium (Alpha) status, what it adds, and how to get it.")
+    .setDescription("This server's Thalor Premium (Alpha) status, what it adds, and how to get it.")
     .setContexts(InteractionContextType.Guild),
 
   guildOnly: true,
@@ -111,7 +111,7 @@ export const command: Command = {
     const summary = await premiumSummary(interaction.guildId).catch(() => null);
     const embed = new EmbedBuilder()
       .setColor(COLORS.brand)
-      .setTitle(`${summary?.premium ? `${PREMIUM_BADGE} · ${interaction.guild?.name ?? "This server"}` : "Aegis Premium"}${alphaSuffix()}`)
+      .setTitle(`${summary?.premium ? `${PREMIUM_BADGE} · ${interaction.guild?.name ?? "This server"}` : "Thalor Premium"}${alphaSuffix()}`)
       .setDescription(`${summary ? premiumStatusLine(summary) : "I couldn't read this server's Premium status just now."}\n\n${howToGetLine(offer !== null, web)}`)
       .addFields({ name: "What Premium adds", value: premiumBenefitLines().map(l => `• ${l}`).join("\n").slice(0, 1024) },
         { name: "Nothing free changes", value: "Every feature stays free. If Premium ends, nothing you made is deleted; you just can't add more past the free limits.", inline: false })

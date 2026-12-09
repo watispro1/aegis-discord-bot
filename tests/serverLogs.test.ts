@@ -90,7 +90,7 @@ test("an update to an uncached message only counts as an edit when it was just e
   assert.equal(isContentEdit({ content: "a" }, { content: "a", editedTimestamp: now }, now), false, "cached and unchanged");
 });
 
-test("voice moves leave out channels Aegis can't see", () => {
+test("voice moves leave out channels Thalor can't see", () => {
   const hidden = (id: string) => id === "secret";
   assert.deepEqual(voiceMove("lobby", "secret", hidden), { kind: "leave", from: "lobby" });
   assert.deepEqual(voiceMove("secret", "lobby", hidden), { kind: "join", to: "lobby" });

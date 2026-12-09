@@ -1,4 +1,4 @@
-# Aegis Todo
+# Thalor Todo
 
 Open items only. Finished work is in git history and `CHANGELOG.md`.
 

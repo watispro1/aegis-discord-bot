@@ -5,7 +5,7 @@ export const NOTICES: Record<string, { text: string; bad?: boolean }> = {
   "premium-thanks": { text: "Thanks! Premium turns on as soon as the payment is confirmed, usually within a few seconds. Reload this page to check." },
   "premium-already": { text: "This server already has Premium, so no new checkout was started." },
   "premium-portal-failed": { text: "The Stripe billing portal could not be opened just now. Nothing changed. Try again in a minute.", bad: true },
-  saved: { text: "Saved. Aegis uses the new settings from now on." },
+  saved: { text: "Saved. Thalor uses the new settings from now on." },
   unchanged: { text: "Nothing had changed, so there was nothing to save." },
   reason: { text: "Reason updated. The change was posted to your log channel if logging is on." },
   revoked: { text: "Marked as revoked. It stays in the record but no longer counts toward totals or escalation." },
@@ -13,19 +13,19 @@ export const NOTICES: Record<string, { text: string; bad?: boolean }> = {
   "verification-missing": { text: "Verification is not set up yet. Post the verification panel from the Panels page (or run /verify setup in Discord) first.", bad: true },
   "revoked-unbanned": { text: "Revoked, and the member was unbanned in Discord. The unban was recorded as a new case and posted to your log channel." },
   "revoked-not-banned": { text: "Revoked. The member was not banned in Discord any more, so there was nothing to lift.", bad: true },
-  "revoked-unban-failed": { text: "Revoked, but Discord refused the unban. Check that Aegis has Ban Members, then use /unban.", bad: true },
+  "revoked-unban-failed": { text: "Revoked, but Discord refused the unban. Check that Thalor has Ban Members, then use /unban.", bad: true },
   "appeal-approved": { text: "Appeal approved. The member was unbanned and told by DM if their DMs are open." },
-  "appeal-approved-unban-failed": { text: "Appeal approved, but Discord refused the unban. Check that Aegis has Ban Members, then use /unban.", bad: true },
+  "appeal-approved-unban-failed": { text: "Appeal approved, but Discord refused the unban. Check that Thalor has Ban Members, then use /unban.", bad: true },
   "appeal-denied": { text: "Appeal denied. The ban stays, and the member was told by DM if their DMs are open." },
   "appeal-reviewed": { text: "That appeal was already reviewed, so nothing changed.", bad: true },
-  "panel-posted": { text: "Panel posted. Earlier Aegis panels of the same kind in that channel were removed." },
+  "panel-posted": { text: "Panel posted. Earlier Thalor panels of the same kind in that channel were removed." },
   "verification-posted": { text: "Verification panel posted and verification turned on. You can now change its settings here." },
   "rolepanel-posted": { text: "Role panel posted again. The old message was removed; members' roles are unchanged." },
-  "panel-channel-missing": { text: "Aegis cannot see that channel any more. Give Aegis the View Channel permission there, or pick another one.", bad: true },
+  "panel-channel-missing": { text: "Thalor cannot see that channel any more. Give Thalor the View Channel permission there, or pick another one.", bad: true },
   "panel-pick-channel": { text: "Pick a channel to post the role panel to. Nothing was posted.", bad: true },
   "rolepanel-above-you": { text: "Not re-posted: the panel hands out a role equal to or above your highest role. Only someone above that role, or the server owner, can re-post it.", bad: true },
   "panel-not-found": { text: "That role panel no longer exists. It may have been deleted with /rolepanel.", bad: true },
-  "panel-failed": { text: "Discord refused the message. Check that Aegis can view the channel, send messages, embed links and read message history there.", bad: true },
+  "panel-failed": { text: "Discord refused the message. Check that Thalor can view the channel, send messages, embed links and read message history there.", bad: true },
   refreshed: { text: "Server list refreshed from Discord." },
   "refresh-failed": { text: "Discord did not return your server list. Log out and back in to refresh it.", bad: true },
   // Module pages (dashboard overhaul).
@@ -64,8 +64,8 @@ export const NOTICES: Record<string, { text: string; bad?: boolean }> = {
   "trust-saved": { text: "Trust Score settings saved. Scores refresh within a few minutes." },
   "incident-saved": { text: "Incident Mode defaults saved." },
   "member-done": { text: "Done. The action was recorded as a case and posted to your log channel." },
-  "member-failed": { text: "Discord refused that action. Check Aegis's permissions and role position; nothing was recorded.", bad: true },
-  "import-done": { text: "Settings imported. Aegis uses them from now on." },
+  "member-failed": { text: "Discord refused that action. Check Thalor's permissions and role position; nothing was recorded.", bad: true },
+  "import-done": { text: "Settings imported. Thalor uses them from now on." },
   "economy-on": { text: "The economy is on. Members can use /daily, /work, /pay and the shop." },
   "economy-off": { text: "The economy is off. Balances and the shop are kept." },
   "economy-saved": { text: "Economy settings saved." },
@@ -88,7 +88,7 @@ export function noticeFor(code: string | null | undefined): { text: string; bad?
   const m = /^(saved|on|off)-([a-z]+)$/.exec(code);
   if (m && isSettingsSection(m[2])) {
     const title = SECTION_TITLES[m[2]];
-    if (m[1] === "saved") return { text: `${title} settings saved. Aegis uses them from now on.` };
+    if (m[1] === "saved") return { text: `${title} settings saved. Thalor uses them from now on.` };
     return { text: `${title} turned ${m[1]}.${m[1] === "off" ? " Its settings are kept for when you turn it back on." : ""}` };
   }
   return undefined;

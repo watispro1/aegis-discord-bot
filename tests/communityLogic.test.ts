@@ -157,9 +157,9 @@ test("pickStarboardMedia falls back to embed image/thumbnail and embed text", ()
 
 test("renderWelcomeTemplate fills every variable including the {count} alias", () => {
   const out = renderWelcomeTemplate("Hi {user} ({username}) to {server}! #{count} / #{member_count}", {
-    userId: "42", username: "aj", serverName: "Aegis", memberCount: 100,
+    userId: "42", username: "aj", serverName: "Thalor", memberCount: 100,
   });
-  assert.equal(out, "Hi <@42> (aj) to Aegis! #100 / #100");
+  assert.equal(out, "Hi <@42> (aj) to Thalor! #100 / #100");
 });
 
 test("renderWelcomeTemplate does not re-expand variables inside substituted values", () => {

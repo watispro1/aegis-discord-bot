@@ -1,15 +1,15 @@
-# Aegis Support & Community: server blueprint
+# Thalor Support & Community: server blueprint
 
-**Aegis Support & Community** is the official Discord server for Aegis: help
+**Thalor Support & Community** is the official Discord server for Thalor: help
 with setup, bug reports, feature ideas and release news.
 
 - Join: https://discord.gg/kyRXD5S89N (permanent invite, never expires)
 - Website: https://aegis-d7af.fadehost.app
-- Add Aegis to your server: https://aegis-d7af.fadehost.app/invite
+- Add Thalor to your server: https://aegis-d7af.fadehost.app/invite
 - Dashboard: https://aegis-d7af.fadehost.app/dashboard
 
 This file is the full setup plan for that server: every category, channel,
-topic, role and permission, and which Aegis command points at which channel.
+topic, role and permission, and which Thalor command points at which channel.
 Section 9 says what exists today and what still has to be created. The current
 state was read from the Discord API on 2026-11-29 (server ID
 `1572786815339991121`, bot version 3.15.2). Nothing on Discord was changed
@@ -24,7 +24,7 @@ Contents
 3. [Server settings](#3-server-settings)
 4. [Roles](#4-roles)
 5. [Categories and channels](#5-categories-and-channels)
-6. [Where Aegis writes: logs and staff tools](#6-where-aegis-writes-logs-and-staff-tools)
+6. [Where Thalor writes: logs and staff tools](#6-where-aegis-writes-logs-and-staff-tools)
 7. [Server rules](#7-server-rules)
 8. [Getting help and reporting bugs](#8-getting-help-and-reporting-bugs)
 9. [What exists today and what to create](#9-what-exists-today-and-what-to-create)
@@ -48,14 +48,14 @@ LOGS                mod-logs, message-logs, server-logs, member-logs, ticket-tra
 ```
 
 How access works, in one paragraph: someone who joins has only `@everyone`
-and can see `#verify` and `#rules`. Pressing Verify makes Aegis give them
+and can see `#verify` and `#rules`. Pressing Verify makes Thalor give them
 `Member`, which opens START HERE, COMMUNITY, SUPPORT CENTER and VOICE. STAFF
 and LOGS are hidden from both `@everyone` and `Member` and are opened per staff
 role. All of this is done with category and channel permission overwrites, so
 the `@everyone` server permissions can stay small.
 
 Channel names are plain lowercase. Emoji prefixes (for example `📜・rules`)
-are fine to add later; Aegis stores channel IDs, so renaming a channel never
+are fine to add later; Thalor stores channel IDs, so renaming a channel never
 breaks a setting.
 
 ---
@@ -65,14 +65,14 @@ breaks a setting.
 1. Open https://discord.gg/kyRXD5S89N. The invite was created on `#general`,
    but a new member cannot see `#general` yet, so Discord shows them what they
    can see: `#verify` and `#rules`.
-2. In `#verify`, press the button on the Aegis verification panel. It is a
+2. In `#verify`, press the button on the Thalor verification panel. It is a
    one-click check that keeps raid bots and throwaway accounts out.
-3. Aegis gives you the `Member` role. `#verify` disappears and the community,
+3. Thalor gives you the `Member` role. `#verify` disappears and the community,
    support and voice channels appear.
-4. Read `#rules`, then `#getting-started` if you are adding Aegis to your own
+4. Read `#rules`, then `#getting-started` if you are adding Thalor to your own
    server.
 
-Members who have not verified within 24 hours are kicked by Aegis (they can
+Members who have not verified within 24 hours are kicked by Thalor (they can
 rejoin with the same invite and verify). Staff can verify someone by hand
 with `/verify user`.
 
@@ -103,7 +103,7 @@ choice, if raids get past the button.
 | Rules or guidelines channel | none | `#rules` |
 | Community updates channel | none | `#staff-announcements` (Discord's notices to server staff) |
 | System messages channel | none | `#general`, with only "boost" messages on; join messages off, because new members cannot see `#general` before verifying |
-| Onboarding and membership screening | off | Leave off. The Aegis Verify button is the gate; two gates confuse people |
+| Onboarding and membership screening | off | Leave off. The Thalor Verify button is the gate; two gates confuse people |
 | Default invite | `kyRXD5S89N` on `#general`, never expires | Keep it. Everything links to this code |
 | Widget, discovery | off | Off until the server has settled |
 
@@ -124,12 +124,12 @@ The rest are new. Role order on Discord must match this table exactly (see 4.3).
 | # | Role | Status | Colour | Hoist (show separately) | Mentionable | Who has it |
 |---|---|---|---|---|---|---|
 | 1 | `Founder / Owner` | exists | `#E74C3C` | yes | no | The owner |
-| 2 | `Lead Developer` | exists | `#9B59B6` | yes | yes | Maintainers of Aegis; server admins |
+| 2 | `Lead Developer` | exists | `#9B59B6` | yes | yes | Maintainers of Thalor; server admins |
 | 3 | `Head Moderator` | exists | `#E67E22` | yes | yes | Lead of the moderation team |
 | 4 | `Moderator` | exists | `#3498DB` | yes | yes | Moderators |
 | 5 | `Trial Moderator` | new, optional | `#85C1E9` | yes | yes | New moderators on probation |
 | 6 | `Support Team` | new | `#2ECC71` | yes | yes | Helpers who answer tickets, ModMail and the forums |
-| 7 | `AegisDeno` | exists (managed by Discord) | none | no | no | The Aegis bot |
+| 7 | `AegisDeno` | exists (managed by Discord) | none | no | no | The Thalor bot |
 | 8 | `Bots` | new | `#607D8B` | yes | no | Any other bot, for grouping only |
 | 9 | `Server Booster` | created by Discord on the first boost | `#F47FFF` | yes | no | Boosters (Discord adds and removes it) |
 | 10 | `Contributor` | new | `#1ABC9C` | yes | no | People who contributed code, docs or translations |
@@ -141,7 +141,7 @@ The lists below are what each role itself switches on. Every permission not
 listed is off on that role. The names are the ones Discord shows in Server
 Settings → Roles → Permissions.
 
-There is no muted role. Aegis mutes with Discord's own timeout (`/timeout`,
+There is no muted role. Thalor mutes with Discord's own timeout (`/timeout`,
 automod and the warning ladder all use it), which blocks sending, reacting,
 threads and voice in every channel without any overwrites. A role-based mute
 would need a deny on every channel and is not needed.
@@ -168,7 +168,7 @@ means here, so `@everyone` plays that part.
 - **Off:** Administrator and everything else.
 - Manage Server is what `/logging`, `/verify setup`, `/modmail setup`,
   `/digest` and reviewing suggestions require, so this is the role that
-  configures Aegis.
+  configures Thalor.
 
 #### `Head Moderator`
 
@@ -238,7 +238,7 @@ Members, Change Nickname and Use Application Commands. Switch those three off
 to match the invite. Keep Manage Server on: Discord AutoMod rules
 (`/automod discord`) and `/incident start pause_invites:true` need it.
 
-Aegis does not need Administrator, and a bot role with Administrator would let
+Thalor does not need Administrator, and a bot role with Administrator would let
 anyone who takes over the bot token do anything on the server.
 
 #### `Bots`
@@ -278,10 +278,10 @@ anyone who takes over the bot token do anything on the server.
 - View Channels stays on at server level because the category overwrites in
   section 5 decide what `@everyone` actually sees.
 
-### 4.3 Role order and why it matters to Aegis
+### 4.3 Role order and why it matters to Thalor
 
 Discord lets a role (or a bot) act only on roles below its own highest role.
-For Aegis that means:
+For Thalor that means:
 
 - `AegisDeno` must be **above `Member`** or `/verify` cannot give the role,
   and above `Contributor` and `Bots` if those are handed out through
@@ -289,7 +289,7 @@ For Aegis that means:
 - `AegisDeno` must be **above every role a normal member can have**, or
   `/timeout`, `/kick`, `/ban`, automod and the warning ladder fail on that
   member.
-- `AegisDeno` sits **below all staff roles**. Aegis then never times out or
+- `AegisDeno` sits **below all staff roles**. Thalor then never times out or
   kicks a staff member by mistake, and staff cannot be moderated by a
   compromised bot.
 - A moderator can only act on members whose highest role is below their own,
@@ -343,7 +343,7 @@ Category overwrites:
 
 - **Type:** text. **Slowmode:** off. **Position:** first channel in the
   server, so it is what new members see.
-- **Purpose:** holds the Aegis verification panel. Nobody types here.
+- **Purpose:** holds the Thalor verification panel. Nobody types here.
 
 `#verify`
 ```text
@@ -385,7 +385,7 @@ Read before chatting. Follow Discord's Terms of Service and treat everyone with 
 
 `#announcements`
 ```text
-Official Aegis news: releases, outages and maintenance. Press Follow to get these posts in your own server. Release notes: https://aegis-d7af.fadehost.app/changelog - Live status: https://aegis-d7af.fadehost.app/status
+Official Thalor news: releases, outages and maintenance. Press Follow to get these posts in your own server. Release notes: https://aegis-d7af.fadehost.app/changelog - Live status: https://aegis-d7af.fadehost.app/status
 ```
 
 | Role | Allow | Deny |
@@ -399,14 +399,14 @@ Official Aegis news: releases, outages and maintenance. Press Follow to get thes
 #### `getting-started`
 
 - **Type:** text. **Slowmode:** off.
-- **Purpose:** a short guide for adding Aegis to your own server: invite,
+- **Purpose:** a short guide for adding Thalor to your own server: invite,
   `/preset apply`, `/logging channel`, `/verify setup`, `/ticket setup`,
   `/automod status`, then `/diagnostics` to check permissions.
 - **Overwrites:** synced with START HERE.
 
 `#getting-started`
 ```text
-New to Aegis? Add it from https://aegis-d7af.fadehost.app/invite, apply a preset with /preset apply, then check everything with /diagnostics. Every command is at https://aegis-d7af.fadehost.app/commands and the full guide is at https://aegis-d7af.fadehost.app/docs
+New to Thalor? Add it from https://aegis-d7af.fadehost.app/invite, apply a preset with /preset apply, then check everything with /diagnostics. Every command is at https://aegis-d7af.fadehost.app/commands and the full guide is at https://aegis-d7af.fadehost.app/docs
 ```
 
 #### `links-and-faq`
@@ -414,12 +414,12 @@ New to Aegis? Add it from https://aegis-d7af.fadehost.app/invite, apply a preset
 - **Type:** text. **Slowmode:** off.
 - **Purpose:** the trusted list of official links (section 11) and short
   answers to the questions asked most in `#setup-help`. Anything claiming to
-  be Aegis that is not listed here is fake.
+  be Thalor that is not listed here is fake.
 - **Overwrites:** synced with START HERE.
 
 `#links-and-faq`
 ```text
-Official Aegis links. Website: https://aegis-d7af.fadehost.app/ - Invite: https://aegis-d7af.fadehost.app/invite - Dashboard: https://aegis-d7af.fadehost.app/dashboard - Docs: https://aegis-d7af.fadehost.app/docs - Status: https://aegis-d7af.fadehost.app/status - Framework (MIT): https://github.com/watispro1/MythicalPluginMk3 - Support server: https://discord.gg/kyRXD5S89N. Any other site claiming to be Aegis is fake.
+Official Thalor links. Website: https://aegis-d7af.fadehost.app/ - Invite: https://aegis-d7af.fadehost.app/invite - Dashboard: https://aegis-d7af.fadehost.app/dashboard - Docs: https://aegis-d7af.fadehost.app/docs - Status: https://aegis-d7af.fadehost.app/status - Framework (MIT): https://github.com/watispro1/MythicalPluginMk3 - Support server: https://discord.gg/kyRXD5S89N. Any other site claiming to be Thalor is fake.
 ```
 
 #### `changelog`
@@ -431,7 +431,7 @@ Official Aegis links. Website: https://aegis-d7af.fadehost.app/ - Invite: https:
 
 `#changelog`
 ```text
-One post per Aegis release with the version, date and main changes. Full history: https://aegis-d7af.fadehost.app/changelog - Dashboard changes: https://aegis-d7af.fadehost.app/dashboard/changelog
+One post per Thalor release with the version, date and main changes. Full history: https://aegis-d7af.fadehost.app/changelog - Dashboard changes: https://aegis-d7af.fadehost.app/dashboard/changelog
 ```
 
 From 3.16.0 the bot posts here itself on startup when its version is newer
@@ -463,25 +463,25 @@ role. Mention All stays off for `Member` everywhere.
 
 `#general`
 ```text
-General chat about Discord servers, bots, moderation and tech. Questions about Aegis go in #setup-help, private ones in #open-a-ticket, and command tests in #bot-commands.
+General chat about Discord servers, bots, moderation and tech. Questions about Thalor go in #setup-help, private ones in #open-a-ticket, and command tests in #bot-commands.
 ```
 
 #### `bot-commands`
 
 - **Type:** text. **Slowmode:** 3 seconds.
-- **Purpose:** try Aegis without cluttering chat: `/help`, `/ping`,
+- **Purpose:** try Thalor without cluttering chat: `/help`, `/ping`,
   `/serverinfo`, `/userinfo`, `/poll` and the rest.
 - **Overwrites:** synced with COMMUNITY.
 
 `#bot-commands`
 ```text
-Try Aegis commands here. Start with /help or browse https://aegis-d7af.fadehost.app/commands. Other bots are welcome too; keep the spam down.
+Try Thalor commands here. Start with /help or browse https://aegis-d7af.fadehost.app/commands. Other bots are welcome too; keep the spam down.
 ```
 
 #### `suggestions`
 
 - **Type:** text. **Slowmode:** off (members cannot type).
-- **Purpose:** quick feature ideas. Members run `/suggest submit`; Aegis
+- **Purpose:** quick feature ideas. Members run `/suggest submit`; Thalor
   posts the idea with vote buttons. `Lead Developer` reviews with
   `/suggest consider`, `/suggest approve` and `/suggest deny` (these need
   Manage Server), and the author gets a DM. Ideas that need a longer write-up
@@ -489,7 +489,7 @@ Try Aegis commands here. Start with /help or browse https://aegis-d7af.fadehost.
 
 `#suggestions`
 ```text
-Quick ideas for Aegis. Run /suggest submit to post one idea at a time and vote with the buttons. Staff reply with a decision and a reason. Longer proposals go in #feature-requests.
+Quick ideas for Thalor. Run /suggest submit to post one idea at a time and vote with the buttons. Staff reply with a decision and a reason. Longer proposals go in #feature-requests.
 ```
 
 | Role | Allow | Deny |
@@ -524,11 +524,11 @@ Polls from the team about what to build next and how the server runs. Vote with 
 
 - **Type:** text. **Slowmode:** 60 seconds.
 - **Purpose:** members show off their server setups, welcome cards, panels
-  and dashboards built with Aegis. Reply in a thread to keep it tidy.
+  and dashboards built with Thalor. Reply in a thread to keep it tidy.
 
 `#showcase`
 ```text
-Show your server setup, welcome cards, ticket panels or dashboard built with Aegis. One post per minute; reply in a thread. Hide member names and IDs in screenshots. No invite links.
+Show your server setup, welcome cards, ticket panels or dashboard built with Thalor. One post per minute; reply in a thread. Hide member names and IDs in screenshots. No invite links.
 ```
 
 | Role | Allow | Deny |
@@ -551,11 +551,11 @@ Category overwrites:
 #### `open-a-ticket`
 
 - **Type:** text. **Slowmode:** off.
-- **Purpose:** the Aegis ticket panel. Pressing the button makes a private
-  `ticket-<name>` channel that only the member, `Support Team`, Aegis and
+- **Purpose:** the Thalor ticket panel. Pressing the button makes a private
+  `ticket-<name>` channel that only the member, `Support Team`, Thalor and
   admins can see. Use it for private details, account problems, or
   questions about a moderation action here.
-- Aegis creates ticket channels at the top of the channel list, outside any
+- Thalor creates ticket channels at the top of the channel list, outside any
   category, with their own overwrites (`@everyone` denied View; the member and
   `Support Team` allowed View, Send, History, Attach; `Support Team` also
   Embed). Moderators who take tickets need `Support Team` too.
@@ -607,7 +607,7 @@ One post per problem. Include what you were trying to do, the exact command you 
 
 `#bug-reports`
 ```text
-One post per bug. Include the Aegis version from /about, the exact command or page, what you expected, what happened, and any error text with IDs and tokens removed. Security problems: https://aegis-d7af.fadehost.app/security instead.
+One post per bug. Include the Thalor version from /about, the exact command or page, what you expected, what happened, and any error text with IDs and tokens removed. Security problems: https://aegis-d7af.fadehost.app/security instead.
 ```
 
 | Role | Allow | Deny |
@@ -683,13 +683,13 @@ everyone without a staff role.
 #### `staff-chat`
 
 - **Type:** text. **Slowmode:** off.
-- **Purpose:** day-to-day staff talk, handovers, and running Aegis setup
+- **Purpose:** day-to-day staff talk, handovers, and running Thalor setup
   commands so their replies never land in public chat.
 - **Overwrites:** synced with STAFF.
 
 `#staff-chat`
 ```text
-Staff only. Day-to-day talk, handovers, and the place to run Aegis setup and test commands (/diagnostics, /logging status, /config overview) so nothing lands in public chat. Never paste tokens or passwords.
+Staff only. Day-to-day talk, handovers, and the place to run Thalor setup and test commands (/diagnostics, /logging status, /config overview) so nothing lands in public chat. Never paste tokens or passwords.
 ```
 
 #### `staff-announcements`
@@ -716,8 +716,8 @@ disagree, the Allow wins.
 #### `appeals-review`
 
 - **Type:** text. **Slowmode:** off.
-- **Purpose:** reviewing ban appeals. When Aegis bans someone it sends them
-  an appeal code by DM; they send their side with `/appeal submit`. Aegis does
+- **Purpose:** reviewing ban appeals. When Thalor bans someone it sends them
+  an appeal code by DM; they send their side with `/appeal submit`. Thalor does
   not post appeals into a channel, so staff run `/appeal list`, `/appeal view`
   and `/appeal review` here and discuss before deciding.
 
@@ -738,14 +738,14 @@ have.
 #### `modmail`
 
 - **Type:** text. **Slowmode:** off.
-- **Purpose:** Aegis ModMail. A member who DMs Aegis gets a private thread
+- **Purpose:** Thalor ModMail. A member who DMs Thalor gets a private thread
   here; staff answer with `/modmail reply` and close with `/modmail close`.
 - Private threads are visible only to people added to them and to people with
   Manage Threads and Posts on this channel, which is why `Support Team` gets it.
 
 `#modmail`
 ```text
-ModMail threads. Members DM Aegis and each conversation opens as a private thread here. Answer with /modmail reply (anonymous:true hides your name) and finish with /modmail close. Saved replies: /modmail snippet use.
+ModMail threads. Members DM Thalor and each conversation opens as a private thread here. Answer with /modmail reply (anonymous:true hides your name) and finish with /modmail close. Saved replies: /modmail snippet use.
 ```
 
 | Role | Allow | Deny |
@@ -759,13 +759,13 @@ ModMail threads. Members DM Aegis and each conversation opens as a private threa
 
 - **Type:** text. **Slowmode:** off.
 - **Purpose:** the bot's health for staff: deploys, outages, restarts, and
-  anything odd from `/diagnostics` or `/ping`. Aegis has no command that posts
+  anything odd from `/diagnostics` or `/ping`. Thalor has no command that posts
   here automatically; `Lead Developer` posts, or adds a channel webhook for an
   uptime monitor (Manage Webhooks is on `Lead Developer`).
 
 `#bot-status`
 ```text
-Aegis health for staff: deploys, restarts, outages and uptime alerts. Public status page: https://aegis-d7af.fadehost.app/status. If Aegis looks down, check there first, then tell the Lead Developer here.
+Thalor health for staff: deploys, restarts, outages and uptime alerts. Public status page: https://aegis-d7af.fadehost.app/status. If Thalor looks down, check there first, then tell the Lead Developer here.
 ```
 
 | Role | Allow | Deny |
@@ -786,7 +786,7 @@ Aegis health for staff: deploys, restarts, outages and uptime alerts. Public sta
 
 ### 5.7 LOGS (category, new, hidden from members)
 
-Every log channel is read-only for people. Only Aegis (and Discord's own
+Every log channel is read-only for people. Only Thalor (and Discord's own
 AutoMod) write here.
 
 Category overwrites:
@@ -797,21 +797,21 @@ Category overwrites:
 | `Moderator`, `Head Moderator`, `Lead Developer` | View, History | Send, Send in Threads, Public Threads, Private Threads, React |
 | `AegisDeno` | View, Send, Embed, Attach, History | |
 
-Aegis checks for View, Send and Embed Links when you point it at a log
+Thalor checks for View, Send and Embed Links when you point it at a log
 channel, and needs Attach Files for transcripts and long deleted messages.
 
 #### `mod-logs`
 
 - **Type:** text. **Slowmode:** off.
-- **Written by:** Aegis's main log channel (`/logging channel`). It receives
-  the **Mod Actions** category: bans, kicks, warnings, timeouts, Aegis automod
+- **Written by:** Thalor's main log channel (`/logging channel`). It receives
+  the **Mod Actions** category: bans, kicks, warnings, timeouts, Thalor automod
   hits, verification kicks, tickets opened, ModMail closed. Every category
   that has no channel of its own (see the next channels) also falls back
   here. The weekly `/digest` posts here by default.
 
 `#mod-logs`
 ```text
-Aegis moderation log: bans, kicks, warnings, timeouts, automod actions, verification kicks, tickets and ModMail. Read only. Look up a case with /case view or a member's history with /case user.
+Thalor moderation log: bans, kicks, warnings, timeouts, automod actions, verification kicks, tickets and ModMail. Read only. Look up a case with /case view or a member's history with /case user.
 ```
 
 | Role | Allow | Deny |
@@ -886,14 +886,14 @@ Transcripts of closed support tickets, one HTML file per ticket. Read only. Tran
 #### `automod-logs`
 
 - **Type:** text. **Slowmode:** off.
-- **Written by:** Discord's built-in AutoMod, not Aegis. In Server Settings →
-  AutoMod, set each rule's "Send an alert" channel to `#automod-logs`. Aegis's
+- **Written by:** Discord's built-in AutoMod, not Thalor. In Server Settings →
+  AutoMod, set each rule's "Send an alert" channel to `#automod-logs`. Thalor's
   own automod (`/automod`) has no separate log category: its hits are part of
   Mod Actions and go to `#mod-logs`.
 
 `#automod-logs`
 ```text
-Alerts from Discord's built-in AutoMod (blocked words, spam, mention raids). Aegis automod actions are in #mod-logs. Read only.
+Alerts from Discord's built-in AutoMod (blocked words, spam, mention raids). Thalor automod actions are in #mod-logs. Read only.
 ```
 
 | Role | Allow | Deny |
@@ -903,9 +903,9 @@ Alerts from Discord's built-in AutoMod (blocked words, spam, mention raids). Aeg
 
 ---
 
-## 6. Where Aegis writes: logs and staff tools
+## 6. Where Thalor writes: logs and staff tools
 
-| Channel | What writes there | Command or setting that points Aegis at it |
+| Channel | What writes there | Command or setting that points Thalor at it |
 |---|---|---|
 | `#verify` | Verification panel | `/verify setup` |
 | `#open-a-ticket` | Ticket panel | `/ticket setup` |
@@ -918,7 +918,7 @@ Alerts from Discord's built-in AutoMod (blocked words, spam, mention raids). Aeg
 | `#server-logs` | Role Changes, Channel Events, Voice Activity | Dashboard → Settings → Logging |
 | `#member-logs` | Member Joins, Member Leaves | Dashboard → Settings → Logging |
 | `#ticket-transcripts` | Ticket transcripts on close | `/ticket settings` |
-| `#automod-logs` | Discord AutoMod alerts (not Aegis) | Server Settings → AutoMod |
+| `#automod-logs` | Discord AutoMod alerts (not Thalor) | Server Settings → AutoMod |
 | `#appeals-review` | Nothing automatic | Staff run `/appeal list` here |
 | `#bot-status` | Nothing automatic | Staff posts or an uptime webhook |
 
@@ -935,7 +935,7 @@ Verification:
 Tickets, answered by `Support Team`, transcripts kept:
 
 ```bash
-/ticket setup channel:#open-a-ticket staff_role:@Support Team title:Aegis Support
+/ticket setup channel:#open-a-ticket staff_role:@Support Team title:Thalor Support
 /ticket settings log_channel:#ticket-transcripts autoclose_hours:48 transcripts:true
 ```
 
@@ -971,7 +971,7 @@ Weekly moderation digest:
 /digest setup channel:#mod-logs day:Monday hour:9 timezone:America/Chicago
 ```
 
-Automod and the warning ladder. Staff sit above Aegis, so Aegis cannot time
+Automod and the warning ladder. Staff sit above Thalor, so Thalor cannot time
 them out anyway, but exempting the roles stops it deleting their messages:
 
 ```bash
@@ -1003,7 +1003,7 @@ Day-to-day staff commands:
 /modmail close reason:Resolved
 /appeal list status:Pending
 /suggest list
-/announce channel:#announcements message:Aegis 3.15.2 is out, see the changelog on the website title:Aegis 3.15.2 crosspost:true
+/announce channel:#announcements message:Thalor 3.15.2 is out, see the changelog on the website title:Thalor 3.15.2 crosspost:true
 ```
 
 ---
@@ -1017,7 +1017,7 @@ Post these in `#rules`:
 2. **Be respectful.** No harassment, hate speech, slurs or personal attacks.
    Disagree about ideas, not people.
 3. **No advertising.** No server invites, promotions or unsolicited DMs to
-   members. Showing an Aegis setup in `#showcase` is fine; an invite to it is
+   members. Showing an Thalor setup in `#showcase` is fine; an invite to it is
    not.
 4. **Keep it safe for work.** No NSFW content, gore, or suspicious or
    phishing links anywhere.
@@ -1033,9 +1033,9 @@ Post these in `#rules`:
 9. **Follow staff instructions.** If you disagree with a moderation action,
    open a ticket instead of arguing in chat.
 
-Warnings are logged by Aegis. With the ladder in section 6, 3 warnings mean a
+Warnings are logged by Thalor. With the ladder in section 6, 3 warnings mean a
 one-hour timeout and 5 mean a ban; warnings expire as set by
-`/escalation expiry`. Bans can be appealed with the code Aegis sends by DM.
+`/escalation expiry`. Bans can be appealed with the code Thalor sends by DM.
 
 ---
 
@@ -1044,11 +1044,11 @@ one-hour timeout and 5 mean a ban; warnings expire as set by
 1. **Check the docs.** https://aegis-d7af.fadehost.app/docs covers setup and
    every module, https://aegis-d7af.fadehost.app/commands lists every
    command. In your own server, `/help` explains a command and `/diagnostics`
-   shows which permissions Aegis is missing.
+   shows which permissions Thalor is missing.
 2. **Is it down?** Check https://aegis-d7af.fadehost.app/status. Outages are
    posted in `#announcements`.
 3. **Public question:** a post in `#setup-help`.
-4. **Private question:** a ticket in `#open-a-ticket`, or DM Aegis to open
+4. **Private question:** a ticket in `#open-a-ticket`, or DM Thalor to open
    ModMail.
 5. **Bugs:** a post in `#bug-reports` with the version from `/about`.
 6. **Security problems:** never in public. Follow
@@ -1126,7 +1126,7 @@ exist means doing it twice.
    announcement channel if it was created as text.
 8. **System messages:** channel `#general`; join messages off, boost messages
    on.
-9. **Aegis:** run the commands in section 6 in that order from
+9. **Thalor:** run the commands in section 6 in that order from
    `#staff-chat`.
 10. **Per-category log channels:** Dashboard → this server → Settings →
     Logging: Message Edits and Msg Deletes → `#message-logs`; Role Changes,
@@ -1150,7 +1150,7 @@ exist means doing it twice.
 |---|---|
 | Support server | https://discord.gg/kyRXD5S89N |
 | Website | https://aegis-d7af.fadehost.app |
-| Add Aegis to a server | https://aegis-d7af.fadehost.app/invite |
+| Add Thalor to a server | https://aegis-d7af.fadehost.app/invite |
 | Dashboard | https://aegis-d7af.fadehost.app/dashboard |
 | Docs | https://aegis-d7af.fadehost.app/docs |
 | Command list | https://aegis-d7af.fadehost.app/commands |
@@ -1163,7 +1163,7 @@ exist means doing it twice.
 
 The old `aegisdeno.fly.dev` address, the old `watispro1/aegisdeno` GitHub path
 and the old `discord.gg/HwTbCYC4PM` invite are retired. Treat any other site
-claiming to be Aegis as fake.
+claiming to be Thalor as fake.
 
 ---
 
@@ -1182,7 +1182,7 @@ With a second account that has no roles:
 - [ ] `/suggest submit` posts in `#suggestions` with vote buttons.
 - [ ] The ticket button opens a private channel that `Support Team` can see;
       closing it puts a transcript in `#ticket-transcripts`.
-- [ ] A DM to Aegis opens a private thread in `#modmail` that `Support Team`
+- [ ] A DM to Thalor opens a private thread in `#modmail` that `Support Team`
       can see.
 - [ ] Editing and deleting a message shows up in `#message-logs`; leaving and
       rejoining shows up in `#member-logs`; a `/warn` shows up in `#mod-logs`.

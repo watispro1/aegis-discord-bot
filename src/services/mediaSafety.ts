@@ -1,6 +1,6 @@
 /**
  * Discord's content-scanning flags on attachments and embeds, and the rules
- * for what Aegis does when it reposts media Discord has flagged.
+ * for what Thalor does when it reposts media Discord has flagged.
  *
  * discord.js and discord-api-types do not name these bits yet, so they are
  * defined here and read from the raw values: `attachment.flags.bitfield`

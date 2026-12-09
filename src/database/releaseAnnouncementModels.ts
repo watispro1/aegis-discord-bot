@@ -1,5 +1,5 @@
 /**
- * The last Aegis release posted to each release-notes channel, plus a short
+ * The last Thalor release posted to each release-notes channel, plus a short
  * lease so only one bot process posts at a time. Bot-wide, not per server: the
  * channel is in the support server and no member data is kept.
  */

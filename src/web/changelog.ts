@@ -375,7 +375,7 @@ export function atomFeed(base: string): string {
         ...r.sections.map((s) => `<h3>${esc(s.title)}</h3><ul>${s.items.map((i) => `<li>${i}</li>`).join("")}</ul>`),
       ].join("");
       return `  <entry>
-    <title>Aegis ${xml(r.version)}</title>
+    <title>Thalor ${xml(r.version)}</title>
     <id>${xml(link)}</id>
     <link rel="alternate" type="text/html" href="${xml(link)}"/>
     <updated>${xml(r.date ?? updated)}T00:00:00Z</updated>
@@ -386,8 +386,8 @@ export function atomFeed(base: string): string {
 
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>Aegis changelog</title>
-  <subtitle>Release history for the Aegis Discord bot</subtitle>
+  <title>Thalor changelog</title>
+  <subtitle>Release history for the Thalor Discord bot</subtitle>
   <id>${xml(base + "/changelog.xml")}</id>
   <link rel="self" type="application/atom+xml" href="${xml(base + "/changelog.xml")}"/>
   <link rel="alternate" type="text/html" href="${xml(base + "/changelog")}"/>

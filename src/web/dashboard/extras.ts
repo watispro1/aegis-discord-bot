@@ -69,7 +69,7 @@ export interface MemberProfile {
   timeoutUntil: Date | null;
   topRolePosition: number;
   roles: Array<{ id: string; name: string }>;
-  /** What Aegis itself is able to do to them (role hierarchy and Aegis's permissions). */
+  /** What Thalor itself is able to do to them (role hierarchy and Thalor's permissions). */
   botCan: { timeout: boolean; kick: boolean; ban: boolean };
 }
 
@@ -135,7 +135,7 @@ export const ACTION_PERMISSION = {
 /**
  * The hierarchy rule for a quick action, before anything is sent to Discord:
  * nobody acts on themselves or the owner, the viewer must outrank the member
- * (owner exempt), and Aegis must be able to do it. Returns the refusal text, or null.
+ * (owner exempt), and Thalor must be able to do it. Returns the refusal text, or null.
  */
 export function memberActionRefusal(input: {
   action: MemberAction; viewerId: string; ownerId: string | null; viewerTop: number | null; member: MemberProfile;
@@ -153,9 +153,9 @@ export function memberActionRefusal(input: {
     const ok = outranks({ ownerId: input.ownerId ?? "", actorId: input.viewerId, targetId: m.id, actorTopPosition: input.viewerTop ?? -1, targetTopPosition: m.topRolePosition });
     if (!ok) return "Their highest role is equal to or above yours, so you can't act on them (the same rule as the slash commands).";
   }
-  if ((input.action === "timeout" || input.action === "untimeout") && !m.botCan.timeout) return "Aegis can't time them out: their highest role is above Aegis's, or Aegis lacks Moderate Members.";
-  if (input.action === "kick" && !m.botCan.kick) return "Aegis can't kick them: their highest role is above Aegis's, or Aegis lacks Kick Members.";
-  if (input.action === "ban" && m.inServer && !m.botCan.ban) return "Aegis can't ban them: their highest role is above Aegis's, or Aegis lacks Ban Members.";
+  if ((input.action === "timeout" || input.action === "untimeout") && !m.botCan.timeout) return "Thalor can't time them out: their highest role is above Thalor's, or Thalor lacks Moderate Members.";
+  if (input.action === "kick" && !m.botCan.kick) return "Thalor can't kick them: their highest role is above Thalor's, or Thalor lacks Kick Members.";
+  if (input.action === "ban" && m.inServer && !m.botCan.ban) return "Thalor can't ban them: their highest role is above Thalor's, or Thalor lacks Ban Members.";
   if (input.action === "untimeout" && !(m.timeoutUntil && m.timeoutUntil.getTime() > Date.now())) return "They are not timed out.";
   return null;
 }

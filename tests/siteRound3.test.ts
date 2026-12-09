@@ -138,7 +138,7 @@ test("structured data: richer featureList, BreadcrumbList on deeper pages, no ra
   assert.ok(app.featureList.length >= 25, `featureList has ${app.featureList.length}`);
   assert.ok(app.featureList.includes("Incident Mode") && app.featureList.includes("Public status page"));
   assert.equal(new Set(app.featureList).size, app.featureList.length);
-  for (const [name, html, label] of [["features", renderFeatures(cfg), "Features"], ["why", renderWhy(cfg), "Why Aegis"], ["docs", renderDocs(cfg), "Docs"], ["troubleshooting", renderTroubleshooting(cfg), "Troubleshooting"]] as const) {
+  for (const [name, html, label] of [["features", renderFeatures(cfg), "Features"], ["why", renderWhy(cfg), "Why Thalor"], ["docs", renderDocs(cfg), "Docs"], ["troubleshooting", renderTroubleshooting(cfg), "Troubleshooting"]] as const) {
     const crumbs = ld(html).filter(d => d["@type"] === "BreadcrumbList");
     assert.equal(crumbs.length, 1, `${name} has one BreadcrumbList`);
     assert.equal(crumbs[0].itemListElement[1].name, label);

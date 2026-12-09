@@ -1,8 +1,8 @@
-Aegis - Proprietary Licence
+Thalor - Proprietary Licence
 
-Copyright (c) 2026 the Aegis maintainer (watispro1). All rights reserved.
+Copyright (c) 2026 the Thalor maintainer (watispro1). All rights reserved.
 
-This repository contains the source code of Aegis, a Discord moderation bot,
+This repository contains the source code of Thalor, a Discord moderation bot,
 its web dashboard and its website (the "Software").
 
 1. Private source
@@ -19,10 +19,10 @@ its web dashboard and its website (the "Software").
 
 3. Using the hosted bot
 
-   Adding the Aegis bot that the maintainer runs to your Discord server, or
+   Adding the Thalor bot that the maintainer runs to your Discord server, or
    using its web dashboard or website, is covered by the Terms of Service at
    https://aegis-d7af.fadehost.app/terms, not by this file. Using the bot in your
-   server does not give you any rights to the code, the Aegis name or its
+   server does not give you any rights to the code, the Thalor name or its
    branding.
 
 4. Asking for permission
@@ -33,7 +33,7 @@ its web dashboard and its website (the "Software").
 
 5. Building your own bot
 
-   The plugin framework Aegis is built on is published separately as
+   The plugin framework Thalor is built on is published separately as
    MythicalPluginMk3 (https://github.com/watispro1/MythicalPluginMk3) under
    the MIT licence. Use it to build a bot of your own; this licence does not
    cover it, and it does not cover this repository.
@@ -47,5 +47,5 @@ its web dashboard and its website (the "Software").
    AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-Versions of Aegis before 3.13.0 were published under the MIT licence. This
+Versions of Thalor before 3.13.0 were published under the MIT licence. This
 licence applies from version 3.13.0 onwards.

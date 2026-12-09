@@ -54,14 +54,14 @@ test("every settings page has a one-line description under its title", () => {
 
 test("health: a module problem the checklist already names is counted once", () => {
   const checks: CheckItem[] = [
-    { level: "warn", text: "Aegis's role is missing Manage Roles. Some modules will fail until it is given in Server Settings → Roles." },
-    { level: "warn", text: "Aegis can't see the log channel.", href: `/dashboard/${GUILD}/settings/logging` },
+    { level: "warn", text: "Thalor's role is missing Manage Roles. Some modules will fail until it is given in Server Settings → Roles." },
+    { level: "warn", text: "Thalor can't see the log channel.", href: `/dashboard/${GUILD}/settings/logging` },
     { level: "info", text: "No automod rules are on.", href: `/dashboard/${GUILD}/settings/automod` },
   ];
   const cards = [
-    card("logging", "problem", "Aegis can't see its channel"),
-    card("verification", "problem", "Aegis is missing Manage Roles"),
-    card("starboard", "problem", "Aegis can't see its channel"),
+    card("logging", "problem", "Thalor can't see its channel"),
+    card("verification", "problem", "Thalor is missing Manage Roles"),
+    card("starboard", "problem", "Thalor can't see its channel"),
     card("welcome", "ready"),
   ];
   // Two checklist warnings plus the starboard problem the checklist does not name (was 5).

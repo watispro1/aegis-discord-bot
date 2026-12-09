@@ -66,12 +66,12 @@ export function dashboardAdjustLogger(client: Client) {
   };
 }
 
-/** Whether Aegis may sell `roleId` in this guild, with the staff member's rank. Returns a refusal or null. */
+/** Whether Thalor may sell `roleId` in this guild, with the staff member's rank. Returns a refusal or null. */
 export async function shopRoleRefusal(guild: Guild, roleId: string, actorId: string): Promise<string | null> {
   const role = guild.roles.cache.get(roleId) ?? (await guild.roles.fetch(roleId).catch(() => null));
   if (!role) return "That role no longer exists.";
   const me = guild.members.me;
-  if (!me?.permissions.has(PermissionFlagsBits.ManageRoles)) return "Aegis needs the Manage Roles permission to sell roles.";
+  if (!me?.permissions.has(PermissionFlagsBits.ManageRoles)) return "Thalor needs the Manage Roles permission to sell roles.";
   const actor = await guild.members.fetch(actorId).catch(() => null);
   return roleItemRefusal(
     { id: role.id, position: role.position, managed: role.managed, permissions: role.permissions.bitfield },
@@ -80,7 +80,7 @@ export async function shopRoleRefusal(guild: Guild, roleId: string, actorId: str
 }
 
 /**
- * Give a role from the shop (on purchase or /use). Re-checks that Aegis can
+ * Give a role from the shop (on purchase or /use). Re-checks that Thalor can
  * still assign it right now (the role may have moved since it was listed).
  * A timed role gets a temprole_remove task, so it shows in /temprole list
  * and comes off like any temporary role; if that task can't be saved the
@@ -91,18 +91,18 @@ export async function grantShopRole(guild: Guild, userId: string, roleId: string
   if (!role) return "The role for this item was deleted. Ask staff to fix the shop.";
   const me = guild.members.me;
   if (!me?.permissions.has(PermissionFlagsBits.ManageRoles) || role.managed || role.position >= me.roles.highest.position) {
-    return "Aegis can't hand out that role any more (it is above Aegis's role, or Aegis lacks Manage Roles). Ask staff to fix the shop.";
+    return "Thalor can't hand out that role any more (it is above Thalor's role, or Thalor lacks Manage Roles). Ask staff to fix the shop.";
   }
   // Checked again at grant time: staff may have given the role new permissions after it was listed.
   if (dangerousPermissionNames(role.permissions.bitfield).length) {
-    return "That item's role now has staff permissions, so Aegis won't hand it out. Ask staff to fix the shop.";
+    return "That item's role now has staff permissions, so Thalor won't hand it out. Ask staff to fix the shop.";
   }
   const member = await guild.members.fetch(userId).catch(() => null);
   if (!member) return "Couldn't find you in this server.";
   try {
-    await member.roles.add(role, "Bought in the Aegis economy shop");
+    await member.roles.add(role, "Bought in the Thalor economy shop");
   } catch {
-    return "Discord refused to add the role. Ask staff to check Aegis's permissions.";
+    return "Discord refused to add the role. Ask staff to check Thalor's permissions.";
   }
   if (!timed?.hours) return null;
   const now = Date.now();
@@ -110,7 +110,7 @@ export async function grantShopRole(guild: Guild, userId: string, roleId: string
     await scheduleTempRoleRemoval(guild.client, {
       guildId: guild.id, channelId: timed.channelId, userId, executeAt: new Date(now + timed.hours * 3_600_000),
       payload: {
-        roleId, moderatorId: guild.client.user?.id ?? "", moderatorTag: "Aegis shop", reason: `Shop item: ${timed.itemName}`.slice(0, 200),
+        roleId, moderatorId: guild.client.user?.id ?? "", moderatorTag: "Thalor shop", reason: `Shop item: ${timed.itemName}`.slice(0, 200),
         durationSeconds: timed.hours * 3600, caseId: null, setAt: now,
       },
     });

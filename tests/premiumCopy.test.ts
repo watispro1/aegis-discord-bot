@@ -122,7 +122,7 @@ test("billing pages describe both routes: Discord bills its subscriptions, Strip
     assert.ok(t.includes("billed by Discord"), `${path} says Discord bills a Discord subscription`);
     assert.ok(t.includes("processed by Stripe"), `${path} says Stripe processes a website subscription`);
     assert.ok(t.includes("within 14 days"), `${path} gives the website refund window`);
-    assert.doesNotMatch(t, /sold only through Discord|can't be bought on the Aegis website|before Premium moved to Discord/, `${path} has no Discord-only copy`);
+    assert.doesNotMatch(t, /sold only through Discord|can't be bought on the Thalor website|before Premium moved to Discord/, `${path} has no Discord-only copy`);
   }
   for (const path of ["/refunds", "/terms"]) {
     assert.ok(
@@ -146,7 +146,7 @@ test("each purchase option shows only when configured; Coming soon with no price
     const html = rendered[path];
     assert.ok(html.includes(`href="${STORE_URL}"`), `${path} links the SKU's Discord store page`);
     assert.ok(html.includes(SUBSCRIBE_IN_DISCORD_LABEL), `${path} says Subscribe in Discord`);
-    assert.ok(text(html).includes("open Aegis's profile"), `${path} has the how-to copy`);
+    assert.ok(text(html).includes("open Thalor's profile"), `${path} has the how-to copy`);
     assert.ok(!html.includes("data-premium-coming-soon"), `${path} is not coming soon`);
   }
   for (const path of ["/premium (offered)", "/pricing (offered)"]) {

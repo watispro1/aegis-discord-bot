@@ -12,7 +12,7 @@ import type { ComponentRoute } from "../bot/interactions/router";
 
 export const UNKNOWN_SUBCOMMAND = "❌ That option isn't available any more. Discord may still be loading the updated command list; try again in a minute.";
 
-/** Plugin commands as loader commands. Throws when a plugin names a /help category Aegis doesn't have. */
+/** Plugin commands as loader commands. Throws when a plugin names a /help category Thalor doesn't have. */
 export function frameworkCommands(framework: Framework, categories: readonly string[]): Command[] {
   return framework.registry.allCommands().map(({ plugin, command }) => {
     const category = String(command.meta?.category ?? plugin.definition.meta?.category ?? "general");

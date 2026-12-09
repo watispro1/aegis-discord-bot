@@ -163,11 +163,11 @@ async function tick(client: Client): Promise<void> {
     if (!client.isReady()) return;
     reconcileOffline ??= onceUntilSuccess(async () => {
       const queued = await queueMissingGuilds(id => client.guilds.cache.has(id), client.guilds.cache.size, () => storedGuildIds());
-      if (queued) logger.info(`Queued data deletion for ${queued} server(s) Aegis is no longer in.`);
+      if (queued) logger.info(`Queued data deletion for ${queued} server(s) Thalor is no longer in.`);
     });
     await reconcileOffline().catch(err => logger.warn("Offline departure check failed; retrying on the next sweep:", err));
     const due = await runDuePurges(id => client.guilds.cache.has(id));
-    for (const id of due.cancelled) logger.info(`Data deletion for ${id} cancelled: Aegis is back in that server.`);
+    for (const id of due.cancelled) logger.info(`Data deletion for ${id} cancelled: Thalor is back in that server.`);
     for (const r of due.purged) logger.info(`Deleted data for ${r.guildId} (${r.reason}): ${summarizePurge(r)}`);
   } catch (err) {
     logger.warn("Retention sweep failed:", err);

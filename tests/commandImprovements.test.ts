@@ -408,7 +408,7 @@ test("/autoresponder: duplicate and empty triggers, capped list, ID autocomplete
 
 /* Hidden tickets stay open */
 
-test("auto-close defers instead of closing a ticket hidden from Aegis", () => {
+test("auto-close defers instead of closing a ticket hidden from Thalor", () => {
   assert.deepEqual(autoCloseDecision(0, 48, 100 * HOUR, { channelHidden: true }), { action: "defer", at: 148 * HOUR });
   assert.deepEqual(autoCloseDecision(0, 48, 100 * HOUR), { action: "close" }, "visible quiet tickets still close");
   assert.deepEqual(autoCloseDecision(0, 0, 100 * HOUR, { channelHidden: true }), { action: "disabled" });

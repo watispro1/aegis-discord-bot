@@ -84,7 +84,7 @@ test("the real changelogs have In short lines for the running versions", () => {
   assert.ok(bot && bot.summary.length > 0 && bot.date);
   assert.ok(dash && dash.summary.length > 0);
   const embed = buildAnnouncement({ bot, dashboard: dash, changelogUrl: "https://a.example/changelog", dashboardChangelogUrl: "https://a.example/dashboard/changelog" });
-  assert.equal(embed.title, `Aegis ${VERSION}`);
+  assert.equal(embed.title, `Thalor ${VERSION}`);
   assert.ok(embedLength(embed) <= EMBED_LIMITS.total);
 });
 
@@ -114,7 +114,7 @@ test("first start with no record posts once; a restart does not post again", asy
   assert.equal(first.status, "posted");
   assert.equal(fake.sent.length, 1);
   const embed = fake.sent[0].embeds[0];
-  assert.equal(embed.title, "Aegis 3.2.0");
+  assert.equal(embed.title, "Thalor 3.2.0");
   assert.match(embed.description, /^Released 2026-12-01\./);
   assert.equal(embed.url, "https://aegis.example/changelog");
   assert.equal(embed.fields[0].name, "Dashboard 2.4.0");
@@ -127,7 +127,7 @@ test("first start with no record posts once; a restart does not post again", asy
 
 test("with no record, a post already in the channel counts as announced", async () => {
   const fake = fakeChannel();
-  fake.history.push({ id: "old1", title: "Aegis 3.1.0" }, { id: "old2", title: "Aegis 3.2.0" });
+  fake.history.push({ id: "old1", title: "Thalor 3.1.0" }, { id: "old2", title: "Thalor 3.2.0" });
   const store = memoryAnnounceStore();
   const result = await announceOnStartup(deps(fake.channel, { store }));
   assert.equal(result.status, "already-posted");
@@ -138,7 +138,7 @@ test("with no record, a post already in the channel counts as announced", async 
 
 test("3.16.0 posted before the revamp: the first boot of the continued release records it and posts nothing", async () => {
   const fake = fakeChannel();
-  fake.history.push({ id: "1577010825355599972", title: "Aegis 3.16.0" }, { id: "older", title: "Aegis 3.15.2" });
+  fake.history.push({ id: "1577010825355599972", title: "Thalor 3.16.0" }, { id: "older", title: "Thalor 3.15.2" });
   const store = memoryAnnounceStore();
   const d = deps(fake.channel, {
     store, version: "3.16.0", dashboardVersion: "2.2.0",
@@ -159,7 +159,7 @@ test("3.16.0 posted before the revamp: the first boot of the continued release r
 
 test("the 3.16.1 patch is posted once over a channel that already has 3.16.0", async () => {
   const fake = fakeChannel();
-  fake.history.push({ id: "1577010825355599972", title: "Aegis 3.16.0" });
+  fake.history.push({ id: "1577010825355599972", title: "Thalor 3.16.0" });
   const store = memoryAnnounceStore();
   const d = deps(fake.channel, {
     store, version: VERSION, dashboardVersion: DASHBOARD_VERSION,
@@ -169,13 +169,13 @@ test("the 3.16.1 patch is posted once over a channel that already has 3.16.0", a
   const first = await announceOnStartup(d);
   assert.equal(first.status, "posted");
   assert.equal(fake.sent.length, 1);
-  assert.equal(fake.sent[0].embeds[0].title, `Aegis ${VERSION}`);
+  assert.equal(fake.sent[0].embeds[0].title, `Thalor ${VERSION}`);
   const restart = await announceOnStartup(d);
   assert.equal(restart.status, "already-posted");
   assert.equal(fake.sent.length, 1);
 });
 
-test("only the last 20 posts by Aegis are checked", async () => {
+test("only the last 20 posts by Thalor are checked", async () => {
   let asked = 0;
   const fake = fakeChannel({ recentOwnPosts: async limit => { asked = limit; return []; } });
   await announceOnStartup(deps(fake.channel));
@@ -273,7 +273,7 @@ test("manual repost posts even when recorded, and an older version never moves t
   assert.equal(store.rows.get(CHANNEL)?.messageId, "m1");
   const old = await announceManually(deps(fake.channel, { store }), "3.1.0");
   assert.equal(old.status, "posted");
-  assert.equal(fake.sent[1].embeds[0].title, "Aegis 3.1.0");
+  assert.equal(fake.sent[1].embeds[0].title, "Thalor 3.1.0");
   assert.ok(!fake.sent[1].embeds[0].fields.some(f => f.name.startsWith("Dashboard")));
   assert.equal(store.rows.get(CHANNEL)?.version, "3.2.0");
   assert.equal((await announceManually(deps(fake.channel, { store }), "latest")).status, "no-notes");

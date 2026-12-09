@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes to Aegis, newest first. Each release starts with "In short":
+Notable changes to Thalor (called Aegis before the rename), newest first. Each release starts with "In short":
 a few plain-English lines on what you will notice. The Added, Changed, Fixed,
 Removed and Security lists below it hold the technical detail. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
@@ -10,6 +10,14 @@ in the git history. Dates are the date of the last commit in each release.
 Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
+
+**Next release, not yet released: renamed to Thalor.** Aegis is now Thalor. The bot's
+replies, embeds, footers and command descriptions, the website, the dashboard and
+the docs use the new name, and the package is now `thalor-discord-bot`. Slash
+command names, environment variables, dashboard sign-ins, stored data and the web
+address are unchanged. Discord AutoMod rules named `Aegis: …`, the `aegis help`
+trigger and the "Aegis Blue" colour name are still recognised. Releases below keep
+the name they shipped under.
 
 ## [4.2.0] - 2026-12-07
 

@@ -116,7 +116,7 @@ export function createIncidentService(deps: IncidentServiceDeps) {
       let invitesNote: string | null = null;
       if (options.pauseInvites) {
         const state = deps.ops.invitesState(guildId);
-        if (!state || !state.canChange) invitesNote = "Invites not paused: Aegis needs Manage Server.";
+        if (!state || !state.canChange) invitesNote = "Invites not paused: Thalor needs Manage Server.";
         else if (state.disabled) invitesNote = "Invites were already paused, so they stay paused after the incident.";
         else {
           // Recorded before the pause, like the channel changes, so a crash right after still resumes invites.
@@ -250,7 +250,7 @@ export function createIncidentService(deps: IncidentServiceDeps) {
       if (config && tracker.shouldTrigger(guildId, now(), config.autoTrigger)) {
         const bot = deps.ops.botUserId();
         const result = await start(guildId, {
-          options: config.defaults, trigger: "auto", actor: { id: bot, tag: "Aegis auto-trigger" },
+          options: config.defaults, trigger: "auto", actor: { id: bot, tag: "Thalor auto-trigger" },
           reason: `${config.autoTrigger.joins}+ joins within ${config.autoTrigger.seconds}s`,
         });
         if (!result.ok) return { act: "none", why: "auto-trigger could not start" };

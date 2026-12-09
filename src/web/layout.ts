@@ -38,7 +38,7 @@ export interface LayoutOptions {
 /** Private source repository. Only maintainers can open it, so public pages do not link to it. */
 export const REPO_URL = "https://github.com/watispro1/aegis-discord-bot";
 
-/** The open-source (MIT) plugin framework Aegis is built on. */
+/** The open-source (MIT) plugin framework Thalor is built on. */
 export const FRAMEWORK_URL = "https://github.com/watispro1/MythicalPluginMk3";
 
 /** Public support server, used when SUPPORT_SERVER_URL is not set. */
@@ -85,7 +85,7 @@ export function navGroups(supportUrl: string): NavGroup[] {
     {
       label: "More",
       items: [
-        { label: "Why Aegis", href: "/why" },
+        { label: "Why Thalor", href: "/why" },
         { label: "Privacy Policy", href: "/privacy" },
         { label: "Terms of Service", href: "/terms" },
         { label: "Security", href: "/security" },
@@ -204,9 +204,9 @@ export function layout(o: LayoutOptions): string {
 
   const siteNav = `<nav class="nav" aria-label="Main">
   <div class="wrap nav-inner">
-    <a class="brand" href="/" aria-label="Aegis home">
+    <a class="brand" href="/" aria-label="Thalor home">
       <span class="brand-mark" aria-hidden="true">A</span>
-      <span>Aegis</span>
+      <span>Thalor</span>
     </a>
     <ul class="nav-links" id="nav-links">
         ${navItems}
@@ -235,20 +235,20 @@ export function layout(o: LayoutOptions): string {
       <div class="footer-brand">
         <a class="brand" href="/">
           <span class="brand-mark" aria-hidden="true">A</span>
-          <span>Aegis</span>
+          <span>Thalor</span>
         </a>
         <p>A free Discord bot that helps you keep your server safe and friendly.</p>
         <p class="footer-meta"><a href="/changelog#v${esc(o.version)}">Version ${esc(o.version)}</a> · <a href="/changelog.xml">Get updates by RSS</a></p>
       </div>
       <div class="footer-col">
-        <h2 class="footer-title">Use Aegis</h2>
+        <h2 class="footer-title">Use Thalor</h2>
         <ul>
           <li><a href="${inviteUrl}">Add to Discord</a></li>
           ${flink("/dashboard", "Open dashboard")}
           ${flink("/features", "Features")}
           ${flink("/commands", "Commands")}
           ${flink("/pricing", "Pricing")}
-          ${flink("/premium", "Aegis Premium")}
+          ${flink("/premium", "Thalor Premium")}
         </ul>
       </div>
       <div class="footer-col">
@@ -256,7 +256,7 @@ export function layout(o: LayoutOptions): string {
         <ul>
           ${flink("/docs", "Guides")}
           ${flink("/troubleshooting", "Fix a problem")}
-          ${flink("/status", "Is Aegis working?")}
+          ${flink("/status", "Is Thalor working?")}
           <li><a href="${supportUrl}" rel="noopener noreferrer">Support server</a></li>
           ${flink("/security", "Report a security issue")}
         </ul>
@@ -268,7 +268,7 @@ export function layout(o: LayoutOptions): string {
           ${flink("/dashboard/changelog", "Dashboard updates")}
           ${flink("/changelog/framework", "Framework updates")}
           ${flink("/roadmap", "What's next")}
-          ${flink("/why", "Why Aegis")}
+          ${flink("/why", "Why Thalor")}
           ${flink("/privacy", "Privacy Policy")}
           ${flink("/terms", "Terms of Service")}
           ${flink("/refunds", "Refund Policy")}
@@ -276,7 +276,7 @@ export function layout(o: LayoutOptions): string {
       </div>
     </div>
     <div class="footer-bottom">
-      <div>&copy; ${year} Aegis. Not made by or connected to Discord Inc.</div>
+      <div>&copy; ${year} Thalor. Not made by or connected to Discord Inc.</div>
       <div class="footer-themes" role="group" aria-label="Theme" data-js-only>
         ${THEME_OPTIONS.map(([id, label]) => `<button class="footer-theme-btn" type="button" data-set-theme="${id}" aria-pressed="false">${label}</button>`).join("")}
       </div>
@@ -302,7 +302,7 @@ ${o.noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="ro
 <meta name="color-scheme" content="light dark">
 
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Aegis">
+<meta property="og:site_name" content="Thalor">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
@@ -310,17 +310,17 @@ ${o.noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="ro
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Aegis: a moderation bot for Discord">` : ""}
+<meta property="og:image:alt" content="Thalor: a moderation bot for Discord">` : ""}
 <meta name="twitter:card" content="${ogImage ? "summary_large_image" : "summary"}">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${description}">
 ${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">
-<meta name="twitter:image:alt" content="Aegis: a moderation bot for Discord">` : ""}
+<meta name="twitter:image:alt" content="Thalor: a moderation bot for Discord">` : ""}
 
 <link rel="icon" href="/assets/favicon.svg${v}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/favicon.svg${v}">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="alternate" type="application/atom+xml" title="Aegis changelog" href="/changelog.xml">
+<link rel="alternate" type="application/atom+xml" title="Thalor changelog" href="/changelog.xml">
 
 <link rel="stylesheet" href="/assets/site.css${v}">
 <script src="/assets/theme-init.js${v}"></script>
@@ -335,7 +335,7 @@ ${o.app ? "" : siteNav}
   <div class="site-search-backdrop" data-site-search-close></div>
   <section class="site-search-panel" role="document">
     <div class="site-search-head">
-      <label id="site-search-title" for="site-search-input">Search Aegis</label>
+      <label id="site-search-title" for="site-search-input">Search Thalor</label>
       <button class="icon-btn" type="button" data-site-search-close aria-label="Close search">×</button>
     </div>
     <div class="site-search-input-wrap">

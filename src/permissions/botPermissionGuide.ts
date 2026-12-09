@@ -1,5 +1,5 @@
 /**
- * The permissions Aegis asks for on its invite, and why. The invite bitfield
+ * The permissions Thalor asks for on its invite, and why. The invite bitfield
  * itself is computed from every command's `botPermissions` and
  * `featurePermissions` (see web/catalog.ts); this file explains each bit, so
  * the docs, /diagnostics and the tests all read from one place.
@@ -10,7 +10,7 @@
  * - Modify Channel (slowmode): Manage Channels. Create Channel (tickets):
  *   Manage Channels; overwrites on a new channel may only grant what the bot has.
  * - Timeout: Moderate Members. Nickname: Manage Nicknames. Roles: Manage Roles
- *   (below Aegis's highest role). Ban/unban: Ban Members. Kick: Kick Members.
+ *   (below Thalor's highest role). Ban/unban: Ban Members. Kick: Kick Members.
  * - Bulk delete: Manage Messages + Read Message History (to fetch them).
  * - Private threads: Create Private Threads; posting in threads: Send Messages
  *   in Threads; locking/archiving others' threads: Manage Threads.
@@ -28,17 +28,17 @@ export const IMPLICIT_BOT_PERMISSIONS = [
 
 /**
  * Used by an optional part of a feature and deliberately not requested on the
- * invite. Aegis works without them and says so where they matter. Empty since
+ * invite. Thalor works without them and says so where they matter. Empty since
  * 3.16.0, when Manage Server joined the invite for Discord AutoMod rules.
  */
 export const OPTIONAL_BOT_PERMISSIONS: { flag: bigint; name: string; why: string }[] = [];
 
-/** Why Aegis asks for each invite permission, keyed by discord.js flag name. */
+/** Why Thalor asks for each invite permission, keyed by discord.js flag name. */
 export const BOT_PERMISSION_WHY: Record<string, string> = {
-  ViewChannel: "Seeing the channels it works in. Without it Discord hides the channel from Aegis.",
+  ViewChannel: "Seeing the channels it works in. Without it Discord hides the channel from Thalor.",
   SendMessages: "Replies, logs, notices and panels. Also needed to deny @everyone's Send Messages in a lock.",
   ReadMessageHistory: "Purge, starboard, ticket transcripts and replacing its own panels.",
-  EmbedLinks: "Every card Aegis posts in a channel.",
+  EmbedLinks: "Every card Thalor posts in a channel.",
   AttachFiles: "Ticket transcripts, and letting ticket openers attach files.",
   BanMembers: "/ban, /unban, approved appeals and ban escalations.",
   KickMembers: "/kick, kick escalations, verification auto-kick and the Incident Mode join gate.",

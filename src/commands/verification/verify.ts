@@ -35,7 +35,7 @@ export const command: Command = {
         .setName("setup")
         .setDescription("Post (or replace) the verification panel; a form asks for its title and text.")
         .addChannelOption(opt => opt.setName("channel").setDescription("Text channel new members can see").addChannelTypes(ChannelType.GuildText).setRequired(true))
-        .addRoleOption(opt => opt.setName("verified_role").setDescription("Role members get once verified (must be below Aegis's role)").setRequired(true))
+        .addRoleOption(opt => opt.setName("verified_role").setDescription("Role members get once verified (must be below Thalor's role)").setRequired(true))
         .addStringOption(opt =>
           opt
             .setName("type")
@@ -109,7 +109,7 @@ export const command: Command = {
       const type = (interaction.options.getString("type") || "button") as "button" | "captcha";
       const kickOption = interaction.options.getInteger("kick_unverified_minutes");
 
-      // Never post to a channel Aegis cannot see.
+      // Never post to a channel Thalor cannot see.
       if (isObfuscatedChannel(channel) || isObfuscatedChannel(interaction.guild.channels.cache.get(channel.id))) {
         return interaction.reply({ content: `❌ ${hiddenChannelMessage(channel.id)}`, flags: MessageFlags.Ephemeral });
       }
@@ -128,7 +128,7 @@ export const command: Command = {
         });
       }
 
-      // Aegis hands the role out and posts the panel itself, so check both before the form opens.
+      // Thalor hands the role out and posts the panel itself, so check both before the form opens.
       const roleProblem = botRoleProblem(interaction.guild, role, "as the verified role") ?? dangerousRoleProblem(role, "as the verified role");
       if (roleProblem) return interaction.reply({ content: roleProblem, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
       const channelProblem = await botChannelProblem(interaction.guild, channel as never, PANEL_PERMISSIONS);
@@ -182,7 +182,7 @@ export const command: Command = {
             new EmbedBuilder()
               .setColor(0x57F287)
               .setTitle("✅ Verification Configured")
-              .setDescription(`The verification panel has been posted in <#${channel.id}>.${result.kickUnverifiedMinutes > 0 && !botHas(interaction.guild, PermissionFlagsBits.KickMembers) ? "\n⚠️ Auto-kick is on but Aegis lacks **Kick Members**, so nobody will be kicked." : ""}`)
+              .setDescription(`The verification panel has been posted in <#${channel.id}>.${result.kickUnverifiedMinutes > 0 && !botHas(interaction.guild, PermissionFlagsBits.KickMembers) ? "\n⚠️ Auto-kick is on but Thalor lacks **Kick Members**, so nobody will be kicked." : ""}`)
               .addFields(
                 { name: "🛡️ Role", value: `<@&${role.id}>`, inline: true },
                 { name: "⚙️ Type", value: type === "captcha" ? "CAPTCHA" : "One-click button", inline: true },
@@ -194,7 +194,7 @@ export const command: Command = {
           allowedMentions: { parse: [] },
         });
       } else {
-        await modalResponse.editReply("❌ Couldn't post the verification panel. Check that Aegis can **View Channel**, **Send Messages** and **Embed Links** in that channel.");
+        await modalResponse.editReply("❌ Couldn't post the verification panel. Check that Thalor can **View Channel**, **Send Messages** and **Embed Links** in that channel.");
       }
       return;
     }
@@ -219,12 +219,12 @@ export const command: Command = {
       }
       const cfg = await getVerificationConfig(guildId);
       const notes = [
-        minutes > 0 && !botHas(interaction.guild, PermissionFlagsBits.KickMembers) ? "⚠️ Aegis lacks **Kick Members**, so nobody will be kicked until you grant it." : "",
+        minutes > 0 && !botHas(interaction.guild, PermissionFlagsBits.KickMembers) ? "⚠️ Thalor lacks **Kick Members**, so nobody will be kicked until you grant it." : "",
         cfg && !cfg.enabled ? "ℹ️ Verification itself is off, so auto-kick won't run until you turn it back on with `/verify setup`." : "",
       ].filter(Boolean).join("\n");
       return interaction.reply({
         content: (minutes > 0
-          ? `✅ Members who join from now on will be kicked if they have not verified within **${plural(minutes, "minute")}**. Aegis's role must be above theirs.`
+          ? `✅ Members who join from now on will be kicked if they have not verified within **${plural(minutes, "minute")}**. Thalor's role must be above theirs.`
           : "✅ Unverified auto-kick is now **off**. Pending kicks are skipped.") + (notes ? `\n${notes}` : ""),
         flags: MessageFlags.Ephemeral,
         components: [dashboardRow(guildId, "settings/verification")],

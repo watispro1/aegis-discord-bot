@@ -1,5 +1,5 @@
 /**
- * Aegis Premium release stage. Premium is in Alpha: the dashboard always shows
+ * Thalor Premium release stage. Premium is in Alpha: the dashboard always shows
  * its Premium page (with an Alpha label and a setup checklist), whether or not
  * the Discord SKU is configured. Premium can be bought in Discord (when
  * DISCORD_PREMIUM_SKU_ID and DISCORD_APPLICATION_ID are set) and on the website

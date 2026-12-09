@@ -131,10 +131,10 @@ export const channelinfoCommand = defineCommand<InfoConfig>({
         { name: "Category", value: channel.parent ? truncate(channel.parent.name, 100) : "None", inline: true },
         ...detailFields(channel),
         { name: "Permission overwrites", value: String(overwriteCount), inline: true },
-        { name: "Aegis can send", value: postLabel, inline: true },
+        { name: "Thalor can send", value: postLabel, inline: true },
         { name: "Created", value: dateAndAgo(channel.createdTimestamp ?? Date.now()), inline: true },
       )
-      .setFooter(footer(isObfuscatedChannel(channel) ? "Aegis can't view this channel, so some details may be missing." : "Overwrites button: who is allowed or denied what"));
+      .setFooter(footer(isObfuscatedChannel(channel) ? "Thalor can't view this channel, so some details may be missing." : "Overwrites button: who is allowed or denied what"));
 
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder().setLabel("Open channel").setStyle(ButtonStyle.Link).setURL(channelLink(guild.id, channel.id)).setEmoji("🔗"),

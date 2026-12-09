@@ -306,7 +306,7 @@ export function transactEconomy(db: AegisDbEngine, guildId: string, userId: stri
   return res(200, record);
 }
 
-/** Deletes every key Aegis keeps for one server. */
+/** Deletes every key Thalor keeps for one server. */
 export function purgeGuild(db: AegisDbEngine, guildId: string): OpResult {
   if (!isSnowflake(guildId)) return badRequest("guild id must be a Discord snowflake");
   return res(200, { guild_id: guildId, deleted: purgeAegisGuild(db, guildId) });

@@ -149,7 +149,7 @@ test("a moderator's edits during an incident are kept, everything else is restor
   assert.equal(srv.channels.get(NEWS)!.rateLimitPerUser, 10);
   assert.equal(srv.channels.get(NEWS)!.hasEveryoneOverwrite, true, "an overwrite that existed before is kept, not deleted");
   assert.equal(srv.channels.get(NEWS)!.everyoneSend, "neutral");
-  assert.equal(srv.channels.get(RULES)!.hasEveryoneOverwrite, false, "an overwrite Aegis created is removed");
+  assert.equal(srv.channels.get(RULES)!.hasEveryoneOverwrite, false, "an overwrite Thalor created is removed");
   assert.equal(ended.notes.length, 2, "one note per hand edit");
 });
 

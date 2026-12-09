@@ -32,7 +32,7 @@ export const TICKET_PANEL_DEFAULT_TITLE = "🎫 Support Tickets";
 export const TICKET_PANEL_DEFAULT_DESCRIPTION = "Need assistance? Click the button below to open a private support ticket with our team.";
 
 /**
- * Post the "Create Ticket" panel in a channel, deleting earlier Aegis ticket
+ * Post the "Create Ticket" panel in a channel, deleting earlier Thalor ticket
  * panels among its last 50 messages first. Shared by `/ticket setup` and the
  * web dashboard. Throws when Discord refuses the send (missing permissions).
  */
@@ -58,7 +58,7 @@ export async function postTicketPanel(
     .setTitle(opts.title || TICKET_PANEL_DEFAULT_TITLE)
     .setColor(0x3498DB)
     .setDescription(opts.description || TICKET_PANEL_DEFAULT_DESCRIPTION)
-    .setFooter({ text: "Aegis Ticket System" });
+    .setFooter({ text: "Thalor Ticket System" });
 
   const customId = opts.staffRoleId ? `ticket_create_${opts.staffRoleId}` : "ticket_create_general";
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -150,7 +150,7 @@ export async function createTicketChannel(
 
     const me = guild.members.me ?? (await guild.members.fetchMe().catch(() => null));
     if (!canCreateTicketChannels(me)) {
-      logger.warn(`Ticket creation refused in guild ${guild.id}: Aegis is missing Manage Channels`);
+      logger.warn(`Ticket creation refused in guild ${guild.id}: Thalor is missing Manage Channels`);
       return { ok: false, reason: "missing_permissions" };
     }
 
@@ -255,7 +255,7 @@ export async function createTicketChannel(
     logger.error("Failed to create ticket channel:", err);
     const code = (err as { code?: unknown } | null)?.code;
     // 50001 is Missing Access, 50013 is Missing Permissions: both mean an admin
-    // has to fix Aegis's role rather than the member retrying forever.
+    // has to fix Thalor's role rather than the member retrying forever.
     return { ok: false, reason: code === 50001 || code === 50013 ? "missing_permissions" : "failed" };
   } finally {
     pendingTicketCreations.delete(lockKey);
@@ -288,7 +288,7 @@ export async function claimTicket(guild: Guild, channelId: string, userId: strin
 }
 
 export async function addUserToTicket(channel: TextChannel, userId: string): Promise<boolean> {
-  // Never edit overwrites on a channel hidden from Aegis: they are a placeholder.
+  // Never edit overwrites on a channel hidden from Thalor: they are a placeholder.
   if (isObfuscatedChannel(channel)) return false;
   try {
     await channel.permissionOverwrites.edit(userId, {

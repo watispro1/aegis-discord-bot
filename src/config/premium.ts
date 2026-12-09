@@ -1,6 +1,6 @@
 /**
- * Aegis Premium: what it costs and what it changes. The one place to edit the
- * offer. Everything Aegis does for free stays free; Premium only raises caps
+ * Thalor Premium: what it costs and what it changes. The one place to edit the
+ * offer. Everything Thalor does for free stays free; Premium only raises caps
  * that already exist and adds a badge.
  *
  * A server that lapses keeps everything it already made (nothing is deleted or
@@ -62,7 +62,7 @@ export function premiumBenefitLines(): string[] {
     "Two extra /leaderboard categories (gambling and messages)",
     "A Premium badge for your server in /help and on the dashboard",
     "Manage or cancel any time: in your Discord settings (Subscriptions) if you subscribed in Discord, or from the server's Premium page on the dashboard if you paid on the website",
-    "Supports Aegis's hosting and development",
+    "Supports Thalor's hosting and development",
   ];
 }
 

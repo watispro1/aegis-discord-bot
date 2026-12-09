@@ -19,7 +19,7 @@ export type PremiumStatus = (typeof PREMIUM_STATUSES)[number];
 
 export interface Entitlement {
   guildId: string;
-  /** Who started the checkout; only they may open the Stripe customer portal from Aegis. */
+  /** Who started the checkout; only they may open the Stripe customer portal from Thalor. */
   userId: string | null;
   subscriptionId: string;
   customerId: string | null;

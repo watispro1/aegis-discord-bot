@@ -113,12 +113,12 @@ export async function checkEscalation(
     // A timeout or kick needs the member in the server; reporting it as applied
     // when they already left told moderators something that never happened.
     if (!member && threshold.action !== "ban") return { triggered: false };
-    // Check Aegis can act before claiming it did (role above Aegis, the owner, an admin).
+    // Check Thalor can act before claiming it did (role above Thalor, the owner, an admin).
     const blocked = threshold.action === "timeout" ? !member?.moderatable
       : threshold.action === "kick" ? !member?.kickable
         : member ? !member.bannable : false;
     if (blocked) {
-      logger.warn(`Escalation ${threshold.action} at ${threshold.atWarnings} skipped for ${userId} in ${guildId}: Aegis can't act on this member.`);
+      logger.warn(`Escalation ${threshold.action} at ${threshold.atWarnings} skipped for ${userId} in ${guildId}: Thalor can't act on this member.`);
       return { triggered: false };
     }
 

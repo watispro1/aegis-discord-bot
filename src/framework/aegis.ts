@@ -1,5 +1,5 @@
 /**
- * Aegis's instance of MythicalPluginMk3. Plugins listed here run next to the
+ * Thalor's instance of MythicalPluginMk3. Plugins listed here run next to the
  * commands in src/commands: the loader registers their commands, the
  * component router sends their customIds here, and main.ts runs their
  * lifecycle hooks. See https://github.com/watispro1/MythicalPluginMk3.
@@ -19,7 +19,7 @@ import { notYoursMessage } from "../commands/shared/componentOwner";
 import { EXPIRED_COMPONENT_MESSAGE } from "../bot/interactions/expired";
 import { infoPlugin } from "../plugins/info";
 
-/** Every plugin Aegis runs on the framework. Order only affects lifecycle hook order. */
+/** Every plugin Thalor runs on the framework. Order only affects lifecycle hook order. */
 export const AEGIS_PLUGINS = [infoPlugin] as const;
 
 /** The Mongoose model behind the framework's Mongo store, with findOne returning a plain object. */
@@ -34,7 +34,7 @@ function isLimitKey(key: string): key is PremiumLimitKey {
 }
 
 export const aegisFramework: Framework = createFramework({
-  branding: { name: "Aegis", color: COLORS.brand, supportUrl: supportServerUrl() },
+  branding: { name: "Thalor", color: COLORS.brand, supportUrl: supportServerUrl() },
   customIdPrefix: "aegis",
   store: new MongoConfigStore(frameworkConfigCollection),
   plugins: AEGIS_PLUGINS,

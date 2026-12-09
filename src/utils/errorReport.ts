@@ -30,7 +30,7 @@ export function discordErrorCode(err: unknown): number | null {
   return typeof code === "number" && Number.isInteger(code) ? code : null;
 }
 
-/** Discord API error codes Aegis explains in plain words. */
+/** Discord API error codes Thalor explains in plain words. */
 export const DISCORD_ERROR_CODES = {
   unknownChannel: 10003,
   unknownGuild: 10004,
@@ -80,26 +80,26 @@ export function describeCommandError(err: unknown, label: string, errorId: strin
       return { message: "", silent: true, expected: true };
     case C.missingPermissions:
       return known(
-        `❌ Discord refused part of \`${label}\` because Aegis is missing a permission here, or the target is above Aegis's highest role. ` +
-          "Check Aegis's role (Server Settings → Roles) and this channel's permission overrides, then run `/diagnostics`.\n" +
+        `❌ Discord refused part of \`${label}\` because Thalor is missing a permission here, or the target is above Thalor's highest role. ` +
+          "Check Thalor's role (Server Settings → Roles) and this channel's permission overrides, then run `/diagnostics`.\n" +
           `Step-by-step fix: <${troubleshootingUrl("hierarchy")}>`,
       );
     case C.missingAccess:
-      return known(`❌ Aegis can't see a channel \`${label}\` needed. Give Aegis **View Channel** there (channel settings → Permissions).\nStep-by-step fix: <${troubleshootingUrl("hierarchy")}>`);
+      return known(`❌ Thalor can't see a channel \`${label}\` needed. Give Thalor **View Channel** there (channel settings → Permissions).\nStep-by-step fix: <${troubleshootingUrl("hierarchy")}>`);
     case C.cannotDm:
-      return known("❌ That member doesn't accept DMs from Aegis (their privacy settings block it), so the message couldn't be delivered.");
+      return known("❌ That member doesn't accept DMs from Thalor (their privacy settings block it), so the message couldn't be delivered.");
     case C.unknownMember:
       return known("❌ That member isn't in this server any more.");
     case C.unknownUser:
       return known("❌ Discord doesn't know that user. Check the ID and try again.");
     case C.unknownMessage:
-      return known("❌ That message was deleted before Aegis could act on it.");
+      return known("❌ That message was deleted before Thalor could act on it.");
     case C.unknownChannel:
       return known("❌ That channel no longer exists.");
     case C.unknownRole:
       return known("❌ That role no longer exists.");
     case C.unknownGuild:
-      return known("❌ Aegis can't reach this server any more.");
+      return known("❌ Thalor can't reach this server any more.");
     case C.tooOld:
       return known("❌ Discord only lets bots bulk-delete messages younger than 14 days.");
     case C.invalidFormBody:
@@ -117,12 +117,12 @@ export function describeCommandError(err: unknown, label: string, errorId: strin
     case C.rateLimitedResource:
       return known("❌ Discord is rate-limiting that change (for example renaming a channel more than twice in 10 minutes). Wait a few minutes and try again.");
     case C.cannotEditOtherUser:
-      return known("❌ Aegis can only edit its own messages. Pick a message Aegis posted.");
+      return known("❌ Thalor can only edit its own messages. Pick a message Thalor posted.");
     case C.invalidChannelType:
       return known(`❌ \`${label}\` doesn't work in this kind of channel. Try it in a regular text channel.`);
     default:
       return {
-        message: `❌ Something went wrong running \`${label}\`. It's been logged. If it keeps happening, share the error ID with the Aegis support server.${idLine}`,
+        message: `❌ Something went wrong running \`${label}\`. It's been logged. If it keeps happening, share the error ID with the Thalor support server.${idLine}`,
         silent: false,
         expected: false,
       };

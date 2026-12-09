@@ -1,5 +1,5 @@
 /**
- * Daily economy quests: 3 quests for free servers, 5 with Aegis Premium.
+ * Daily economy quests: 3 quests for free servers, 5 with Thalor Premium.
  * Progress is derived strictly from today's UTC transaction log so quests
  * cannot be farmed by repeating or undoing actions.
  */

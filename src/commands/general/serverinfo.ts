@@ -38,7 +38,7 @@ export const command: Command = {
       guild.emojis.fetch().catch(() => null),
       guild.stickers.fetch().catch(() => null),
     ]);
-    // Channels Discord has hidden from Aegis (obfuscated) are left out of the counts.
+    // Channels Discord has hidden from Thalor (obfuscated) are left out of the counts.
     const channels = guild.channels.cache.filter(c => !isObfuscatedChannel(c));
     const count = (...types: ChannelType[]) => channels.filter(c => types.includes(c.type)).size;
     const textChannels = count(ChannelType.GuildText, ChannelType.GuildAnnouncement);
@@ -141,7 +141,7 @@ export const command: Command = {
           .map(r => ({ id: r.id, name: r.name, members: r.members.size, managed: r.managed }));
         await replyPagedList(i, {
           title: `🎨 Roles in ${truncate(guild.name, 200)} (${roles.length})`,
-          header: "Highest first. Member counts include only members Aegis has loaded.",
+          header: "Highest first. Member counts include only members Thalor has loaded.",
           lines: roles.map(roleListLine),
           empty: "This server has no roles besides @everyone.",
           ephemeral: true,

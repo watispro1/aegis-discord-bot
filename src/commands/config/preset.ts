@@ -113,7 +113,7 @@ export const command: Command = {
         const applied = await applyKeepingCustom(interaction.guild.id, raw);
         const link = dashboardRow(interaction.guild.id, "settings/automod", "Review automod on dashboard");
         const sent = await interaction.editReply({
-          content: "Optional: Aegis can also create Discord's own AutoMod rules from these settings. They run inside Discord, even while Aegis is offline.",
+          content: "Optional: Thalor can also create Discord's own AutoMod rules from these settings. They run inside Discord, even while Thalor is offline.",
           embeds: [presetEmbed(applied, `✅ Applied Preset: ${applied.name}`).setColor(0x2ECC71)],
           components: [link, nativeOfferRow()],
         });

@@ -264,7 +264,7 @@ export const command: Command = {
           } catch (err) {
             quickTimedOut = false;
             logger.warn(`Quick timeout from warn failed for ${target.id} in ${guildId}`, err);
-            await i.followUp({ content: `❌ I couldn't time them out. Aegis needs **Timeout Members** (Server Settings → Roles), and its highest role must be above **@${member.roles.highest.name}**, their highest role.`, flags: MessageFlags.Ephemeral });
+            await i.followUp({ content: `❌ I couldn't time them out. Thalor needs **Timeout Members** (Server Settings → Roles), and its highest role must be above **@${member.roles.highest.name}**, their highest role.`, flags: MessageFlags.Ephemeral });
             return;
           }
           // The quick timeout left no case or log entry before.

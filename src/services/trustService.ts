@@ -169,7 +169,7 @@ export async function scoreMembers(guild: Guild, list: readonly GuildMember[], c
   });
 }
 
-/** Opt-in: gives a low-trust role on join. Never touches roles above Aegis or managed roles. */
+/** Opt-in: gives a low-trust role on join. Never touches roles above Thalor or managed roles. */
 export async function applyLowTrustRole(member: GuildMember): Promise<void> {
   if (member.user.bot) return;
   const config = await getTrustConfig(member.guild.id);
@@ -178,7 +178,7 @@ export async function applyLowTrustRole(member: GuildMember): Promise<void> {
   const role = member.guild.roles.cache.get(config.lowTrustRoleId) ?? null;
   const decision = lowTrustRoleDecision(config, trust.score, role ? { editable: role.editable, managed: role.managed } : null);
   if (!decision.assign) {
-    if (decision.why === "role is above Aegis or managed" || decision.why === "role missing") logger.warn(`Low-trust role ${config.lowTrustRoleId} in ${member.guild.id}: ${decision.why}; skipped.`);
+    if (decision.why === "role is above Thalor or managed" || decision.why === "role missing") logger.warn(`Low-trust role ${config.lowTrustRoleId} in ${member.guild.id}: ${decision.why}; skipped.`);
     return;
   }
   if (member.roles.cache.has(config.lowTrustRoleId)) return;
@@ -186,7 +186,7 @@ export async function applyLowTrustRole(member: GuildMember): Promise<void> {
     logger.warn(`Could not give low-trust role in ${member.guild.id}:`, err));
 }
 
-/** Removes the per-member activity counters Aegis keeps for a server it left. */
+/** Removes the per-member activity counters Thalor keeps for a server it left. */
 export async function purgeGuildTrustData(guildId: string): Promise<number> {
   clearTrustCache(guildId);
   const res = await UserActivityModel.deleteMany({ guildId });

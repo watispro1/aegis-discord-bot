@@ -1,7 +1,7 @@
 /**
  * Stripe Billing settings, read from the environment. Every value is optional.
  *
- * Aegis Premium is sold two ways, side by side: as a Discord in-app
+ * Thalor Premium is sold two ways, side by side: as a Discord in-app
  * subscription (see ./discordSku) and through Stripe web checkout on the
  * dashboard. Web checkout turns itself on when all four values below are
  * present and valid (readStripeConfig() != null), and stays off otherwise, so a

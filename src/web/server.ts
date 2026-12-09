@@ -156,7 +156,7 @@ const ROUTES: RouteDef[] = [
 /** Pages offered on the 404 page when an address is a typo away from one. */
 const SUGGESTABLE = [
   { href: "/features", label: "Features" },
-  { href: "/why", label: "Why Aegis" },
+  { href: "/why", label: "Why Thalor" },
   { href: "/commands", label: "Commands" },
   { href: "/docs", label: "Docs" },
   { href: "/troubleshooting", label: "Troubleshooting" },
@@ -256,11 +256,11 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
   registerApiRoutes(app, {
     online, databaseReady: opts.databaseReady ?? databaseConnected, stats: () => collectStats(client), version: SITE_VERSION, startedAt: STARTED_AT,
   });
-  if (!discordPremiumOffer()) logger.info("Aegis Premium: \"Subscribe in Discord\" is hidden; set DISCORD_PREMIUM_SKU_ID (and DISCORD_APPLICATION_ID) to sell it as a Discord in-app subscription.");
-  if (readStripeConfig()) logger.info("Aegis Premium: web checkout (Stripe) is on.");
+  if (!discordPremiumOffer()) logger.info("Thalor Premium: \"Subscribe in Discord\" is hidden; set DISCORD_PREMIUM_SKU_ID (and DISCORD_APPLICATION_ID) to sell it as a Discord in-app subscription.");
+  if (readStripeConfig()) logger.info("Thalor Premium: web checkout (Stripe) is on.");
   else {
     const partial = stripeEnvWarnings();
-    logger.info(`Aegis Premium: web checkout (Stripe) is off; ${partial.length ? `fix ${partial.join(", ")}` : `set ${missingStripeSettings().map(p => p.split(" ")[0]).join(", ")}`} to turn it on.`);
+    logger.info(`Thalor Premium: web checkout (Stripe) is off; ${partial.length ? `fix ${partial.join(", ")}` : `set ${missingStripeSettings().map(p => p.split(" ")[0]).join(", ")}`} to turn it on.`);
   }
   registerSiteRoutes(app, { origin, inviteUrl: cfg.inviteUrl, startedAt: STARTED_AT, sitemap: ROUTES });
 

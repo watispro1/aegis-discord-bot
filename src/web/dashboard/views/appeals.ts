@@ -55,7 +55,7 @@ export function renderAppeals(
     viewer: ctx.viewer,
     guild: ctx,
     active: "appeals",
-    body: `${head("Ban appeals", "Members banned by Aegis get an appeal code by DM and send their statement with <code class=\"inline\">/appeal submit</code>. Review them here or with <code class=\"inline\">/appeal review</code>.", [["Servers", "/dashboard"], [g.name, `/dashboard/${g.id}`], ["Appeals", null]])}
+    body: `${head("Ban appeals", "Members banned by Thalor get an appeal code by DM and send their statement with <code class=\"inline\">/appeal submit</code>. Review them here or with <code class=\"inline\">/appeal review</code>.", [["Servers", "/dashboard"], [g.name, `/dashboard/${g.id}`], ["Appeals", null]])}
   ${notice(o.noticeCode)}
   ${permissionNote(o.missingPermission ?? null)}
   ${summaryStrip([
@@ -65,7 +65,7 @@ export function renderAppeals(
   ], "Appeals summary")}
   ${tabs}
   ${helpPanel("How appeals work", [
-    ["Code", "Sent by DM when Aegis bans someone. It is how the member and staff refer to the appeal."],
+    ["Code", "Sent by DM when Thalor bans someone. It is how the member and staff refer to the appeal."],
     ["Statement", "The member writes it with <code class=\"inline\">/appeal submit</code>. An appeal without one can still be decided."],
     ["Approve", "Unbans the member, records an unban case and DMs them your note."],
     ["Deny", "Keeps the ban and DMs them your note. Unanswered appeals expire after a while."],

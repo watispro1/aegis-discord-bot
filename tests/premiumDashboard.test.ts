@@ -354,7 +354,7 @@ test("billing copy for both routes is on /premium, /refunds and the Terms Premiu
   for (const html of [renderPremium(site, discordOffer, true), renderPremium(site, null), renderRefunds(site, discordOffer, true), renderRefunds(site)]) {
     const t = text(html);
     assert.ok(t.includes("billed by Discord as an in-app subscription"));
-    assert.ok(t.includes("bought on the Aegis website is processed by Stripe"));
+    assert.ok(t.includes("bought on the Thalor website is processed by Stripe"));
   }
   const terms = renderTerms(site, discordOffer, true);
   const premiumSection = terms.slice(terms.indexOf('id="premium"'), terms.indexOf('id="acceptable-use"'));

@@ -38,7 +38,7 @@ test("setup creates the recommended rules and records their IDs", async () => {
   assert.equal(out.ok, true);
   assert.equal(out.result!.created, 5);
   assert.deepEqual(Object.keys(store.rows.get(GUILD)!.ruleIds).sort(), ["invites", "mentions", "presets", "spam", "words-1"]);
-  assert.ok(api.rules.every(r => r.name.startsWith("Aegis: ") && r.creator_id === BOT_ID));
+  assert.ok(api.rules.every(r => r.name.startsWith("Thalor: ") && r.creator_id === BOT_ID));
   assert.ok(api.reasons.every(r => /set up by mod \(700000000000000001\) via command/.test(r)), "every write carries an audit-log reason");
   assert.deepEqual(logs, ["Discord AutoMod set up"]);
 });
@@ -70,7 +70,7 @@ test("duplicates of one slot and rules no longer wanted are removed; rules by ot
   const api = fakeApi([humanRule("810000000000000001", "Server's own keyword rule", TRIGGER.keyword)]);
   const { d } = deps(api);
   await runNative(d, { op: "setup", actor, source: "command" });
-  api.rules.push({ ...structuredClone(api.rules.find(r => r.name === "Aegis: Suspected spam")!), id: "810000000000000099" });
+  api.rules.push({ ...structuredClone(api.rules.find(r => r.name === "Thalor: Suspected spam")!), id: "810000000000000099" });
   const out = await runNative({ ...d, automod: async () => normalizeAutomodConfig(GUILD) }, { op: "sync", actor, source: "command" });
   assert.equal(out.result!.deleted, 2, "the duplicate spam rule and the words rule (list now empty)");
   assert.ok(api.rules.some(r => r.id === "810000000000000001"));
@@ -82,8 +82,8 @@ test("Discord's per-server limits: a single-kind slot held by someone else is sk
   const out = await runNative(d, { op: "setup", actor, source: "command" });
   assert.equal(out.ok, true);
   assert.equal(out.result!.created, 3);
-  assert.ok(out.result!.notes.some(n => /Skipped "Aegis: Suspected spam".*"Their spam rule"/.test(n)));
-  assert.ok(out.result!.notes.some(n => /Skipped "Aegis: Mention spam"/.test(n)));
+  assert.ok(out.result!.notes.some(n => /Skipped "Thalor: Suspected spam".*"Their spam rule"/.test(n)));
+  assert.ok(out.result!.notes.some(n => /Skipped "Thalor: Mention spam"/.test(n)));
 });
 
 test("keyword rules stop at six including other people's", async () => {
@@ -92,7 +92,7 @@ test("keyword rules stop at six including other people's", async () => {
   const { d } = deps(api);
   const out = await runNative(d, { op: "setup", actor, source: "command" });
   assert.equal(api.rules.filter(r => r.trigger_type === TRIGGER.keyword).length, 6);
-  assert.ok(out.result!.notes.some(n => /Skipped "Aegis: Blocked words"/.test(n)));
+  assert.ok(out.result!.notes.some(n => /Skipped "Thalor: Blocked words"/.test(n)));
 });
 
 test("missing Manage Server: refused before any call, with the steps to grant it", async () => {
@@ -137,7 +137,7 @@ test("rate limits and invalid bodies are classified; a 429 stops the run, a 400 
   assert.ok(res.notes.some(n => /Couldn't save/.test(n)));
 });
 
-test("sync before setup is refused; remove deletes only Aegis's rules and turns sync off", async () => {
+test("sync before setup is refused; remove deletes only Thalor's rules and turns sync off", async () => {
   const api = fakeApi([humanRule("810000000000000004", "Keep me", TRIGGER.keyword)]);
   const { d, store } = deps(api);
   assert.equal((await runNative(d, { op: "sync", actor, source: "command" })).refused, "not_set_up");

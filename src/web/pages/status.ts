@@ -11,12 +11,12 @@ const OVERALL_CLASS: Record<OverallState, string> = { operational: "ok", degrade
 
 /** What each component covers, in plain words. Static copy; the live state and detail come from the payload. */
 export const COMPONENT_ABOUT: Record<string, string> = {
-  gateway: "The live connection to Discord that delivers messages, joins and slash commands to Aegis.",
+  gateway: "The live connection to Discord that delivers messages, joins and slash commands to Thalor.",
   web: "This website, the public API and the moderator dashboard.",
   database: "Where server settings, cases, warnings and reminders are stored.",
   latency: "How long Discord takes to answer the bot's heartbeat. High values make commands feel slow.",
   commands: "Whether the slash commands were registered with Discord after the last restart.",
-  aegisdb: "The second data store (AegisDB) that keeps a copy of moderation, economy and server data. MongoDB stays the source of truth, so Aegis keeps working if this is down.",
+  aegisdb: "The second data store (AegisDB) that keeps a copy of moderation, economy and server data. MongoDB stays the source of truth, so Thalor keeps working if this is down.",
 };
 
 /** Seconds between automatic checks while the page is open (the client script uses the same value). */
@@ -147,7 +147,7 @@ export function renderStatus(cfg: SiteConfig, s: StatusPayload): string {
 <div class="wrap status-page" data-status-page data-status="${escapeHtml(s.status)}" data-refresh-seconds="${STATUS_REFRESH_SECONDS}">
   ${breadcrumb("Status")}
   <div class="page-head">
-        <h1>Is Aegis working?</h1>
+        <h1>Is Thalor working?</h1>
     <p class="lead">This page checks the bot, its database and this website right now. The history below comes from a check about once a minute. Gaps with no check say “Not recorded”.</p>
   </div>
 
@@ -238,7 +238,7 @@ export function renderStatus(cfg: SiteConfig, s: StatusPayload): string {
     <div class="metric-grid">
       ${metric("uptime", "Uptime", fmtUptime(m.uptimeSeconds * 1000), "since the last restart")}
       ${metric("ping", "WebSocket ping", `${m.pingMs} ms`, "gateway heartbeat")}
-      ${metric("guilds", "Servers", m.guilds.toLocaleString("en-US"), "Aegis is in")}
+      ${metric("guilds", "Servers", m.guilds.toLocaleString("en-US"), "Thalor is in")}
       ${metric("users", "Members", m.users.toLocaleString("en-US"), "across those servers")}
       ${metric("shards", "Shards", String(m.shards), "gateway connections")}
       ${metric("memory", "Memory", `${m.memoryMb} MB`, "resident set")}
@@ -267,18 +267,18 @@ export function renderStatus(cfg: SiteConfig, s: StatusPayload): string {
       </table>
     </div>
     <h3 id="badges">Status badges</h3>
-    <p class="muted st-explain">Show Aegis's status in a README or on your own site. Copy the Markdown, or use the image URL anywhere.</p>
+    <p class="muted st-explain">Show Thalor's status in a README or on your own site. Copy the Markdown, or use the image URL anywhere.</p>
     ${BADGES.map(b => `<p><img src="${b.path}" alt="${escapeHtml(b.alt)}" height="20" loading="lazy" decoding="async"></p>
     ${cmdBlock(`[![${b.alt}](${badgeOrigin}${b.path})](${badgeOrigin}/status)`)}`).join("\n    ")}
     <p class="faint" data-status-note>Times are shown in UTC until the page script loads, then in your local time. Values refresh every ${STATUS_REFRESH_SECONDS} seconds while this tab is open.</p>
   </section>
-  ${needHelp(cfg, "Aegis not responding in your server while this page says it is up? Ask in the support server. Include the output of <code class=\"inline\">/diagnostics</code> if the bot can still run it.")}
+  ${needHelp(cfg, "Thalor not responding in your server while this page says it is up? Ask in the support server. Include the output of <code class=\"inline\">/diagnostics</code> if the bot can still run it.")}
 </div>`;
 
   const v = cfg.assetVersion ? `?v=${encodeURIComponent(cfg.assetVersion)}` : "";
   return page(cfg, {
-    title: "Status | Aegis",
-    description: "Live status for the Aegis Discord bot: components, gateway latency, uptime history and incidents.",
+    title: "Status | Thalor",
+    description: "Live status for the Thalor Discord bot: components, gateway latency, uptime history and incidents.",
     path: "/status",
     body,
     scripts: `<script src="/assets/status.js${v}" defer></script>`,

@@ -122,7 +122,7 @@ async function editMessage(interaction: ChatInputCommandInteraction): Promise<vo
   const saved = await updateGuildConfig(guildId, { welcomeMessage: newMsg });
   const unknown = unknownVariables(newMsg);
   const notes = [
-    unknown.length ? `⚠️ ${unknown.map(v => `\`${v}\``).join(", ")} isn't a variable Aegis fills in, so it will appear as typed.` : "",
+    unknown.length ? `⚠️ ${unknown.map(v => `\`${v}\``).join(", ")} isn't a variable Thalor fills in, so it will appear as typed.` : "",
     !saved.welcomeEnabled || !saved.welcomeChannelId ? "ℹ️ Welcoming is off or has no channel yet, so this won't be sent until you run `/welcome channel`." : "",
   ].filter(Boolean).join("\n");
   await modalResponse.editReply({
@@ -204,7 +204,7 @@ export const command: Command = {
       sub
         .setName("role")
         .setDescription("Give every new member a role when they join, or stop doing so.")
-        .addRoleOption(opt => opt.setName("role").setDescription("Role to give (must be below Aegis's role)"))
+        .addRoleOption(opt => opt.setName("role").setDescription("Role to give (must be below Thalor's role)"))
         .addBooleanOption(opt => opt.setName("clear").setDescription("Stop giving an auto-role"))
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),

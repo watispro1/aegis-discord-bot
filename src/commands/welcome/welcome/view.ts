@@ -12,7 +12,7 @@ export const VARIABLES = ["{user}", "{username}", "{server}", "{count}", "{membe
 
 const KNOWN = new Set(TEMPLATE_VARIABLES.map(([v]) => v).concat("{member_ordinal}"));
 
-/** `{things}` in a message that Aegis won't fill in (typos like `{users}`), so they'd show up as-is. Pure. */
+/** `{things}` in a message that Thalor won't fill in (typos like `{users}`), so they'd show up as-is. Pure. */
 export function unknownVariables(text: string): string[] {
   const found = text.match(/\{[A-Za-z_]+\}/g) ?? [];
   return [...new Set(found.filter(v => !KNOWN.has(v)))];

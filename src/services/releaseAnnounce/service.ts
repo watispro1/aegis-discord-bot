@@ -1,5 +1,5 @@
 /**
- * Posts one embed per Aegis release to the release-notes channel. On startup
+ * Posts one embed per Thalor release to the release-notes channel. On startup
  * it posts when the running version is newer than the last one recorded for
  * that channel; `/developer announce-release` reposts on request. A lease in
  * the database keeps two processes from posting the same release.
@@ -7,7 +7,7 @@
 import { announcementTitle, buildAnnouncement, compareVersions, isNewer, isVersion, releaseNotes, type ReleaseNotes } from "./notes";
 import { ANNOUNCE_LEASE_MS, type AnnounceStore, type AnnouncedRecord } from "./store";
 
-/** How many of the channel's recent messages by Aegis are checked for an earlier post. */
+/** How many of the channel's recent messages by Thalor are checked for an earlier post. */
 export const HISTORY_CHECK = 20;
 
 /** The channel, reduced to what announcing needs, so tests can fake it. */
@@ -15,9 +15,9 @@ export interface AnnounceChannel {
   id: string;
   /** An announcement (news) channel, where posts can be published to followers. */
   isAnnouncement: boolean;
-  /** Permissions Aegis is missing to post here, by name; empty when it can post. */
+  /** Permissions Thalor is missing to post here, by name; empty when it can post. */
   missingPermissions(): string[];
-  /** Up to `limit` of the newest messages Aegis sent here, with their first embed's title. */
+  /** Up to `limit` of the newest messages Thalor sent here, with their first embed's title. */
   recentOwnPosts(limit: number): Promise<Array<{ id: string; title: string | null }>>;
   send(payload: AnnouncePayload): Promise<{ id: string }>;
   crosspost(messageId: string): Promise<void>;
@@ -65,7 +65,7 @@ function payload(deps: AnnounceDeps, bot: ReleaseNotes, dashboard: ReleaseNotes 
 /** Post the embed, publish it in an announcement channel, and record it. Crossposting is best effort. */
 async function post(deps: AnnounceDeps, bot: ReleaseNotes, dashboard: ReleaseNotes | null, record: AnnouncedRecord | null): Promise<AnnounceResult> {
   const sent = await deps.channel.send(payload(deps, bot, dashboard));
-  let detail = `Posted Aegis ${bot.version} in <#${deps.channel.id}>.`;
+  let detail = `Posted Thalor ${bot.version} in <#${deps.channel.id}>.`;
   if (deps.channel.isAnnouncement) {
     await deps.channel.crosspost(sent.id).then(
       () => { detail += " Published to following servers."; },
@@ -91,10 +91,10 @@ function dashboardNotes(deps: AnnounceDeps, record: AnnouncedRecord | null): Rel
 async function withLease(deps: AnnounceDeps, version: string, run: () => Promise<AnnounceResult>): Promise<AnnounceResult> {
   const missing = deps.channel.missingPermissions();
   if (missing.length) {
-    return { status: "no-permission", version, messageId: null, detail: `Aegis can't post in <#${deps.channel.id}>: missing ${missing.join(", ")}.` };
+    return { status: "no-permission", version, messageId: null, detail: `Thalor can't post in <#${deps.channel.id}>: missing ${missing.join(", ")}.` };
   }
   if (!(await deps.store.claim(deps.channel.id, deps.owner, ANNOUNCE_LEASE_MS, deps.now()))) {
-    return { status: "busy", version, messageId: null, detail: "Another Aegis process is posting release notes right now." };
+    return { status: "busy", version, messageId: null, detail: "Another Thalor process is posting release notes right now." };
   }
   try {
     return await run();
@@ -107,7 +107,7 @@ async function withLease(deps: AnnounceDeps, version: string, run: () => Promise
 
 /**
  * Startup check: post the running version once per channel. With no record
- * yet, an existing post titled for this version (one of the last 20 by Aegis)
+ * yet, an existing post titled for this version (one of the last 20 by Thalor)
  * counts as announced, so turning the feature on does not repeat a manual post.
  */
 export function announceOnStartup(deps: AnnounceDeps): Promise<AnnounceResult> {
@@ -115,14 +115,15 @@ export function announceOnStartup(deps: AnnounceDeps): Promise<AnnounceResult> {
   return withLease(deps, version, async () => {
     const record = await deps.store.get(deps.channel.id);
     if (record && !isNewer(version, record.version)) {
-      return { status: "already-posted", version, messageId: record.messageId, detail: `Aegis ${version} was already posted (last: ${record.version}).` };
+      return { status: "already-posted", version, messageId: record.messageId, detail: `Thalor ${version} was already posted (last: ${record.version}).` };
     }
     if (!record) {
-      const title = announcementTitle(version);
-      const earlier = (await deps.channel.recentOwnPosts(HISTORY_CHECK)).find(m => m.title === title);
+      // Posts made before the rename to Thalor carry the old "Aegis x.y.z" title.
+      const titles = new Set([announcementTitle(version), `Aegis ${version}`]);
+      const earlier = (await deps.channel.recentOwnPosts(HISTORY_CHECK)).find(m => m.title !== null && titles.has(m.title));
       if (earlier) {
         await deps.store.save(deps.channel.id, { version, dashboardVersion: deps.dashboardVersion, messageId: earlier.id }, deps.now());
-        return { status: "already-posted", version, messageId: earlier.id, detail: `Aegis ${version} is already in the channel; recorded it.` };
+        return { status: "already-posted", version, messageId: earlier.id, detail: `Thalor ${version} is already in the channel; recorded it.` };
       }
     }
     const bot = releaseNotes(deps.changelog, version);

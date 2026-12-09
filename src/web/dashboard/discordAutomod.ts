@@ -19,7 +19,7 @@ export interface DiscordAutomodDashboard {
 export function outcomeLines(outcome: NativeOutcome, op: NativeOp): string[] {
   if (!outcome.result) return [outcome.message ?? "Nothing was changed."];
   const r = outcome.result;
-  const done = op === "remove" ? "Removed Aegis's Discord AutoMod rules." : op === "setup" ? "Discord AutoMod is set up." : "Discord AutoMod rules synced.";
+  const done = op === "remove" ? "Removed Thalor's Discord AutoMod rules." : op === "setup" ? "Discord AutoMod is set up." : "Discord AutoMod rules synced.";
   return [
     outcome.ok ? done : `Stopped part way: ${outcome.message ?? "Discord refused a change."}`,
     `Created ${r.created}, updated ${r.updated}, removed ${r.deleted}, unchanged ${r.unchanged}.`,
@@ -44,7 +44,7 @@ export function liveDiscordAutomod(client: Client): DiscordAutomodDashboard {
     },
     async run(guildId, op, actor) {
       const guild = client.guilds.cache.get(guildId);
-      if (!guild) return { ok: false, message: "Aegis is not in this server." };
+      if (!guild) return { ok: false, message: "Thalor is not in this server." };
       return runNativeForGuild(client, guild, { op, actor, source: "dashboard" });
     },
   };

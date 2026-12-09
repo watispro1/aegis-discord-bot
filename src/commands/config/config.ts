@@ -61,7 +61,7 @@ export const command: Command = {
             .setMaxLength(500)
         )
         .addRoleOption(opt =>
-          opt.setName("role").setDescription("Role to give new members (must be below Aegis's role)").setRequired(false)
+          opt.setName("role").setDescription("Role to give new members (must be below Thalor's role)").setRequired(false)
         )
     )
     .addSubcommand(sub =>
@@ -75,7 +75,7 @@ export const command: Command = {
     .addSubcommand(sub =>
       sub
         .setName("language")
-        .setDescription("Set this server's preferred language for Aegis.")
+        .setDescription("Set this server's preferred language for Thalor.")
         .addStringOption(opt =>
           opt
             .setName("language")
@@ -108,7 +108,7 @@ export const command: Command = {
         )
     )
     .addSubcommand(sub =>
-      sub.setName("delete-data").setDescription("Server owner only: delete everything Aegis stores about this server.")
+      sub.setName("delete-data").setDescription("Server owner only: delete everything Thalor stores about this server.")
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 

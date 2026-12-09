@@ -84,18 +84,18 @@ export interface BotView {
    */
   memberHasPermission(guildId: string, userId: string, permission: DashboardPermission): Promise<boolean>;
   /**
-   * Text and announcement channels Aegis can see, in server order. Channels
-   * Discord has obfuscated (Aegis lacks View Channel) are left out.
+   * Text and announcement channels Thalor can see, in server order. Channels
+   * Discord has obfuscated (Thalor lacks View Channel) are left out.
    */
   textChannels(guildId: string): ChannelOption[];
   /**
-   * IDs of channels Discord has obfuscated for Aegis (it lacks View Channel),
+   * IDs of channels Discord has obfuscated for Thalor (it lacks View Channel),
    * so a saved channel that became hidden can be told apart from a deleted one.
    */
   hiddenChannelIds(guildId: string): ReadonlySet<string>;
   /**
    * IDs of the channels (and cached threads) the viewer can open in Discord
-   * right now, leaving out ones hidden from Aegis. Fails closed: an empty set
+   * right now, leaving out ones hidden from Thalor. Fails closed: an empty set
    * on any error. Optional so test fakes need not implement it.
    */
   viewerChannelIds?(guildId: string, userId: string): Promise<ReadonlySet<string>>;
@@ -109,7 +109,7 @@ export interface BotView {
   /** A username from the bot's user cache, for showing names next to IDs. */
   userName(userId: string): string | null;
   /**
-   * Server-wide permissions Aegis's own role lacks (labels, the same list
+   * Server-wide permissions Thalor's own role lacks (labels, the same list
    * /diagnostics checks). Optional so test fakes need not implement it.
    */
   botMissingPermissions?(guildId: string): string[];
@@ -280,7 +280,7 @@ export function markRolesForViewer(roles: readonly RoleOption[], viewerId: strin
   }));
 }
 
-/** Whether the viewer can hand out this role through the dashboard: Aegis can assign it and it is below the viewer. */
+/** Whether the viewer can hand out this role through the dashboard: Thalor can assign it and it is below the viewer. */
 export function rolePickable(role: RoleOption): boolean {
   return role.assignable && !role.aboveViewer;
 }
@@ -320,7 +320,7 @@ export function cachedBotView(inner: BotView, ttlMs = 15_000, lookupTtlMs = GUIL
       const cached = summaryCache.get(key);
       if (cached) return cached.value;
       const value = inner.guild(guildId);
-      // A miss (bot not in the server) is not cached, so adding Aegis shows up at once.
+      // A miss (bot not in the server) is not cached, so adding Thalor shows up at once.
       if (value) summaryCache.set(key, { value });
       return value;
     },

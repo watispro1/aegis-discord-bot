@@ -103,7 +103,7 @@ export async function performChannelUnlock(client: Client, task: ScheduledTask):
   if (isObfuscatedChannel(channel)) {
     // Its overwrites are a placeholder; editing them would clobber the real ones.
     // Throw so the normal retry path runs in case View Channel is given back.
-    throw new Error(`Unlock target ${task.channelId} is hidden from Aegis (no View Channel); not editing its permissions.`);
+    throw new Error(`Unlock target ${task.channelId} is hidden from Thalor (no View Channel); not editing its permissions.`);
   }
 
   await channel.permissionOverwrites.edit(channel.guild.roles.everyone, { SendMessages: null });
@@ -152,7 +152,7 @@ export async function performTimedUnban(client: Client, task: ScheduledTask): Pr
     throw err;
   }
   if (!shouldLiftTimedBan(ban.reason, payload.banRef)) {
-    // The member was unbanned and banned again outside Aegis: that newer ban is not ours to lift.
+    // The member was unbanned and banned again outside Thalor: that newer ban is not ours to lift.
     logger.info(`Task ${task.id}: ban on ${userId} in ${guild.id} is not the temporary ban this task was for; leaving it.`);
     return;
   }

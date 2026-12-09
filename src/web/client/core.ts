@@ -48,12 +48,12 @@ export const jsCore = String.raw`
 
   /* keywords: other words people type for the same page ("uptime" finds Status). */
   var pagesIndex = [
-    { name: 'Home', detail: 'Aegis home page', href: '/', keywords: 'start invite add bot' },
+    { name: 'Home', detail: 'Thalor home page', href: '/', keywords: 'start invite add bot' },
     { name: 'Features', detail: 'What each part of the bot does', href: '/features', keywords: 'automod tickets modmail verification economy' },
-    { name: 'Why Aegis', detail: 'Reversible actions, explainable scores, no Administrator', href: '/why' },
+    { name: 'Why Thalor', detail: 'Reversible actions, explainable scores, no Administrator', href: '/why' },
     { name: 'Commands', detail: 'Every slash command with its options', href: '/commands' },
-    { name: 'Pricing', detail: 'Free core features and Aegis Premium details', href: '/pricing', keywords: 'price cost free plan limits billing' },
-    { name: 'Premium', detail: 'What Aegis Premium adds, and how to subscribe', href: '/premium', keywords: 'subscribe subscription upgrade limits badge' },
+    { name: 'Pricing', detail: 'Free core features and Thalor Premium details', href: '/pricing', keywords: 'price cost free plan limits billing' },
+    { name: 'Premium', detail: 'What Thalor Premium adds, and how to subscribe', href: '/premium', keywords: 'subscribe subscription upgrade limits badge' },
     { name: 'Docs', detail: 'Setup, configuration and permissions', href: '/docs', keywords: 'guide guides setup help how' },
     { name: 'Dashboard', detail: 'Log in with Discord to manage cases and settings', href: '/dashboard' },
     { name: 'Troubleshooting', detail: 'Missing permissions, missing commands and other fixes', href: '/troubleshooting', keywords: 'fix problem error broken not working' },

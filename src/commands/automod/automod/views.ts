@@ -1,7 +1,7 @@
 /**
  * Pure helpers behind /automod's upgraded replies: the one-line "current
  * settings" summary shown after each change, autocomplete choices for the
- * existing words, domains and invite codes, warnings about permissions Aegis
+ * existing words, domains and invite codes, warnings about permissions Thalor
  * lacks for a rule's action, and case-insensitive word lookup.
  */
 import { plural } from "../../../utils/format";
@@ -41,7 +41,7 @@ export function afterChangeLine(cfg: AutomodConfig, group: string | null): strin
   return `\n> Now: timeouts last **${plural(cfg.timeoutMinutes, "minute")}**.`;
 }
 
-/** Server-wide permissions a rule's action needs from Aegis. */
+/** Server-wide permissions a rule's action needs from Thalor. */
 export function actionPermissions(action: string): Array<[bigint, string]> {
   const out: Array<[bigint, string]> = [[PermissionFlagsBits.ManageMessages, "Manage Messages"]];
   if (action === "timeout") out.push([PermissionFlagsBits.ModerateMembers, "Timeout Members"]);
@@ -49,14 +49,14 @@ export function actionPermissions(action: string): Array<[bigint, string]> {
 }
 
 /**
- * A warning when Aegis lacks what an enabled rule's action needs, or "".
+ * A warning when Thalor lacks what an enabled rule's action needs, or "".
  * The setting is still saved; the rule just can't act until it's fixed.
  */
 export function actionPermissionWarning(perms: { has(bit: bigint): boolean } | null | undefined, enabled: boolean, action: string, label: string): string {
   if (!perms || !enabled) return "";
   const missing = actionPermissions(action).filter(([bit]) => !perms.has(bit)).map(([, name]) => name);
   return missing.length
-    ? `\n⚠️ Aegis lacks **${missing.join("**, **")}**, so the ${label.toLowerCase()} can't act yet. Give Aegis's role ${missing.length > 1 ? "them" : "it"} in Server Settings → Roles.`
+    ? `\n⚠️ Thalor lacks **${missing.join("**, **")}**, so the ${label.toLowerCase()} can't act yet. Give Thalor's role ${missing.length > 1 ? "them" : "it"} in Server Settings → Roles.`
     : "";
 }
 

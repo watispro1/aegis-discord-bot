@@ -1,5 +1,5 @@
 /**
- * Stylesheet for the Aegis site, served from /assets/site.css.
+ * Stylesheet for the Thalor site, served from /assets/site.css.
  *
  * The look is deliberately plain: one paper-coloured background, one teal
  * accent, the system sans-serif for text and the system monospace for anything

@@ -45,7 +45,7 @@ export function describeTrustConfig(c: TrustConfig): string {
 export function lowTrustRoleProblem(role: Pick<Role, "id" | "managed" | "position">, guildId: string, botTop: number, actorTop: number, actorIsOwner: boolean): string | null {
   if (role.id === guildId) return "@everyone can't be the low-trust role.";
   if (role.managed) return "That role is managed by an integration.";
-  if (role.position >= botTop) return "That role is above (or equal to) Aegis's highest role, so Aegis can't give it.";
+  if (role.position >= botTop) return "That role is above (or equal to) Thalor's highest role, so Thalor can't give it.";
   if (!actorIsOwner && role.position >= actorTop) return "That role is above (or equal to) your highest role.";
   return null;
 }

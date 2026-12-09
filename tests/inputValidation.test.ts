@@ -31,7 +31,7 @@ test("plainInputProblem: plain data passes; operators, dotted and prototype keys
   assert.doesNotThrow(() => assertPlain({ list: ["a", "b"] }));
 });
 
-test("unsafeQueryProblem: allows the operators Aegis builds, refuses server-side JavaScript and prototype keys", () => {
+test("unsafeQueryProblem: allows the operators Thalor builds, refuses server-side JavaScript and prototype keys", () => {
   assert.equal(unsafeQueryProblem({ guildId: "1", createdAt: { $gte: new Date() }, status: { $in: ["a"] } }), null);
   assert.equal(unsafeQueryProblem({ $expr: { $gt: ["$a", 1] } }), null);
   assert.equal(unsafeQueryProblem({ $set: { "votes.123": [1] } }), null);

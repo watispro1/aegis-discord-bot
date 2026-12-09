@@ -2,7 +2,7 @@
  * Settings export and import for the dashboard (Manage Server / owner only).
  *
  * Export is a JSON snapshot of the guild config and automod rules. Import is
- * strict: the file must be an Aegis export, it may not carry Mongo operators,
+ * strict: the file must be an Thalor export, it may not carry Mongo operators,
  * every value is re-normalised by the same functions the bot uses, and every
  * channel or role it names is checked against this server: hidden or unknown
  * channels and roles the viewer could not pick are dropped with a warning
@@ -51,25 +51,25 @@ function rec(v: unknown): Record<string, unknown> {
 }
 
 export function parseSettingsImport(text: string, ctx: ValidationContext): ImportResult {
-  if (typeof text !== "string" || !text.trim()) return { ok: false, error: "Paste the contents of an Aegis settings export, or choose the file." };
+  if (typeof text !== "string" || !text.trim()) return { ok: false, error: "Paste the contents of an Thalor settings export, or choose the file." };
   if (text.length > SETTINGS_IMPORT_MAX_CHARS) return { ok: false, error: `That file is too large (over ${SETTINGS_IMPORT_MAX_CHARS.toLocaleString("en-US")} characters).` };
   let raw: unknown;
   try { raw = JSON.parse(text); } catch { return { ok: false, error: "That is not valid JSON. Use the file the Export button downloads." }; }
   const problem = plainInputProblem(raw, SETTINGS_IMPORT_LIMITS);
   if (problem) {
-    return { ok: false, error: problem.endsWith("key Aegis does not accept")
-      ? "That file contains keys Aegis does not accept (names starting with $ or containing dots)."
-      : `That file is not a valid Aegis export (${problem.slice(0, 120)}).` };
+    return { ok: false, error: problem.endsWith("key Thalor does not accept")
+      ? "That file contains keys Thalor does not accept (names starting with $ or containing dots)."
+      : `That file is not a valid Thalor export (${problem.slice(0, 120)}).` };
   }
   const doc = rec(raw);
-  if (doc.format !== SETTINGS_FORMAT) return { ok: false, error: "That is not an Aegis settings export." };
+  if (doc.format !== SETTINGS_FORMAT) return { ok: false, error: "That is not an Thalor settings export." };
   if (doc.version !== SETTINGS_FORMAT_VERSION) return { ok: false, error: `Unsupported export version (expected ${SETTINGS_FORMAT_VERSION}).` };
 
   const warnings: string[] = [];
   const cfg = normalizeGuildConfig("import", rec(doc.config) as never);
   const channelOk = (id: string | null | undefined, label: string): string | null => {
     if (!id) return null;
-    if (ctx.hiddenChannelIds?.has(id)) { warnings.push(`${label}: Aegis can't see that channel here, so it was left empty.`); return null; }
+    if (ctx.hiddenChannelIds?.has(id)) { warnings.push(`${label}: Thalor can't see that channel here, so it was left empty.`); return null; }
     if (!ctx.textChannelIds.has(id)) { warnings.push(`${label}: that channel does not exist in this server, so it was left empty.`); return null; }
     return id;
   };
@@ -77,7 +77,7 @@ export function parseSettingsImport(text: string, ctx: ValidationContext): Impor
     if (!id) return null;
     const r = ctx.roles.get(id);
     if (!r) { warnings.push(`${label}: that role does not exist in this server, so it was left empty.`); return null; }
-    if (!r.assignable || r.aboveViewer) { warnings.push(`${label}: that role is above Aegis or above your highest role, so it was left empty.`); return null; }
+    if (!r.assignable || r.aboveViewer) { warnings.push(`${label}: that role is above Thalor or above your highest role, so it was left empty.`); return null; }
     return id;
   };
 

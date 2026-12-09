@@ -23,7 +23,7 @@ test("timed slowmode: limits on `for` and nothing-to-revert are explained", () =
   assert.match(slowmodeForProblem(3600, 30, 30)!, /already at that rate/);
 });
 
-test("timed slowmode: only reverts when the channel still has the rate Aegis set", () => {
+test("timed slowmode: only reverts when the channel still has the rate Thalor set", () => {
   const p = { previousRate: 0, appliedRate: 30, moderatorTag: "mod" };
   assert.equal(slowmodeRevertDecision(30, p), "revert");
   assert.equal(slowmodeRevertDecision(60, p), "changed-since", "a later manual change is kept");

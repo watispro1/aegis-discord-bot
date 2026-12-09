@@ -145,7 +145,7 @@ test("a role above the viewer can stay exempt but can't be added or removed; bad
   const add = await post(EX, { rule: "caps", roles: [ROLE_ABOVE_YOU] });
   assert.equal(add.status, 400);
   assert.equal((await post(EX, { rule: "everything", roles: [ROLE] })).status, 400, "unknown rule");
-  assert.equal((await post(EX, { rule: "caps", channels: ["700000000000000077"] })).status, 400, "channel Aegis can't see");
+  assert.equal((await post(EX, { rule: "caps", channels: ["700000000000000077"] })).status, 400, "channel Thalor can't see");
   assert.equal((await post(EX, { rule: "caps", "roles[$ne]": "x" })).status, 400, "operator-looking key");
   assert.equal((await post(EX, { rule: "caps", roles: [ROLE] }, false)).status, 403, "no CSRF token");
   assert.equal(saved.length, 1, "only the first, valid save went through");

@@ -60,7 +60,7 @@ test("a long word list splits across keyword rules and stops at Discord's six (i
   assert.equal(keyword.length, LIMITS.keywordRules);
   assert.deepEqual(keyword.map(r => r.slot), ["invites", "words-1", "words-2", "words-3", "words-4", "words-5"]);
   assert.ok(keyword.every(r => ((r.body.trigger_metadata.keyword_filter as string[]) ?? []).length <= LIMITS.keywords));
-  assert.equal(keyword[1].body.name, "Aegis: Blocked words (1)");
+  assert.equal(keyword[1].body.name, "Thalor: Blocked words (1)");
   assert.ok(plan.notes.some(n => /Only 5000 blocked words fit/.test(n)));
   for (const type of [TRIGGER.spam, TRIGGER.preset, TRIGGER.mentionSpam]) {
     assert.equal(plan.rules.filter(r => r.body.trigger_type === type).length, 1);
@@ -77,7 +77,7 @@ test("invite rule: one regex, the server's own codes and allowed codes in the al
   assert.equal((many.rules.find(r => r.slot === "invites")!.body.trigger_metadata.allow_list as string[]).length, LIMITS.keywordAllowList);
 });
 
-test("mention spam keeps Aegis's limit, turns raid protection on and times out when the Aegis action is timeout", () => {
+test("mention spam keeps Thalor's limit, turns raid protection on and times out when the Thalor action is timeout", () => {
   const plan = buildNativePlan(config({ mentions: { enabled: true, action: "timeout", threshold: 7 }, timeoutMinutes: 10 }), active(), facts());
   const m = plan.rules.find(r => r.slot === "mentions")!;
   assert.equal(m.body.trigger_metadata.mention_total_limit, 7);
@@ -108,7 +108,7 @@ test("custom message is used and capped at 150 characters", () => {
   assert.equal(plan.rules[0].body.actions[0].metadata?.custom_message, "x".repeat(150));
 });
 
-test("exemptions: global + per-rule Aegis exemptions + staff roles, within Discord's 20 roles and 50 channels", () => {
+test("exemptions: global + per-rule Thalor exemptions + staff roles, within Discord's 20 roles and 50 channels", () => {
   const roles = Array.from({ length: 25 }, (_, i) => `4000000000000000${String(i).padStart(2, "0")}`);
   const channels = Array.from({ length: 60 }, (_, i) => `5000000000000000${String(i).padStart(2, "0")}`);
   const cfg = { ...config({ spam: { enabled: true, action: "delete", maxMessages: 5, windowSeconds: 5, exemptRoleIds: ["600000000000000001"] } }), exemptRoleIds: roles, exemptChannelIds: channels };

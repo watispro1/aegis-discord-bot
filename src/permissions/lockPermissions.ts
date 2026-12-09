@@ -1,5 +1,5 @@
 /**
- * What Aegis needs to lock or unlock a channel.
+ * What Thalor needs to lock or unlock a channel.
  *
  * A lock only changes the @everyone permission overwrite on the channel
  * (Send Messages deny, or back to inherit). Discord's Edit Channel Permissions
@@ -8,7 +8,7 @@
  * needed to edit the channel itself (name, topic, slowmode).
  *
  * Discord also only lets a bot allow or deny a permission it holds itself in
- * the server or the channel's category (or with Administrator), so Aegis needs
+ * the server or the channel's category (or with Administrator), so Thalor needs
  * Send Messages to deny or restore @everyone's Send Messages, and View Channel
  * to reach the channel at all.
  */
@@ -28,9 +28,9 @@ export const LOCK_CHANNEL_PERMISSIONS = [
 type PermsLike = { has(p: PermissionResolvable, checkAdmin?: boolean): boolean } | null | undefined;
 
 /**
- * Names of the permissions Aegis lacks to lock a channel, given its
+ * Names of the permissions Thalor lacks to lock a channel, given its
  * permissions in that channel and (optionally) in the server. Send Messages
- * counts when Aegis holds it in either place, matching Discord's rule.
+ * counts when Thalor holds it in either place, matching Discord's rule.
  */
 export function lockMissing(channelPerms: PermsLike, guildPerms?: PermsLike): string[] {
   if (!channelPerms) return LOCK_CHANNEL_PERMISSIONS.map(flagName);
@@ -48,27 +48,27 @@ function flagName(bit: bigint): string {
   return permissionName(new PermissionsBitField(bit).toArray()[0] ?? String(bit));
 }
 
-/** "Aegis needs Manage Roles (…) in #channel to lock it." */
+/** "Thalor needs Manage Roles (…) in #channel to lock it." */
 export function lockPermissionMessage(channelId: string, missing: readonly string[], verb: "lock" | "unlock" = "lock"): string {
   const names = missing.map(n => `**${n}**`).join(", ");
   const manageRolesNote = missing.includes("Manage Roles")
     ? " (it is called *Manage Permissions* in a channel's own settings)"
     : "";
-  return `❌ Aegis needs ${names}${manageRolesNote} in <#${channelId}> to ${verb} it. ` +
-    "Discord only lets Aegis change @everyone's Send Messages there if Aegis can manage permissions and send messages itself. " +
-    "Fix it in the channel's settings → Permissions → Aegis, or on Aegis's role in Server Settings → Roles.";
+  return `❌ Thalor needs ${names}${manageRolesNote} in <#${channelId}> to ${verb} it. ` +
+    "Discord only lets Thalor change @everyone's Send Messages there if Thalor can manage permissions and send messages itself. " +
+    "Fix it in the channel's settings → Permissions → Thalor, or on Thalor's role in Server Settings → Roles.";
 }
 
 /** A user-facing reason for a failed overwrite edit; Missing Permissions and Missing Access get specific advice. */
 export function lockFailureMessage(channelId: string, err: unknown, verb: "lock" | "unlock" = "lock"): string {
   const code = err instanceof DiscordAPIError ? Number(err.code) : (err as { code?: unknown } | null)?.code;
   if (code === 50013) {
-    return `❌ Discord refused to ${verb} <#${channelId}> (Missing Permissions). Aegis needs **Manage Roles** and **Send Messages** there, ` +
-      "and Aegis's role must hold every permission already set on @everyone's override in that channel. " +
-      "Check the channel's settings → Permissions → Aegis.";
+    return `❌ Discord refused to ${verb} <#${channelId}> (Missing Permissions). Thalor needs **Manage Roles** and **Send Messages** there, ` +
+      "and Thalor's role must hold every permission already set on @everyone's override in that channel. " +
+      "Check the channel's settings → Permissions → Thalor.";
   }
   if (code === 50001) {
-    return `❌ Aegis can't reach <#${channelId}> (Missing Access). Give Aegis **View Channel** there.`;
+    return `❌ Thalor can't reach <#${channelId}> (Missing Access). Give Thalor **View Channel** there.`;
   }
-  return `❌ Failed to ${verb} <#${channelId}>. Check Aegis's permissions there and try again.`;
+  return `❌ Failed to ${verb} <#${channelId}>. Check Thalor's permissions there and try again.`;
 }

@@ -15,7 +15,7 @@ import { isObfuscatedChannel } from "../utils/channels";
 export type LockableChannel = Extract<GuildBasedChannel, { permissionOverwrites: unknown }>;
 
 /**
- * A channel Aegis may lock. Obfuscated channels (Aegis lacks View Channel) are
+ * A channel Thalor may lock. Obfuscated channels (Thalor lacks View Channel) are
  * never lockable: their overwrites are a placeholder, and editing them would
  * clobber the channel's real permissions.
  */

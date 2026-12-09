@@ -1,5 +1,5 @@
 /**
- * Roles Aegis hands out to anyone who clicks or joins (role panels, the
+ * Roles Thalor hands out to anyone who clicks or joins (role panels, the
  * verified role, the welcome auto-role) must never carry staff permissions:
  * otherwise a click or a join would grant Administrator, Ban Members and the
  * like. The same list the economy shop uses.

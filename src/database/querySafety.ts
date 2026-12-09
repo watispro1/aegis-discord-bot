@@ -11,7 +11,7 @@ import { UnsafeInputError, unsafeQueryProblem } from "../utils/mongoSafe";
 
 const QUERY_OPS = /^(countDocuments|deleteMany|deleteOne|distinct|find|findOne|findOneAndDelete|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany|updateOne)$/;
 
-/** Throws when the query's filter or update holds something Aegis never builds. */
+/** Throws when the query's filter or update holds something Thalor never builds. */
 export function checkQuery(query: Pick<Query<unknown, unknown>, "getFilter" | "getUpdate">): void {
   const problem = unsafeQueryProblem(query.getFilter()) ?? unsafeQueryProblem(query.getUpdate());
   if (problem) throw new UnsafeInputError(`Refused database query: ${problem}`);

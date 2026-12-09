@@ -76,7 +76,7 @@ export async function runNative(deps: NativeDeps, req: NativeRequest): Promise<N
       return { ok: false, refused: "not_set_up", message: "Discord AutoMod isn't set up for this server yet. Run `/automod discord setup` first." };
     }
     lastRun.set(deps.guildId, now);
-    const reason = `Aegis: Discord AutoMod ${OP_VERB[req.op]} by ${req.actor.name} (${req.actor.id}) via ${req.source}`;
+    const reason = `Thalor: Discord AutoMod ${OP_VERB[req.op]} by ${req.actor.name} (${req.actor.id}) via ${req.source}`;
 
     let result: SyncResult;
     if (req.op === "remove") {

@@ -1,7 +1,7 @@
 /**
  * Timed slowmode (`/slowmode set|custom for:`): a persisted `slowmode_revert`
  * task puts the channel back to the rate it had before. It only reverts when
- * the channel still has the rate Aegis set, so a later manual change is never
+ * the channel still has the rate Thalor set, so a later manual change is never
  * clobbered. One pending revert per channel: setting slowmode again replaces it.
  */
 import type { Client } from "discord.js";
@@ -32,7 +32,7 @@ export const SLOWMODE_FOR_PRESETS = [
 export interface SlowmodeRevertPayload {
   /** Rate to restore, in seconds (0 = off). */
   previousRate: number;
-  /** Rate Aegis set; the revert is skipped if the channel no longer has it. */
+  /** Rate Thalor set; the revert is skipped if the channel no longer has it. */
   appliedRate: number;
   moderatorTag: string;
 }
@@ -103,7 +103,7 @@ export async function performSlowmodeRevert(client: Client, task: ScheduledTask)
     logger.warn(`Task ${task.id}: slowmode revert target ${task.channelId} is gone — removing task.`);
     return;
   }
-  if (isObfuscatedChannel(channel)) throw new Error(`Slowmode revert target ${task.channelId} is hidden from Aegis (no View Channel).`);
+  if (isObfuscatedChannel(channel)) throw new Error(`Slowmode revert target ${task.channelId} is hidden from Thalor (no View Channel).`);
   const current = channel.rateLimitPerUser ?? 0;
   const decision = slowmodeRevertDecision(current, payload);
   if (decision !== "revert") {

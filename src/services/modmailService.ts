@@ -88,7 +88,7 @@ export type OpenResult = { ok: true; ticket: TicketDoc; thread: ThreadChannel } 
 export async function openTicket(client: Client, guild: Guild, user: User, cfg: ModmailConfig): Promise<OpenResult> {
   if (!modmailReady(cfg)) return { ok: false, error: "ModMail is not set up in that server." };
   const parent = await guild.channels.fetch(cfg.channelId!).catch(() => null);
-  if (!parent || isObfuscatedChannel(parent)) return { ok: false, error: "That server's ModMail channel is missing or hidden from Aegis. Please tell a moderator." };
+  if (!parent || isObfuscatedChannel(parent)) return { ok: false, error: "That server's ModMail channel is missing or hidden from Thalor. Please tell a moderator." };
   if (parent.type !== ChannelType.GuildText && parent.type !== ChannelType.GuildForum) return { ok: false, error: "That server's ModMail channel is not a text or forum channel." };
 
   let ticket: TicketDoc;
@@ -124,7 +124,7 @@ export async function openTicket(client: Client, guild: Guild, user: User, cfg: 
   } catch (err) {
     await ModmailThreadModel.deleteOne({ _id: ticket._id }).catch(() => null);
     logger.warn(`ModMail: could not create a thread in ${guild.id}:`, err);
-    return { ok: false, error: "Aegis couldn't open a thread in that server (it may be missing Create Private Threads or Send Messages in Threads). Please tell a moderator." };
+    return { ok: false, error: "Thalor couldn't open a thread in that server (it may be missing Create Private Threads or Send Messages in Threads). Please tell a moderator." };
   }
   await ModmailThreadModel.updateOne({ _id: ticket._id }, { $set: { threadId: thread.id } });
   ticket.threadId = thread.id;
@@ -190,7 +190,7 @@ export async function handleModmailDM(client: Client, message: Message): Promise
   const route = routeDm(openHere.map(t => t.guildId), openHere.length ? [] : await eligibleGuilds(client, user));
 
   if (route.kind === "none") {
-    // First DM from someone with no ModMail server in common: show what Aegis is and where to start.
+    // First DM from someone with no ModMail server in common: show what Thalor is and where to start.
     if (firstDmFrom(user.id)) { await sendDmHelp(message); return; }
     await message.reply({ content: "Hi! I couldn't find a server we share that takes ModMail. To reach a server's staff, ask them to turn on ModMail. Run `/help` to see what I can do.", allowedMentions: RELAY_MENTIONS }).catch(() => null);
     return;
@@ -218,7 +218,7 @@ export async function handleModmailDM(client: Client, message: Message): Promise
 /** Relay into the member's open ticket in a guild, opening one if needed. */
 export async function deliverToGuild(client: Client, guildId: string, user: User, content: string, atts: RelayAttachment[]): Promise<{ ok: boolean; error?: string }> {
   const guild = client.guilds.cache.get(guildId);
-  if (!guild) return { ok: false, error: "Aegis is no longer in that server." };
+  if (!guild) return { ok: false, error: "Thalor is no longer in that server." };
   const cfg = (await getGuildConfig(guildId)).modmail;
   if (!cfg || !modmailReady(cfg) || isBlocked(cfg, user.id)) return { ok: false, error: "That server isn't taking ModMail from you right now." };
   let ticket = (await ModmailThreadModel.findOne({ guildId, userId: user.id, status: "open" }).select("-lines").lean()) as TicketDoc | null;
@@ -258,7 +258,7 @@ export async function staffReply(client: Client, o: {
   const signature = staffSignature({ anonymous: o.anonymous, staffTag: o.staff.tag, guildName: o.guild.name });
   const dm = new EmbedBuilder().setColor(0x5865f2).setAuthor({ name: signature.slice(0, 256) }).setDescription(body).setTimestamp();
   const sent = await user.send({ embeds: [dm], allowedMentions: RELAY_MENTIONS }).catch(softFail(`Modmail reply DM to ${user.id}`, "debug"));
-  if (!sent) return { ok: false, error: "The member's DMs are closed or they blocked Aegis, so the reply wasn't delivered." };
+  if (!sent) return { ok: false, error: "The member's DMs are closed or they blocked Thalor, so the reply wasn't delivered." };
   const thread = await client.channels.fetch(o.threadId).catch(() => null);
   if (thread?.isThread()) {
     const echo = new EmbedBuilder().setColor(0x5865f2).setAuthor({ name: `${o.staff.tag}${o.anonymous ? " (anonymous)" : ""} → member`, iconURL: o.staff.displayAvatarURL() }).setDescription(body).setTimestamp();

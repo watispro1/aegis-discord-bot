@@ -119,7 +119,7 @@ test("/rolepanel create refuses a role at or above the creator's highest role be
   assert.match(content(calls[0].payload), /<@&600000000000000002>.*equal to or above your highest role/);
 });
 
-test("/rolepanel create allows roles below the creator and refuses a channel hidden from Aegis", async () => {
+test("/rolepanel create allows roles below the creator and refuses a channel hidden from Thalor", async () => {
   const { command } = await import("../src/commands/roles/rolepanel");
   const ok = fakeInteraction({ subcommand: "create", actorTop: 5, roles: { role1: { id: "600000000000000001", name: "Events", position: 2 } } });
   await command.execute(ok.interaction as never);

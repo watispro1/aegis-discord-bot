@@ -188,7 +188,7 @@ export function setupEvents(client: Client): void {
   client.on(Events.MessageCreate, safeListener("messageCreate", async (message) => {
     if (message.author.bot || isDuplicateEvent("msg_create", message.id)) return;
     if (!message.guildId) {
-      // ModMail: a DM to Aegis. Errors never reach the member as a crash.
+      // ModMail: a DM to Thalor. Errors never reach the member as a crash.
       await handleModmailDM(client, message).catch(err => logger.warn("ModMail DM error:", err));
       return;
     }
@@ -306,7 +306,7 @@ export function setupEvents(client: Client): void {
         channel = (await member.guild.channels.fetch(config.welcomeChannelId).catch(() => null)) as TextChannel | null ?? undefined;
       }
       if (channel && isObfuscatedChannel(channel)) {
-        logger.warn(`Welcome channel ${config.welcomeChannelId} in ${member.guild.id} is hidden from Aegis (no View Channel); skipping the welcome message.`);
+        logger.warn(`Welcome channel ${config.welcomeChannelId} in ${member.guild.id} is hidden from Thalor (no View Channel); skipping the welcome message.`);
       } else if (channel) {
         const values = { user: `<@${member.user.id}>`, username: member.user.username, server: member.guild.name, memberCount: member.guild.memberCount };
         const content = renderTemplate(config.welcomeMessage, values).slice(0, 2000);

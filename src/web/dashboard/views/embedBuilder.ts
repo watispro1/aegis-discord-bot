@@ -53,7 +53,7 @@ function previewCard(f: Form, p: string, sample: TemplateValues, contentKey?: st
   return `<div class="ep-message">
     <div class="ep-avatar" aria-hidden="true">A</div>
     <div class="ep-body">
-      <div class="ep-name">Aegis <span class="ep-bot">APP</span></div>
+      <div class="ep-name">Thalor <span class="ep-bot">APP</span></div>
       <div class="ep-content" data-ep="content"${contentKey ? ` data-ep-source="${esc(contentKey)}"` : ""}>${contentKey ? previewText(f.str(contentKey), sample) : ""}</div>
       <div class="ep-embed" data-ep="embed" data-color="${esc(color)}">
         <div class="ep-main">

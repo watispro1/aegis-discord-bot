@@ -69,7 +69,7 @@ export const WatchlistEntryModel = mongoose.model("WatchlistEntry", WatchlistEnt
 // Ban Appeal Workflow
 
 /**
- * When a member is banned, Aegis generates a unique appeal code and persists
+ * When a member is banned, Thalor generates a unique appeal code and persists
  * the appeal record. Staff can approve/deny via the /appeal command.
  */
 const BanAppealSchema = new mongoose.Schema({
@@ -126,9 +126,9 @@ export const UserActivityModel = mongoose.model('UserActivity', UserActivitySche
 
 
 /**
- * Servers Aegis has posted its one-time "thanks for adding Aegis" welcome in.
+ * Servers Thalor has posted its one-time "thanks for adding Thalor" welcome in.
  * The unique key makes the claim race-safe; the TTL lets a server that re-adds
- * Aegis more than 30 days later see the welcome again.
+ * Thalor more than 30 days later see the welcome again.
  */
 const JoinWelcomeSchema = new mongoose.Schema({
   guildId: { type: String, required: true, unique: true },

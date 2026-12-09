@@ -119,7 +119,7 @@ export function renderAutomations(cfg: SiteConfig, ctx: GuildContext, o: {
   return modulePage(cfg, ctx, {
     active: "automations",
     title: "Scheduled messages",
-    lead: "Posts Aegis makes later, once or on repeat. The same list as <code class=\"inline\">/automation list all:true</code>.",
+    lead: "Posts Thalor makes later, once or on repeat. The same list as <code class=\"inline\">/automation list all:true</code>.",
     path: base,
     body: `${notice(o.noticeCode)}
   ${summaryStrip([
@@ -135,7 +135,7 @@ export function renderAutomations(cfg: SiteConfig, ctx: GuildContext, o: {
     ${channelPickerEmptyNote(o.channels, o.hidden)}
     <form class="dash-form" method="post" action="${base}" novalidate data-track-changes>
       ${csrfField(ctx.viewer)}
-      ${f.select("channelId", "Channel", channelOptions(o.channels, "Pick a channel"), "Aegis needs View Channel, Send Messages and Embed Links there.")}
+      ${f.select("channelId", "Channel", channelOptions(o.channels, "Pick a channel"), "Thalor needs View Channel, Send Messages and Embed Links there.")}
       ${f.textarea("message", "Message", SCHEDULED_MESSAGE_MAX, "Without an embed below, posted as the description of a 📅 Scheduled Message embed. With one, posted as text above your embed. Roles and @everyone are never pinged.", ` rows="4" data-count-max="${SCHEDULED_MESSAGE_MAX}"`)}
       <div class="field-row two">
         ${f.text("delay", "Post in", 32, "Such as 30m, 2h or 1d 12h (1 minute to 28 days).", ' spellcheck="false"')}

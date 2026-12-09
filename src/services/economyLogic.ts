@@ -11,7 +11,7 @@ import { EFFECT_LIMITS, isItemEffect, type ItemEffect } from "./economyProgress"
 
 export * from "./economyConfig";
 
-/** Free cap on shop items; Aegis Premium raises it (src/config/premium.ts). */
+/** Free cap on shop items; Thalor Premium raises it (src/config/premium.ts). */
 export const MAX_SHOP_ITEMS: number = PREMIUM_LIMITS.shopItems.free;
 /** Largest cap any server can have, for listing what exists. */
 export const MAX_SHOP_ITEMS_ANY: number = maxLimitValue("shopItems");
@@ -109,7 +109,7 @@ export interface ShopItemInput {
   stock: number | null;
   /** Most units one member may ever buy; null = no limit. */
   perUserLimit: number | null;
-  /** Role items only: hours until Aegis takes the role back; null = permanent. */
+  /** Role items only: hours until Thalor takes the role back; null = permanent. */
   roleDurationHours: number | null;
   /** Role items only: the role is given by /use instead of on purchase. */
   useToGrant: boolean;
@@ -237,8 +237,8 @@ export function dangerousPermissionNames(bits: bigint): string[] {
 }
 
 /**
- * Whether a role may be sold in the shop. Aegis must be able to hand it out
- * (below Aegis's highest role, not managed, not @everyone, no staff permissions) and the staff
+ * Whether a role may be sold in the shop. Thalor must be able to hand it out
+ * (below Thalor's highest role, not managed, not @everyone, no staff permissions) and the staff
  * member adding it must outrank it (server owner exempt), the same rule as
  * role panels.
  */
@@ -249,7 +249,7 @@ export function roleItemRefusal(role: { id: string; position: number; managed: b
   if (role.managed) return "That role is managed by an integration (a bot or booster role), so it can't be handed out.";
   const risky = dangerousPermissionNames(role.permissions ?? 0n);
   if (risky.length) return `That role has staff permissions (${risky.slice(0, 3).join(", ")}${risky.length > 3 ? ", …" : ""}), so it can't be sold. Shop roles must be cosmetic or access roles.`;
-  if (role.position >= ctx.botTopPosition) return "That role is at or above Aegis's highest role, so Aegis can't hand it out. Move Aegis's role above it first.";
+  if (role.position >= ctx.botTopPosition) return "That role is at or above Thalor's highest role, so Thalor can't hand it out. Move Thalor's role above it first.";
   if (!ctx.actorIsOwner && (ctx.actorTopPosition === null || role.position >= ctx.actorTopPosition)) return "That role is equal to or above your highest role, so you can't sell it.";
   return null;
 }
