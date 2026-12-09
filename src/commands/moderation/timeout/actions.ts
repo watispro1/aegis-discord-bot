@@ -26,7 +26,7 @@ import { replyPagedList } from "../../../utils/listPager";
 import { logger } from "../../../utils/logger";
 import { auditReason, truncate } from "../../../utils/safeText";
 import { softFail } from "../../../utils/softFail";
-import { extendedTimeout } from "./logic";
+import { TimeoutActionState, extendedTimeout } from "./logic";
 
 /** How many cases the Case History button pages through. */
 export const CASE_HISTORY_LIMIT = 25;
@@ -54,8 +54,13 @@ export function attachTimeoutActions(ctx: TimeoutActionsContext): void {
     componentType: ComponentType.Button,
     time: UNDO_WINDOW_MS,
   });
+  const state = new TimeoutActionState(caseId);
 
-  actionCollector.on("collect", (bi) => void guardCollect("timeout-actions", bi, async () => {
+  // Undo and Extend run one at a time; Case History is read-only and never waits behind them.
+  const queued = (bi: { customId: string }, fn: () => Promise<void>) =>
+    bi.customId === `timeout_cases_${target.id}` ? fn() : state.run(fn);
+
+  actionCollector.on("collect", (bi) => void guardCollect("timeout-actions", bi, () => queued(bi, async () => {
     if (!canPressUndo("timeout", bi.memberPermissions)) {
       await bi.reply({ content: "❌ Only moderators can use these buttons.", flags: MessageFlags.Ephemeral });
       return;
@@ -74,6 +79,10 @@ export function attachTimeoutActions(ctx: TimeoutActionsContext): void {
       return;
     }
 
+    if (state.undone && bi.customId !== `timeout_cases_${target.id}`) {
+      await bi.reply({ content: "ℹ️ This timeout was already undone.", flags: MessageFlags.Ephemeral });
+      return;
+    }
     if (bi.customId === `timeout_undo_${target.id}`) {
       if (!isUndoWindowOpen(appliedAt, Date.now())) {
         await bi.reply({ content: "⏱️ The 5-minute undo window has passed. Use `/removetimeout` instead.", flags: MessageFlags.Ephemeral });
@@ -92,11 +101,16 @@ export function attachTimeoutActions(ctx: TimeoutActionsContext): void {
         await bi.followUp({ content: "❌ Could not lift the timeout. Check my permissions.", flags: MessageFlags.Ephemeral });
         return;
       }
-      const revoked = caseId ? await revokeModerationCase(guildId, caseId, bi.user.id) : false;
+      state.undone = true;
+      // Revoke the timeout's case and every "+1h" extension case made from these buttons.
+      const toRevoke = state.casesToRevoke();
+      const results = await Promise.all(toRevoke.map(id => revokeModerationCase(guildId, id, bi.user.id).catch(softFail(`Revoke case ${id} on timeout undo`))));
+      const revoked = caseId ? results[0] === true : false;
+      const extraRevoked = results.slice(caseId ? 1 : 0).filter(r => r === true).length;
       await sendGuildLog(interaction.client, guildId, {
         title: "↩️ Timeout Undone",
         color: COLORS.ok,
-        description: `**User:** ${target.user.tag} (<@${target.user.id}>)\n**Undone by:** ${bi.user.tag}${caseId ? `\n**Case:** \`${caseId}\`${revoked ? " (marked revoked)" : ""}` : ""}`,
+        description: `**User:** ${target.user.tag} (<@${target.user.id}>)\n**Undone by:** ${bi.user.tag}${caseId ? `\n**Case:** \`${caseId}\`${revoked ? " (marked revoked)" : ""}` : ""}${extraRevoked ? `\n**Extensions revoked:** ${extraRevoked}` : ""}`,
       }, "modActions", caseId ? [modLogRow(guildId, target.id, caseId)] : undefined);
       actionCollector.stop("undone");
       await bi.editReply({
@@ -128,6 +142,7 @@ export function attachTimeoutActions(ctx: TimeoutActionsContext): void {
         reason: `Timeout extended by +1h via quick action by ${bi.user.tag}`,
         details: `Extended until ${newUntil.toISOString()}`,
       });
+      state.recordExtension(extendCaseId);
       await sendGuildLog(interaction.client, guildId, {
         title: "⏱️ Timeout Extended (+1h)",
         color: COLORS.warn,
@@ -153,7 +168,7 @@ export function attachTimeoutActions(ctx: TimeoutActionsContext): void {
         ephemeral: true,
       });
     }
-  }));
+  })));
 
   actionCollector.on("end", safeListener("actions collector end", async (_c, endReason) => {
     if (endReason === "undone") return;

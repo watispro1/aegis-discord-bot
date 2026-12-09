@@ -18,7 +18,7 @@ import { requestConfirmation } from "../../utils/confirmation";
 import { auditReason, truncate } from "../../utils/safeText";
 import { addModerationCases } from "../../services/moderationCases";
 import { sendGuildLog } from "../../services/logging";
-import { MASS_BAN_MAX, idList, parseUserIds, planMassBan, summarizeSkips, type MassBanPlan } from "../../services/massBan";
+import { MASS_BAN_MAX, idList, parseUserIds, planMassBan, runMassBan, summarizeSkips, type MassBanPlan } from "../../services/massBan";
 import { logger } from "../../utils/logger";
 
 /** Progress is edited into the reply every this many bans. */
@@ -124,21 +124,23 @@ export const command: Command = {
       return;
     }
 
-    const banned: string[] = [];
-    const failed: string[] = [];
     const audit = auditReason(`Mass ban by ${interaction.user.tag}: ${reason}`);
-    for (const [n, id] of fresh.ban.entries()) {
-      try {
-        await guild.members.ban(id, { reason: audit, deleteMessageSeconds: deleteDays * 86_400 });
-        banned.push(id);
-      } catch (err) {
-        failed.push(id);
-        logger.warn(`Mass ban: could not ban ${id} in ${guild.id}:`, err);
-      }
-      if ((n + 1) % PROGRESS_EVERY === 0 && n + 1 < fresh.ban.length) {
-        await interaction.editReply({ content: `⏳ Banning… ${n + 1}/${fresh.ban.length}`, embeds: [] }).catch(() => null);
-      }
-    }
+    const me = guild.members.me;
+    // Bulk ban needs Manage Server as well as Ban Members; without it, one at a time as before.
+    const canBulk = me?.permissions.has([PermissionFlagsBits.BanMembers, PermissionFlagsBits.ManageGuild]) === true;
+    const { banned, failed } = await runMassBan(fresh.ban, {
+      bulk: (ids, opts) => guild.bans.bulkCreate(ids, opts),
+      one: (id, opts) => guild.members.ban(id, opts),
+    }, {
+      reason: audit,
+      deleteMessageSeconds: deleteDays * 86_400,
+      canBulk,
+      onProgress: async (done, total) => {
+        if (done % PROGRESS_EVERY === 0 && done < total) {
+          await interaction.editReply({ content: `⏳ Banning… ${done}/${total}`, embeds: [] }).catch(() => null);
+        }
+      },
+    }, (id, err) => logger.warn(id ? `Mass ban: could not ban ${id} in ${guild.id}:` : `Mass ban: bulk ban refused in ${guild.id}, banning one at a time:`, err));
 
     const caseIds = await addModerationCases(banned.map(userId => ({
       guildId: guild.id,

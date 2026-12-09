@@ -189,7 +189,9 @@ export function serializeCookie(name: string, value: string, opts: CookieOptions
 /* Rate limiting */
 
 export class RateLimiter {
+  /** Kept in least-recently-seen order: a hit re-inserts its key, so the first key is the one to evict. */
   private readonly hits = new Map<string, { count: number; start: number }>();
+  private lastSweep = 0;
 
   constructor(private readonly limit: number, private readonly windowMs: number, private readonly maxKeys = 10_000) {}
 
@@ -198,26 +200,30 @@ export class RateLimiter {
     const current = this.hits.get(key);
     const entry = !current || nowMs - current.start >= this.windowMs ? { count: 0, start: nowMs } : current;
     entry.count++;
+    this.hits.delete(key);
     this.hits.set(key, entry);
-    if (this.hits.size > this.maxKeys) this.prune(nowMs);
+    // Expired windows are swept at most once per window; when full, the least recently seen
+    // key goes. (This used to scan every key on each new key once the map was full.)
+    if (nowMs - this.lastSweep >= this.windowMs) this.prune(nowMs);
+    if (this.hits.size > this.maxKeys) {
+      const oldest = this.hits.keys().next().value;
+      if (oldest !== undefined) this.hits.delete(oldest);
+    }
     if (entry.count > this.limit) {
       return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil((entry.start + this.windowMs - nowMs) / 1000)) };
     }
     return { allowed: true, retryAfterSeconds: 0 };
   }
 
+  /** Keys tracked (tests). */
+  get size(): number {
+    return this.hits.size;
+  }
+
   private prune(nowMs: number): void {
+    this.lastSweep = nowMs;
     for (const [key, value] of this.hits) {
       if (nowMs - value.start >= this.windowMs) this.hits.delete(key);
-    }
-    if (this.hits.size > this.maxKeys) {
-      const overage = this.hits.size - this.maxKeys;
-      let dropped = 0;
-      for (const key of this.hits.keys()) {
-        if (dropped >= overage) break;
-        this.hits.delete(key);
-        dropped++;
-      }
     }
   }
 }

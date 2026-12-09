@@ -111,3 +111,57 @@ export function idList(ids: readonly string[], max = 1000): string {
   }
   return out.join(" ") || "None";
 }
+
+/** The two ways to ban: Discord's bulk ban (one request for up to 200) and one at a time. */
+export interface BanApi {
+  bulk(ids: string[], opts: { reason: string; deleteMessageSeconds: number }): Promise<{ bannedUsers: readonly string[]; failedUsers: readonly string[] }>;
+  one(id: string, opts: { reason: string; deleteMessageSeconds: number }): Promise<unknown>;
+}
+
+export interface BanRunResult {
+  banned: string[];
+  failed: string[];
+  /** Whether the bulk endpoint did the work (false: one at a time). */
+  bulk: boolean;
+}
+
+/**
+ * Ban every ID. Uses Discord's bulk ban when Thalor may (it needs Ban Members
+ * and Manage Server): one request instead of up to 50, so a raid clean-up no
+ * longer queues behind the per-route rate limit. Users the bulk call reports as
+ * failed stay failed (already banned, or above Thalor). When the bulk call
+ * itself is refused (no Manage Server, an older API) it falls back to one ban
+ * at a time, calling `onProgress` after each.
+ */
+export async function runMassBan(
+  ids: readonly string[],
+  api: BanApi,
+  opts: { reason: string; deleteMessageSeconds: number; canBulk: boolean; onProgress?: (done: number, total: number) => unknown },
+  onError: (id: string | null, err: unknown) => void = () => undefined,
+): Promise<BanRunResult> {
+  const list = [...new Set(ids)];
+  if (list.length === 0) return { banned: [], failed: [], bulk: false };
+  const ban = { reason: opts.reason, deleteMessageSeconds: opts.deleteMessageSeconds };
+  if (opts.canBulk) {
+    try {
+      const res = await api.bulk(list, ban);
+      const done = new Set(res.bannedUsers.map(String));
+      return { banned: list.filter(id => done.has(id)), failed: list.filter(id => !done.has(id)), bulk: true };
+    } catch (err) {
+      onError(null, err);
+    }
+  }
+  const banned: string[] = [];
+  const failed: string[] = [];
+  for (const [n, id] of list.entries()) {
+    try {
+      await api.one(id, ban);
+      banned.push(id);
+    } catch (err) {
+      failed.push(id);
+      onError(id, err);
+    }
+    await opts.onProgress?.(n + 1, list.length);
+  }
+  return { banned, failed, bulk: false };
+}
