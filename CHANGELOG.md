@@ -11,6 +11,33 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [Unreleased]
+
+### In short
+
+- The changelog pages fit phone screens: nothing pushes the page sideways at 360 to 430px wide in any theme.
+- Tables in the release notes show as real tables, and as one labelled card per row on phones, instead of a line of pipes.
+- The Bot / Dashboard / Framework switch is three equal tabs on phones, and links and buttons there are easier to tap.
+- The MythicalPluginMk3 framework website is linked from the footer, the Updates menu, Framework updates, Guides, Terms and Why Thalor.
+
+Website only: no slash command, environment variable, cookie, database or domain changes, and no version bump. Dashboard stays at 2.6.0.
+
+### Added
+- `src/web/changelogBlocks.ts`: tables and paragraphs indented under a changelog item after a blank line. A pipe table becomes a `<table>` in a `.table-wrap.cl-table`, and each body cell carries `data-label` with its column heading; pipes inside inline code stay in their cell.
+- `src/web/theme/changelogMobile.ts`, loaded last: phone rules for `/changelog`, `/dashboard/changelog` and `/changelog/framework`.
+- `FRAMEWORK_SITE_URL` (`src/web/layout.ts`) for https://watispro1.github.io/MythicalPluginMk3/, linked from the footer ("Framework website", next to "Framework on GitHub"), the header's Updates menu, `/changelog/framework`, `/docs`, `/terms` and `/why`.
+- `tests/changelogMobile.test.ts`: the table parser, the 3.7.1 permission table, the phone stylesheet rules and the framework website links.
+
+### Changed
+- Phones (640px and below): the product switch is a three-column grid of 48px tabs with the version under the name; feed links, "Copy link" and the no-JavaScript version list are at least 44px tall; the dots between feed links are dropped so a wrapped row leaves none dangling; lists indent less.
+- Tables under a change are a normal grid on wide screens and one bordered card per row on phones, each value under its column name.
+- `sectionKind` reads the change types from `CHANGE_KINDS` instead of one `if` per type.
+
+### Fixed
+- Long inline code such as `src/commands/moderation/timeout/logic.ts` and `POST /dashboard/:guildId/settings/automod` wraps, so the changelog pages no longer scroll sideways on phones (up to 249px too wide before).
+- The 3.7.1 permission audit table showed as one long line of pipes and ended its list item; it is now a table, with the paragraph after it kept in the same change.
+- The changelog toolbar drew a solid dark block on the Glass theme's gradient on phones, where it is not sticky; it is now transparent there.
+
 ## [4.4.0] - 2026-12-09
 
 ### In short

@@ -8,7 +8,7 @@ import { INCIDENT_MAX_MINUTES } from "../../services/incidentLogic";
 import { WHY_ROWS, type IconId } from "./featuresData";
 import { icon, iconSprite } from "./icons";
 import { botShowcase } from "./botReplies";
-import { FRAMEWORK_URL } from "../layout";
+import { FRAMEWORK_SITE_URL, FRAMEWORK_URL } from "../layout";
 import { PREMIUM_PRICE_LABEL } from "../../config/premium";
 import { type SiteConfig, breadcrumb, endNote, escapeHtml as esc, page } from "./shared";
 
@@ -100,7 +100,7 @@ export function renderWhy(cfg: SiteConfig): string {
   ${table}
   <section class="f-cat" id="source" aria-labelledby="source-title">
     <h2 id="source-title"><a class="group-anchor" href="#source">Self-hosting and the source</a></h2>
-    <p class="f-lead">The source code is private and is not open source: copying, modifying, redistributing or running your own copy, public or private, needs written permission from the maintainer. Using the bot in your server does not give you any rights to the code, name or branding. The exact wording is in the <a href="/terms#source">terms</a>. The plugin framework underneath it, <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3</a>, is open source under MIT.</p>
+    <p class="f-lead">The source code is private and is not open source: copying, modifying, redistributing or running your own copy, public or private, needs written permission from the maintainer. Using the bot in your server does not give you any rights to the code, name or branding. The exact wording is in the <a href="/terms#source">terms</a>. The plugin framework underneath it, <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3</a>, is open source under MIT, and documented on the <a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">framework website</a>.</p>
   </section>
   ${endNote(cfg, `Questions first? The <a href="/docs#faq">FAQ</a> and the <a href="/security">security page</a> cover the details.`)}
 </div>`;

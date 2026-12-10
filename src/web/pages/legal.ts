@@ -1,4 +1,4 @@
-import { FRAMEWORK_URL, SUPPORT_SERVER_INVITE } from "../layout";
+import { FRAMEWORK_SITE_URL, FRAMEWORK_URL, SUPPORT_SERVER_INVITE } from "../layout";
 import { type SiteConfig, breadcrumb, escapeHtml, page, safeUrl } from "./shared";
 import { DISCORD_BILLING_HTML, DISCORD_PAID_SERVICES_TERMS_URL, billingStatusHtml, webBillingHtml, type DiscordPremiumOffer } from "./billingCopy";
 import { PREMIUM_GRACE_DAYS } from "../../config/premium";
@@ -160,7 +160,7 @@ export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null =
       {
         id: "source",
         title: "Source code and licence",
-        html: `<p>The source code is private. It is not open source: it is proprietary and all rights are reserved. Copying, modifying, redistributing or running your own copy, public or private, needs written permission from the maintainer, as the LICENSE file in the repository says. The plugin framework Thalor runs on, <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3</a>, is a separate project under the MIT licence. Using the bot in your server does not give you any rights to the code, name or branding.</p>
+        html: `<p>The source code is private. It is not open source: it is proprietary and all rights are reserved. Copying, modifying, redistributing or running your own copy, public or private, needs written permission from the maintainer, as the LICENSE file in the repository says. The plugin framework Thalor runs on, <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3</a>, is a separate project under the MIT licence, with its own <a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">website</a>. Using the bot in your server does not give you any rights to the code, name or branding.</p>
       <p>To ask for permission, use the contact options at the end of these terms. Versions before 3.13.0 were published under the MIT licence; from 3.13.0 the proprietary licence applies.</p>`,
       },
       {

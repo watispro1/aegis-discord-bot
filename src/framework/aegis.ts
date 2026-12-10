@@ -2,7 +2,8 @@
  * Thalor's instance of MythicalPluginMk3. Plugins listed here run next to the
  * commands in src/commands: the loader registers their commands, the
  * component router sends their customIds here, and main.ts runs their
- * lifecycle hooks. See https://github.com/watispro1/MythicalPluginMk3.
+ * lifecycle hooks. See https://github.com/watispro1/MythicalPluginMk3 and its
+ * docs at https://watispro1.github.io/MythicalPluginMk3/.
  */
 import { MongoConfigStore, createFramework, type Framework, type MongoConfigCollection } from "mythicalpluginmk3";
 import type { Client } from "discord.js";

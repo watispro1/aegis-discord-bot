@@ -7,11 +7,13 @@
  * The parser only understands the subset of Markdown the changelog uses:
  * `## [version] - date` release headings, `### Section` headings, paragraphs,
  * `- ` list items (continuation lines indented), one level of nested `- `
- * items (indented two or more spaces under a parent item), inline code, bold,
- * inline links and reference links.
+ * items (indented two or more spaces under a parent item), pipe tables and
+ * paragraphs indented under an item after a blank line (changelogBlocks.ts),
+ * inline code, bold, inline links and reference links.
  */
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
+import { ItemBlocks } from "./changelogBlocks";
 
 export interface ChangelogSection {
   title: string;
@@ -42,12 +44,7 @@ export interface Changelog {
 }
 
 function esc(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 function safeHref(url: string): string | null {
@@ -114,13 +111,16 @@ export function parseChangelog(md: string): Changelog {
   let item: string[] | null = null;
   /** Nested items of the current item, each a list of wrapped lines. */
   let subs: string[][] = [];
+  /** A table or paragraph indented under an item after a blank line (changelogBlocks.ts). */
+  const blocks = new ItemBlocks(md => renderInline(md, refs));
 
   const flushItem = () => {
+    const extra = blocks.take();
     if (item && section) {
       const nested = subs.length
         ? `<ul>${subs.map(sub => `<li>${renderInline(sub.join(" "), refs)}</li>`).join("")}</ul>`
         : "";
-      section.items.push(renderInline(item.join(" "), refs) + nested);
+      section.items.push(renderInline(item.join(" "), refs) + nested + extra);
     }
     item = null;
     subs = [];
@@ -182,6 +182,7 @@ export function parseChangelog(md: string): Changelog {
     }
 
     if (line.trim() === "") {
+      if (item) { blocks.blank(); continue; }
       flushItem();
       flushPara();
       continue;
@@ -190,12 +191,14 @@ export function parseChangelog(md: string): Changelog {
     const nested = line.match(/^\s{2,}[-*]\s+(.*)$/);
     if (item && nested) {
       subs.push([nested[1].trim()]);
+      blocks.leave();
       continue;
     }
 
     if (item && /^\s+\S/.test(line)) {
       // A continuation line belongs to the nested item it follows, if any.
-      if (subs.length) subs[subs.length - 1].push(line.trim());
+      if (blocks.active) blocks.add(line);
+      else if (subs.length) subs[subs.length - 1].push(line.trim());
       else item.push(line.trim());
       continue;
     }
@@ -277,14 +280,8 @@ export const CHANGE_KINDS: readonly ChangeKind[] = ["added", "changed", "fixed",
 /** Maps a section heading ("Added", "Known limitations", ...) to its change type. */
 export function sectionKind(title: string): ChangeKind {
   const t = title.trim().toLowerCase();
-  if (t === "added") return "added";
-  if (t === "changed") return "changed";
-  if (t === "fixed") return "fixed";
-  if (t === "security") return "security";
-  if (t === "removed") return "removed";
-  if (t === "deprecated") return "deprecated";
   if (t.startsWith("known")) return "known";
-  return "other";
+  return CHANGE_KINDS.find(k => k === t) ?? "other";
 }
 
 /** Number of top-level changes in a release, per change type, plus the total. */
