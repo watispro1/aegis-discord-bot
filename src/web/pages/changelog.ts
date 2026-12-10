@@ -11,7 +11,7 @@ import {
   type ChangelogRelease,
 } from "../changelog";
 import { DASHBOARD_VERSION } from "../../version";
-import { FRAMEWORK_URL } from "../layout";
+import { FRAMEWORK_SITE_URL, FRAMEWORK_URL } from "../layout";
 import { type SiteConfig, breadcrumb, endNote, escapeHtml, jsonLd, page } from "./shared";
 
 /* Changelog: /changelog (bot), /dashboard/changelog, and /changelog/framework */
@@ -58,7 +58,7 @@ function productInfo(product: Product): ProductInfo {
       path: "/changelog/framework",
       file: "FRAMEWORK_CHANGELOG.md",
       heading: "What's new in MythicalPluginMk3",
-      lead: "Updates to the open-source plugin framework Thalor runs on, newest first.",
+      lead: "Updates to the open-source plugin framework Thalor runs on, newest first. Its guides and API reference are on the framework website.",
       crumb: "Framework updates",
     };
   }
@@ -210,6 +210,7 @@ function renderLog(cfg: SiteConfig, product: Product): string {
   const feeds = [
     product === "bot" ? `<a href="/roadmap">What's coming next</a>` : "",
     product === "bot" ? `<a href="/changelog.xml">Get updates in a feed reader (RSS)</a>` : "",
+    product === "framework" ? `<a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">MythicalPluginMk3 website</a>` : "",
     product === "framework" ? `<a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3 on GitHub</a>` : "",
     `<a href="/changelog.json">JSON</a>`,
   ].filter(Boolean).join(`<span class="sep" aria-hidden="true">·</span>`);
@@ -219,7 +220,7 @@ function renderLog(cfg: SiteConfig, product: Product): string {
     ? endNote(cfg, `Thalor is on version ${escapeHtml(cfg.version)}.`)
     : product === "dashboard"
       ? `<div class="end-note"><p>The dashboard is on version ${escapeHtml(DASHBOARD_VERSION)}.</p><div class="btn-row"><a class="btn" href="/dashboard">Open dashboard</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`
-      : `<div class="end-note"><p>MythicalPluginMk3 is open-source under the MIT license.</p><div class="btn-row"><a class="btn" href="${FRAMEWORK_URL}" rel="noopener noreferrer">View on GitHub</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`;
+      : `<div class="end-note"><p>MythicalPluginMk3 is open-source under the MIT license.</p><div class="btn-row"><a class="btn" href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">Framework website</a><a class="btn ghost" href="${FRAMEWORK_URL}" rel="noopener noreferrer">View on GitHub</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`;
 
   return `
 <div class="wrap cl-page" data-cl-page>

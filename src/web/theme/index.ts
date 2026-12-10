@@ -44,6 +44,7 @@ import { cssDashboardRevamp } from "./dashboardRevamp";
 import { cssSiteQol } from "./siteQol";
 import { cssCommandsPage } from "./commandsPage";
 import { cssFeaturesPage } from "./featuresPage";
+import { cssChangelogMobile } from "./changelogMobile";
 
 /* Concatenated in this order; later rules override earlier ones. */
 export const styles =
@@ -78,4 +79,5 @@ export const styles =
   cssCommandsPage +
   cssFeaturesPage +
   cssResponsive +
-  cssSimple;
+  cssSimple +
+  cssChangelogMobile;
