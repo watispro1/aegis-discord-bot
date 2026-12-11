@@ -33,7 +33,7 @@
     "discord.js": "^14.28.1",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "mongoose": "^9.13.1",
+    "mongoose": "^9.13.3",
     "mythicalpluginmk3": "github:watispro1/MythicalPluginMk3#v0.2.0"
   },
   "devDependencies": {
