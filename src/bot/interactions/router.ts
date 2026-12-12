@@ -15,6 +15,7 @@ import {
 } from "discord.js";
 import { logger } from "../../utils/logger";
 import { describeCommandError, newErrorId } from "../../utils/errorReport";
+import { botMetrics } from "../../services/botMetrics";
 
 export type ComponentInteraction =
   | ButtonInteraction
@@ -92,6 +93,7 @@ export class InteractionRouter {
       await hit.route.handle(interaction as unknown as ComponentInteraction, hit.match);
     } catch (err) {
       const errorId = newErrorId();
+      botMetrics.recordComponentError();
       logger.child({ errorId, component: hit.route.name }).error(`[${errorId}] Component handler "${hit.route.name}" failed for customId "${customId}":`, err);
       const message = componentFailureMessage(err, hit.route.name, errorId);
       if (!message) return true;

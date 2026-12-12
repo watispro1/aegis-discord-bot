@@ -22,7 +22,7 @@ review cases and change settings in a web dashboard.
 | Roadmap | https://aegis-d7af.fadehost.app/roadmap |
 | Support server | https://discord.gg/kyRXD5S89N |
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
-| Current version | bot 4.4.0, dashboard 2.6.0 |
+| Current version | bot 4.5.0, dashboard 2.6.0 |
 
 > **Self-hosting and the source.** Thalor is closed source. Copying, modifying, redistributing
 > or running your own copy, public or private, needs written permission from
@@ -218,7 +218,8 @@ Fill in `.env`. Every variable the code reads:
 | `DISCORD_CLEAR_GUILD_IDS` | no | Comma-separated server IDs whose guild-scoped commands are cleared at startup, so a command does not appear twice after testing. |
 | `BOT_OWNER_IDS` | no | Comma-separated user IDs allowed to run `/developer` and `/sync`. When neither this nor `DISCORD_OWNER_ID` is set, the original owner ID `1320058519642177668` is used. |
 | `DISCORD_OWNER_ID` | no | Legacy single owner ID; added to `BOT_OWNER_IDS`. |
-| `BOT_ENV` | no | Read into the config but not used by any feature yet. |
+| `BOT_ENV` | no | `development`, `test` or `production` (the default when unset or unknown). Takes precedence over `NODE_ENV` for the development rules: in `development` or `test`, AegisDB may run without `AEGIS_BACKEND_SECRET` (and accepts requests without it), and the startup summary logs the mode. Any other value is treated as production and logged as a warning. |
+| `METRICS_SECRET` | no | Turns on `GET /metrics` (off and answering 404 when unset or shorter than 16 characters): server, member, shard and command counts, Discord refusals and unexpected errors, per command, since the process started. Send the secret as `Authorization: Bearer <secret>` or `x-metrics-secret`. JSON by default, Prometheus text with `?format=prometheus`. No server names, user IDs or error text. |
 | `LOG_LEVEL` | no | `debug`, `info` (default), `warn` or `error`. |
 | `LOG_FORMAT` | no | `json` (one JSON object per line, no colours) or `pretty`. Defaults to `json` when `NODE_ENV=production`, else `pretty`. |
 | `SITE_URL` | in production | Public origin of the website, no trailing slash. Used for canonical URLs, Open Graph tags, `sitemap.xml` and `security.txt`. |
@@ -273,8 +274,8 @@ Thalor runs on FadeHost's free plan at https://aegis-d7af.fadehost.app. FadeHost
 runs uploaded code: the zip from `scripts/fadehost-bundle.sh`, which is the
 tracked files plus a prebuilt `dist/` (build command `echo prebuilt`, start
 command `npm start`, `PORT=8080`, AegisDB in `/data/aegis-db`). Pushes do not
-deploy; upload the zip and press Deploy on FadeHost. `fly.toml`
-is no longer used.
+deploy; upload the zip and press Deploy on FadeHost. The old Fly.io
+configuration was removed in 4.5.0.
 
 [`DEPLOYMENT.md`](./DEPLOYMENT.md) (including the Web dashboard section),
 [`OPERATIONAL.md`](./OPERATIONAL.md) and
@@ -346,7 +347,8 @@ by Express, with no framework and no build step for the front end.
 
 Proprietary, all rights reserved. The full text is in [`LICENSE`](./LICENSE),
 and `package.json` says `"license": "UNLICENSED"`, npm's marker for code that
-is not offered under any licence. The source is private; copying, modifying,
+is not offered under any licence. The source is public to read on GitHub, but
+it is not open source: copying, modifying,
 redistributing or running your own copy, public or private, needs written
 permission from the maintainer, as section "Source code and licence" of the
 [Terms](https://aegis-d7af.fadehost.app/terms#source) says. Ask in the

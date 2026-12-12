@@ -1,4 +1,4 @@
-import { FRAMEWORK_SITE_URL, FRAMEWORK_URL, SUPPORT_SERVER_INVITE } from "../layout";
+import { FRAMEWORK_SITE_URL, FRAMEWORK_URL, REPO_URL, SUPPORT_SERVER_INVITE } from "../layout";
 import { type SiteConfig, breadcrumb, escapeHtml, page, safeUrl } from "./shared";
 import { DISCORD_BILLING_HTML, DISCORD_PAID_SERVICES_TERMS_URL, billingStatusHtml, webBillingHtml, type DiscordPremiumOffer } from "./billingCopy";
 import { PREMIUM_GRACE_DAYS } from "../../config/premium";
@@ -6,8 +6,8 @@ import { PREMIUM_GRACE_DAYS } from "../../config/premium";
 /* Legal */
 
 /** Shown on /terms and /privacy. Change both pages together. */
-export const LEGAL_LAST_UPDATED = "December 9, 2026";
-const LEGAL_LAST_UPDATED_ISO = "2026-12-09";
+export const LEGAL_LAST_UPDATED = "December 12, 2026";
+const LEGAL_LAST_UPDATED_ISO = "2026-12-12";
 
 /** How to reach the maintainer, built only from what is actually configured. */
 function contactLine(cfg: SiteConfig, topic: string): string {
@@ -160,7 +160,7 @@ export function renderTerms(cfg: SiteConfig, offer: DiscordPremiumOffer | null =
       {
         id: "source",
         title: "Source code and licence",
-        html: `<p>The source code is private. It is not open source: it is proprietary and all rights are reserved. Copying, modifying, redistributing or running your own copy, public or private, needs written permission from the maintainer, as the LICENSE file in the repository says. The plugin framework Thalor runs on, <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3</a>, is a separate project under the MIT licence, with its own <a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">website</a>. Using the bot in your server does not give you any rights to the code, name or branding.</p>
+        html: `<p>The source code is public on <a href="${REPO_URL}" rel="noopener noreferrer">GitHub</a> so anyone can read it, report issues and suggest changes, but it is not open source: it is proprietary and all rights are reserved. Copying, modifying, redistributing or running your own copy, public or private, needs written permission from the maintainer, as the <a href="${REPO_URL}/blob/main/LICENSE" rel="noopener noreferrer">LICENSE file</a> in the repository says. The plugin framework Thalor runs on, <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3</a>, is a separate project under the MIT licence, with its own <a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">website</a>. Using the bot in your server does not give you any rights to the code, name or branding.</p>
       <p>To ask for permission, use the contact options at the end of these terms. Versions before 3.13.0 were published under the MIT licence; from 3.13.0 the proprietary licence applies.</p>`,
       },
       {
@@ -233,14 +233,14 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
       {
         id: "from-discord",
         title: "What Thalor receives from Discord",
-        html: `<p>Like any Discord bot, Thalor receives events from Discord for the servers it is in. It asks Discord for server, member, message, message content, reaction, voice state and direct message events. It does not ask for member presence (online status and activity). That means it can see:</p>
+        html: `<p>Like any Discord bot, Thalor receives events from Discord for the servers it is in. It asks Discord for server, member, message, message content, reaction, voice state, moderation (audit log) and direct message events. It does not ask for member presence (online status and activity). That means it can see:</p>
       <ul>
         <li>Server, channel and role details, and member details such as user ID, username, roles, join date and account age.</li>
         <li>Messages and their content in channels it can view, plus edits, deletions and reactions.</li>
         <li>Voice channel joins and leaves.</li>
         <li>Direct messages that people send to Thalor.</li>
       </ul>
-      <p>Most of this is used in memory as it arrives, for example to check a message against automod rules or auto-responders, to post a log entry, to send a watchlist alert, or to count messages for the trust score, and is not written to the database. Only the items listed in the next section are stored.</p>
+      <p>Most of this is used in memory as it arrives, for example to check a message against automod rules or auto-responders, to post a log entry, to send a watchlist alert, to count messages for the trust score, or, where staff turned on anti-nuke, to count channel and role deletes, bans and kicks per account for a few seconds, and is not written to the database. Only the items listed in the next section are stored.</p>
       <p>Direct messages to Thalor are used only for ModMail. If one of your servers has ModMail turned on and you message Thalor, your message is relayed to that server's staff and saved in the ticket transcript (see the table below). Otherwise Thalor may reply with a short help message, and nothing you sent is stored.</p>`,
       },
       {
@@ -251,7 +251,7 @@ export function renderPrivacy(cfg: SiteConfig, offer: DiscordPremiumOffer | null
       <table>
         <thead><tr><th>Data</th><th>What is in it</th><th>How long it is kept</th></tr></thead>
         <tbody>
-          ${row("Server settings", "Logging, welcome, escalation, ticket, verification, starboard, flagged media, automod, Trust Score, Incident Mode, ModMail (including blocked member IDs), staff digest and nickname cleanup settings, including blocked word lists and exempt roles and channels; auto-responders; role panels; ModMail snippets; sticky messages (their text and the ID of the last copy posted); auto-thread and auto-publish channels; and whether staff dismissed the dashboard's Get started checklist (a yes/no flag).", "Until staff change or remove them, or until the server's records are deleted (see below).")}
+          ${row("Server settings", "Logging, welcome, escalation, ticket, verification, starboard, flagged media, automod, Trust Score, Incident Mode, ModMail (including blocked member IDs), staff digest, nickname cleanup and anti-nuke settings (its limits, its response and the IDs of whitelisted members and roles), including blocked word lists and exempt roles and channels; auto-responders; role panels; ModMail snippets; sticky messages (their text and the ID of the last copy posted); auto-thread and auto-publish channels; and whether staff dismissed the dashboard's Get started checklist (a yes/no flag).", "Until staff change or remove them, or until the server's records are deleted (see below).")}
           ${row("Discord AutoMod rules", "When staff turn on <code class=\"inline\">/automod discord</code>: which rule kinds they chose, the block message text, the IDs of the rules Thalor created in Discord, and when and by whom they were last changed. The rules themselves are kept by Discord.", "Until staff remove the rules or the server's records are deleted (see below). When Thalor is removed, the stored rule IDs are cleared at once. Discord keeps the rules Thalor made after it is removed; staff can delete them in Server Settings → AutoMod.")}
           ${row("Warnings", "Member's user ID, moderator's user ID, reason, optional proof (see below), and whether it was revoked.", "Deleted automatically one year after it was issued, or earlier with <code class=\"inline\">/clearwarnings</code>.")}
           ${row("Moderation cases", "Timeouts, kicks, bans, unbans and similar: member and moderator IDs, action, reason, details, optional proof (see below), revoked state.", "Deleted automatically after one year. Revoking a case keeps it, marked revoked.")}

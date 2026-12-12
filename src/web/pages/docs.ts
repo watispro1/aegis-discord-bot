@@ -1,8 +1,9 @@
-import { FRAMEWORK_SITE_URL, FRAMEWORK_URL, REPO_URL, SUPPORT_SERVER_INVITE } from "../layout";
+import { DOCS_EDIT_URL, FRAMEWORK_SITE_URL, FRAMEWORK_URL, REPO_URL, SUPPORT_SERVER_INVITE } from "../layout";
 import { faqs } from "../content";
 import { type SiteConfig, breadcrumb, cmdBlock, escapeHtml, faqBlock, fmtNum, page, safeUrl, statStrip } from "./shared";
 import { icon, iconSprite, type IconId } from "./icons";
 import { economyDocsSection } from "./docsEconomy";
+import { antiNukeDocsSection } from "./docsAntiNuke";
 import { needHelp, sideHelp } from "./helpBlock";
 import { PREMIUM_PRICE_LABEL, premiumBenefitLines } from "../../config/premium";
 import { MESSAGE_CACHE_PER_CHANNEL, MESSAGE_LIFETIME_SECONDS } from "../../bot/cacheOptions";
@@ -89,6 +90,8 @@ export function renderDocs(cfg: SiteConfig): string {
 /automod mentions limit count:5
 /automod spam limit max:6 window:5
 /automod caps limit percent:70`)}
+
+      ${antiNukeDocsSection()}
 
       ${docHeading("trustscore", "Trust score")}
       <p><code>/trust user user:@member</code> returns a score from 0 to 100 and shows how it was reached; only you see the reply. The table below describes the original v1 factors; <code>/trust user</code> lists the exact factors and points for each member.</p>
@@ -264,18 +267,18 @@ export function renderDocs(cfg: SiteConfig): string {
       <p><strong>Managing it.</strong> A Discord subscription is managed in Discord's <strong>User Settings &rarr; Subscriptions</strong>. A website subscription is managed from the server's Premium page with <strong>Manage billing</strong>, where the buyer can change the card, download invoices or cancel. Cancelling keeps Premium on until the end of the month already paid for. Website payments can be refunded within ${WEB_REFUND_DAYS} days through the support server; Discord handles refunds for Discord subscriptions. See the <a href="/premium">Premium page</a> and the <a href="/refunds">refund policy</a>.</p>
 
       ${docHeading("self-hosting", "Self-hosting")}
-      <p>The source code is private and is not open source: the licence is proprietary and all rights are reserved, so running your own copy needs written permission and access from the maintainer (see the <a href="/terms#source">terms</a>). If you want to build a bot of your own like Thalor, start from <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3</a>, the MIT-licensed plugin framework Thalor runs on (its guides are on the <a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">framework website</a>). If you have been given access to Thalor itself, this is what it takes.</p>
+      <p>The <a href="${REPO_URL}" rel="noopener noreferrer">source code</a> is public to read, but it is not open source: the licence is proprietary and all rights are reserved, so running your own copy needs written permission from the maintainer (see the <a href="/terms#source">terms</a>). If you want to build a bot of your own like Thalor, start from <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3</a>, the MIT-licensed plugin framework Thalor runs on (its guides are on the <a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">framework website</a>). If you have been given permission to run Thalor itself, this is what it takes.</p>
       <ul>
         <li>Node.js 22 or newer (CI and the Docker image use 22) and a MongoDB database. Despite the old AegisDeno name, it does not run on Deno.</li>
         <li>A Discord application with a bot user. Copy its token and application ID, and turn on the Server Members and Message Content intents under <strong>Bot</strong> in the Developer Portal; the bot asks for both when it connects. The Presence intent is not needed.</li>
       </ul>
-      ${cmdBlock(`git clone ${REPO_URL}.git   # needs access from the maintainer
+      ${cmdBlock(`git clone ${REPO_URL}.git   # running a copy needs written permission
 cd aegis-discord-bot
 npm ci
 cp .env.example .env    # set DISCORD_TOKEN, DISCORD_APPLICATION_ID, MONGO_URI
 npm run dev             # or: npm run build && npm start`)}
       <p>Slash commands are registered every time the bot starts. Set <code>DISCORD_TEST_GUILD_ID</code> to register them to one server while testing, and <code>DISCORD_OWNER_ID</code> to your own user ID for the developer commands. The website is served by the same process on <code>PORT</code> (3000 by default). Set <code>SITE_URL</code> to the public address so canonical links, social previews and the sitemap are correct.</p>
-      <p>The web dashboard stays off until <code>DISCORD_CLIENT_SECRET</code> and <code>DASHBOARD_SESSION_SECRET</code> are both set; <code>DASHBOARD_REDIRECT_URI</code> must match a redirect added under OAuth2 in the Developer Portal. Set <code>AEGIS_DB_ENABLED=false</code> to run on MongoDB alone, without the in-memory AegisDB mirror; it uses noticeably less memory on small hosts. Premium is sold only when it is configured: <code>DISCORD_PREMIUM_SKU_ID</code> for Discord subscriptions, and the four <code>STRIPE_*</code> settings for the website checkout. <code>DEPLOYMENT.md</code> in the repository covers deploying to FadeHost, and <code>CONTRIBUTING.md</code> covers the tests and the pull request rules.</p>
+      <p>The web dashboard stays off until <code>DISCORD_CLIENT_SECRET</code> and <code>DASHBOARD_SESSION_SECRET</code> are both set; <code>DASHBOARD_REDIRECT_URI</code> must match a redirect added under OAuth2 in the Developer Portal. AegisDB, a second store that mirrors MongoDB, is <strong>experimental</strong> and off by default (production runs without it); <code>AEGIS_DB_ENABLED=true</code> turns it on, and leaving it off uses noticeably less memory. One process handles up to about 2,500 servers: Discord requires sharding above that and Thalor does not start shards yet, so a bigger bot needs a <code>ShardingManager</code> first. <code>METRICS_SECRET</code> turns on a private <code>/metrics</code> endpoint with server, command and error counts. Premium is sold only when it is configured: <code>DISCORD_PREMIUM_SKU_ID</code> for Discord subscriptions, and the four <code>STRIPE_*</code> settings for the website checkout. <code>DEPLOYMENT.md</code> in the repository covers deploying to FadeHost, and <code>CONTRIBUTING.md</code> covers the tests and the pull request rules.</p>
 
       ${docHeading("data", "Data and storage")}
       <p>Settings, cases, warnings, tickets, appeals and the other records Thalor needs are stored in MongoDB, keyed by server ID. Warnings, cases and staff notes are deleted automatically after one year, and the dashboard's Activity log after 180 days. Economy transactions are deleted after 90 days; balances, shop items and inventories stay until staff reset or remove them. Log entries and ticket transcripts are posted to your channels rather than kept in the database. Removing Thalor does not delete a server's records on its own. The <a href="/privacy#stored">privacy policy</a> lists every kind of record and how long it is kept.</p>
@@ -301,7 +304,7 @@ npm run dev             # or: npm run build && npm start`)}
         <a class="doc-pager-link next" data-doc-next hidden><span class="doc-pager-label">Next section</span><strong></strong></a>
       </nav>
       <aside class="doc-feedback" aria-label="Feedback">
-        <p><strong>Something wrong or missing?</strong> Tell us in the <a href="${safeUrl(cfg.supportUrl || SUPPORT_SERVER_INVITE)}" rel="noopener noreferrer">support server</a> and say which section.</p>
+        <p><strong>Something wrong or missing?</strong> Tell us in the <a href="${safeUrl(cfg.supportUrl || SUPPORT_SERVER_INVITE)}" rel="noopener noreferrer">support server</a> and say which section, or fix it yourself: <a class="doc-edit" href="${DOCS_EDIT_URL}" rel="noopener noreferrer">Edit this page</a> on GitHub opens a pull request.</p>
       </aside>
     </article>`);
 
@@ -334,7 +337,7 @@ npm run dev             # or: npm run build && npm start`)}
     ${start.map(x => `<li><a href="${x.href}">${icon(x.icon)}<strong>${escapeHtml(x.title)}</strong><span>${escapeHtml(x.text)}</span></a></li>`).join("\n    ")}
   </ul>
 
-  <details class="toc-mobile">
+  <details class="toc-mobile toc-sticky" data-toc-sticky>
     <summary>On this page</summary>
     <nav aria-label="On this page (mobile)">
       ${toc}
@@ -374,5 +377,6 @@ ${article}
       "Set up the Thalor Discord bot and use every feature: moderation, automod, appeals, logging, tickets, verification, the dashboard and permissions.",
     path: "/docs",
     body,
+    faqs,
   });
 }

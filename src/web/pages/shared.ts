@@ -7,6 +7,8 @@ export interface SiteConfig {
   version: string;
   contactEmail: string;
   assetVersion: string;
+  /** Site-wide notice shown under the header while /status is not operational (statusBanner.ts). */
+  statusBanner?: string;
 }
 
 export interface Stats {
@@ -63,7 +65,10 @@ export function page(cfg: SiteConfig, opts: {
   omitCanonical?: boolean;
   headExtra?: string;
   scripts?: string;
+  /** FAQ items on the page, emitted as FAQPage structured data. */
+  faqs?: ReadonlyArray<{ q: string; a: string }>;
 }): string {
+  const faqData = opts.faqs?.length && !opts.noindex ? jsonLd(faqPageLd(opts.faqs)) : "";
   return layout({
     title: opts.title,
     description: opts.description,
@@ -77,8 +82,9 @@ export function page(cfg: SiteConfig, opts: {
     ogImage: opts.ogImage ?? "/assets/og.png",
     noindex: opts.noindex,
     omitCanonical: opts.omitCanonical,
-    headExtra: (opts.headExtra ?? "") + breadcrumbLd(opts),
+    headExtra: (opts.headExtra ?? "") + breadcrumbLd(opts) + faqData,
     scripts: opts.scripts,
+    banner: opts.path === "/status" ? "" : cfg.statusBanner,
   });
 }
 
@@ -99,6 +105,35 @@ export function breadcrumbLd(opts: { title: string; path: string; noindex?: bool
       { "@type": "ListItem", position: 2, name, item: `${base}${opts.path}` },
     ],
   });
+}
+
+/** "<p>Yes &amp; no</p>" -> "Yes & no": answer HTML as the plain text search engines expect. */
+export function plainAnswer(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&rarr;/g, "→")
+    .replace(/&rsquo;/g, "’")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** schema.org FAQPage for the questions shown in a page's FAQ block. */
+export function faqPageLd(items: ReadonlyArray<{ q: string; a: string }>): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: plainAnswer(item.q),
+      acceptedAnswer: { "@type": "Answer", text: plainAnswer(item.a) },
+    })),
+  };
 }
 
 /** JSON-LD graph injected into a page head. */

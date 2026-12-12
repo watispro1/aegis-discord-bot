@@ -25,7 +25,6 @@ coverage
 # ── Build tooling (not needed in container) ──────────────────────────────────
 Dockerfile
 .dockerignore
-fly.toml
 
 # ── Docs / dev-only ──────────────────────────────────────────────────────────
 README.md
@@ -35,7 +34,6 @@ TROUBLESHOOTING.md
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
 context.md
-todo.md
 
 # ── Tests and local scripts ──────────────────────────────────────────────────
 tests

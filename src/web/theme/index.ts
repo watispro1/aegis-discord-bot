@@ -45,6 +45,7 @@ import { cssSiteQol } from "./siteQol";
 import { cssCommandsPage } from "./commandsPage";
 import { cssFeaturesPage } from "./featuresPage";
 import { cssChangelogMobile } from "./changelogMobile";
+import { cssSiteAdditions } from "./siteAdditions";
 
 /* Concatenated in this order; later rules override earlier ones. */
 export const styles =
@@ -80,4 +81,6 @@ export const styles =
   cssFeaturesPage +
   cssResponsive +
   cssSimple +
+  // 4.5.0 additions (status banner, /support, archive); before the changelog phone rules, which stay last.
+  cssSiteAdditions +
   cssChangelogMobile;

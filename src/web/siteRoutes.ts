@@ -15,8 +15,7 @@ function xmlEscape(s: string): string {
 export interface SiteRouteDeps {
   origin: string;
   inviteUrl: string;
-  startedAt: number;
-  sitemap: ReadonlyArray<{ path: string; priority: string }>;
+  sitemap: ReadonlyArray<{ path: string; priority: string; lastmod?: () => string | null }>;
 }
 
 export function registerSiteRoutes(app: Express, o: SiteRouteDeps): void {
@@ -27,6 +26,7 @@ export function registerSiteRoutes(app: Express, o: SiteRouteDeps): void {
       "Allow: /",
       "Disallow: /api/",
       "Disallow: /health",
+      "Disallow: /metrics",
       // Longest match wins, so the public dashboard changelog stays crawlable
       // while every per-user dashboard page is blocked.
       "Allow: /dashboard/changelog",
@@ -40,12 +40,13 @@ export function registerSiteRoutes(app: Express, o: SiteRouteDeps): void {
 
   app.get("/sitemap.xml", (_req, res) => {
     const base = origin || "";
-    const lastmod = new Date(o.startedAt).toISOString().slice(0, 10);
-    const urls = o.sitemap.map(
-      r =>
-        `  <url><loc>${xmlEscape(base + r.path)}</loc><lastmod>${lastmod}</lastmod>` +
-        `<changefreq>weekly</changefreq><priority>${r.priority}</priority></url>`
-    ).join("\n");
+    // Each page's own last-change date (siteRouteTable.ts); left out when unknown or live.
+    const urls = o.sitemap.map(r => {
+      const lastmod = r.lastmod?.() ?? null;
+      const mod = lastmod && /^\d{4}-\d{2}-\d{2}$/.test(lastmod) ? `<lastmod>${lastmod}</lastmod>` : "";
+      return `  <url><loc>${xmlEscape(base + r.path)}</loc>${mod}` +
+        `<changefreq>weekly</changefreq><priority>${r.priority}</priority></url>`;
+    }).join("\n");
     res.setHeader("Cache-Control", "public, max-age=3600");
     res
       .type("application/xml")

@@ -22,8 +22,8 @@ RUN npm run build
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-# AegisDB keeps its WAL and snapshots on the Fly volume mounted at /data
-# (see [mounts] in fly.toml), so they survive deploys and restarts.
+# AegisDB keeps its WAL and snapshots under /data, the host disk that
+# survives deploys and restarts (FadeHost keeps /data between deploys).
 ENV AEGIS_DB_PATH=/data/aegis-db
 RUN apk add --no-cache su-exec \
  && mkdir -p /data/aegis-db \

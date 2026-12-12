@@ -2,7 +2,7 @@
 import { buildCatalog, getCommand } from "../catalog";
 import { extraSuggestions, searchWordFromPath } from "../notFound";
 import { docAnchors } from "./docsData";
-import { SUPPORT_SERVER_INVITE } from "../layout";
+import { REPO_URL, SUPPORT_SERVER_INVITE } from "../layout";
 import { icon, iconSprite, type IconId } from "./icons";
 import { type SiteConfig, endNote, escapeHtml, page, safeUrl } from "./shared";
 import { renderFeatures } from "./home";
@@ -71,6 +71,10 @@ export function renderNotFound(
       <button class="btn" type="submit">Search commands</button>
     </form>
     <p class="muted">Works without JavaScript. With it, press <kbd>Ctrl</kbd> <kbd>K</kbd> to search every page and command.</p>
+    <ul class="nf-source" aria-label="On GitHub">
+      <li><a class="btn ghost sm" href="${REPO_URL}/issues/new" rel="noopener noreferrer">Open an issue</a></li>
+      <li><a class="btn ghost sm" href="${REPO_URL}" rel="noopener noreferrer">Read the source</a></li>
+    </ul>
     ${popular ? `<p class="side-title">Popular commands</p><ul class="nf-popular">${popular}</ul>` : ""}
   </section>
 
