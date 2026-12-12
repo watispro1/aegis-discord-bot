@@ -1,7 +1,7 @@
 /**
  * Settings for the opt-in channel and member features added after 4.3.0:
- * sticky messages, auto-thread and auto-publish channels, and nickname cleanup
- * (dehoist). Each is off until staff turn it on, so a server with no rows here
+ * sticky messages, auto-thread and auto-publish channels, nickname cleanup
+ * (dehoist) and anti-nuke (4.5.0). Each is off until staff turn it on, so a server with no rows here
  * sees no change in behaviour.
  */
 import mongoose from "mongoose";
@@ -48,3 +48,18 @@ const DehoistConfigSchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now },
 });
 export const DehoistConfigModel = mongoose.model("DehoistConfig", DehoistConfigSchema);
+
+/** Per-server anti-nuke (opt-in): thresholds, the response and who is never acted on. */
+const AntiNukeConfigSchema = new mongoose.Schema({
+  guildId: { type: String, required: true, unique: true },
+  enabled: { type: Boolean, default: false },
+  threshold: { type: Number, default: 3 },
+  windowSeconds: { type: Number, default: 10 },
+  /** "strip" removes the executor's dangerous roles; "timeout" times them out. */
+  action: { type: String, enum: ["strip", "timeout"], default: "strip" },
+  timeoutMinutes: { type: Number, default: 60 },
+  whitelistUsers: { type: [String], default: [] },
+  whitelistRoles: { type: [String], default: [] },
+  updatedAt: { type: Date, default: Date.now },
+});
+export const AntiNukeConfigModel = mongoose.model("AntiNukeConfig", AntiNukeConfigSchema);

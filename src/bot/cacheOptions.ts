@@ -48,6 +48,9 @@ export function botIntents(): GatewayIntentBits[] {
     GatewayIntentBits.GuildMessageReactions,
     // ModMail: members DM Thalor. Not privileged; DM channels arrive as partials (Partials.Channel).
     GatewayIntentBits.DirectMessages,
+    // Anti-nuke (opt-in, src/services/antiNuke*.ts): audit log entries for channel and role
+    // deletes, bans and kicks. Not privileged; Discord only sends them where Thalor can View Audit Log.
+    GatewayIntentBits.GuildModeration,
   ];
 }
 

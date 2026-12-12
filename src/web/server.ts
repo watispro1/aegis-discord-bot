@@ -11,28 +11,9 @@ import { type StatusPayload } from "./statusData";
 import { registerStatusRoutes } from "./statusRoutes";
 import { faviconSvg, markSvg, ogImageSvg, ogImagePng, manifest, themeInitScript } from "./assets";
 import { botPermissionBitfield } from "./catalog";
-import {
-  renderHome,
-  renderFeatures,
-  renderCommands,
-  renderDocs,
-  renderTroubleshooting,
-  renderChangelog,
-  renderDashboardChangelog,
-  renderFrameworkChangelog,
-  renderStatus,
-  renderTerms,
-  renderPrivacy,
-  renderSecurity,
-  renderNotFound,
-  renderWhy,
-  renderRoadmap,
-  renderPremium,
-  renderPricing,
-  renderRefunds,
-  SiteConfig,
-  Stats,
-} from "./pages";
+import { renderNotFound, type SiteConfig, type Stats } from "./pages";
+import { ROUTES, SUGGESTABLE, type RenderContext } from "./siteRouteTable";
+import { cachedOverallState, statusBanner } from "./statusBanner";
 import { buildInviteUrl } from "./invite";
 import { SUPPORT_SERVER_INVITE } from "./layout";
 import { suggestPages } from "./notFound";
@@ -57,9 +38,10 @@ import type { Server } from "node:http";
 import { closeServer } from "./closeServer";
 import { aegisDbEnabled } from "../config/aegisDbSwitch";
 import { registerStripeWebhook } from "./stripeWebhook";
-import { missingStripeSettings, premiumOffered, readStripeConfig, stripeEnvWarnings, webCheckoutEnabled } from "../config/stripe";
+import { missingStripeSettings, readStripeConfig, stripeEnvWarnings, webCheckoutEnabled } from "../config/stripe";
 import { discordPremiumOffer } from "../config/discordSku";
 import { registerSiteRoutes } from "./siteRoutes";
+import { registerMetricsRoute } from "./metricsRoute";
 import { apiRateLimit, sharedApiRateLimit, assetCacheControl, cacheQuery, compression, GZIP_MIN_BYTES, gzipAsync, HtmlCache, htmlCacheKey, prepareAsset, sendAsset, siteErrorHandler, type StaticAsset } from "./serverMiddleware";
 import { trustProxySetting } from "./clientIp";
 
@@ -113,71 +95,6 @@ function collectStats(client: Client | undefined): Stats {
 function applySecurityHeaders(req: Request, res: Response): void {
   for (const [name, value] of Object.entries(securityHeaders(req.path))) res.setHeader(name, value);
 }
-
-interface RouteDef {
-  path: string;
-  render: (cfg: SiteConfig, ctx: RenderContext) => string | Promise<string>;
-  priority: string;
-  /** Pages that embed live metrics must never be served stale. */
-  live?: boolean;
-  /** Query parameters the page reads, with each one's maximum length; every other parameter is ignored. */
-  query?: Readonly<Record<string, number>>;
-}
-
-interface RenderContext {
-  stats: Stats;
-  online: boolean;
-  startedAt: number;
-  status: () => Promise<StatusPayload>;
-  /** Parsed query string (flat: strings or lists of strings). */
-  query: Record<string, unknown>;
-}
-
-/** The /commands filters (see parseCommandFilter); `q` is cut to 100 characters there too. */
-const COMMANDS_QUERY = { q: 100, cat: 40, access: 16, subs: 4, auto: 4, premium: 4 } as const;
-
-const ROUTES: RouteDef[] = [
-  { path: "/", render: (c, x) => renderHome(c, x.stats, x.online), priority: "1.0", live: true },
-  { path: "/features", render: c => renderFeatures(c), priority: "0.9" },
-  { path: "/why", render: c => renderWhy(c), priority: "0.8" },
-  { path: "/commands", render: (c, x) => renderCommands(c, x.query), priority: "0.9", query: COMMANDS_QUERY },
-  { path: "/docs", render: c => renderDocs(c), priority: "0.8" },
-  { path: "/troubleshooting", render: c => renderTroubleshooting(c), priority: "0.7" },
-  { path: "/changelog", render: c => renderChangelog(c), priority: "0.6" },
-  { path: "/changelog/framework", render: c => renderFrameworkChangelog(c), priority: "0.4" },
-  { path: "/roadmap", render: c => renderRoadmap(c, premiumOffered()), priority: "0.5" },
-  // Public and static, so it is served (and indexed) even when the dashboard is off.
-  // Registered before the /dashboard router, which would otherwise treat it as a server ID.
-  { path: "/dashboard/changelog", render: c => renderDashboardChangelog(c), priority: "0.4" },
-  { path: "/status", render: async (c, x) => renderStatus(c, await x.status()), priority: "0.6", live: true },
-  { path: "/pricing", render: c => renderPricing(c, discordPremiumOffer(), webCheckoutEnabled()), priority: "0.8" },
-  { path: "/premium", render: c => renderPremium(c, discordPremiumOffer(), webCheckoutEnabled()), priority: "0.5" },
-  { path: "/refunds", render: c => renderRefunds(c, discordPremiumOffer(), webCheckoutEnabled()), priority: "0.4" },
-  { path: "/privacy", render: c => renderPrivacy(c, discordPremiumOffer(), webCheckoutEnabled()), priority: "0.4" },
-  { path: "/terms", render: c => renderTerms(c, discordPremiumOffer(), webCheckoutEnabled()), priority: "0.4" },
-  { path: "/security", render: c => renderSecurity(c), priority: "0.3" },
-];
-
-/** Pages offered on the 404 page when an address is a typo away from one. */
-const SUGGESTABLE = [
-  { href: "/features", label: "Features" },
-  { href: "/why", label: "Why Thalor" },
-  { href: "/commands", label: "Commands" },
-  { href: "/docs", label: "Docs" },
-  { href: "/troubleshooting", label: "Troubleshooting" },
-  { href: "/changelog", label: "Changelog" },
-  { href: "/changelog/framework", label: "Framework changelog" },
-  { href: "/roadmap", label: "What's next" },
-  { href: "/status", label: "Status" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/premium", label: "Premium" },
-  { href: "/refunds", label: "Refund Policy" },
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/terms", label: "Terms of Service" },
-  { href: "/security", label: "Security" },
-  { href: "/dashboard", label: "Dashboard" },
-];
-
 
 export interface WebServerOptions {
   /** Defaults to the mongoose connection state. */
@@ -267,7 +184,11 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
     const partial = stripeEnvWarnings();
     logger.info(`Thalor Premium: web checkout (Stripe) is off; ${partial.length ? `fix ${partial.join(", ")}` : `set ${missingStripeSettings().map(p => p.split(" ")[0]).join(", ")}`} to turn it on.`);
   }
-  registerSiteRoutes(app, { origin, inviteUrl: cfg.inviteUrl, startedAt: STARTED_AT, sitemap: ROUTES });
+  registerSiteRoutes(app, { origin, inviteUrl: cfg.inviteUrl, sitemap: ROUTES });
+  registerMetricsRoute(app, { client, stats: () => collectStats(client), startedAt: STARTED_AT, version: SITE_VERSION });
+  // Site-wide banner while /status is not operational; read at most every 30 s.
+  const overall = cachedOverallState(async () => (await statusPayload()).status);
+  const bannerFor = async (): Promise<string> => statusBanner(await overall().catch(() => null));
 
   const send = (res: Response, html: string, code = 200, cacheControl?: string) => {
     res.setHeader(
@@ -291,7 +212,8 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
         // Only the parameters the page reads: tracking tags and junk share one cache entry.
         const query = cacheQuery(req.query ?? {}, route.query ?? {});
         const isOnline = online();
-        const key = cacheable ? htmlCacheKey(route.path, query, [isOnline, discordPremiumOffer()?.storeUrl ?? "", webCheckoutEnabled()]) : "";
+        const banner = await bannerFor();
+        const key = cacheable ? htmlCacheKey(route.path, query, [isOnline, discordPremiumOffer()?.storeUrl ?? "", webCheckoutEnabled(), banner]) : "";
         let html = cacheable ? htmlCache.get(key) : undefined;
         res.setHeader("X-Page-Cache", html !== undefined ? "hit" : cacheable ? "miss" : "bypass");
         if (html === undefined) {
@@ -302,7 +224,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
             status: statusPayload,
             query,
           };
-          html = await route.render(cfg, ctx);
+          html = await route.render(banner ? { ...cfg, statusBanner: banner } : cfg, ctx);
           if (cacheable) htmlCache.set(key, html);
         }
         // A cached page is gzipped once (async) and the bytes reused until it expires.
@@ -345,7 +267,10 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
 
   app.use((req: Request, res: Response) => {
     const suggestions = suggestPages(req.path, SUGGESTABLE, Array.from(commands.keys()));
-    send(res, renderNotFound(cfg, suggestions, req.path), 404, "no-store");
+    void bannerFor().then(
+      (banner) => send(res, renderNotFound(banner ? { ...cfg, statusBanner: banner } : cfg, suggestions, req.path), 404, "no-store"),
+      () => send(res, renderNotFound(cfg, suggestions, req.path), 404, "no-store"),
+    );
   });
 
   // Last resort: never send a stack trace or error message to the client.

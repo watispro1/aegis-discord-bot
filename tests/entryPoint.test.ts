@@ -307,7 +307,8 @@ test("/help runs in DMs (no 'couldn't verify my permissions') and for a member w
     assert.equal(replies.length, 1);
     assert.ok(replies[0].embeds?.length, JSON.stringify(replies[0]).slice(0, 200));
     const fields = replies[0].embeds[0].toJSON().fields as Array<{ name: string; value: string }>;
-    assert.ok(fields.some(f => f.name.includes("New here?")));
+    assert.match(fields[0].name, /Commands you can run here/, "the first field names what you can run here");
+    assert.match(fields[0].value, /You can run \*\*\d+\*\* of \d+ commands (in this server|in DMs)/);
   }
 });
 

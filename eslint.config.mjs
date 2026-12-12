@@ -9,6 +9,11 @@ import { createRequire } from "node:module";
 const require = createRequire(new URL("./tools/lint/package.json", import.meta.url));
 const js = require("@eslint/js");
 const tseslint = require("typescript-eslint");
+// Local rules (tools/eslint-rules); tools/** itself is not linted.
+const localRequire = createRequire(import.meta.url);
+const noClientTemplateLiterals = localRequire(
+  "./tools/eslint-rules/no-client-template-literals.cjs",
+);
 
 export default tseslint.config(
   {
@@ -77,5 +82,12 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-expressions": "warn", // 1
       "@typescript-eslint/unbound-method": "warn", // 1
     },
+  },
+  {
+    // The browser scripts are ES5 inside String.raw strings: no template
+    // literals in them (context.md; the web smoke test relies on it).
+    files: ["src/web/client/**/*.ts", "src/web/dashboard/client*.ts"],
+    plugins: { thalor: { rules: { "no-client-template-literals": noClientTemplateLiterals } } },
+    rules: { "thalor/no-client-template-literals": "error" },
   },
 );

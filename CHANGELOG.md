@@ -11,32 +11,66 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
-## [Unreleased]
+## [4.5.0] - 2026-12-12
 
 ### In short
 
-- The changelog pages fit phone screens: nothing pushes the page sideways at 360 to 430px wide in any theme.
-- Tables in the release notes show as real tables, and as one labelled card per row on phones, instead of a line of pipes.
-- The Bot / Dashboard / Framework switch is three equal tabs on phones, and links and buttons there are easier to tap.
-- The MythicalPluginMk3 framework website is linked from the footer, the Updates menu, Framework updates, Guides, Terms and Why Thalor.
+- New opt-in `/antinuke`: when one account deletes channels or roles, bans or kicks too fast, Thalor removes its dangerous roles or times it out.
+- A public support server guide at `/support`, and a changelog archive at `/changelog/archive` that searches every release.
+- A banner on every page while `/status` is degraded, and the site search finds releases ("when did X ship").
+- Error replies end with one "Fix this" link, `/help` opens with what you can run here, and the bot's status line rotates a help line.
+- Spanish names and descriptions for `/ban`, `/kick`, `/warn`, `/timeout`, `/unban` and `/help`; English command names keep working.
+- Self-hosters get an optional `/metrics` endpoint (set `METRICS_SECRET`); the site links the now-public source repository.
+- The changelog pages fit phone screens, release-note tables show as real tables, and the framework website is linked across the site.
 
-Website only: no slash command, environment variable, cookie, database or domain changes, and no version bump. Dashboard stays at 2.6.0.
+One new slash command (`/antinuke`, Manage Server to view, Administrator to change) and one new MongoDB collection (`AntiNukeConfig`). One new, optional environment variable (`METRICS_SECRET`); no cookie, database name or domain changes. Existing commands, options and subcommands are unchanged. Dashboard stays at 2.6.0.
+
+No change to the invite permissions. Anti-nuke needs **View Audit Log**, which is not on the invite: `/antinuke status` says when it is missing. Thalor now also subscribes to the non-privileged `GuildModeration` gateway intent, which needs no Developer Portal change.
 
 ### Added
+- `/antinuke enable|disable|status|limits|action` and `/antinuke whitelist add|remove` (`src/commands/automod/antinuke.ts`, helpers in `src/commands/automod/antinuke/views.ts`). Off by default for every server. Counts channel deletes, role deletes, bans and kicks per executor in a sliding window (default 3 within 10 seconds, 2–20 within 5–300 s) from audit log entries; at the threshold it removes the member's roles that grant Administrator, Manage Server, Manage Roles, Manage Channels, Manage Webhooks, Ban, Kick or Moderate Members (`strip`, the default), or times them out (`timeout`, 1–40,320 minutes, default 60), each falling back to the other when it cannot work. The owner, Thalor and up to 25 whitelisted members and 25 whitelisted roles are never acted on. One response per account per five minutes, posted to the mod log (or DMed to the owner when there is no log channel). `/antinuke status` needs Manage Server; every change needs Administrator and is posted to the mod log. Rules in `src/services/antiNukeLogic.ts`, the audit-log handler in `src/services/antiNukeService.ts`, the listener in `src/bot/events/antiNuke.ts`.
+- MongoDB collection `AntiNukeConfig` (`src/database/featureModels.ts`), included in the server data purge and the in-memory purge step (`channelFeatureCache`).
+- `GatewayIntentBits.GuildModeration` (not privileged) for audit log entries; View Audit Log is listed as an optional permission (`OPTIONAL_BOT_PERMISSIONS`).
+- An "Anti-nuke" card on `/features` (Automod & Safety), an Anti-nuke section on `/docs` (`src/web/pages/docsAntiNuke.ts`), worked examples on `/commands`, and the permission audit entry.
+- `/support` (`src/web/pages/support.ts`): the public sections of `server.md` (layout, joining and verifying, rules, getting help, links), rendered by `src/web/supportGuide.ts`; staff-only sections are left out. Linked from the footer, the site search and the 404 page.
+- `/changelog/archive` (`src/web/pages/changelogArchive.ts`): every bot release in one table with its date, number of changes and first "In short" line, linked to its notes, and a full-text search over all release notes that works without JavaScript (`?q=`).
+- A site-wide status banner (`src/web/statusBanner.ts`): one line under the header on every public page (not `/status` itself) while `/status` is degraded, in a major outage or under maintenance. The overall state is cached for 30 seconds, and a failed read keeps the last one.
+- The site search indexes bot releases (`releasesSearchIndex` in `src/web/client/core.ts`), by version number or a word from their "In short" lines.
+- `FAQPage` structured data for the FAQ blocks on `/`, `/pricing` and `/docs` (`faqPageLd` in `src/web/pages/shared.ts`).
+- Optional `GET /metrics` (`src/web/metricsRoute.ts`, counters in `src/services/botMetrics.ts`): off (404) unless `METRICS_SECRET` is set to at least 16 characters; requests must send it as `Authorization: Bearer` or `x-metrics-secret` (401 otherwise, compared in constant time). Servers, members, shards, ping, uptime, and commands run, refused and failed overall and per command, plus component errors. JSON, or Prometheus text with `?format=prometheus`. Counts only; disallowed in `robots.txt`.
+- Command localisation scaffolding (`src/commands/localizations.ts`): Spanish (`es-ES` and `es-419`) names, descriptions and option descriptions for `/ban`, `/kick`, `/warn`, `/timeout`, `/unban` and `/help`, added to the registration payload only. English names stay canonical, so interactions, links and existing usage are unchanged.
+- Lint rule `thalor/no-client-template-literals` (`tools/eslint-rules/no-client-template-literals.cjs`) on the browser scripts in `src/web/client/` and `src/web/dashboard/client*.ts`: no template literals inside the `String.raw` browser scripts, and only `*_JSON` constants may be spliced in.
+- `src/web/siteRouteTable.ts` (split out of `server.ts`): each public page with its sitemap priority and its real last-change date.
+- The 404 page offers "Open an issue" and "Read the source"; the footer links "Thalor source on GitHub" and the Terms link the repository and its `LICENSE`.
+- `/docs`: an "Edit this page" link (GitHub's editor, which opens a pull request) and a table of contents that stays on screen while scrolling on phones and closes after a jump.
 - `src/web/changelogBlocks.ts`: tables and paragraphs indented under a changelog item after a blank line. A pipe table becomes a `<table>` in a `.table-wrap.cl-table`, and each body cell carries `data-label` with its column heading; pipes inside inline code stay in their cell.
 - `src/web/theme/changelogMobile.ts`, loaded last: phone rules for `/changelog`, `/dashboard/changelog` and `/changelog/framework`.
 - `FRAMEWORK_SITE_URL` (`src/web/layout.ts`) for https://watispro1.github.io/MythicalPluginMk3/, linked from the footer ("Framework website", next to "Framework on GitHub"), the header's Updates menu, `/changelog/framework`, `/docs`, `/terms` and `/why`.
-- `tests/changelogMobile.test.ts`: the table parser, the 3.7.1 permission table, the phone stylesheet rules and the framework website links.
+- Tests: `tests/antiNuke.test.ts`, `tests/antiNukeCommand.test.ts`, `tests/siteReview45.test.ts` (sitemap dates, status banner, `/support`, the archive), `tests/botReview45.test.ts` (metrics, localisation, the lint rule, presence) and `tests/changelogMobile.test.ts`.
 
 ### Changed
+- `sitemap.xml` gives each page its own `lastmod`: the newest release for pages built from the changelog, `LEGAL_LAST_UPDATED` for Terms and Privacy, a hand-kept date (`PAGE_UPDATED`) for the rest, and none for `/status`. It used to be the server start date for every page.
+- The presence alternates every minute between the server and member counts and "Use /help · Support: <link>" (`src/bot/presence.ts`), re-sent each minute so Discord does not drop it.
+- Error replies with a matching `/troubleshooting` section end with one "🔧 Fix this" link (`fixThisLine` in `src/utils/errorReport.ts`) instead of a "Step-by-step fix" line.
+- `/help` opens with "Commands you can run here": how many of the commands this member can run in this server (or DMs), then where to start (`hereLine`).
+- `npm run test:coverage` measures only files under `src/` (`--test-coverage-include`), so CI time stays predictable.
+- The source repository is public to read: the layout, `/terms`, `/why`, the FAQ, `README.md`, `context.md` and `LICENSE` section 1 ("Source available, not open source") say so. The licence stays proprietary and `UNLICENSED`.
+- AegisDB is described as experimental and off by default in `README.md`, `.env.example` and `/docs`; `/docs` also says one process handles up to about 2,500 servers before sharding is needed.
+- Privacy Policy (last updated December 12, 2026): the moderation (audit log) events, in-memory anti-nuke counting, and the stored anti-nuke settings.
+- Anti-nuke and the changelog archive moved from the roadmap to shipped.
 - Phones (640px and below): the product switch is a three-column grid of 48px tabs with the version under the name; feed links, "Copy link" and the no-JavaScript version list are at least 44px tall; the dots between feed links are dropped so a wrapped row leaves none dangling; lists indent less.
 - Tables under a change are a normal grid on wide screens and one bordered card per row on phones, each value under its column name.
 - `sectionKind` reads the change types from `CHANGE_KINDS` instead of one `if` per type.
 
 ### Fixed
+- `README.md` said `BOT_ENV` was not used by any feature; it sets the development rules for AegisDB and the startup summary, and now says so.
+- Public pages and notes still called the repository private and never linked it.
 - Long inline code such as `src/commands/moderation/timeout/logic.ts` and `POST /dashboard/:guildId/settings/automod` wraps, so the changelog pages no longer scroll sideways on phones (up to 249px too wide before).
 - The 3.7.1 permission audit table showed as one long line of pipes and ended its list item; it is now a table, with the paragraph after it kept in the same change.
 - The changelog toolbar drew a solid dark block on the Glass theme's gradient on phones, where it is not sticky; it is now transparent there.
+
+### Removed
+- `fly.toml` (Fly.io is no longer used; production runs on FadeHost), and the internal notes `QOL_NOTES_SITE.md`, `QOL_NOTES_DASHBOARD.md` and `todo.md`. The open DCO question is linked from `CONTRIBUTING.md` (#106).
 
 ## [4.4.0] - 2026-12-09
 

@@ -70,12 +70,14 @@ test("tracking tags and junk parameters share one page-cache entry", () => {
   assert.equal(htmlCacheKey("/docs", cacheQuery({ x: "1" }, {})), htmlCacheKey("/docs", {}));
 });
 
-test("server.ts keys and renders public pages from cacheQuery, and /commands lists its filters", () => {
+test("server.ts keys and renders public pages from cacheQuery, and /commands lists its filters (siteRouteTable.ts)", () => {
   const server = src("web", "server.ts");
   assert.match(server, /const query = cacheQuery\(req\.query \?\? \{\}, route\.query \?\? \{\}\);/);
-  assert.match(server, /path: "\/commands",[^\n]*query: COMMANDS_QUERY/);
+  // The route table moved to siteRouteTable.ts in 4.5.0.
+  const table = src("web", "siteRouteTable.ts");
+  assert.match(table, /path: "\/commands",[^}]*query: COMMANDS_QUERY/);
   for (const name of ["q", "cat", "access", "subs", "auto", "premium"])
-    assert.match(server, new RegExp(`COMMANDS_QUERY = \\{[^}]*\\b${name}:`));
+    assert.match(table, new RegExp(`COMMANDS_QUERY = \\{[^}]*\\b${name}:`));
   assert.equal(ReexportedHtmlCache, HtmlCache, "serverMiddleware still exports the cache");
 });
 

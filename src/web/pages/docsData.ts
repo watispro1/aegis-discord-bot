@@ -30,6 +30,7 @@ export const DOC_GROUPS: { title: string; sections: DocSection[] }[] = [
         { id: "channel-tools", label: "Purge, lock, slowmode" },
       ] },
       { id: "automod", label: "Automod" },
+      { id: "antinuke", label: "Anti-nuke" },
       { id: "trustscore", label: "Trust score" },
       { id: "modmail", label: "ModMail" },
       { id: "digest", label: "Weekly staff digest" },

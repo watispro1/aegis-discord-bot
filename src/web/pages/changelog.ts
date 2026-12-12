@@ -209,6 +209,7 @@ function renderLog(cfg: SiteConfig, product: Product): string {
 
   const feeds = [
     product === "bot" ? `<a href="/roadmap">What's coming next</a>` : "",
+    product === "bot" ? `<a href="/changelog/archive">Archive and full-text search</a>` : "",
     product === "bot" ? `<a href="/changelog.xml">Get updates in a feed reader (RSS)</a>` : "",
     product === "framework" ? `<a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">MythicalPluginMk3 website</a>` : "",
     product === "framework" ? `<a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3 on GitHub</a>` : "",

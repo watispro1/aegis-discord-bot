@@ -1,7 +1,7 @@
 import { deleteLogEmbed } from "../services/logFormat";
 import { applyLowTrustRole, purgeGuildTrustData } from "../services/trustService";
 import { leavePurgeAt, mongoPendingPurges } from "../services/guildData/departures";
-import { Client, Partials, Collection, Events, GuildMember, Message, TextChannel, ActivityType, PresenceUpdateStatus } from "discord.js";
+import { Client, Partials, Collection, Events, GuildMember, Message, TextChannel } from "discord.js";
 import { safeListener } from "../utils/safeListener";
 import { botIntents, makeBotCache, BOT_SWEEPERS } from "./cacheOptions";
 import "../types/augmentation"; // Ensure augmentation is loaded
@@ -20,6 +20,7 @@ import { answerExpiredComponent } from "./interactions/expired";
 import { registerStarboardEvents } from "./events/starboard";
 import { registerServerLogs } from "./events/serverLogs";
 import { registerChannelFeatureEvents } from "./events/channelFeatures";
+import { registerAntiNukeEvents } from "./events/antiNuke";
 import {
   watchlistOnJoin,
   watchlistOnLeave,
@@ -44,11 +45,11 @@ import { assignWelcomeRole, assignWelcomeRoleAfterScreening, sendGoodbye } from 
 import { handleGuildEntryHelp, sendJoinWelcome } from "../services/entryPoint";
 import { softFail } from "../utils/softFail";
 import { registerClientDiagnostics } from "./clientDiagnostics";
+import { startPresenceRotation } from "./presence";
 import { logMemberJoin } from "./events/memberJoinLog";
 import { registerDiscordEntitlementEvents, syncDiscordEntitlements } from "../services/discordEntitlements";
 
 /** Discord expects a presence update at least this often. */
-const PRESENCE_REFRESH_MS = 5 * 60 * 1000;
 
 export function createClient(): Client {
   const client = new Client({
@@ -87,6 +88,7 @@ export function setupEvents(client: Client): void {
   registerServerLogs(client);
   // Opt-in sticky messages, auto-thread/auto-publish channels and nickname cleanup.
   registerChannelFeatureEvents(client);
+  registerAntiNukeEvents(client);
   registerDiscordEntitlementEvents(client);
 
   // Ready
@@ -94,7 +96,8 @@ export function setupEvents(client: Client): void {
     logger.info(`logged in as ${c.user.tag} (${c.user.id})`);
     logger.info(`in ${c.guilds.cache.size} guild(s)`);
 
-    applyPresence(c);
+    // Counts and "Use /help" with the support link, alternating every minute (presence.ts).
+    startPresenceRotation(c);
     startWatchlistSync();
     syncDiscordEntitlements(c).catch(err => logger.warn("Discord Entitlements sync failed:", err));
     // Restores incidents that ended while the bot was down and resumes expiry checks.
@@ -105,39 +108,6 @@ export function setupEvents(client: Client): void {
         .catch(err => logger.warn("Staff digest reconcile failed:", err));
     }, 30_000).unref?.();
   });
-
-  // Discord drops a presence that is not refreshed, so re-send it periodically.
-  // Without this the activity silently reverts to "Playing something" defaults.
-  const presenceInterval = setInterval(() => {
-    if (client.isReady()) applyPresence(client);
-  }, PRESENCE_REFRESH_MS);
-  presenceInterval.unref?.();
-
-  // Presence
-  function applyPresence(c: Client): void {
-    if (!c.user) return;
-
-    const guildCount = c.guilds.cache.size;
-    const userCount = c.guilds.cache.reduce((acc, g) => acc + (g.memberCount ?? 0), 0);
-
-    try {
-      c.user.setPresence({
-        activities: [
-          {
-            name: guildCount === 1 ? "1 server" : `${guildCount} servers`,
-            type: ActivityType.Watching,
-          },
-          {
-            name: userCount > 0 ? `${userCount.toLocaleString()} members` : "over your server",
-            type: ActivityType.Listening,
-          },
-        ],
-        status: PresenceUpdateStatus.Online,
-      });
-    } catch (err) {
-      logger.warn("Could not set presence:", err);
-    }
-  }
 
   // Interaction Deduplication Cache (60s sliding window)
   const processedInteractions = new Map<string, number>();

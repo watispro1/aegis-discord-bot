@@ -62,6 +62,8 @@ const AUDIT: Record<string, Audit> = {
   sticky: { bot: [], feature: [] },
   autochannel: { bot: [], feature: ["ManageMessages"] },
   dehoist: { bot: [], feature: ["ManageNicknames"] },
+  // 4.5.0: anti-nuke uses roles and timeouts already on the invite; View Audit Log is optional.
+  antinuke: { bot: [], feature: ["ManageRoles", "ModerateMembers"] },
 };
 
 const names = (list: readonly PermissionResolvable[] | undefined) =>

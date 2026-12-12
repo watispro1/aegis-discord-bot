@@ -70,14 +70,15 @@ A step-by-step guide for deploying Thalor to production on FadeHost with MongoDB
 
 ## 4. FadeHost Deployment
 
-Production runs on FadeHost at https://aegis-d7af.fadehost.app. The `fly.toml`
-in the repository is no longer used; it stays for reference only.
+Production runs on FadeHost at https://aegis-d7af.fadehost.app. The old Fly.io
+configuration (`fly.toml`) was removed in 4.5.0.
 
 ### 4a. The app (first time only)
 
 Create a bot or app on FadeHost with "Upload your code" as its source. The
-repository is private, and FadeHost's free plan only clones public
-repositories, so the app runs uploaded code:
+app runs uploaded code with a prebuilt `dist/`, because building with `tsc` on
+the free plan's 256 MB is too heavy (the repository was private when this was
+set up; it is public now, but the prebuilt upload stays the supported path):
 
 - Plan: free (256 MB of memory, a quarter of a CPU, 3 GB under `/data`)
 - Code: the zip from `scripts/fadehost-bundle.sh`, which is the tracked files
@@ -172,7 +173,7 @@ After first deploy, verify the following in the FadeHost console:
 - `PORT=8080` is the port FadeHost serves the web address from.
 - AegisDB lives in `/data/aegis-db`, on the disk that survives deploys. It is
   a directory lock, so the app runs exactly one process.
-- `fly.toml` and the Fly.io settings in it are no longer used.
+- Fly.io is no longer used; its `fly.toml` was removed in 4.5.0.
 
 ### Client IP behind the proxy
 
