@@ -11,6 +11,41 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.6.0] - 2026-12-12
+
+### In short
+
+- The website has a new look: a stronger home page with clear Add to Discord, Open dashboard and support server buttons, and a section on what sets Thalor apart.
+- A simpler header (Features, Commands, Docs, Pricing, plus Help and Updates menus) and a tidier footer with Product, Help, Updates and Legal columns.
+- Every main page ends with the same short call to action, and the Pricing page is rewritten in plain words with accurate claims.
+- Short links: `/discord` opens the support server, `/docs/quickstart` (or any guide section) jumps to it, and `/plans` and `/upgrade` go to Pricing.
+- The stylesheet is about a fifth smaller to download, and tap targets in the menus and on the home page are at least 44px.
+
+Website only: no command, option, permission, database, cookie, environment variable or domain changes, and the bot behaves exactly as in 4.5.0. Dashboard stays at 2.6.0. No page was removed, so every existing link (including `/docs#…` anchors) still works.
+
+### Added
+- Home page sections "What sets it apart" (Incident Mode, Trust Score and the web dashboard, from `HEADLINE` in `src/web/pages/featuresData.ts`) and a closing call to action; a "Join the support server" link in the hero.
+- `src/web/theme/home.ts` (`cssHome`): the home page styles and the shared closing call to action (`.end-note`), mobile first (one column up to 720px, hero beside its Discord example from 960px).
+- `src/web/theme/minify.ts`: a conservative CSS minifier (comments and extra whitespace only; quoted strings and spaces next to colons are left alone). `/assets/site.css` is served minified, about 19% smaller gzipped; `npm run preview:site` writes the same file.
+- Redirects in `src/web/siteRoutes.ts`: `/discord` and `/support-server` (302 to the support server invite, or `/support` without one), `/docs/quickstart` and any other section name (301 to `/docs#quickstart`), and `/plans` and `/upgrade` (301 to `/pricing`).
+- The mobile menu gains a "Join the support server" button next to Add to Discord and Open dashboard.
+- `npm run preview:site` also writes `/pricing`, `/premium`, `/why` and `/roadmap`.
+- Tests: `tests/siteRevamp46.test.ts` (header, footer, home calls to action, closing call to action, the redirects and the minifier).
+
+### Changed
+- Header: Features, Commands, Docs and Pricing, then a Help menu (Fix a problem, Status, Support server guide, Why Thalor, the support server) and an Updates menu; search, the theme picker, "Dashboard" and "Add to Discord" on the right. The header is a `<header>` landmark and stays on screen while scrolling. The dashboard's server picker, which uses the site header, gets the same menus.
+- Footer: the brand with Add to Discord and Support server buttons and the version, RSS feed and status links, then labelled Product, Help, Updates (now with the release archive) and Legal columns, and one line of source and framework links.
+- Home: a larger, tighter hero type scale, the "New in" line and the live status pill kept, compact feature cards with the command to try and a Guide link, and an accurate assurance line ("Free; Premium only raises limits").
+- The closing call to action (`endNote` in `src/web/pages/shared.ts`) is a card with Add to Discord, Open dashboard and Support server, used on the home page, Pricing, Commands, Changelog, Roadmap, Troubleshooting and Why Thalor.
+- Pricing: the heading is "Pricing", the table is "Free and Premium limits" with Limit, Free and Premium columns, and the copy no longer claims a levelling system (the economy has work levels) or "100%" wording; links to the Premium page.
+- Public pages keep a stacked section heading even where a dashboard rule made it a row; the brand mark's fallback letter is "T"; the Discord example avatar on the home page reads "T".
+- Help menu links, the live status pill and the home page's secondary links are at least 44px tall.
+
+### Removed
+- The header's "More" menu (Why Thalor moved to Help; Privacy, Terms, Security and Refunds are in the footer).
+- The footer's row of theme buttons (the header theme picker does the same), its "Back to top" link (the floating button does the same) and its "API" link.
+- Home page and header styles that the new ones replace in `site.ts`, `simple.ts`, `showcase.ts`, `pages.ts`, `responsive.ts` and `base.ts`, including the unused `.hero` grid and `.footer-theme-btn` rules.
+
 ## [4.5.0] - 2026-12-12
 
 ### In short

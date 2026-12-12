@@ -5,6 +5,7 @@ import { features, faqs, quickstart } from "../content";
 import { FEATURE_CATEGORIES, HEADLINE } from "./featuresData";
 import { icon, iconSprite, type IconId } from "./icons";
 import { botShowcase } from "./botReplies";
+import { SUPPORT_SERVER_INVITE } from "../layout";
 import { type SiteConfig, type Stats, cmdBlock, endNote, escapeHtml, faqBlock, fmtNum, fmtUptime, jsonLd, page, safeUrl, slashInput, statusWord } from "./shared";
 
 /* Home */
@@ -37,6 +38,8 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
   const st = statusWord(stats.ping, online);
   const cs = catalogStats();
   const latest = newestLine();
+  const invite = safeUrl(cfg.inviteUrl);
+  const support = safeUrl(cfg.supportUrl || SUPPORT_SERVER_INVITE);
 
   const featureCards = features.map(f => {
     const link = HOME_FEATURE_LINKS[f.id] ?? { anchor: "", icon: "shield" as IconId };
@@ -44,10 +47,17 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
     const docs = `/docs#${f.docs ?? f.id}`;
     return `<li class="home-feature">
         <div class="home-feature-head">${icon(link.icon)}<h3><a href="${href}">${escapeHtml(f.title)}</a></h3></div>
-        <p><strong>${escapeHtml(f.outcome)}</strong></p>
-        <p class="home-feature-start"><span class="faint">Try</span> <code>${escapeHtml(f.start)}</code> <a class="faint" href="${docs}">How it works<span class="visually-hidden">: ${escapeHtml(f.title)}</span></a></p>
+        <p>${escapeHtml(f.outcome)}</p>
+        <p class="home-feature-start"><code>${escapeHtml(f.start)}</code> <a href="${docs}">Guide<span class="visually-hidden">: ${escapeHtml(f.title)}</span></a></p>
       </li>`;
   }).join("\n      ");
+
+  const highlights = HEADLINE.map(h => `<li class="home-highlight">
+        ${icon(h.icon)}
+        <h3><a href="/features${h.href}">${escapeHtml(h.title)}</a></h3>
+        <p class="home-highlight-outcome">${escapeHtml(h.outcome)}</p>
+        <p>${escapeHtml(h.text)}</p>
+      </li>`).join("\n      ");
 
   const steps = quickstart.map((s, i) => `<li class="home-step">
         <span class="home-step-n" aria-hidden="true">${i + 1}</span>
@@ -60,8 +70,8 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
 
   const healthy = st.cls === "ok";
   const body = `${iconSprite()}
-<div class="wrap">
-  <section class="hero home-hero" aria-labelledby="hero-title">
+<section class="home-hero" aria-labelledby="hero-title">
+  <div class="wrap home-hero-grid">
     <div class="home-hero-text">
       <a class="live-pill" href="/status">
         <span class="dot${healthy ? "" : " danger"}" data-status-dot aria-hidden="true"></span>
@@ -73,14 +83,14 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
       </a>
       <p class="eyebrow">Free Discord moderation bot</p>
       <h1 id="hero-title">Keep your Discord server safe and friendly.</h1>
-      <p class="lead">Thalor helps your mods warn, mute and ban rule-breakers, stops spam on its own, and keeps a record of everything. You set it up with slash commands, or in the web dashboard.</p>
+      <p class="lead">Thalor helps your mods warn, mute and ban rule-breakers, stops spam and raids on its own, and keeps a clear record of everything. Set it up with slash commands or the web dashboard.</p>
       <div class="btn-row">
-        <a class="btn" href="${safeUrl(cfg.inviteUrl)}">Add to Discord</a>
+        <a class="btn" href="${invite}">Add to Discord</a>
         <a class="btn ghost" href="/dashboard">Open dashboard</a>
       </div>
-      <p class="home-sub"><a href="/commands">See all ${cs.commands} commands</a> <span aria-hidden="true">·</span> <a href="/docs#quickstart">Setup guide</a></p>
+      <p class="home-sub"><a href="${support}" rel="noopener noreferrer">Join the support server</a> <span aria-hidden="true">·</span> <a href="/commands">Browse all ${cs.commands} commands</a> <span aria-hidden="true">·</span> <a href="/docs#quickstart">Setup guide</a></p>
       <ul class="home-assurances" aria-label="Good to know">
-        <li>${icon("check", "f-icon sm")}Free, nothing locked</li>
+        <li>${icon("check", "f-icon sm")}Free; Premium only raises limits</li>
         <li>${icon("check", "f-icon sm")}No Administrator permission</li>
         <li>${icon("check", "f-icon sm")}Records deleted after a year</li>
       </ul>
@@ -92,7 +102,7 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
         <div class="dc-bar"><span aria-hidden="true">#</span><b>mod-chat</b></div>
         <div class="dc-body">
           <div class="dc-msg">
-            <div class="dc-avatar bot" aria-hidden="true">A</div>
+            <div class="dc-avatar bot" aria-hidden="true">T</div>
             <div>
               <div class="dc-used">@sam used <code>/warn</code></div>
               <div class="dc-name">Thalor<span class="dc-tag">BOT</span><small>Today at 21:14</small></div>
@@ -112,14 +122,28 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
       </div>
       <p class="hero-caption">Example reply. The names are made up.</p>
     </div>
-  </section>
-</div>
+  </div>
+</section>
+
+<section class="section home-band" aria-labelledby="different-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">What sets it apart</p>
+      <h2 id="different-title">Built for the bad days, not just the quiet ones</h2>
+      <p>Raids, borderline members and busy mod teams are where Thalor earns its place. <a href="/why">Why Thalor</a></p>
+    </div>
+    <ul class="home-highlights">
+      ${highlights}
+    </ul>
+  </div>
+</section>
 
 <section class="section" aria-labelledby="what-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="what-title">What Thalor does</h2>
-      <p>Pick the parts you need. Everything is free. <a href="/features">See every feature</a>.</p>
+      <p class="eyebrow">${cs.commands} commands in ${cs.categories} areas</p>
+      <h2 id="what-title">Everything a mod team needs, in one bot</h2>
+      <p>Turn on only the parts you want. <a href="/features">See every feature</a></p>
     </div>
     <ul class="home-features">
       ${featureCards}
@@ -130,6 +154,7 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
 <section class="section" aria-labelledby="setup-title">
   <div class="wrap home-setup">
     <div class="section-head">
+      <p class="eyebrow">Quick start</p>
       <h2 id="setup-title">Set it up in five minutes</h2>
       <p>Four steps. The <a href="/docs#quickstart">setup guide</a> has more detail.</p>
     </div>
@@ -145,15 +170,18 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
 </div></div>
 
 <section class="section" aria-labelledby="faq-title">
-  <div class="wrap">
+  <div class="wrap home-faq">
     <div class="section-head">
       <h2 id="faq-title">Questions</h2>
-      <p>More answers in the <a href="/docs">guides</a>, or ask in the support server. Curious why it works this way? Read <a href="/why">Why Thalor</a>.</p>
+      <p>More answers in the <a href="/docs">guides</a> and <a href="/troubleshooting">Fix a problem</a>.</p>
     </div>
     ${faqBlock(faqs)}
-    ${endNote(cfg, `By adding Thalor you accept the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.`)}
   </div>
-</section>`;
+</section>
+
+<div class="wrap">
+  ${endNote(cfg, `<strong>Ready when your server is.</strong> Add Thalor in a minute; by adding it you accept the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.`)}
+</div>`;
 
   return page(cfg, {
     title: "Thalor: a free Discord moderation bot",

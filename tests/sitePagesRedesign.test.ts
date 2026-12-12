@@ -46,7 +46,7 @@ test("home: CSP-clean, real numbers from the catalog, live stats and the latest 
   const html = renderHome(cfg, stats, true);
   assertCspClean(html, "home");
   const cs = catalogStats();
-  assert.ok(html.includes(`See all ${cs.commands} commands`), "command count from the catalog");
+  assert.ok(html.includes(`Browse all ${cs.commands} commands`), "command count from the catalog");
   assert.ok(html.includes(`<span data-live="guilds">1,234</span>`), "server count is live and formatted");
   assert.ok(html.includes(`data-uptime-from="90000000"`), "uptime ticker has a start point");
   assert.ok(html.includes(`data-status-dot`) && html.includes(`data-status-state>Operational`));

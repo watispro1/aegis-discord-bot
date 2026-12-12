@@ -1,12 +1,9 @@
 /** Responsive breakpoints, touch targets and print styles. */
 export const cssResponsive = String.raw`/* ── Responsive ─────────────────────────────────────────────────────── */
 @media (max-width: 960px) {
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 2.5rem; }
   .split { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .toc { display: none; }
   .toc-mobile { display: block; }
-  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .footer-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
   body { font-size: 15.5px; }
@@ -29,7 +26,7 @@ export const cssResponsive = String.raw`/* ── Responsive ──────�
 }
 
 @media print {
-  .nav, footer.site, .site-search, .toc, .toc-mobile { display: none !important; }
+  .site-header, footer.site, .site-search, .toc, .toc-mobile { display: none !important; }
   body { background: #fff; color: #000; }
 }
 `;

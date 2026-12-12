@@ -1,10 +1,5 @@
 /** Public page styles: home, features/docs, commands, help, changelog, status, legal, 404 and footer. */
-export const cssPages = String.raw`/* ── Home ───────────────────────────────────────────────────────────── */
-.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3rem; align-items: start; padding: 3.5rem 0 3rem; }
-.hero h1 { font-size: clamp(2rem, 1.5rem + 2.2vw, 2.9rem); max-width: 18ch; margin-bottom: 1rem; }
-.hero .lead { margin-bottom: 1.5rem; }
-.hero-aside { display: flex; flex-direction: column; gap: .6rem; }
-.hero-caption { font-size: .8rem; color: var(--faint); margin: 0; }
+export const cssPages = String.raw`/* ── Shared page parts ───────────────────────────────────────────────── */
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
 .dot.warn { background: var(--warn); }
 .dot.danger { background: var(--danger); }
@@ -24,8 +19,6 @@ export const cssPages = String.raw`/* ── Home ──────────
 .acc-body { padding: 0 0 1rem; color: var(--text-2); font-size: .95rem; max-width: 70ch; }
 .acc-body p:last-child { margin-bottom: 0; }
 
-.end-note { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.5rem 0; }
-.end-note p { margin: 0; color: var(--text-2); }
 
 /* Two-pane pages (features, docs) */
 .split { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3rem; align-items: start; padding-bottom: 3rem; }
@@ -176,18 +169,27 @@ export const cssPages = String.raw`/* ── Home ──────────
 @media (max-width: 860px), (pointer: coarse) { .notfound-search input { font-size: 16px; } }
 
 /* Footer */
-footer.site { border-top: 1px solid var(--border); margin-top: 3rem; padding: 2.5rem 0 calc(1.5rem + env(safe-area-inset-bottom)); font-size: .88rem; background: var(--bg-sunk); }
-.footer-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 2rem; }
-.footer-brand p { color: var(--muted); max-width: 36ch; margin-top: .6rem; }
+footer.site { border-top: 1px solid var(--border); margin-top: 3rem; padding: 2.5rem 0 calc(1.5rem + env(safe-area-inset-bottom)); font-size: .9rem; background: var(--bg-sunk); }
+.footer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.footer-brand { grid-column: 1 / -1; }
+.footer-brand p { color: var(--muted); max-width: 38ch; margin: .6rem 0 0; }
+.footer-cta { margin-top: 1rem; }
+.footer-meta { font-size: .85rem; }
 .footer-meta a { color: var(--text-2); }
-.footer-title { font: 500 .75rem/1.4 var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .6rem; }
+.footer-title { font: 600 .75rem/1.4 var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 .5rem; }
 .footer-col ul { list-style: none; padding: 0; margin: 0; }
 .footer-col li { margin: 0; }
-.footer-col a { display: inline-block; padding: .2rem 0; color: var(--text-2); text-decoration: none; }
+.footer-col a { display: inline-flex; align-items: center; min-height: 36px; color: var(--text-2); text-decoration: none; }
 .footer-col a:hover { color: var(--accent); text-decoration: underline; }
-.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--faint); font-size: .82rem; }
-.footer-bottom nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+.footer-col a[aria-current="page"] { color: var(--text); font-weight: 600; }
+.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--faint); font-size: .82rem; }
+.footer-bottom p { margin: 0; }
+.footer-bottom nav { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .footer-bottom a { color: var(--faint); }
+@media (min-width: 960px) {
+  .footer-grid { grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr)); }
+  .footer-brand { grid-column: auto; }
+}
 
 /* Touch screens: give list links a 44px target. */
 @media (pointer: coarse) {

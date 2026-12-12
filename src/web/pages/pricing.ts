@@ -6,7 +6,7 @@
  */
 import { PREMIUM_LIMITS, PREMIUM_PRICE_LABEL, num } from "../../config/premium";
 import { SUPPORT_SERVER_INVITE } from "../layout";
-import { type SiteConfig, breadcrumb, escapeHtml as esc, faqBlock, page, safeUrl } from "./shared";
+import { type SiteConfig, breadcrumb, endNote, escapeHtml as esc, faqBlock, page, safeUrl } from "./shared";
 import {
   DISCORD_BILLING_HTML,
   HOW_TO_PAY_ON_WEBSITE_HTML,
@@ -62,7 +62,7 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
   const tag = !onSale ? "Coming soon" : inDiscord && webCheckout ? "Discord or website" : inDiscord ? "On Discord" : "On the website";
 
   const faqs = [
-    { q: "Is Thalor really free?", a: "<p>Yes. Every single moderation, automod, logging, verification, ticket, leveling, and utility command is 100% free and will always remain free. Premium only raises quantitative limits and adds a server badge.</p>" },
+    { q: "Is Thalor really free?", a: "<p>Yes. Every moderation, automod, logging, verification, ticket, economy and utility command is free, with no feature locked behind Premium. Premium only raises a few limits and adds a server badge.</p>" },
     { q: "How much does Premium cost?", a: `<p>Thalor Premium is <strong>${esc(PREMIUM_PRICE_LABEL)}</strong> (USD) per Discord server, billed monthly; cancel anytime.${inDiscord ? ` ${esc(LOCAL_PRICE_TEXT)}` : ""}</p>` },
     { q: "How do I subscribe?", a: `<p>${onSale ? "" : "Premium isn't on sale yet. When it is: "}${howTo}</p>` },
     { q: "Who processes payments?", a: `<p>Discord, for a subscription bought in Discord, under Discord's own terms; Stripe, for a subscription bought on the website. Thalor never sees or stores your payment card details. See our <a href="/terms#premium">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>` },
@@ -76,26 +76,25 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
 <div class="wrap">
   ${breadcrumb("Pricing")}
   <div class="page-head">
-    <h1>Simple, transparent pricing</h1>
-    <p class="lead">Everything in Thalor is free. Upgrade your Discord server to Premium for higher caps and a server badge.</p>
+    <h1>Pricing</h1>
+    <p class="lead">Every feature in Thalor is free. Premium is an optional per-server subscription that raises a few limits and adds a badge.</p>
   </div>
 
   <div class="pricing-grid">
-    <!-- Free Tier Card -->
     <div class="pricing-card">
       <div>
         <span class="pill">Free forever</span>
         <h2 class="pricing-price">$0 <span class="pricing-period">/ month</span></h2>
-        <p class="faint">Everything you need to protect and manage your Discord community.</p>
+        <p class="faint">Every feature, for every server.</p>
         <ul class="pricing-features">
           <li>&#10003; <strong>All moderation commands:</strong> warn, timeout, kick, ban, cases</li>
           <li>&#10003; <strong>Complete automod:</strong> links, words, spam, mentions, caps, emoji</li>
           <li>&#10003; <strong>ModMail system:</strong> threads, anonymous replies, attachments</li>
           <li>&#10003; <strong>Ticket system:</strong> private channels, transcripts, auto-close</li>
-          <li>&#10003; <strong>Verification:</strong> button or math CAPTCHA join gate</li>
-          <li>&#10003; <strong>Full economy &amp; leveling:</strong> shop, streaks, gamble, leaderboards</li>
+          <li>&#10003; <strong>Verification:</strong> a button or a quick maths CAPTCHA</li>
+          <li>&#10003; <strong>Economy (open beta):</strong> shop, streaks, quests, work levels, leaderboards</li>
           <li>&#10003; <strong>Starboard, giveaways, polls &amp; suggestions</strong></li>
-          <li>&#10003; <strong>Web dashboard:</strong> OAuth2 sign-in, case management, settings</li>
+          <li>&#10003; <strong>Web dashboard:</strong> sign in with Discord, cases, members and settings</li>
           <li>&#10003; Up to <strong>${num(L.autoresponders.free)} autoresponders</strong></li>
           <li>&#10003; Up to <strong>${num(L.shopItems.free)} economy shop items</strong></li>
           <li>&#10003; Up to <strong>${num(L.modmailSnippets.free)} ModMail snippets</strong></li>
@@ -108,7 +107,6 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
       </div>
     </div>
 
-    <!-- Premium Tier Card -->
     <div class="pricing-card recommended">
       <div class="pricing-tag">${tag}</div>
       <div>
@@ -136,16 +134,16 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
   </div>
 
   <section class="panel-card" aria-labelledby="limits-table-h">
-    <h2 id="limits-table-h">Quantitative limit comparison</h2>
+    <h2 id="limits-table-h">Free and Premium limits</h2>
     <p>Every feature stays free. Premium only raises these server-wide capacities:</p>
     <div class="table-wrap">
       <table class="limits-table">
         <caption>Numbers come straight from the limits the bot enforces. Going back to free deletes nothing.</caption>
         <thead>
           <tr>
-            <th scope="col">Feature Limit</th>
-            <th scope="col">Free Tier</th>
-            <th scope="col">Premium Tier</th>
+            <th scope="col">Limit</th>
+            <th scope="col">Free</th>
+            <th scope="col">Premium</th>
           </tr>
         </thead>
         <tbody>
@@ -160,18 +158,19 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
     <p class="billing-status">${billingStatusHtml(inDiscord, webCheckout)}</p>
     <p>${DISCORD_BILLING_HTML}</p>
     <p>${webBillingHtml(supportUrl)}</p>
-    <p class="faint">See our dedicated <a href="/refunds">Refund Policy</a> and <a href="/terms#premium">Terms of Service</a> for full details.</p>
+    <p class="faint">Full details: <a href="/premium">Thalor Premium</a>, the <a href="/refunds">Refund Policy</a> and the <a href="/terms#premium">Terms of Service</a>.</p>
   </section>
 
   <section aria-labelledby="faq-h">
-    <h2 id="faq-h">Frequently asked questions</h2>
+    <h2 id="faq-h">Questions</h2>
     ${faqBlock(faqs)}
   </section>
+  ${endNote(cfg, "<strong>Start free.</strong> Add Thalor now; Premium is optional and never needed to use a feature.")}
 </div>`;
 
   return page(cfg, {
-    title: "Pricing & Plans | Thalor",
-    description: `Thalor pricing: 100% free core Discord moderation bot. Premium tier is ${PREMIUM_PRICE_LABEL} per server for higher limits and a server badge.`,
+    title: "Pricing | Thalor",
+    description: `Thalor is a free Discord moderation bot with every feature included. Optional Premium is ${PREMIUM_PRICE_LABEL} per server for higher limits and a badge.`,
     path: "/pricing",
     body,
     faqs,

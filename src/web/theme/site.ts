@@ -18,14 +18,13 @@ html.js .nojs-only { display: none; }
 .stat-strip strong span { font: inherit; color: inherit; }
 .f-icon.sm { width: 1rem; height: 1rem; stroke-width: 2.2; }
 .copy-btn.sm-copy { min-height: 32px; padding: 0 .55rem; font-size: .75rem; }
-.back-to-top { white-space: nowrap; }
 .doc-pager-link.prev { text-align: left; }
 
 /* Card links: icon, title, one line of text. Used on home, docs and 404. */
- .home-features, .doc-start, .nf-places {
+ .doc-start, .nf-places {
   list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem;
 }
- .home-features li, .doc-start li, .nf-places li { margin: 0; }
+ .doc-start li, .nf-places li { margin: 0; }
  .doc-start a, .nf-places a {
   display: flex; flex-direction: column; gap: .4rem; height: 100%; padding: 1.1rem 1.2rem;
   border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface);
@@ -39,50 +38,6 @@ html.js .nojs-only { display: none; }
 .code-block { position: relative; margin: 0 0 1.25rem; }
 .code-block pre.block { margin: 0; padding-right: 4.75rem; }
 .code-copy { position: absolute; top: .45rem; right: .45rem; min-height: 32px; padding: 0 .6rem; font-size: .75rem; }
-
-/* ── Home ──────────────────────────────────────────────────────────── */
-.home-hero { padding-bottom: 2rem; }
-.home-hero-text { min-width: 0; }
-.home-setup { align-items: start; }
-.home-hero h1 { max-width: 16ch; }
-.live-pill {
-  display: inline-flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; margin-bottom: 1.25rem;
-  min-height: 36px; padding: .2rem .8rem; border: 1px solid var(--border); border-radius: 999px;
-  background: var(--surface); color: var(--text-2); text-decoration: none; font: 400 .8rem/1.4 var(--mono);
-}
-.live-pill:hover { border-color: var(--accent); color: var(--text); }
-.live-pill-sep { color: var(--border-strong); }
-.home-assurances { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; padding: 0; margin: 1.5rem 0 0; font-size: .88rem; color: var(--muted); }
-.home-assurances li { display: inline-flex; align-items: center; gap: .4rem; margin: 0; }
-.home-assurances .f-icon { stroke: var(--ok); }
-.home-hero + .stat-strip, .home-hero ~ .stat-strip { margin-bottom: 3rem; }
-
-.home-features { grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); }
-.home-feature {
-  display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.1rem;
-  border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface);
-  transition: border-color .15s ease;
-}
-.home-feature:hover { border-color: var(--accent); }
-.home-feature-head { display: flex; align-items: center; gap: .6rem; }
-.home-feature-head h3 { margin: 0; font-size: 1rem; }
-.home-feature-head h3 a { color: var(--text); text-decoration: none; }
-.home-feature-head h3 a:hover { color: var(--accent); text-decoration: underline; }
-.home-feature p { margin: 0; color: var(--text-2); font-size: .92rem; flex: 1 1 auto; }
-.home-feature-start { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; padding-top: .55rem; border-top: 1px solid var(--border); font-size: .8rem; }
-.home-feature-start code { font: 400 .84rem var(--mono); color: var(--text); background: var(--code-bg); border: 1px solid var(--border); border-radius: 3px; padding: .1rem .4rem; }
-.home-feature-start .copy-btn { margin-left: auto; }
-
-.home-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border-top: 1px solid var(--border); }
-.home-step { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border); margin: 0; }
-.home-step-n {
-  display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
-  border: 1px solid var(--accent); color: var(--accent); font: 500 .85rem var(--mono); background: var(--accent-soft);
-}
-.home-step h3 { font-size: 1rem; margin: .2rem 0 .2rem; }
-.home-step p { margin: 0 0 .5rem; color: var(--text-2); font-size: .95rem; }
-.home-step .code-block { margin: .4rem 0 0; }
-
 
 #cmd-filter .tab { min-height: 38px; }
 .tab { display: inline-flex; align-items: center; gap: .3rem; text-decoration: none; }
@@ -178,8 +133,6 @@ html.js .nojs-only { display: none; }
   .stat-strip.stat-n4, .stat-strip.stat-n3, .stat-strip.stat-n2 { grid-template-columns: minmax(0, 1fr); }
   .stat-strip.stat-n4 .cl-stat, .stat-strip.stat-n2 .cl-stat { border-left: 0; }
   .nf-head { grid-template-columns: minmax(0, 1fr); padding-top: 2rem; gap: .5rem; }
-  .home-hero ~ .stat-strip { margin-bottom: 2rem; }
-  .live-pill { border-radius: var(--r-lg); }
   .help-toolbar { position: static; }
   .docs-prose { font-size: 1rem; }
   .docs-prose h2 { font-size: 1.3rem; }

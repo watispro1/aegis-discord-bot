@@ -214,8 +214,6 @@ html { scrollbar-color: var(--scroll-thumb) var(--bg); }
 .tag.warn { color: var(--warn); border-color: currentColor; }
 .tag.danger { color: var(--danger); border-color: currentColor; }
 
-[data-theme="dark"] .live-pill { background: var(--surface); }
-
 html.theme-switching,
 html.theme-switching body,
 html.theme-switching .nav,

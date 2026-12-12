@@ -1,10 +1,10 @@
 /**
  * Stylesheet for the Thalor site, served from /assets/site.css.
  *
- * The look is deliberately plain: one paper-coloured background, one teal
- * accent, the system sans-serif for text and the system monospace for anything
+ * The look is deliberately plain: one paper-coloured background (the home
+ * hero alone adds a soft accent wash), one teal accent, the system sans-serif for text and the system monospace for anything
  * you would type into Discord (IBM Plex is used if it is installed locally; no
- * web fonts are downloaded). Thin borders instead of shadows, 4px corners, no gradients,
+ * web fonts are downloaded). Thin borders instead of shadows, 4px corners, no other gradients,
  * no blur, no scroll animations. Light is the default; Dark, Steel & Ink,
  * Glass (beta; glass.ts and glassDashboard.ts: the one theme with blur and a
  * drifting background) are opt-in via the theme picker in the header (themes.ts) and
@@ -46,6 +46,7 @@ import { cssCommandsPage } from "./commandsPage";
 import { cssFeaturesPage } from "./featuresPage";
 import { cssChangelogMobile } from "./changelogMobile";
 import { cssSiteAdditions } from "./siteAdditions";
+import { cssHome } from "./home";
 
 /* Concatenated in this order; later rules override earlier ones. */
 export const styles =
@@ -81,6 +82,8 @@ export const styles =
   cssFeaturesPage +
   cssResponsive +
   cssSimple +
+  // 4.6.0 site redesign: the home page and the shared closing call to action.
+  cssHome +
   // 4.5.0 additions (status banner, /support, archive); before the changelog phone rules, which stay last.
   cssSiteAdditions +
   cssChangelogMobile;
