@@ -5,6 +5,200 @@ Notable changes to MythicalPluginMk3, newest first. The format follows
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
 
+## 0.5.0 (2026-12-12)
+
+Hot reload, scoped resources, dependency version ranges, plugin health, a test
+harness, and proper ES module types. A minor release: nothing was removed, and
+the changes in behaviour are bug fixes listed under Fixed.
+
+Install it with `npm install mythicalpluginmk3@0.5.0`
+([npm](https://www.npmjs.com/package/mythicalpluginmk3/v/0.5.0)) or read the
+[v0.5.0 release](https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.5.0)
+on GitHub. Thalor itself still runs MythicalPluginMk3 0.2.0.
+
+### Added
+- **ES module types.** The package now ships `.d.mts` types and an `.mjs`
+  entry next to the CommonJS build, chosen by the `import`/`require`
+  conditions of the exports map. Under `"moduleResolution": "NodeNext"` an ES
+  module bot's discord.js `Client` and the framework's are now the same type,
+  so `framework.attach(client)` type-checks (it failed with "Client is not
+  assignable to Client" in 0.4). `import` and `require` share one instance.
+- **Hot reload.** `framework.reloadPlugin(name, replacement?)` swaps a plugin
+  for a new version (or restarts it); plugins that depend on it are unloaded
+  first and loaded again after it. A replacement that fails the definition
+  checks throws before anything is torn down. `framework.loadPlugin(plugin)`
+  and `framework.unloadPlugin(name)` add and remove plugins at runtime. All
+  three return `{ plugins, commandsChanged }` so the host knows when to
+  register commands again.
+- **Scoped resources.** `ctx.on(event, handler)`, `ctx.setTimeout`,
+  `ctx.setInterval` and `ctx.onCleanup(fn)` on every lifecycle and event
+  context. They are released automatically when the plugin unloads or is
+  reloaded; `ctx.on` listeners also follow `disablePlugin`/`enablePlugin`.
+- **Dependency version ranges.** Plugins can declare `version: "1.2.0"`, and
+  `dependsOn` entries can carry a semver range: `"economy@^1.2.0"`. A range
+  the dependency doesn't satisfy is a `DefinitionError` at startup. The
+  matcher (`satisfies`, `parseVersion`, `compareVersions`, `isValidRange`,
+  `parseDependency`) is exported and has no dependencies.
+- **Lifecycle hooks.** `onError(ctx, error, { where })` on a plugin hears about
+  failures of its commands, components, events, scoped listeners, timers and
+  cleanups. `validateConfig(values)` checks a whole config across fields
+  before it is saved and rejects it with a `ConfigValidationError`.
+- **Scoped logger.** `ctx.log` is now the host logger scoped to the plugin:
+  `child({ plugin })` for loggers that have it (pino, winston), otherwise a
+  `[name] ` prefix. `framework.pluginLogger(name)` and `createScopedLogger`.
+- **Health.** `framework.health()` gives each plugin's status (registered,
+  loaded, failed, unloaded), listeners, timers, running handlers, error count
+  and last error, plus an overall `ok` and readable `problems`;
+  `formatHealth(health)` prints it for an owner-only status command.
+  `framework.pluginStatus(name)`, `framework.idle()` and
+  `diagnostics().pluginStatus`.
+- **Testing helper.** `mythicalpluginmk3/testing`: `createTestHarness({ plugins })`
+  runs plugins through a real framework with a `MockClient`, and
+  `h.command()`, `h.press()`, `h.select()`, `h.submitModal()`,
+  `h.autocomplete()` and `h.emit()` return the replies they produced. The
+  mocks (`mockCommand`, `mockButton`, `mockSelect`, `mockModal`,
+  `mockAutocomplete`) and `recordingLogger` are exported too.
+- Config: `field.custom(default, check)` for your own rules and
+  `field.integer(default, rules)`.
+- `drainTimeoutMs` option: how long unloading waits for running handlers
+  (default 10 seconds).
+
+### Fixed
+- `load()` called twice ran every `onLoad` twice; it now loads only plugins
+  that aren't loaded yet and retries the ones that failed. Concurrent calls
+  run once.
+- `unload()` ran `onUnload` for plugins whose `onLoad` failed, and ran it again
+  on a second `unload()`.
+- A plugin whose `onLoad` failed still received events and `onReady`; its
+  listeners now stay off until a later `load()` succeeds.
+- Listeners were removed from the most recent client: after
+  `ready(otherClient)`, `disablePlugin` and `unload` left the original
+  client's listeners attached. Each listener now comes off the client it was
+  added to.
+- `unload()` ran `onUnload` while event handlers were still running; it now
+  waits for them (up to `drainTimeoutMs`).
+- Lifecycle operations (`load`, `ready`, `unload`, `enablePlugin`,
+  `disablePlugin` and the hot-reload calls) could interleave; they now run one
+  at a time, and a hook that starts another one doesn't deadlock.
+- A `field.list` or `field.record` default was shared and mutable: a handler
+  pushing to it changed the default of every guild. Defaults are frozen copies.
+- `onConfigChange` reported a record as changed when only its key order
+  differed.
+- `setPluginConfig(plugin, guild, null)` threw a `TypeError`; a patch that
+  isn't an object is now a `ConfigValidationError`.
+- Scheduler: a `cancel()` while a `scheduleOnce`/`scheduleInterval` store save
+  was in flight was undone when the save finished; the cancel now wins, and
+  of two racing schedules of one id the later one wins.
+
+### Changed
+- `dependsOn` errors name the bad entry. `diagnostics()` has a
+  `pluginStatus` field. The package's `exports` map has `import` and
+  `require` conditions and a `./testing` subpath (`typesVersions` covers
+  older `moduleResolution` settings).
+
+## 0.4.1 (2026-12-10)
+
+Published to npm; exports map; install docs. See
+[0.4.1 on npm](https://www.npmjs.com/package/mythicalpluginmk3/v/0.4.1).
+
+### Changed
+- Published to npm as `mythicalpluginmk3`: `npm install mythicalpluginmk3 discord.js`.
+  Installing from a git tag still works.
+- `package.json` has an `exports` map (`.` and `./package.json`) and
+  `sideEffects: false`. The code and API are unchanged from 0.4.0.
+- The README, the docs site and the example bot install from npm.
+
+## 0.4.0 (2026-12-09)
+
+A hardening release: edge-case fixes across the 0.3.0 helpers and the core,
+plus a few small additions. Nothing from 0.3.0 was removed; the changes in
+behaviour are listed under Changed and Fixed.
+
+### Added
+- `field.nullable(inner, def = null)`: a config field that is the inner
+  field's value or `null`.
+- `framework.exportGuildData(guildId)` (also exported as `exportGuildData`):
+  every plugin's stored config, the permission overrides and the plugin
+  switches of a guild, as saved. `framework.config.stored(guildId, plugin)`
+  reads one stored entry.
+- `attachGuildLifecycle(..., { purgeOnLeave: true })` deletes a guild's
+  stored data when the bot is removed. Off by default.
+- Scheduler: `has(id)`, `get(id)`, `size`, the `allowOverlap` option (default
+  `true`; `false` skips a recurring tick while the last run is going) and an
+  injectable `now` clock. `MAX_TIMER_DELAY_MS` is exported.
+- `tokenBucket.msUntil(n)`, `limiter.pending`, `CooldownTracker.remaining(key)`
+  and `CooldownTracker.clear(prefix?)`.
+- `commandPayloadHash(payloads)`: a stable, order-independent sha256 of the
+  command payloads, for skipping registration when nothing changed.
+- `MAX_SLASH_COMMANDS` (100) and `truncateText(text, max)` are exported.
+- Diagnostics report `enabledPlugins`, `componentCount`, `configCacheSize`
+  and `activeCooldowns`.
+- `ERROR_CODES` lists every code the framework throws (`dependency_failed`,
+  `cannot_disable`, `already_attached`, `invalid_custom_id`,
+  `custom_id_too_long`, `too_many_commands`). `FrameworkError` takes a
+  `cause` and has `toJSON()`; `LifecycleError` sets `cause` to the first failure.
+- `registry.allComponents()`.
+
+### Changed
+- `registerCommands` throws `too_many_commands` for more than 100 slash
+  commands in one scope, and a `TypeError` for an application or guild id
+  that isn't a Discord id, before calling Discord.
+- `migrateConfig` returns config stamped with a newer version untouched, with
+  the new `fromNewerVersion: true`, instead of stamping it with the older
+  version. A migration step that doesn't return an object throws, and so
+  does a `currentVersion` that isn't a whole number.
+- Leaving a guild clears all of its cache entries, including
+  `_permissions` and `_plugins`, not only plugin config.
+- The config cache evicts expired entries first, then the least recently used.
+- `createFramework` checks more options up front (`onError`, `newErrorId`,
+  `configCacheTtlMs`, `onConfigReadError`, `levelRules`, `premium`,
+  `messages`), and a `messages` entry set to `undefined` keeps its default.
+- Config fields with `min` above `max`, or limits that aren't numbers, throw
+  when the schema is built.
+- Plugin validation reports non-function `options` and `autocomplete`, a
+  non-boolean `guildOnly`, and a version listed twice in `accepts`.
+- Error ids are drawn from `crypto.randomBytes` with an alphabet that has no
+  I, L, O or U.
+- `framework.autocomplete()` looks the command up once.
+
+### Fixed
+- `safeReply` (and so `replyPrivately` and the framework's error reply) sent
+  `editReply` after a component's `deferUpdate()`, overwriting the message the
+  button was on. It now sends an ephemeral follow-up.
+- An `onError` hook that threw (or rejected) stopped the member from getting
+  the error reply. It is now logged and the reply is sent.
+- A `pattern` or `keyPattern` with the `g` or `y` flag made the same value
+  pass and fail in turns. The flags are dropped.
+- Scheduler: delays over about 24.8 days fired at once (Node's `setTimeout`
+  limit); they are now split. A one-shot handler that rescheduled its own id
+  had the new record removed from the store. Two schedules of one id racing
+  a slow store save could leave two timers. NaN or non-number delays and
+  intervals fired at once; they now throw. Malformed stored records are
+  skipped on `restore()` with a warning.
+- `createConcurrencyLimiter(NaN)` blocked every call forever; it throws now.
+  `createTokenBucket` rejects a non-finite capacity, NaN refill and
+  non-positive token counts.
+- `readModalFields` reported length errors for an optional field left empty.
+  `defineModal` answers a non-modal interaction instead of throwing.
+- Autocomplete and select-menu text cut at 100 characters could split an
+  emoji, which Discord rejects. `memberChoices` keeps the member id when a
+  long name is cut. Empty choices are dropped.
+- `pagedSelectMenu` and `filterChoices` handled NaN page sizes and limits
+  badly.
+
+## 0.3.0 (2026-12-07)
+
+Practical additions for real-world bots while keeping the core lightweight and unopinionated. Nothing from 0.2.0 was removed.
+
+### Added
+- Built-in pluggable scheduler (`createScheduler`, `Scheduler`) supporting one-shot and recurring jobs with optional `SchedulerStore` persistence and restore.
+- Guild lifecycle helpers (`attachGuildLifecycle`) for `guildCreate` and `guildDelete` with automatic per-guild config cache invalidation.
+- Interaction ergonomics: `defineModal`, `readModalFields`, `pagedSelectMenu`, and `replyAndFollowUp`.
+- Rate-limit and concurrency primitives: `createConcurrencyLimiter` and `createTokenBucket`.
+- Diagnostics and structured errors: `ERROR_CODES`, `framework.diagnostics()`, recent lifecycle failure tracking, and `framework.commandsByCategory()`.
+- Autocomplete helpers (`filterChoices`, `memberChoices`, `roleChoices`, `channelChoices`), config schema migrations (`migrateConfig`), and sharding awareness (`shardInfo`, `isPrimaryShard`).
+- New example bots (`examples/moderation-bot`, `examples/utility-scheduler-bot`) and GitHub Pages documentation.
+
 ## 0.2.0 (2026-12-02)
 
 Plugins can now depend on each other and be switched off at runtime, bot-wide

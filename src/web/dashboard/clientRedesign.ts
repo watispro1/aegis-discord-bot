@@ -1,6 +1,6 @@
 /**
  * Dashboard redesign script (1.4.0, appended to /assets/dashboard.js): the
- * sidebar filter, sidebar collapse (remembered in localStorage), "g then key"
+ * sidebar collapse (remembered in localStorage), "g then key"
  * and "[" shortcuts, data-list-filter lists (server picker, server switcher),
  * the changed-field count in the unsaved bar, and the thin progress bar on
  * link navigation and form submit. Plain ES5, data attributes only, nothing
@@ -15,35 +15,6 @@ export const dashboardRedesignScript = String.raw`
   function all(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
   function typing(t) { return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } return null; }
-
-  /* Sidebar filter */
-  var navFilter = doc.querySelector('[data-nav-filter]');
-  if (navFilter) {
-    var navEmpty = doc.querySelector('[data-nav-filter-empty]');
-    var runNav = function () {
-      var q = navFilter.value.trim().toLowerCase(), shown = 0;
-      all('.side-nav .nav-group').forEach(function (grp) {
-        var groupHits = 0;
-        all('[data-nav-item]', grp).forEach(function (li) {
-          var hit = !q || li.textContent.toLowerCase().indexOf(q) !== -1;
-          if (hit) { li.removeAttribute('hidden'); groupHits++; } else li.setAttribute('hidden', '');
-        });
-        if (groupHits) grp.removeAttribute('hidden'); else grp.setAttribute('hidden', '');
-        var det = grp.querySelector('details');
-        if (det && q && groupHits) det.open = true;
-        shown += groupHits;
-      });
-      if (navEmpty) { if (shown) navEmpty.setAttribute('hidden', ''); else navEmpty.removeAttribute('hidden'); }
-    };
-    navFilter.addEventListener('input', runNav);
-    navFilter.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { navFilter.value = ''; runNav(); navFilter.blur(); }
-      else if (e.key === 'Enter') {
-        var first = doc.querySelector('.side-nav [data-nav-item]:not([hidden]) a');
-        if (first) { e.preventDefault(); first.click(); }
-      }
-    });
-  }
 
   /* Sidebar collapse, remembered across pages */
   var app = doc.querySelector('[data-app]');

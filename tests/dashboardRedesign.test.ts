@@ -92,7 +92,7 @@ test("serverSwitcher: renders header switcher dropdown and other servers", () =>
   assert.ok(switcherHtml.includes('href="/dashboard">All servers</a>'), "all servers link");
 });
 
-test("shell & layout: header includes switcher, theme toggle and drawer backdrop", () => {
+test("shell & layout (3.0): sidebar holds the switcher; header has search, theme toggle and drawer backdrop", () => {
   const html = shell(site, {
     title: "Test Overview",
     path: `/dashboard/${GUILD}`,
@@ -102,8 +102,11 @@ test("shell & layout: header includes switcher, theme toggle and drawer backdrop
     active: "overview",
   });
 
-  // Server switcher in header
-  assert.ok(html.includes('class="app-top-switcher"'), "header contains app-top-switcher");
+  // Server switcher in the sidebar (3.0), not repeated in the header
+  assert.ok(html.includes('<details class="switcher side-switcher" data-menu>'), "sidebar contains the server switcher");
+  assert.ok(!html.includes("app-top-switcher"), "no second switcher in the header");
+  assert.ok(!html.includes("data-nav-filter"), "no sidebar filter (Jump to covers it)");
+  assert.ok(html.includes('role="search"'), "header keeps the search form");
   assert.ok(html.includes("Test Server"), "shows current server in switcher");
 
   // System/Light/Dark theme toggle in header
@@ -124,8 +127,8 @@ test("shell & layout: header includes switcher, theme toggle and drawer backdrop
   // Grouped folding navigation
   assert.ok(html.includes('details class="nav-group-details"'), "nav groups use details elements");
   assert.ok(html.includes('class="nav-caret"'), "nav group titles include folding carets");
-  assert.ok(html.includes('data-nav-group="Overview"'), "nav group has data-nav-group attribute");
-  for (const group of ["Moderation", "Automation", "Community", "Settings"]) assert.ok(html.includes(`data-nav-group="${group}"`), `${group} group`);
+  assert.ok(html.includes('data-nav-group="Home"'), "nav group has data-nav-group attribute");
+  for (const group of ["Moderation", "Protection", "Community", "Messages", "Server"]) assert.ok(html.includes(`data-nav-group="${group}"`), `${group} group`);
   assert.ok(html.includes('data-active-group=""'), "active group is marked with data-active-group");
 });
 

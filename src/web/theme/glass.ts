@@ -178,7 +178,6 @@ export const cssGlass = String.raw`
 [data-theme="glass"] .theme-opt:hover { background: rgba(255, 255, 255, .08); }
 [data-theme="glass"] .theme-opt[aria-pressed="true"] { background: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 var(--glass-hi); }
 [data-theme="glass"] .theme-beta { border-color: var(--glass-edge); }
-[data-theme="glass"] .top-switcher summary,
 [data-theme="glass"] .switcher summary { border-radius: 999px; }
 [data-theme="glass"] input[type="search"],
 [data-theme="glass"] input[type="text"],

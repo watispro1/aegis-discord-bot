@@ -258,13 +258,13 @@ function moduleHeader(section: SettingsSection, s: SettingsSnapshot, base: strin
       ? `<p class="muted">Post or move the ticket panel from <a href="${dash}/panels#tickets">Role panels &amp; panels</a>.</p>`
       : "";
   const notSetUp = section === "verification" && !s.verification;
-  const status = on === null ? "Always available." : on ? "Thalor is using this module." : notSetUp ? "Post the verification panel to set it up." : switchable ? "Switched off. Use the switch to turn it on." : "Turn it on below, then save.";
+  const status = on === null ? "Always available." : on ? "" : notSetUp ? "Post the verification panel to set it up." : switchable ? "Switched off. Use the switch to turn it on." : "Turn it on below, then save.";
   return `${tabs}<div class="module-head mod-head" data-module-head>
     <span class="mod-icon" aria-hidden="true">${esc(meta.icon)}</span>
     <div class="mod-head-text">
-      <div class="mod-head-line">${on === null ? `<span class="status-pill neutral">Available</span>` : notSetUp ? moduleStatus(false, "Not set up") : moduleStatus(on)}<span class="muted">${status}</span></div>
+      <div class="mod-head-line">${on === null ? `<span class="status-pill neutral">Available</span>` : notSetUp ? moduleStatus(false, "Not set up") : moduleStatus(on)}${status ? `<span class="muted">${status}</span>` : ""}</div>
       ${meta.description ? `<p class="mod-head-desc">${esc(meta.description)}</p>` : ""}
-      <p class="mod-head-links">${meta.command ? `<a href="${esc(moduleDocsHref(SECTION_MODULE[section]))}">Docs: <code class="inline">${esc(meta.command)}</code></a>` : `<a href="/docs">Docs</a>`}<a href="${dash}">Back to overview</a></p>
+      <p class="mod-head-links">${meta.command ? `<a href="${esc(moduleDocsHref(SECTION_MODULE[section]))}">Docs: <code class="inline">${esc(meta.command)}</code></a>` : `<a href="/docs">Docs</a>`}</p>
     </div>
     ${toggle}
   </div>${extra}`;

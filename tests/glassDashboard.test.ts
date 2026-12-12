@@ -30,7 +30,9 @@ test("glass dashboard: every dashboard surface has a glass rule", () => {
     ".field textarea", ".filter-bar input", ".top-search input", ".mod-toggle-track", "th", ".chip", ".check-icon", ".feed li",
     ".chart .bar", ".embed-preview", ".empty-state", ".toast", ".unsaved-bar", ".palette", ".confirm-dialog", "select option",
     /* Dashboard 2.0 surfaces */
-    ".ov-health", ".stat-ico", ".qa-ico", ".qa-item:hover", ".app-body .side-brand", ".app-body .stat-grid > *", ".palette-kbd", ".quick-tile"]) {
+    ".ov-health", ".stat-ico", ".app-body .stat-grid > *", ".palette-kbd",
+    /* Dashboard 3.0 surfaces */
+    ".app-body .side-switcher .switcher-current", ".qt-row", ".app-body .dash-form fieldset > legend"]) {
     assert.ok(cssGlassDashboard.includes(`[data-theme="glass"] ${sel}`), `glass rule for ${sel}`);
   }
 });

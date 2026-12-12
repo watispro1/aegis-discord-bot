@@ -11,6 +11,20 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.6.1] - 2026-12-12
+
+### In short
+
+- The framework changelog (`/changelog/framework`) now covers MythicalPluginMk3 0.3.0 to 0.5.0, including hot reload, plugin health and a test harness.
+- The web dashboard is redesigned (dashboard 3.0.0): a sidebar grouped by job, a server home with quick on/off switches, and phone-friendly controls.
+- Nothing changes in Discord: commands, permissions and stored data are exactly as in 4.6.0.
+
+Website and dashboard only: no command, option, permission, database, cookie, environment variable or domain changes, and the bot behaves exactly as in 4.6.0. Thalor itself still runs MythicalPluginMk3 0.2.0; this release only updates the changelog the site shows.
+
+### Changed
+- `FRAMEWORK_CHANGELOG.md` brought up to date with the framework's own `CHANGELOG.md`: adds 0.3.0 (2026-12-07), 0.4.0 (2026-12-09), 0.4.1 (2026-12-10, first npm release) and 0.5.0 (2026-12-12), with links to the npm packages and the v0.5.0 GitHub release, and a line saying Thalor still runs 0.2.0.
+- Dashboard 3.0.0 (see `DASHBOARD_CHANGELOG.md`).
+
 ## [4.6.0] - 2026-12-12
 
 ### In short

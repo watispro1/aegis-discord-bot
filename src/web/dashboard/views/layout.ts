@@ -55,12 +55,13 @@ export type GuildSection =
 interface NavItem { key: GuildSection; label: string; href: string; icon: string; tag?: string }
 
 /**
- * The sidebar, grouped by the job people come to do: Overview, Moderation,
- * Automation, Community, Premium and Settings. Hrefs are relative to
- * /dashboard/:guildId. Premium is added by sidebar() only where it is offered.
+ * The sidebar (dashboard 3.0), grouped by the job people come to do: Home,
+ * Moderation, Protection, Community, Messages and Server. Hrefs are relative
+ * to /dashboard/:guildId. Premium is added by sidebar() only where it is
+ * offered. Every page from before 3.0 is still here; only the grouping moved.
  */
 export const MODULE_NAV: ReadonlyArray<{ group: string; items: ReadonlyArray<NavItem> }> = [
-  { group: "Overview", items: [
+  { group: "Home", items: [
     { key: "overview", label: "Overview", href: "", icon: "◎" },
     { key: "activity", label: "Activity", href: "/activity", icon: "⟲" },
     { key: "analytics", label: "Analytics", href: "/analytics", icon: "▥" },
@@ -69,22 +70,19 @@ export const MODULE_NAV: ReadonlyArray<{ group: string; items: ReadonlyArray<Nav
     { key: "cases", label: "Cases", href: "/cases", icon: "▤" },
     { key: "appeals", label: "Appeals", href: "/appeals", icon: "✉" },
     { key: "members", label: "Members", href: "/members", icon: "☻" },
+    { key: "modmail", label: "ModMail", href: "/modmail", icon: "✆" },
+    { key: "digest", label: "Staff digest", href: "/digest", icon: "☰" },
+  ] },
+  { group: "Protection", items: [
+    { key: "automod", label: "Automod", href: "/settings/automod", icon: "⛨" },
     { key: "moderation", label: "Escalation", href: "/settings/escalation", icon: "⚖" },
     { key: "incident", label: "Incident Mode", href: "/incident", icon: "⚠" },
     { key: "trust", label: "Trust Score", href: "/trust", icon: "◈" },
-    { key: "modmail", label: "ModMail", href: "/modmail", icon: "✆" },
     { key: "watchlist", label: "Ghost Watch", href: "/watchlist", icon: "◉" },
-    { key: "digest", label: "Staff digest", href: "/digest", icon: "☰" },
-  ] },
-  { group: "Automation", items: [
-    { key: "automod", label: "Automod", href: "/settings/automod", icon: "⛨" },
-    { key: "autoresponders", label: "Autoresponders", href: "/autoresponders", icon: "↩" },
-    { key: "automations", label: "Scheduled messages", href: "/automations", icon: "◷" },
-    { key: "announce", label: "Announcements", href: "/announce", icon: "✺" },
+    { key: "verification", label: "Verification", href: "/settings/verification", icon: "✓" },
   ] },
   { group: "Community", items: [
     { key: "welcome", label: "Welcome & Goodbye", href: "/settings/welcome", icon: "☺" },
-    { key: "verification", label: "Verification", href: "/settings/verification", icon: "✓" },
     { key: "panels", label: "Role panels", href: "/panels", icon: "▦" },
     { key: "tickets", label: "Tickets", href: "/settings/tickets", icon: "✎" },
     { key: "suggestions", label: "Suggestions", href: "/suggestions", icon: "?" },
@@ -93,7 +91,12 @@ export const MODULE_NAV: ReadonlyArray<{ group: string; items: ReadonlyArray<Nav
     { key: "starboard", label: "Starboard", href: "/settings/starboard", icon: "★" },
     { key: "economy", label: "Economy", href: "/economy", icon: "¤", tag: ECONOMY_BETA_LABEL },
   ] },
-  { group: "Settings", items: [
+  { group: "Messages", items: [
+    { key: "autoresponders", label: "Autoresponders", href: "/autoresponders", icon: "↩" },
+    { key: "automations", label: "Scheduled messages", href: "/automations", icon: "◷" },
+    { key: "announce", label: "Announcements", href: "/announce", icon: "✺" },
+  ] },
+  { group: "Server", items: [
     { key: "settings", label: "All settings", href: "/settings", icon: "⚙" },
     { key: "logging", label: "Logging", href: "/settings/logging", icon: "≡" },
     { key: "tools", label: "Modules & backup", href: "/tools", icon: "⇄" },
@@ -176,20 +179,8 @@ function sidebar(ctx: GuildContext, active: GuildSection): string {
       <a class="side-logo" href="/dashboard" title="All servers"><span class="brand-mark" aria-hidden="true">A</span><span class="side-logo-text">Thalor<span class="side-logo-tag">Dashboard</span></span></a>
       <button class="drawer-close" type="button" data-drawer-close aria-label="Close menu">${icon("close")}</button>
     </div>
-    <div class="side-server">
-      <a class="side-brand" href="${base}" title="${esc(g.name)} overview">${iconOrInitial(g.iconUrl, g.name, "g-icon")}<span class="side-brand-text"><span class="side-brand-name">${esc(g.name)}</span><span class="side-brand-meta">${meta}</span></span></a>
-    </div>
-    <div class="side-filter" data-js-only>
-      <label class="visually-hidden" for="side-filter-q">Filter the menu</label>
-      <input type="search" id="side-filter-q" class="side-filter-input" data-nav-filter placeholder="Filter menu…" autocomplete="off" aria-controls="dash-side-nav">
-      <p class="side-filter-empty faint" data-nav-filter-empty hidden>No page matches.</p>
-    </div>
-    <nav class="side-scroll" aria-label="Modules"><ul class="side-nav" id="dash-side-nav">${groups}</ul></nav>
-    <div class="side-foot">
-      <a class="side-foot-link" href="/docs">Docs</a>
-      <a class="side-foot-link" href="/status">Status</a>
-      <a class="side-foot-link" href="/dashboard/changelog">v${esc(DASHBOARD_VERSION)}</a>
-    </div>
+    <div class="side-server">${serverSwitcher(ctx, "switcher side-switcher", meta)}</div>
+    <nav class="side-scroll" aria-label="Server pages"><ul class="side-nav" id="dash-side-nav">${groups}</ul></nav>
   </aside>
   <div class="drawer-backdrop" data-drawer-close aria-hidden="true"></div>`;
 }
@@ -211,7 +202,6 @@ export function shell(cfg: SiteConfig, o: { title: string; path: string; body: s
       <header class="app-top">
         <button class="btn ghost sm drawer-toggle" type="button" aria-controls="dash-sidebar" aria-expanded="false" data-drawer-toggle>${icon("menu")}<span>Menu</span></button>
         <button class="icon-btn side-collapse" type="button" data-side-collapse aria-controls="dash-sidebar" aria-pressed="false" aria-keyshortcuts="BracketLeft" title="Collapse sidebar ([)">${icon("collapse")}<span class="visually-hidden">Collapse sidebar</span></button>
-        <div class="app-top-switcher">${serverSwitcher(o.guild, "top-switcher")}</div>
         <form class="top-search" method="get" action="/dashboard/${esc(o.guild.guild.id)}/search" role="search">
           <label class="visually-hidden" for="top-q">Search cases and members</label>
           <span class="top-search-icon" aria-hidden="true">${icon("search")}</span>
@@ -219,7 +209,6 @@ export function shell(cfg: SiteConfig, o: { title: string; path: string; body: s
         </form>
         <div class="app-top-actions">
           <button class="btn ghost sm palette-btn" type="button" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Jump to (Ctrl+K)">${icon("command")}<span class="palette-btn-text">Jump to</span><kbd class="palette-kbd">Ctrl K</kbd></button>
-          <button class="icon-btn shortcuts-btn" type="button" data-shortcuts-open aria-haspopup="dialog" aria-keyshortcuts="Shift+Slash" title="Keyboard shortcuts (?)">${icon("keyboard")}<span class="visually-hidden">Keyboard shortcuts</span></button>
           ${themePicker()}
           ${userMenu(o.viewer)}
         </div>
@@ -286,17 +275,9 @@ export function head(title: string, lead: string, crumbs: Array<[string, string 
         .map(([label, href]) => (href ? `<a href="${esc(href)}">${esc(label)}</a>` : `<span aria-current="page">${esc(label)}</span>`))
         .join(`<span class="sep" aria-hidden="true">/</span>`)}</nav>`
     : "";
-  // Module pages name their server above the title, like the public pages' eyebrow.
-  const eyebrow = o.eyebrow ?? (crumbs.length >= 3 ? crumbs[1][0] : "");
+  // 3.0: the breadcrumb already names the server, so the eyebrow is opt-in.
+  const eyebrow = o.eyebrow ?? "";
   return `${trail}<header class="page-head dash-head"><div class="dash-head-text">${eyebrow ? `<span class="eyebrow dash-eyebrow">${esc(eyebrow)}</span>` : ""}<h1>${esc(title)}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</div>${o.actions ? `<div class="dash-head-actions">${o.actions}</div>` : ""}</header>`;
-}
-
-/**
- * Kept for callers from before the sidebar: the sidebar now carries the
- * server's navigation, so this renders nothing.
- */
-export function guildNav(_guildId: string, _active: GuildSection): string {
-  return "";
 }
 
 /** Module on/off switch shown at the top of a module page. */

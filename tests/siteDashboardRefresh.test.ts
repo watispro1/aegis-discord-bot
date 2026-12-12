@@ -74,19 +74,22 @@ test("dashboard empty states all use the icon/body layout", () => {
   assert.doesNotMatch(verification, /Turn it on below, then save/);
 });
 
-test("overview: Common settings strip with each module's state, under the stats", () => {
+test("overview (3.0): Quick toggles post the module switch, and the old Common settings strip is gone", () => {
   const html = fixture("/dashboard/:id (full overview)");
   cspClean(html, "overview");
-  const strip = html.match(/<section class="panel-card quick-card"[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.match(strip, /<h2 id="quick-actions-h">Common settings<\/h2>/);
-  assert.match(strip, /href="\/dashboard\/800000000000000001\/settings">All settings&nbsp;&rarr;<\/a>/);
-  for (const label of ["Automod", "Logging", "Moderation", "Welcome", "Verification", "Tickets", "Appeals", "Incident Mode"]) {
-    assert.match(strip, new RegExp(`<span class="quick-label">${label}</span>`), label);
+  const card = html.match(/<section class="panel-card qt-card"[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(card, /<h2 id="qt-h">Quick toggles<\/h2>/);
+  assert.match(card, /href="\/dashboard\/800000000000000001\/settings">All settings&nbsp;&rarr;<\/a>/);
+  for (const label of ["Logging", "Automod", "Escalation", "Verification", "Welcome message", "Goodbye message", "Starboard"]) {
+    assert.match(card, new RegExp(`>${label}</a>`), label);
   }
-  assert.match(strip, /href="\/dashboard\/800000000000000001\/settings\/automod"><span class="quick-label">Automod<\/span><span class="quick-state" data-state="on">/);
-  assert.match(strip, /<span class="quick-label">Incident Mode<\/span><span class="quick-state" data-state="ready">/);
-  assert.ok(html.indexOf("quick-card") < html.indexOf('id="chart-h"'), "above the chart");
-  assert.ok(html.indexOf('class="stat-grid"') < html.indexOf("quick-card"), "below the stats");
+  // A switch is the same _toggle form the module page posts, with CSRF.
+  assert.match(card, /<form class="qt-form" method="post" action="\/dashboard\/800000000000000001\/settings\/logging" data-module-toggle>\s*<input type="hidden" name="_csrf" value="[^"]+"><input type="hidden" name="_toggle" value="(on|off)">/);
+  assert.match(card, /role="switch" aria-checked="(true|false)" aria-label="Logging: turn (on|off) and save"/);
+  // Automod has no single switch: it links to its page.
+  assert.match(card, /<a class="btn ghost sm qt-manage" href="\/dashboard\/800000000000000001\/settings\/automod" aria-label="Manage Automod">Manage<\/a>/);
+  assert.ok(html.indexOf('class="stat-grid') < html.indexOf("qt-card"), "below the stats");
+  assert.doesNotMatch(html, /quick-card|Common settings|qa-list|Quick actions/);
 });
 
 test("cases: filters sit in a panel that is open by default and counts the active ones", () => {
@@ -110,7 +113,7 @@ test("styles: toasts clear the unsaved bar, hidden empty states stay hidden, app
   assert.ok(styles.includes('body[data-unsaved="true"] .toast-region'));
   assert.ok(styles.includes(".empty-state:not([hidden]):not(:has(> .empty-body)) { display: block; }"), "fallback never un-hides a hidden empty state");
   assert.ok(styles.includes(".app-content .tabs { margin-right: 0; padding-right: 0; }"));
-  for (const sel of [".quick-tile", ".filter-panel-summary", ".sec-glance-list li", ".why-card", ".landing-steps", ".picker-invite"]) {
+  for (const sel of [".qt-row", ".filter-panel-summary", ".sec-glance-list li", ".why-card", ".landing-steps", ".picker-invite"]) {
     assert.ok(styles.includes(`[data-theme="glass"] ${sel}`), `glass styles ${sel}`);
   }
 });

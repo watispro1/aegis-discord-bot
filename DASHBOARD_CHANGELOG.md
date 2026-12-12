@@ -9,6 +9,41 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [3.0.0] - 2026-12-12
+
+### In short
+
+- A redesigned dashboard: the sidebar is grouped by job (Home, Moderation, Protection, Community, Messages, Server), and every page from 2.6 is still there.
+- The server switcher sits in the sidebar; the top bar is just search, Jump to (Ctrl+K), the theme picker and your account.
+- The overview is a server home: health, numbers, recent mod actions, open tickets and Quick toggles to switch modules on or off.
+- Settings sections share one card style, and on phones every control is at least 44px tall with no sideways scrolling.
+- Less clutter: duplicate switchers, the menu filter, Quick actions, Common settings and "Back to overview" links are gone.
+
+Dashboard 3.0.0, a major version because the layout and navigation changed throughout. Released alongside bot version 4.6.1. No route, form field, API, cookie, CSRF or session behaviour, environment variable, database or OAuth scope changed, and every setting is still reachable.
+
+### Added
+- Quick toggles on the overview (`views/overviewToggles.ts`, `QUICK_TOGGLE_SECTIONS`): one row per module with a single switch, posting the same `_toggle=on|off` form the module's own header switch posts to `POST /dashboard/:guildId/settings/:section` (same validation, permission and CSRF checks and the same activity entry; works without JavaScript). After the save, that module's page opens with the "turned on/off" notice. Automod has no single switch and links to its page.
+- Keyboard shortcuts in the account menu (it was an icon in the top bar; `?` still opens it).
+- `theme/dashboardV3.ts` (`cssDashboardV3`): the 3.0 layer for the sidebar switcher, Quick toggles, form cards, inline validation outline (`aria-invalid`), and phone and touch sizing (44px targets, 16px form text, one column under 760px). Glass rules for the new surfaces in `glassDashboard.ts`.
+- Tests: `tests/dashboardV3.test.ts`.
+
+### Changed
+- Sidebar groups (`MODULE_NAV`): Home (Overview, Activity, Analytics), Moderation (Cases, Appeals, Members, ModMail, Staff digest), Protection (Automod, Escalation, Incident Mode, Trust Score, Ghost Watch, Verification), Community (Welcome & Goodbye, Role panels, Tickets, Suggestions, Giveaways, Polls, Starboard, Economy), Messages (Autoresponders, Scheduled messages, Announcements) and Server (All settings, Logging, Modules & backup), with Premium before Server where it is offered. The sidebar fills the window height and scrolls on its own.
+- The server switcher (with the member count and Premium badge) moved from the top bar into the sidebar.
+- Overview order: health, stats, then recent moderation actions ("Recent mod actions"), open tickets and the 30-day chart, with Quick toggles, the setup checklist (only when something needs doing) and recent dashboard activity beside them, and the module board last. New lead line: "Server home".
+- Page headers no longer repeat the server name above the title; the breadcrumb already names it.
+- Settings and module form sections share one card style: a header strip for the section title, larger checkboxes on touch screens.
+- Module headers on settings pages: the "Thalor is using this module." line is dropped when a module is on (the Enabled pill says it).
+
+### Removed
+- The server box at the top of the sidebar and the server switcher in the top bar (replaced by the sidebar switcher).
+- The sidebar "Filter menu…" box and its script (Jump to, Ctrl+K, finds any page).
+- The sidebar footer links (Docs, Status, version), which repeated the page footer.
+- The theme buttons in the account menu (the theme picker in the top bar does the same).
+- The overview's Quick actions and Common settings cards (the sidebar, Jump to and Quick toggles cover them), with `quickActions()` and `quickSettings()`.
+- "Back to overview" on settings pages (the breadcrumb links there), and the unused `guildNav()` helper.
+- About 120 lines of CSS for the removed parts.
+
 ## [2.6.0] - 2026-12-09
 
 ### In short

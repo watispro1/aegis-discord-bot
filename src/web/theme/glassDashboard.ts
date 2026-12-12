@@ -30,8 +30,6 @@ export const cssGlassDashboard = String.raw`
   border-right: 1px solid var(--border); box-shadow: inset -1px 0 0 rgba(255, 255, 255, .04);
 }
 [data-theme="glass"] .side-logo-tag { border-color: var(--glass-edge); background: rgba(255, 255, 255, .04); }
-[data-theme="glass"] .app-body .side-brand { background-color: rgba(255, 255, 255, .04); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
-[data-theme="glass"] .app-body .side-brand:hover { background-color: rgba(255, 255, 255, .08); }
 [data-theme="glass"] .side-link { transition: background-color .2s var(--ease-glass), color .2s var(--ease-glass); }
 [data-theme="glass"] .app-body .side-link:hover { background: rgba(255, 255, 255, .07); }
 [data-theme="glass"] .side-link[aria-current="page"],
@@ -41,7 +39,6 @@ export const cssGlassDashboard = String.raw`
 }
 [data-theme="glass"] .app-body .side-link[aria-current="page"]::before { box-shadow: 0 0 10px rgba(169, 200, 255, .6); }
 [data-theme="glass"] .nav-group-details summary:hover { background: rgba(255, 255, 255, .06); }
-[data-theme="glass"] .side-foot { border-top-color: rgba(255, 255, 255, .08); }
 [data-theme="glass"] .side-link mark { background: rgba(169, 200, 255, .28); }
 
 /* Top bar: a floating strip of raised glass on desktop, a full-width bar on phones. */
@@ -56,31 +53,21 @@ export const cssGlassDashboard = String.raw`
   [data-theme="glass"] .app-body .app-top { top: .6rem; margin: .6rem calc(var(--d-pad) - .6rem) 0; padding: .4rem .6rem; }
   [data-theme="glass"] .app-top::before { border: 1px solid var(--border); border-radius: 20px; }
 }
-[data-theme="glass"] .app-body .top-switcher summary,
 [data-theme="glass"] .switcher summary { background: rgba(255, 255, 255, .06); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
-[data-theme="glass"] .app-body .shortcuts-btn:hover, [data-theme="glass"] .app-body .side-collapse:hover { background: rgba(255, 255, 255, .09); border-color: var(--glass-edge); }
+[data-theme="glass"] .app-body .side-collapse:hover { background: rgba(255, 255, 255, .09); border-color: var(--glass-edge); }
 [data-theme="glass"] .palette-kbd, [data-theme="glass"] kbd { border-radius: 6px; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .16); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .3); }
 [data-theme="glass"] .user-menu summary { border-radius: 999px; }
 [data-theme="glass"] .user-menu summary:hover { background: rgba(255, 255, 255, .08); }
-[data-theme="glass"] .app-body .user-theme-picker .btn[aria-pressed="true"] { background-color: rgba(169, 200, 255, .2); border-color: var(--accent); }
 
 /* Fields: recessed wells with a crisp ring. */
-[data-theme="glass"] .field input[type="text"], [data-theme="glass"] .field input[type="number"],
-[data-theme="glass"] .field input[type="url"], [data-theme="glass"] .field select,
-[data-theme="glass"] .field textarea, [data-theme="glass"] .filter-bar input, [data-theme="glass"] .filter-bar select,
-[data-theme="glass"] .top-search input, [data-theme="glass"] .side-filter-input, [data-theme="glass"] .switcher-filter input,
-[data-theme="glass"] .table-search, [data-theme="glass"] .search-bar select, [data-theme="glass"] .list-sort select,
-[data-theme="glass"] .mod-filter, [data-theme="glass"] .pick-search, [data-theme="glass"] .select-search,
-[data-theme="glass"] .review-form input[type="text"], [data-theme="glass"] .palette input {
+[data-theme="glass"] .field input[type="text"], [data-theme="glass"] .field input[type="number"], [data-theme="glass"] .field input[type="url"], [data-theme="glass"] .field select, [data-theme="glass"] .field textarea, [data-theme="glass"] .filter-bar input, [data-theme="glass"] .filter-bar select, [data-theme="glass"] .top-search input, [data-theme="glass"] .switcher-filter input, [data-theme="glass"] .table-search, [data-theme="glass"] .search-bar select, [data-theme="glass"] .list-sort select, [data-theme="glass"] .mod-filter, [data-theme="glass"] .pick-search, [data-theme="glass"] .select-search, [data-theme="glass"] .review-form input[type="text"], [data-theme="glass"] .palette input {
   color: var(--text); background-color: rgba(4, 6, 10, .4); border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 255, 255, .05);
   transition: border-color .2s var(--ease-glass), box-shadow .2s var(--ease-glass), background-color .2s var(--ease-glass);
 }
 [data-theme="glass"] .field input:hover, [data-theme="glass"] .field select:hover, [data-theme="glass"] .field textarea:hover,
 [data-theme="glass"] .filter-bar input:hover, [data-theme="glass"] .filter-bar select:hover, [data-theme="glass"] .top-search input:hover { border-color: rgba(255, 255, 255, .24); }
-[data-theme="glass"] .field input:focus, [data-theme="glass"] .field select:focus, [data-theme="glass"] .field textarea:focus,
-[data-theme="glass"] .filter-bar input:focus, [data-theme="glass"] .filter-bar select:focus, [data-theme="glass"] .top-search input:focus,
-[data-theme="glass"] .side-filter-input:focus, [data-theme="glass"] .table-search:focus, [data-theme="glass"] .palette input:focus {
+[data-theme="glass"] .field input:focus, [data-theme="glass"] .field select:focus, [data-theme="glass"] .field textarea:focus, [data-theme="glass"] .filter-bar input:focus, [data-theme="glass"] .filter-bar select:focus, [data-theme="glass"] .top-search input:focus, [data-theme="glass"] .table-search:focus, [data-theme="glass"] .palette input:focus {
   outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); background-color: rgba(4, 6, 10, .52);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35), 0 0 0 5px rgba(169, 200, 255, .16);
 }
@@ -121,7 +108,7 @@ export const cssGlassDashboard = String.raw`
 [data-theme="glass"] .g-icon, [data-theme="glass"] .avatar, [data-theme="glass"] .avatar-fallback { box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 2px 6px rgba(0, 0, 0, .35); }
 
 /* Icon tiles (stats, quick actions, modules, empty states) glow faintly. */
-[data-theme="glass"] .stat-ico, [data-theme="glass"] .qa-ico, [data-theme="glass"] .mod-icon, [data-theme="glass"] .empty-icon {
+[data-theme="glass"] .stat-ico, [data-theme="glass"] .mod-icon, [data-theme="glass"] .empty-icon {
   background: linear-gradient(160deg, rgba(169, 200, 255, .22), rgba(169, 200, 255, .07)); color: var(--accent-hover);
   box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 1px rgba(169, 200, 255, .12);
 }
@@ -131,9 +118,6 @@ export const cssGlassDashboard = String.raw`
 [data-theme="glass"] .ov-health { background-image: radial-gradient(70% 150% at 0% 50%, color-mix(in srgb, var(--tone) 15%, transparent), transparent 62%), var(--glass-sheen); }
 [data-theme="glass"] .ov-health::before { box-shadow: 0 0 14px color-mix(in srgb, var(--tone) 65%, transparent); }
 [data-theme="glass"] .app-body .stat:has(.stat-link:hover) { border-color: rgba(169, 200, 255, .45); box-shadow: var(--glass-rim), var(--shadow-float); }
-[data-theme="glass"] .qa-item:hover { background: rgba(255, 255, 255, .06); border-color: var(--glass-edge); }
-[data-theme="glass"] .quick-tile { border-color: rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .03); border-radius: var(--r); }
-[data-theme="glass"] .quick-tile:hover { border-color: var(--accent); background: rgba(255, 255, 255, .06); }
 [data-theme="glass"] .module-card.mod-card a { background: transparent; }
 [data-theme="glass"] .filter-panel-summary { border-color: rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .04); }
 [data-theme="glass"] .landing-steps { background: rgba(255, 255, 255, .03); border-color: rgba(255, 255, 255, .12); }
@@ -223,4 +207,10 @@ export const cssGlassDashboard = String.raw`
   [data-theme="glass"] .item-card, [data-theme="glass"] .guild-item { transition: border-color .15s linear; }
   [data-theme="glass"] a.guild-item:hover { transform: none; }
 }
+
+/* Dashboard 3.0: sidebar server switcher and Quick toggles */
+[data-theme="glass"] .app-body .side-switcher .switcher-current { background-color: rgba(255, 255, 255, .04); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
+[data-theme="glass"] .app-body .side-switcher .switcher-current:hover { background-color: rgba(255, 255, 255, .08); }
+[data-theme="glass"] .qt-row { border-top-color: rgba(255, 255, 255, .08); }
+[data-theme="glass"] .app-body .dash-form fieldset > legend, [data-theme="glass"] .app-body .mod-settings > fieldset > legend { background: rgba(255, 255, 255, .04); border-bottom-color: rgba(255, 255, 255, .08); }
 `;

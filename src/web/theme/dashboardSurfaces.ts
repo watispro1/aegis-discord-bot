@@ -99,11 +99,6 @@ export const cssDashboardSurfaces = String.raw`/* ── Dashboard 2.0: surfaces
 .app-body .mod-card:hover { box-shadow: var(--d-shadow-hover); }
 .app-body .mod-icon { display: inline-grid; place-items: center; border-radius: var(--d-r); color: var(--accent); }
 .mod-icon .ico { width: 17px; height: 17px; }
-.app-body .quick-settings { grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr)); gap: .6rem; }
-.app-body .quick-settings li { margin: 0; }
-.app-body .quick-head h2 { font-size: 1rem; font-weight: 650; }
-.app-body .quick-tile { padding: .7rem .85rem; border-radius: var(--d-r); background-color: var(--bg); transition: border-color .15s var(--d-ease), background-color .15s var(--d-ease); }
-.app-body .quick-tile:hover { border-color: var(--accent); background-color: var(--surface); }
 .app-body .mod-chip, .app-body .chip { border-radius: 999px; }
 .app-body .count-badge { border-radius: 999px; }
 .app-body .tabs a { border-radius: var(--d-r) var(--d-r) 0 0; }
@@ -120,6 +115,5 @@ export const cssDashboardSurfaces = String.raw`/* ── Dashboard 2.0: surfaces
   .app-body .stat { padding: .75rem .8rem; }
   .app-body .stat dd { font-size: 1.3rem; }
   .app-body .app-content .panel-card { padding: 1rem; }
-  .app-body .quick-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 `;
