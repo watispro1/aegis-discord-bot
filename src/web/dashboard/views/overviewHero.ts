@@ -138,25 +138,6 @@ export function statCard(label: string, value: number, o: { note?: string; href?
   return `<div class="stat"${o.tone ? ` data-tone="${o.tone}"` : ""}>${o.href ? `<a class="stat-link" href="${esc(o.href)}">${inner}</a>` : inner}</div>`;
 }
 
-interface QuickAction { icon: string; label: string; detail: string; href: string; badge?: number }
-
-/** Shortcuts to the jobs moderators do most, as links to the existing pages. */
-export function quickActions(guildId: string, data: OverviewData): string {
-  const b = `/dashboard/${esc(guildId)}`;
-  const actions: QuickAction[] = [
-    { icon: "search", label: "Find a case", detail: "Filter by member, action or moderator", href: `${b}/cases` },
-    { icon: "appeals", label: "Review appeals", detail: "Accept or deny ban appeals", href: `${b}/appeals`, badge: data.pendingAppeals },
-    { icon: "incident", label: "Incident Mode", detail: "Lock the server down during a raid", href: `${b}/incident` },
-    { icon: "announce", label: "Post an announcement", detail: "Send an embed to a channel", href: `${b}/announce` },
-    { icon: "members", label: "Look up a member", detail: "History, notes and Trust Score", href: `${b}/members` },
-    { icon: "backup", label: "Back up settings", detail: "Export or import this server's setup", href: `${b}/tools` },
-  ];
-  return `<section class="panel-card ov-actions" aria-labelledby="quick-actions-list-h">
-    <h2 id="quick-actions-list-h">Quick actions</h2>
-    <ul class="qa-list">${actions.map(a => `<li><a class="qa-item" href="${esc(a.href)}"><span class="qa-ico" aria-hidden="true">${icon(a.icon)}</span><span class="qa-text"><span class="qa-label">${esc(a.label)}</span><span class="qa-detail">${esc(a.detail)}</span></span>${a.badge ? `<span class="count-badge qa-badge">${a.badge.toLocaleString("en-US")}<span class="visually-hidden"> pending</span></span>` : `<span class="qa-arrow" aria-hidden="true">${icon("arrow")}</span>`}</a></li>`).join("")}</ul>
-  </section>`;
-}
-
 /** Open tickets, newest first, with who claimed them. */
 export function ticketsCard(ctx: GuildContext, data: OverviewData): string {
   const body = data.openTickets.length

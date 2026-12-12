@@ -1,12 +1,12 @@
 /**
  * Overview building blocks: the case table (shared with Cases), the setup
- * checklist, the 30-day chart and the Common settings strip.
+ * checklist and the 30-day chart.
  */
 import { escapeHtml as esc } from "../../pages";
 import type { CaseRecord, OverviewData } from "../data";
 import { type GuildContext, copyId, person, relTime } from "./layout";
 import { enabledAutomodRules } from "../../../services/automod";
-import { type ModuleState, type OverviewModel, moduleStates } from "./overviewModules";
+import type { OverviewModel } from "./overviewModules";
 
 /* Overview */
 
@@ -98,29 +98,3 @@ export function casesChart(series: number[], endMs: number): string {
     <figcaption><span>${esc(day(0))}</span><span>${total.toLocaleString("en-US")} in 30 days · peak ${max.toLocaleString("en-US")}/day</span><span>today</span></figcaption>
   </figure>`;
 }
-
-/** The settings people open most, one tap from the overview, each with its current state. */
-const QUICK_KEYS = ["automod", "logging", "moderation", "welcome", "verification", "tickets", "appeals", "incident"] as const;
-
-export function quickSettings(guildId: string, data: OverviewData, model: OverviewModel): string {
-  const base = `/dashboard/${esc(guildId)}`;
-  const byKey = new Map(moduleStates(guildId, data, model).map(st => [st.key, st]));
-  const tiles = QUICK_KEYS.map(k => byKey.get(k)).filter((st): st is ModuleState => Boolean(st));
-  const body = tiles.length
-    ? `<ul class="quick-settings">${tiles.map(st => {
-        const state = st.on === null ? "ready" : st.on ? "on" : "off";
-        const word = st.on === null ? "Ready" : st.on ? "On" : "Off";
-        return `<li><a class="quick-tile" href="${esc(st.href)}"><span class="quick-label">${esc(st.label)}</span><span class="quick-state" data-state="${state}"><span class="quick-dot" aria-hidden="true"></span>${word}</span>${st.detail ? `<span class="quick-detail">${esc(st.detail)}</span>` : ""}</a></li>`;
-      }).join("")}</ul>`
-    : `<div class="btn-row">
-      <a class="btn ghost sm" href="${base}/cases">View Recent Cases</a>
-      <a class="btn ghost sm" href="${base}/settings/automod">Automod Rules</a>
-      <a class="btn ghost sm" href="${base}/settings/logging">Configure Logging</a>
-      <a class="btn ghost sm" href="${base}/incident">Incident Mode</a>
-    </div>`;
-  return `<section class="panel-card quick-card" aria-labelledby="quick-actions-h">
-    <div class="quick-head"><h2 id="quick-actions-h">Common settings</h2><a class="text-link" href="${base}/settings">All settings&nbsp;&rarr;</a></div>
-    ${body}
-  </section>`;
-}
-

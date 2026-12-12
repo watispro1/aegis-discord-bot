@@ -11,7 +11,8 @@
  * the choice is remembered in localStorage. The signed-in dashboard's app
  * shell, surfaces and overview are dashboardShell.ts, dashboardSurfaces.ts
  * and dashboardOverview.ts; the 2.3 overview tiles, loading skeleton and
- * phone tables are dashboardRevamp.ts.
+ * phone tables are dashboardRevamp.ts; the 3.0 redesign layer (sidebar,
+ * Quick toggles, form cards, phone and touch sizing) is dashboardV3.ts.
  */
 import { cssBase } from "./base";
 import { cssChrome } from "./chrome";
@@ -41,6 +42,7 @@ import { cssDashboardSurfaces } from "./dashboardSurfaces";
 import { cssDashboardOverview } from "./dashboardOverview";
 import { cssSimple } from "./simple";
 import { cssDashboardRevamp } from "./dashboardRevamp";
+import { cssDashboardV3 } from "./dashboardV3";
 import { cssSiteQol } from "./siteQol";
 import { cssCommandsPage } from "./commandsPage";
 import { cssFeaturesPage } from "./featuresPage";
@@ -74,6 +76,8 @@ export const styles =
   cssDashboardSurfaces +
   cssDashboardOverview +
   cssDashboardRevamp +
+  // Dashboard 3.0: sidebar switcher, Quick toggles, form cards, phone and touch rules.
+  cssDashboardV3 +
   cssThemeSurfaces +
   cssGlass +
   cssGlassDashboard +

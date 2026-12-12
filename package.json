@@ -1,6 +1,6 @@
 {
   "name": "thalor-discord-bot",
-  "version": "4.6.0",
+  "version": "4.6.1",
   "description": "Thalor - Discord moderation bot",
   "main": "dist/main.js",
   "private": true,

@@ -17,21 +17,9 @@ export const cssDashboardRedesign = `
 .guild-item, .dash-fact { box-shadow: none; }
 
 /* Sidebar: brand, filter, footer */
-.side-brand { display: flex; align-items: center; gap: .75rem; min-width: 0; color: var(--text); text-decoration: none; border-radius: var(--r-lg, var(--r)); padding: .35rem .45rem; transition: background .12s ease; }
-.side-brand:hover { background: var(--bg-sunk); }
-.side-brand:hover .side-brand-name { color: var(--accent); }
-.side-brand-text { display: flex; flex-direction: column; min-width: 0; }
 .side-brand-name { font-weight: 600; font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.side-brand-meta { font: 500 .74rem/1.3 var(--mono); color: var(--faint); margin-top: .1rem; }
-.side-filter { margin: .85rem 0 .65rem; }
-.side-filter-input { width: 100%; min-height: 36px; padding: .35rem .65rem; font: inherit; font-size: .88rem; color: var(--text); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-lg, var(--r)); transition: border-color .15s ease; }
-.side-filter-input:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); outline-offset: 0; }
-.side-filter-empty { margin: .45rem .25rem 0; font-size: .82rem; }
 [data-nav-item][hidden], .nav-group[hidden] { display: none; }
 .side-link mark { background: var(--accent-soft); color: inherit; border-radius: 2px; }
-.side-foot { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: 1.5rem; padding: .85rem .5rem 0; border-top: 1px solid var(--border); }
-.side-foot-link { font: 600 .78rem var(--mono); color: var(--faint); text-decoration: none; transition: color .12s ease; }
-.side-foot-link:hover { color: var(--accent); text-decoration: underline; }
 .switcher-filter { padding: .4rem .5rem; }
 .switcher-filter input { width: 100%; min-height: 36px; padding: .3rem .6rem; font: inherit; font-size: .88rem; color: var(--text); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r); }
 .switcher-list li[hidden] { display: none; }
@@ -42,11 +30,9 @@ export const cssDashboardRedesign = `
 .side-collapse[aria-pressed="true"] span[aria-hidden] { display: inline-block; transform: scaleX(-1); }
 .app[data-collapsed] { grid-template-columns: 4rem minmax(0, 1fr); }
 .app[data-collapsed] .app-side { padding-left: .5rem; padding-right: .5rem; overflow-x: hidden; }
-.app[data-collapsed] .side-brand-text, .app[data-collapsed] .side-filter, .app[data-collapsed] .side-foot,
 .app[data-collapsed] .nav-group-title { display: none; }
 .app[data-collapsed] .side-link { justify-content: center; padding: .4rem; font-size: 0; gap: 0; }
 .app[data-collapsed] .side-link .side-icon { font-size: 1.15rem; width: auto; }
-.app[data-collapsed] .side-brand { justify-content: center; padding: .3rem 0; }
 
 /* Page header */
 .dash-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .85rem 1.5rem; margin: 0 0 1.75rem; padding: 0 0 1.25rem; border-bottom: 1px solid var(--border); }
@@ -114,8 +100,7 @@ export const cssDashboardRedesign = `
 .dash-foot-links, .dash-foot-v { white-space: nowrap; }
 
 /* Focus rings */
-.side-link:focus-visible, .side-brand:focus-visible, .guild-item:focus-visible, .side-foot-link:focus-visible,
-.side-collapse:focus-visible, .stat-link:focus-visible, .empty-action:focus-visible, .dash-head-actions :focus-visible {
+.side-link:focus-visible, .guild-item:focus-visible, .side-collapse:focus-visible, .stat-link:focus-visible, .empty-action:focus-visible, .dash-head-actions :focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
 
@@ -126,7 +111,6 @@ export const cssDashboardRedesign = `
 @media (max-width: 900px) {
   .side-collapse { display: none; }
   .app[data-collapsed] { grid-template-columns: minmax(0, 1fr); }
-  .app[data-collapsed] .side-brand-text, .app[data-collapsed] .side-filter, .app[data-collapsed] .side-foot { display: revert; }
   .app[data-collapsed] .nav-group-title { display: flex; }
   .app[data-collapsed] .side-link { justify-content: flex-start; font-size: .91rem; gap: .65rem; padding: .35rem .65rem; }
   .dash-landing { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; margin-top: 1.5rem; padding: 1.5rem; }

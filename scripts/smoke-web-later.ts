@@ -83,7 +83,10 @@ export async function smokeLaterSections({ origin, csp, dashHtml, homeHtml, feed
     ([p]) => !p.startsWith("/assets/") && !p.endsWith(".xml") && !p.endsWith(".txt")
   );
   for (const [path] of markupRoutes) {
-    const body = await (await fetch(origin + path)).text();
+    let body = await (await fetch(origin + path)).text();
+    // The framework entries are MythicalPluginMk3's own changelog, copied verbatim
+    // (scripts/sync-framework-changelog.ts); it talks about NaN and undefined values.
+    if (path === "/changelog.json") body = JSON.stringify({ ...(JSON.parse(body) as Record<string, unknown>), framework: [] });
     check(`${path} clean`, !/undefined|NaN|\$\{/.test(body));
   }
 

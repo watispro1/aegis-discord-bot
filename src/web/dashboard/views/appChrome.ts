@@ -1,14 +1,14 @@
 /**
  * Dashboard app chrome that is the same on every server page: the account
- * menu (with the theme row) and the shared overlays (toasts, unsaved-changes
+ * menu (account links, keyboard shortcuts, sign out) and the shared overlays (toasts, unsaved-changes
  * bar, jump-to palette, shortcut help, confirm dialog), all driven by
  * dashboard.js. No inline script, style or handlers.
  */
 import { escapeHtml as esc } from "../../pages";
-import { THEME_OPTIONS, betaBadge } from "../../layout";
 import type { Viewer } from "./layout";
 import { isDiscordCdnUrl } from "../cdn";
 import { relTime } from "./layout";
+import { icon } from "./icons";
 
 function avatar(viewer: Viewer, shown: string): string {
   const url = viewer.avatarUrl;
@@ -19,20 +19,16 @@ function avatar(viewer: Viewer, shown: string): string {
   return `<span class="avatar" aria-hidden="true">${esc(ch.toUpperCase())}</span>`;
 }
 
-/** The account menu in the top bar: who is signed in, links, theme row and Log out. */
+/** The account menu in the top bar: who is signed in, links, keyboard shortcuts and Log out. The theme picker sits next to it in the top bar. */
 export function userMenu(viewer: Viewer): string {
   const shown = viewer.globalName || viewer.username;
-  const themes = THEME_OPTIONS.map(([id, label]) => `<button class="btn ghost xs" type="button" data-set-theme="${id}">${label}${betaBadge(id)}</button>`).join("\n          ");
   return `<details class="user-menu" data-menu>
       <summary aria-label="Account menu">${avatar(viewer, shown)}<span class="user-name">${esc(shown)}</span></summary>
       <div class="user-panel">
         <div class="user-panel-head">${avatar(viewer, shown)}<p>Signed in as <strong>${esc(shown)}</strong> <span class="faint">(${esc(viewer.username)})</span></p></div>
         <p class="user-panel-links"><a href="/dashboard">Your servers</a> · <a href="/dashboard/changelog">What's new</a></p>
         ${typeof viewer.sessionEndsAt === "number" && Number.isFinite(viewer.sessionEndsAt) ? `<p class="faint user-session" data-user-session>Signed in until ${relTime(new Date(viewer.sessionEndsAt))} unless you keep using the dashboard.</p>` : ""}
-        <div class="user-theme-picker" role="group" aria-label="Theme">
-          <span class="faint">Theme</span>
-          ${themes}
-        </div>
+        <button class="btn ghost sm user-shortcuts" type="button" data-shortcuts-open aria-haspopup="dialog" aria-keyshortcuts="Shift+Slash">${icon("keyboard")}Keyboard shortcuts <kbd>?</kbd></button>
         <form method="post" action="/dashboard/logout">
           <input type="hidden" name="_csrf" value="${esc(viewer.csrf)}">
           <button class="btn ghost sm" type="submit">Log out</button>

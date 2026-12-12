@@ -31,19 +31,20 @@ function card(key: string, readiness: ModuleCard["readiness"], note = "", on: bo
   return { key, label: key, href: `/dashboard/${GUILD}/settings/${key}`, on, detail: "", icon: "", description: "", category: "Moderation", readiness, note };
 }
 
-test("sidebar: job-shaped groups in order (Premium joins where offered), every page once", () => {
-  assert.deepEqual(MODULE_NAV.map(g => g.group), ["Overview", "Moderation", "Automation", "Community", "Settings"]);
+test("sidebar (3.0): job-shaped groups in order (Premium joins where offered), every page once", () => {
+  assert.deepEqual(MODULE_NAV.map(g => g.group), ["Home", "Moderation", "Protection", "Community", "Messages", "Server"]);
   const keys = MODULE_NAV.flatMap(g => g.items.map(i => i.key));
   assert.equal(new Set(keys).size, keys.length, "no page is listed twice");
   assert.deepEqual(MODULE_NAV[0].items.map(i => i.key), ["overview", "activity", "analytics"]);
-  assert.ok(MODULE_NAV.find(g => g.group === "Automation")!.items.some(i => i.key === "automod"), "Automod lives under Automation");
+  assert.ok(MODULE_NAV.find(g => g.group === "Protection")!.items.some(i => i.key === "automod"), "Automod lives under Protection");
+  assert.equal(keys.length, 28, "every page from 2.x is still in the sidebar");
   assert.deepEqual(MODULE_NAV.at(-1)!.items.map(i => i.key), ["settings", "logging", "tools"]);
 });
 
-test("sidebar: Premium is its own group with the Alpha tag, just before Settings", () => {
+test("sidebar: Premium is its own group with the Alpha tag, just before Server", () => {
   const html = shell(site, { title: "x", path: "/x", body: "", viewer: ctx.viewer, guild: ctx, active: "premium" });
   const groups = [...html.matchAll(/data-nav-group="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(groups, ["Overview", "Moderation", "Automation", "Community", "Premium", "Settings"]);
+  assert.deepEqual(groups, ["Home", "Moderation", "Protection", "Community", "Messages", "Premium", "Server"]);
   assert.match(html, /<summary class="nav-group-title"><span>Premium <span class="theme-beta" data-premium-alpha>Alpha<\/span><\/span>/);
   assert.match(html, /data-nav-group="Premium" data-active-group=""/);
 });

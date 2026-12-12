@@ -32,24 +32,10 @@ export const cssDashboardApp = String.raw`/* ── Dashboard app shell ──�
 .switcher-all { border-top: 1px solid var(--border); margin-top: .3rem !important; padding-top: .35rem; }
 
 .side-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0 0 .85rem; padding: 0 .2rem .85rem; border-bottom: 1px solid var(--border); }
-.side-brand { display: flex; align-items: center; gap: .65rem; min-width: 0; font-weight: 600; font-size: .95rem; color: var(--text); text-decoration: none; border-radius: var(--r); padding: .25rem; transition: color .12s ease; }
-.side-brand:hover .side-brand-name { color: var(--accent); }
 .side-brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .drawer-close { display: none; background: transparent; border: 0; font-size: 1.15rem; color: var(--muted); cursor: pointer; padding: .25rem .45rem; border-radius: var(--r); }
 .drawer-close:hover { color: var(--text); background: var(--bg-sunk); }
 .drawer-backdrop { display: none; position: fixed; inset: 0; z-index: 48; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
-
-.app-top-switcher { flex: 0 1 auto; min-width: 0; max-width: 18rem; }
-.top-switcher { position: relative; margin: 0; }
-.top-switcher summary { list-style: none; display: flex; align-items: center; gap: .5rem; min-height: 38px; padding: .25rem .6rem; border: 1px solid var(--border); border-radius: var(--r-lg, var(--r)); cursor: pointer; background: var(--bg); font-size: .88rem; transition: border-color .15s ease, background .15s ease; }
-.top-switcher summary::-webkit-details-marker { display: none; }
-.top-switcher summary:hover { border-color: var(--border-strong); background: var(--bg-sunk); }
-.top-switcher summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.top-switcher .g-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.top-switcher .switcher-list { position: absolute; z-index: 40; left: 0; top: calc(100% + .35rem); min-width: 15rem; max-width: 22rem; margin: 0; padding: .4rem; list-style: none; border: 1px solid var(--border-strong); border-radius: var(--r-lg, var(--r)); background: var(--surface); max-height: 60vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
-.top-switcher .switcher-list li { margin: 0; }
-.top-switcher .switcher-list a { display: flex; align-items: center; min-height: 38px; padding: .35rem .6rem; border-radius: var(--r); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
-.top-switcher .switcher-list a:hover, .top-switcher .switcher-list a:focus-visible { background: var(--bg-sunk); }
 
 .side-nav, .side-nav ul { list-style: none; margin: 0; padding: 0; }
 .nav-group { margin: 0 0 .65rem; }
@@ -77,8 +63,6 @@ export const cssDashboardApp = String.raw`/* ── Dashboard app shell ──�
 .user-panel { position: absolute; right: 0; top: calc(100% + .35rem); z-index: 30; width: 17.5rem; padding: 1rem 1.1rem; border: 1px solid var(--border-strong); border-radius: var(--r-lg, var(--r)); background: var(--surface); box-shadow: 0 12px 32px rgba(0,0,0,.18); font-size: .9rem; }
 .user-panel p { margin: 0 0 .65rem; overflow-wrap: anywhere; }
 .user-panel form { margin: 0; }
-.user-theme-picker { display: flex; align-items: center; gap: .35rem; padding-top: .65rem; margin-top: .65rem; border-top: 1px solid var(--border); font-size: .85rem; }
-.user-theme-picker span { margin-right: .25rem; }
 .btn.xs { min-height: 26px; padding: .1rem .45rem; font-size: .78rem; border-radius: 4px; }
 
 /* Module furniture */
@@ -194,8 +178,6 @@ form[aria-busy="true"] [data-save-button]::after { content: " …"; }
 @media (max-width: 820px) {
   .app { display: block; }
   .app-main { padding: 0 1rem 2rem; }
-  .app-top-switcher { max-width: 10rem; min-width: 4.75rem; }
-  .top-switcher .g-icon, .top-switcher .caret { flex: none; }
   .drawer-toggle { flex: none; }
   .drawer-close { display: inline-flex; }
   .drawer-backdrop { display: block; }
@@ -208,8 +190,6 @@ form[aria-busy="true"] [data-save-button]::after { content: " …"; }
   .user-name { display: none; }
 }
 @media (max-width: 480px) {
-  .top-switcher .g-name { display: none; }
-  .app-top-switcher { min-width: 0; flex: none; }
   .app-top { gap: .5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .js .app-side { transition: none; } }

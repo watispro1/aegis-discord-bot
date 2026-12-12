@@ -1,4 +1,4 @@
-/** The newest releases: bot 4.6.0 (website redesign, dashboard unchanged), 4.5.0 (dashboard unchanged), 4.4.0 with dashboard 2.6.0, 4.3.0 (Thalor), 4.2.0, 4.1.1 (patch), 4.1.0, 4.0.1 (patch), 4.0.0, 3.16.1 (patch), 3.16.0 and dashboard 2.2.0 (Discord AutoMod, Premium alpha, dashboard revamp, Manage Server on the invite), then 3.15.2 / 2.1.2. */
+/** The newest releases: bot 4.6.1 with dashboard 3.0.0 (redesign) and the framework changelog to 0.5.0, 4.6.0 (website redesign, dashboard unchanged), 4.5.0 (dashboard unchanged), 4.4.0 with dashboard 2.6.0, 4.3.0 (Thalor), 4.2.0, 4.1.1 (patch), 4.1.0, 4.0.1 (patch), 4.0.0, 3.16.1 (patch), 3.16.0 and dashboard 2.2.0 (Discord AutoMod, Premium alpha, dashboard revamp, Manage Server on the invite), then 3.15.2 / 2.1.2. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -12,13 +12,31 @@ const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).
 const botRelease = (v: string) => bot.find((r) => r.version === v)!;
 const dashRelease = (v: string) => dash.find((r) => r.version === v)!;
 
-test("4.6.0: newest bot release, the website redesign, dashboard unchanged at 2.6.0", () => {
+test("4.6.1: newest bot release, framework changelog to 0.5.0, with dashboard 3.0.0", () => {
   const r = bot[0];
+  assert.equal(r.version, "4.6.1");
+  assert.equal(r.date, "2026-12-12");
+  assert.equal(VERSION, "4.6.1");
+  assert.equal(DASHBOARD_VERSION, "3.0.0");
+  assert.equal(bot[1].version, "4.6.0");
+  assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
+  const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
+  for (const needle of ["/changelog/framework", "0.5.0", "still runs MythicalPluginMk3 0.2.0", "Dashboard 3.0.0"]) assert.ok(text.includes(needle), `4.6.1 mentions ${needle}`);
+  const d = dash[0];
+  assert.equal(d.version, "3.0.0");
+  assert.equal(d.date, "2026-12-12");
+  assert.ok(d.summary.length >= 3 && d.summary.length <= 8);
+  assert.deepEqual(d.sections.map((s) => s.title), ["Added", "Changed", "Removed"]);
+  const dtext = [...d.summary, ...d.notes, ...d.sections.flatMap((s) => s.items)].join(" ");
+  for (const needle of ["Quick toggles", "Protection", "bot version 4.6.1", "dashboardV3.ts", "No route"]) assert.ok(dtext.includes(needle), `dashboard 3.0.0 mentions ${needle}`);
+  assert.equal(dash[1].version, "2.6.0");
+});
+
+test("4.6.0: the website redesign, dashboard unchanged at 2.6.0", () => {
+  const r = botRelease("4.6.0");
   assert.equal(r.version, "4.6.0");
   assert.equal(r.date, "2026-12-12");
-  assert.equal(VERSION, "4.6.0");
-  assert.equal(DASHBOARD_VERSION, "2.6.0");
-  assert.equal(bot[1].version, "4.5.0");
+  assert.equal(botRelease("4.5.0").version, "4.5.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Removed"]);
@@ -26,14 +44,14 @@ test("4.6.0: newest bot release, the website redesign, dashboard unchanged at 2.
   for (const needle of ["/discord", "/plans", "minify.ts", "home.ts", "endNote", "Dashboard stays at 2.6.0", "siteRevamp46.test.ts"]) {
     assert.ok(text.includes(needle), `4.6.0 mentions ${needle}`);
   }
-  assert.equal(dash[0].version, "2.6.0", "no dashboard release");
+  assert.ok(dashRelease("2.6.0"), "dashboard 2.6.0 is still listed");
 });
 
 test("4.5.0: review fixes, anti-nuke, /support and metrics, dashboard unchanged at 2.6.0", () => {
   const r = botRelease("4.5.0");
   assert.equal(r.version, "4.5.0");
   assert.equal(r.date, "2026-12-12");
-  assert.equal(bot[2].version, "4.4.0");
+  assert.equal(bot[3].version, "4.4.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed", "Removed"]);
@@ -43,14 +61,14 @@ test("4.5.0: review fixes, anti-nuke, /support and metrics, dashboard unchanged 
     "FAQPage", "lastmod", "BOT_ENV", "fly.toml", "todo.md", "no-client-template-literals", "es-419", "Fix this", "2.6.0",
     "changelogBlocks.ts", "FRAMEWORK_SITE_URL",
   ]) assert.ok(text.includes(needle), `4.5.0 mentions ${needle}`);
-  assert.equal(dash[0].version, "2.6.0", "no dashboard release");
+  assert.equal(dash[1].version, "2.6.0", "no dashboard release");
 });
 
 test("4.4.0: sticky messages, auto channels and dehoist, with dashboard 2.6.0", () => {
   const r = botRelease("4.4.0");
   assert.equal(r.version, "4.4.0");
   assert.equal(r.date, "2026-12-09");
-  assert.equal(bot[3].version, "4.3.0");
+  assert.equal(bot[4].version, "4.3.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed", "Removed", "Security"]);
@@ -59,10 +77,10 @@ test("4.4.0: sticky messages, auto channels and dehoist, with dashboard 2.6.0", 
     "/sticky", "/autochannel", "/dehoist", "stickyMessages", "Create Public Threads", "tokenCrypto.ts", "runMassBan",
     "pageCache.ts", "RATE_LIMIT_STORE=mongo", "TtlCache", "termsUrl()", "?kind=", "DOMAIN_MOVE.md", "2.6.0",
   ]) assert.ok(text.includes(needle), `4.4.0 mentions ${needle}`);
-  const d0 = dash[0];
+  const d0 = dash[1];
   assert.equal(d0.version, "2.6.0");
   assert.equal(d0.date, "2026-12-09");
-  assert.equal(dash[1].version, "2.5.0");
+  assert.equal(dash[2].version, "2.5.0");
   assert.ok(d0.summary.length >= 3 && d0.summary.length <= 8);
   for (const line of d0.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
 });
@@ -71,7 +89,7 @@ test("4.3.0: the Thalor rename and fixes with the dashboard unchanged at 2.5.0",
   const r = botRelease("4.3.0");
   assert.equal(r.version, "4.3.0");
   assert.equal(r.date, "2026-12-09");
-  assert.equal(bot[4].version, "4.2.0");
+  assert.equal(bot[5].version, "4.2.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed", "Security"]);
@@ -92,7 +110,7 @@ test("4.2.0: 190+ QoL improvements and cleanup with dashboard 2.5.0", () => {
   const r = botRelease("4.2.0");
   assert.equal(r.version, "4.2.0");
   assert.equal(r.date, "2026-12-07");
-  assert.equal(bot[5].version, "4.1.1");
+  assert.equal(bot[6].version, "4.1.1");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   const d0 = dashRelease("2.5.0");
@@ -107,7 +125,7 @@ test("4.1.1: help pages and the Glass dropdown fix with the dashboard at 2.4.0",
   const r = botRelease("4.1.1");
   assert.equal(r.version, "4.1.1");
   assert.equal(r.date, "2026-12-04");
-  assert.equal(bot[6].version, "4.1.0");
+  assert.equal(bot[7].version, "4.1.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
@@ -119,7 +137,7 @@ test("4.1.0: Premium sold in Discord and on the website", () => {
   const r = botRelease("4.1.0");
   assert.equal(r.version, "4.1.0");
   assert.equal(r.date, "2026-12-04");
-  assert.equal(bot[7].version, "4.0.1");
+  assert.equal(bot[8].version, "4.0.1");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   const text = r.sections.flatMap(s => s.items).join(" ");

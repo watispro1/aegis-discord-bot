@@ -43,13 +43,6 @@ export const cssDashboardShell = String.raw`/* ── Dashboard 2.0: shell ─�
 .side-logo-text { display: inline-flex; align-items: center; gap: .5rem; }
 .side-logo-tag { padding: .05rem .45rem; border: 1px solid var(--border); border-radius: 999px; font: 500 .66rem/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .side-server { margin: 0; }
-.app-body .side-brand { display: flex; align-items: center; gap: .65rem; min-height: 52px; padding: .5rem .6rem; border: 1px solid var(--border); border-radius: var(--d-r-lg); background-color: var(--bg); color: var(--text); text-decoration: none; transition: border-color .15s var(--d-ease), background-color .15s var(--d-ease); }
-.app-body .side-brand:hover { border-color: var(--border-strong); background: var(--hover); }
-.app-body .side-brand:hover .side-brand-name { color: var(--text); }
-.side-brand-text { display: grid; min-width: 0; line-height: 1.3; }
-.side-brand-meta { overflow: hidden; font-size: .78rem; font-weight: 400; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
-.app-body .side-filter { margin: 0; }
-.app-body .side-filter-input { width: 100%; min-height: 36px; padding: .3rem .65rem; border-radius: var(--d-r); font-size: .86rem; }
 .side-scroll { flex: 1 1 auto; min-height: 0; margin: 0 -.4rem; padding: 0 .4rem .5rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
 .app-body .nav-group { margin: 0 0 .55rem; }
 .app-body .nav-group-details summary { min-height: 30px; padding: .2rem .55rem; border-radius: var(--d-r); }
@@ -62,7 +55,6 @@ export const cssDashboardShell = String.raw`/* ── Dashboard 2.0: shell ─�
 .app-body .side-link:hover .side-icon { color: var(--text); }
 .app-body .side-link[aria-current="page"] .side-icon { color: var(--accent); }
 .side-icon .ico, .drawer-close .ico { width: 18px; height: 18px; }
-.app-body .side-foot { margin: 0; padding: .6rem .35rem 0; border-top: 1px solid var(--border); }
 
 /* Top bar: sticky, solid in every theme but Glass (which frosts it). */
 .app-body .app-top {
@@ -70,8 +62,6 @@ export const cssDashboardShell = String.raw`/* ── Dashboard 2.0: shell ─�
   min-height: var(--d-top-h); margin: 0; padding: .45rem var(--d-pad);
   border-bottom: 1px solid var(--border); background-color: var(--bg);
 }
-.app-body .app-top-switcher { flex: 0 1 auto; min-width: 0; max-width: 16rem; }
-.app-body .top-switcher summary { min-height: 38px; border-radius: var(--d-r); background-color: var(--surface); }
 .switcher-heading { padding: .35rem .6rem .15rem; font: 600 .68rem/1.4 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--faint); }
 .app-body .top-search { position: relative; flex: 1 1 16rem; max-width: 30rem; margin: 0; }
 .app-body .top-search input { width: 100%; min-height: 38px; padding: .35rem .75rem .35rem 2.15rem; border: 1px solid var(--border); border-radius: var(--d-r); background-color: var(--surface); color: var(--text); font: inherit; font-size: .9rem; }
@@ -81,10 +71,10 @@ export const cssDashboardShell = String.raw`/* ── Dashboard 2.0: shell ─�
 .top-search-icon .ico { width: 16px; height: 16px; }
 .app-top-actions { display: flex; align-items: center; gap: .3rem; margin-left: auto; }
 .app-body .palette-btn { gap: .45rem; min-height: 38px; padding: .25rem .6rem; border-radius: var(--d-r); color: var(--text-2); }
-.palette-btn .ico, .shortcuts-btn .ico, .side-collapse .ico, .drawer-toggle .ico { width: 17px; height: 17px; }
+.palette-btn .ico, .side-collapse .ico, .drawer-toggle .ico { width: 17px; height: 17px; }
 .palette-kbd { padding: .05rem .35rem; border: 1px solid var(--border); border-radius: 4px; font: 500 .68rem/1.4 var(--mono); color: var(--muted); }
-.app-body .shortcuts-btn, .app-body .side-collapse { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border: 1px solid transparent; border-radius: var(--d-r); background: transparent; color: var(--muted); cursor: pointer; }
-.app-body .shortcuts-btn:hover, .app-body .side-collapse:hover { border-color: var(--border); background: var(--hover); color: var(--text); }
+.app-body .side-collapse { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border: 1px solid transparent; border-radius: var(--d-r); background: transparent; color: var(--muted); cursor: pointer; }
+.app-body .side-collapse:hover { border-color: var(--border); background: var(--hover); color: var(--text); }
 .app-body .side-collapse[aria-pressed="true"] .ico { transform: scaleX(-1); }
 .app-body .user-menu summary { min-height: 38px; padding: .2rem .45rem .2rem .2rem; }
 .app-body .avatar { width: 1.9rem; height: 1.9rem; font-size: .8rem; }
@@ -93,8 +83,6 @@ export const cssDashboardShell = String.raw`/* ── Dashboard 2.0: shell ─�
 .user-panel-head p { margin: 0; line-height: 1.35; font-size: .88rem; }
 .user-panel-links { font-size: .86rem; }
 .app-body .user-panel form { margin-top: .7rem; }
-.app-body .user-theme-picker { gap: .3rem; }
-.app-body .user-theme-picker .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 
 /* Content column and footer. */
 .app-body .app-content { flex: 1 0 auto; width: 100%; max-width: var(--d-content); margin: 0 auto; padding: 1.5rem var(--d-pad) 2rem; }
@@ -105,10 +93,8 @@ export const cssDashboardShell = String.raw`/* ── Dashboard 2.0: shell ─�
 /* Collapsed sidebar (desktop, toggled with [). */
 .app-body .app[data-collapsed] { grid-template-columns: 4.25rem minmax(0, 1fr); }
 .app-body .app[data-collapsed] .app-side { padding-left: .55rem; padding-right: .55rem; }
-.app[data-collapsed] .side-logo-text, .app[data-collapsed] .side-brand-text, .app[data-collapsed] .side-filter,
-.app[data-collapsed] .side-foot, .app[data-collapsed] .nav-group-details summary { display: none; }
+.app[data-collapsed] .side-logo-text, .app[data-collapsed] .nav-group-details summary { display: none; }
 .app-body .app[data-collapsed] .side-head { justify-content: center; }
-.app-body .app[data-collapsed] .side-brand { justify-content: center; min-height: 44px; padding: .35rem; }
 .app-body .app[data-collapsed] .side-link { justify-content: center; padding: .35rem; }
 .app-body .app[data-collapsed] .side-link[aria-current="page"]::before { left: -.55rem; }
 
@@ -121,15 +107,13 @@ export const cssDashboardShell = String.raw`/* ── Dashboard 2.0: shell ─�
 @media (max-width: 820px) {
   .app-body .app { display: block; }
   .app-body .app-top { flex-wrap: wrap; row-gap: .45rem; padding: .5rem 1rem; }
-  .app-body .side-collapse, .app-body .shortcuts-btn { display: none; }
+  .app-body .side-collapse { display: none; }
   /* Jump-to stays reachable by touch: an icon button, without the Ctrl K hint. */
   .app-body .palette-btn { min-width: 38px; justify-content: center; padding: .25rem .5rem; }
   .app-body .palette-kbd { display: none; }
   /* 16px inputs so iOS does not zoom the page on focus. */
-  .app-body .top-search input, .app-body .side-filter-input, .app-body .table-search { font-size: 1rem; }
+  .app-body .top-search input, .app-body .table-search { font-size: 1rem; }
   .app-body .drawer-toggle { gap: .4rem; min-height: 38px; }
-  .app-body .app-top-switcher { flex: 1 1 0; min-width: 0; max-width: none; }
-  .app-body .top-switcher summary { width: 100%; }
   .app-body .app-top-actions { gap: .15rem; }
   .app-body .top-search { display: block; order: 10; flex: 1 1 100%; max-width: none; }
   .app-body .app-content { padding: 1.1rem 1rem 1.5rem; }
@@ -144,7 +128,6 @@ export const cssDashboardShell = String.raw`/* ── Dashboard 2.0: shell ─�
 }
 @media (max-width: 480px) {
   .app-body .drawer-toggle span { display: none; }
-  .app-body .top-switcher .g-name { display: inline; max-width: 9rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

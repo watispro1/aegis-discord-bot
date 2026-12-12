@@ -2,22 +2,25 @@ import { escapeHtml as esc, type SiteConfig } from "../../pages";
 import type { OverviewData } from "../data";
 import { type GuildContext, emptyState, head, notice, shell } from "./layout";
 import { gettingStartedCard, onboardingSteps, recentActivityCard, showGettingStarted } from "./gettingStarted";
-import { caseTable, casesChart, checklistHtml, quickSettings, setupChecklist } from "./overviewParts";
+import { caseTable, casesChart, checklistHtml, setupChecklist } from "./overviewParts";
 import { type OverviewModel, moduleCards, moduleGrid } from "./overviewModules";
-import { healthCard, overviewHealth, quickActions, statCard, ticketsCard } from "./overviewHero";
+import { healthCard, overviewHealth, statCard, ticketsCard } from "./overviewHero";
+import { quickToggles } from "./overviewToggles";
 import { icon } from "./icons";
 
 /* The overview's pieces live in overviewModules / overviewParts / overviewHero;
    these re-exports keep the old import paths working. */
-export { caseTable, casesChart, setupChecklist, quickSettings, type CheckItem } from "./overviewParts";
+export { caseTable, casesChart, setupChecklist, type CheckItem } from "./overviewParts";
 export { moduleCards, moduleGrid, moduleReadiness, moduleStates, moduleTotals, type ModuleCard, type ModuleState, type OverviewModel } from "./overviewModules";
 export { overviewHealth, type Health, type HealthLevel } from "./overviewHero";
 
 /**
- * A server's overview, top to bottom: health summary, at-a-glance stats,
- * Common settings, then two columns (recent cases, the chart and open
- * tickets on the left; quick actions, the setup checklist and recent
- * activity on the right) and the full module board last.
+ * A server's overview (dashboard 3.0), the server's home page, top to bottom:
+ * health summary, at-a-glance stats, then two columns (recent moderation
+ * actions, open tickets and the 30-day chart on the left; quick toggles, the
+ * setup checklist when something needs doing, and recent dashboard activity
+ * on the right) and the full module board last. Everything comes from data
+ * the overview route already reads.
  */
 export function renderOverview(cfg: SiteConfig, ctx: GuildContext, data: OverviewData, model: OverviewModel = {}): string {
   const g = ctx.guild;
@@ -40,7 +43,7 @@ export function renderOverview(cfg: SiteConfig, ctx: GuildContext, data: Overvie
     viewer: ctx.viewer,
     guild: ctx,
     active: "overview",
-    body: `${head(g.name, "Overview of moderation and modules in this server.", [["Servers", "/dashboard"], [g.name, null]], { eyebrow: "Overview", actions: headActions })}
+    body: `${head(g.name, "Server home: how Thalor is doing here, what changed lately and the switches you use most.", [["Servers", "/dashboard"], [g.name, null]], { actions: headActions })}
   ${notice(model.noticeCode)}
   ${healthCard(ctx, data, { ...model, reinviteUrl: model.reinviteUrl ?? `/invite?guild_id=${encodeURIComponent(g.id)}` }, health, cards, steps.length ? { done: steps.filter(st => st.done).length, total: steps.length } : null)}
   ${gettingStarted}
@@ -55,26 +58,25 @@ export function renderOverview(cfg: SiteConfig, ctx: GuildContext, data: Overvie
     ${x ? statCard("Automod hits, 7 days", x.automodHits7, { href: `${base}/settings/automod`, icon: "automod" }) : ""}
   </dl>
   </section>
-  ${quickSettings(g.id, data, model)}
   <div class="ov-columns">
     <div class="ov-col-main">
       <section class="panel-card ov-cases" aria-labelledby="recent-cases-h">
-        <div class="card-head"><h2 id="recent-cases-h">Recent cases</h2><a class="text-link" href="${base}/cases">All cases&nbsp;&rarr;</a></div>
+        <div class="card-head"><h2 id="recent-cases-h">Recent mod actions</h2><a class="text-link" href="${base}/cases">All cases&nbsp;&rarr;</a></div>
         ${recentCases}
         ${data.pendingAppeals > 0 ? `<p class="card-foot"><a class="text-link" href="${base}/appeals">Review ${data.pendingAppeals.toLocaleString("en-US")} pending appeal${data.pendingAppeals === 1 ? "" : "s"}&nbsp;&rarr;</a></p>` : ""}
       </section>
+      ${ticketsCard(ctx, data)}
       <section class="panel-card" aria-labelledby="chart-h">
         <h2 id="chart-h">Cases per day</h2>
         ${x ? casesChart(x.casesPerDay, Date.now()) : `<p class="muted">The chart appears once Thalor can read case history.</p>`}
       </section>
-      ${ticketsCard(ctx, data)}
     </div>
     <div class="ov-col-side">
-      ${quickActions(g.id, data)}
-      <section class="panel-card" aria-labelledby="checklist-h">
+      ${quickToggles(ctx, model)}
+      ${checks.length ? `<section class="panel-card" aria-labelledby="checklist-h">
         <h2 id="checklist-h">Setup checklist</h2>
         ${checklistHtml(checks)}
-      </section>
+      </section>` : ""}
       ${model.audit !== undefined ? recentActivityCard(g.id, model.audit) : ""}
     </div>
   </div>

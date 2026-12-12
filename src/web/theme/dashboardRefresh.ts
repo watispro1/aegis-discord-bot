@@ -20,20 +20,6 @@ body[data-unsaved="true"] .toast-region,
 body:has(.unsaved-bar:not([hidden])) .toast-region { bottom: 5.5rem; }
 
 /* Common settings on the overview */
-.quick-card { margin: 1.25rem 0; }
-.quick-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin-bottom: .8rem; }
-.quick-head h2 { margin: 0; }
-.quick-settings { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .5rem; }
-.quick-tile { display: grid; gap: .2rem; min-height: 44px; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: var(--r); background: transparent; color: var(--text); text-decoration: none; }
-.quick-tile:hover { border-color: var(--accent); }
-.quick-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.quick-label { font-weight: 600; }
-.quick-state { display: inline-flex; align-items: center; gap: .35rem; font: 500 .75rem var(--mono); color: var(--muted); }
-.quick-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
-.quick-state[data-state="on"] { color: var(--ok); }
-.quick-state[data-state="on"] .quick-dot { background: var(--ok); }
-.quick-state[data-state="ready"] .quick-dot { background: var(--accent); }
-.quick-detail { overflow: hidden; font-size: .8rem; color: var(--faint); text-overflow: ellipsis; white-space: nowrap; }
 
 /* Case filters: a plain panel on wide screens, a foldable one on phones */
 .filter-panel { margin: 0 0 1.25rem; }
@@ -59,7 +45,6 @@ body:has(.unsaved-bar:not([hidden])) .toast-region { bottom: 5.5rem; }
   .unsaved-bar .btn-row { width: 100%; }
   .unsaved-bar .btn-row .btn { flex: 1 1 0; }
   .unsaved-kbd { display: none; }
-  .quick-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Keyboard-shortcut help is no use on touch screens. */
 @media (hover: none) and (pointer: coarse) {

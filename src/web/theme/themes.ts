@@ -147,7 +147,6 @@ html:not(.js) .theme-picker { display: none; }
   margin-left: .1rem; padding: 0 .3rem; border: 1px solid var(--border-strong); border-radius: 3px;
   font: 600 .64rem/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
 }
-.user-theme-picker { flex-wrap: wrap; }
 
 /* ── Every theme: error summaries take a danger ring when focused ───── */
 .error-summary:focus, .error-summary:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
@@ -165,8 +164,7 @@ html:not(.js) .theme-picker { display: none; }
 }
 [data-theme="steel"] h1, [data-theme="steel"] h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.012em; }
 [data-theme="steel"] .app-body .dash-head h1 { font-weight: 500; letter-spacing: -.015em; font-size: clamp(1.7rem, 2.6vw, 2.2rem); }
-[data-theme="steel"] .app-body .ov-health h2, [data-theme="steel"] .app-body .panel-card > h2:first-child,
-[data-theme="steel"] .app-body .card-head h2, [data-theme="steel"] .app-body .quick-head h2, [data-theme="steel"] .error-summary h2 { font-weight: 500; font-size: 1.15rem; letter-spacing: 0; }
+[data-theme="steel"] .app-body .ov-health h2, [data-theme="steel"] .app-body .panel-card > h2:first-child, [data-theme="steel"] .app-body .card-head h2, [data-theme="steel"] .error-summary h2 { font-weight: 500; font-size: 1.15rem; letter-spacing: 0; }
 [data-theme="steel"] .nav-link[aria-current="page"] { box-shadow: inset 0 -1px 0 var(--accent); }
 /* Labels: mono small caps, wide tracking. */
 [data-theme="steel"] th, [data-theme="steel"] .app-body .app-content th,
@@ -182,7 +180,7 @@ html:not(.js) .theme-picker { display: none; }
 [data-theme="steel"] .app-body .mod-card:hover { border-color: var(--border-strong); }
 [data-theme="steel"] .app-body .side-link[aria-current="page"] { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--border-strong); }
 [data-theme="steel"] .app-body .side-link[aria-current="page"]::before { background: var(--text); }
-[data-theme="steel"] .stat-ico, [data-theme="steel"] .qa-ico, [data-theme="steel"] .empty-icon, [data-theme="steel"] .app-body .mod-icon { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--border-strong); }
+[data-theme="steel"] .stat-ico, [data-theme="steel"] .empty-icon, [data-theme="steel"] .app-body .mod-icon { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--border-strong); }
 [data-theme="steel"] .app-body .tag, [data-theme="steel"] .tag { font-family: var(--mono); }
 [data-theme="steel"] .btn:not(.ghost):not(.danger):hover { background: var(--accent-hover); }
 [data-theme="steel"] code.inline, [data-theme="steel"] pre.block { border-color: var(--border-strong); }

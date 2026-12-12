@@ -27,7 +27,6 @@ export const cssDashboardOverview = String.raw`/* ── Dashboard 2.0: overview
 .ov-health-actions .btn { justify-content: center; }
 
 .ov-glance { margin: 0; }
-.app-body .quick-card { margin: 0 0 var(--d-gap); }
 
 /* Two columns: the work on the left, shortcuts and status on the right. */
 .ov-columns { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; gap: var(--d-gap); margin: 0 0 var(--d-gap); }
@@ -37,19 +36,6 @@ export const cssDashboardOverview = String.raw`/* ── Dashboard 2.0: overview
 .ov-tickets { margin: 0; padding: 0; }
 
 /* Quick actions */
-.qa-list { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
-.qa-list li { margin: 0; }
-.qa-item { display: flex; align-items: center; gap: .75rem; min-height: 50px; padding: .45rem .55rem; border: 1px solid transparent; border-radius: var(--d-r); color: var(--text); text-decoration: none; transition: background-color .15s var(--d-ease), border-color .15s var(--d-ease); }
-.qa-item:hover { border-color: var(--border); background: var(--hover); color: var(--text); }
-.qa-ico { display: grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; border-radius: var(--d-r); background: var(--accent-soft); color: var(--accent); }
-.qa-ico .ico { width: 17px; height: 17px; }
-.qa-text { display: grid; flex: 1; min-width: 0; line-height: 1.3; }
-.qa-label { font-weight: 600; font-size: .9rem; }
-.qa-detail { overflow: hidden; font-size: .8rem; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
-.qa-arrow { display: flex; color: var(--faint); transition: transform .15s var(--d-ease), color .15s var(--d-ease); }
-.qa-arrow .ico { width: 16px; height: 16px; }
-.qa-item:hover .qa-arrow { color: var(--accent); transform: translateX(2px); }
-.app-body .qa-badge { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--text); }
 
 /* Module board */
 .app-body .mod-section { margin-top: calc(var(--d-gap) * 1.5); }
