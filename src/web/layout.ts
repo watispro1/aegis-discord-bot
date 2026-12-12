@@ -63,10 +63,11 @@ export interface NavGroup {
   items: NavMenuItem[];
 }
 
-/** Top navigation: Features, Commands, Pricing, plus Help, Updates, More menus. */
+/** Top navigation: Features, Commands, Docs, Pricing, plus the Help and Updates menus. Legal pages live in the footer. */
 export const NAV: NavLink[] = [
   { label: "Features", href: "/features" },
   { label: "Commands", href: "/commands" },
+  { label: "Docs", href: "/docs" },
   { label: "Pricing", href: "/pricing" },
 ];
 
@@ -75,10 +76,11 @@ export function navGroups(supportUrl: string): NavGroup[] {
     {
       label: "Help",
       items: [
-        { label: "Guides", href: "/docs" },
         { label: "Fix a problem", href: "/troubleshooting" },
         { label: "Status", href: "/status" },
-        { label: "Support server", href: supportUrl, external: true },
+        { label: "Support server guide", href: "/support" },
+        { label: "Why Thalor", href: "/why" },
+        { label: "Join the support server", href: supportUrl, external: true },
       ],
     },
     {
@@ -89,16 +91,6 @@ export function navGroups(supportUrl: string): NavGroup[] {
         { label: "Framework updates", href: "/changelog/framework" },
         { label: "Framework website", href: FRAMEWORK_SITE_URL, external: true },
         { label: "What's next", href: "/roadmap" },
-      ],
-    },
-    {
-      label: "More",
-      items: [
-        { label: "Why Thalor", href: "/why" },
-        { label: "Privacy Policy", href: "/privacy" },
-        { label: "Terms of Service", href: "/terms" },
-        { label: "Security", href: "/security" },
-        { label: "Refund Policy", href: "/refunds" },
       ],
     },
   ];
@@ -210,92 +202,93 @@ export function layout(o: LayoutOptions): string {
   /* Footer link that says which page you are on (exact match only, so "/dashboard" is not current on its changelog). */
   const flink = (href: string, label: string) =>
     `<li><a href="${href}"${o.current === href ? ' aria-current="page"' : ""}>${label}</a></li>`;
+  const brand = `<span class="brand-mark" aria-hidden="true">T</span><span>Thalor</span>`;
 
-  const siteNav = `<nav class="nav" aria-label="Main">
+  const siteNav = `<header class="site-header">
+<nav class="nav" aria-label="Main">
   <div class="wrap nav-inner">
-    <a class="brand" href="/" aria-label="Thalor home">
-      <span class="brand-mark" aria-hidden="true">A</span>
-      <span>Thalor</span>
-    </a>
+    <a class="brand" href="/" aria-label="Thalor home">${brand}</a>
     <ul class="nav-links" id="nav-links">
         ${navItems}
         ${menuItems}
         <li class="nav-mobile-cta"><a class="btn block" href="${inviteUrl}">Add to Discord</a></li>
         <li class="nav-mobile-cta"><a class="btn ghost block" href="/dashboard">Open dashboard</a></li>
+        <li class="nav-mobile-cta"><a class="btn ghost block" href="${supportUrl}" rel="noopener noreferrer">Join the support server</a></li>
     </ul>
     <div class="nav-actions">
-      ${themePicker()}
       <button class="icon-btn site-search-trigger" type="button" aria-label="Search pages and commands (Ctrl K)" aria-haspopup="dialog" aria-controls="site-search-dialog" aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl K)">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <kbd>Ctrl K</kbd>
       </button>
-      <a class="btn ghost sm nav-dash" href="/dashboard">Open dashboard</a>
+      ${themePicker()}
+      <a class="btn ghost sm nav-dash" href="/dashboard">Dashboard</a>
       <a class="btn sm" href="${inviteUrl}">Add to Discord</a>
       <button class="icon-btn nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
         ${menuIcon}
       </button>
     </div>
   </div>
-</nav>`;
+</nav>
+</header>`;
 
   const siteFooter = `<footer class="site">
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="/">
-          <span class="brand-mark" aria-hidden="true">A</span>
-          <span>Thalor</span>
-        </a>
-        <p>A free Discord bot that helps you keep your server safe and friendly.</p>
-        <p class="footer-meta"><a href="/changelog#v${esc(o.version)}">Version ${esc(o.version)}</a> · <a href="/changelog.xml">Get updates by RSS</a></p>
+        <a class="brand" href="/" aria-label="Thalor home">${brand}</a>
+        <p>A free Discord moderation bot that keeps your server safe and friendly, and shows its work.</p>
+        <div class="btn-row footer-cta">
+          <a class="btn sm" href="${inviteUrl}">Add to Discord</a>
+          <a class="btn ghost sm" href="${supportUrl}" rel="noopener noreferrer">Support server</a>
+        </div>
+        <p class="footer-meta"><a href="/changelog#v${esc(o.version)}">Version ${esc(o.version)}</a> · <a href="/changelog.xml">RSS feed</a> · <a href="/status">Status</a></p>
       </div>
-      <div class="footer-col">
-        <h2 class="footer-title">Use Thalor</h2>
+      <nav class="footer-col" aria-labelledby="footer-product">
+        <h2 class="footer-title" id="footer-product">Product</h2>
         <ul>
-          <li><a href="${inviteUrl}">Add to Discord</a></li>
-          ${flink("/dashboard", "Open dashboard")}
           ${flink("/features", "Features")}
           ${flink("/commands", "Commands")}
           ${flink("/pricing", "Pricing")}
           ${flink("/premium", "Thalor Premium")}
+          ${flink("/dashboard", "Dashboard")}
+          ${flink("/why", "Why Thalor")}
         </ul>
-      </div>
-      <div class="footer-col">
-        <h2 class="footer-title">Get help</h2>
+      </nav>
+      <nav class="footer-col" aria-labelledby="footer-help">
+        <h2 class="footer-title" id="footer-help">Help</h2>
         <ul>
           ${flink("/docs", "Guides")}
           ${flink("/troubleshooting", "Fix a problem")}
           ${flink("/status", "Is Thalor working?")}
-          <li><a href="${supportUrl}" rel="noopener noreferrer">Support server</a></li>
           ${flink("/support", "Support server guide")}
           ${flink("/security", "Report a security issue")}
         </ul>
-      </div>
-      <div class="footer-col">
-        <h2 class="footer-title">About</h2>
+      </nav>
+      <nav class="footer-col" aria-labelledby="footer-updates">
+        <h2 class="footer-title" id="footer-updates">Updates</h2>
         <ul>
           ${flink("/changelog", "What's new")}
+          ${flink("/changelog/archive", "Release archive")}
           ${flink("/dashboard/changelog", "Dashboard updates")}
           ${flink("/changelog/framework", "Framework updates")}
           ${flink("/roadmap", "What's next")}
-          ${flink("/why", "Why Thalor")}
-          ${flink("/privacy", "Privacy Policy")}
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-labelledby="footer-legal">
+        <h2 class="footer-title" id="footer-legal">Legal</h2>
+        <ul>
           ${flink("/terms", "Terms of Service")}
+          ${flink("/privacy", "Privacy Policy")}
           ${flink("/refunds", "Refund Policy")}
         </ul>
-      </div>
+      </nav>
     </div>
     <div class="footer-bottom">
-      <div>&copy; ${year} Thalor. Not made by or connected to Discord Inc.</div>
-      <div class="footer-themes" role="group" aria-label="Theme" data-js-only>
-        ${THEME_OPTIONS.map(([id, label]) => `<button class="footer-theme-btn" type="button" data-set-theme="${id}" aria-pressed="false">${label}</button>`).join("")}
-      </div>
-      <nav aria-label="Footer">
-        <a class="back-to-top" href="#main">Back to top ↑</a>
-        <a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">Framework website</a>
+      <p>&copy; ${year} Thalor. Not made by or connected to Discord Inc.</p>
+      <nav aria-label="Source and framework">
         <a href="${REPO_URL}" rel="noopener noreferrer">Thalor source on GitHub</a>
+        <a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">Framework website</a>
         <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">Framework on GitHub</a>
-        <a href="/api/stats">API</a>
       </nav>
     </div>
   </div>
@@ -338,7 +331,7 @@ ${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">
 <script src="/assets/theme-init.js${v}"></script>
 ${o.headExtra || ""}
 </head>
-<body${o.app ? ' class="app-body"' : ""}>
+<body class="${o.app ? "app-body" : "site-body"}">
 <a class="skip-link" href="#main">Skip to content</a>
 
 ${o.app ? "" : siteNav}

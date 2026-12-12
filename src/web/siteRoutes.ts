@@ -1,4 +1,4 @@
-/** robots.txt, sitemap, security.txt, the Atom feed, /invite and the old-path redirects. */
+/** robots.txt, sitemap, security.txt, the Atom feed, /invite, /discord and the old-path and short-link redirects. */
 import type { Express } from "express";
 import { atomFeed, changelogJson } from "./changelog";
 import { guildInviteUrl } from "./invite";
@@ -15,6 +15,8 @@ function xmlEscape(s: string): string {
 export interface SiteRouteDeps {
   origin: string;
   inviteUrl: string;
+  /** The support server invite; /discord redirects to it. */
+  supportUrl?: string;
   sitemap: ReadonlyArray<{ path: string; priority: string; lastmod?: () => string | null }>;
 }
 
@@ -93,4 +95,15 @@ export function registerSiteRoutes(app: Express, o: SiteRouteDeps): void {
   app.get("/guide", (_req, res) => res.redirect(301, "/docs"));
   app.get("/help", (_req, res) => res.redirect(301, "/troubleshooting"));
   app.get("/status.json", (_req, res) => res.redirect(301, "/health"));
+  // Short, shareable links: the support server, and /docs/<section> for a guide section.
+  app.get(["/discord", "/support-server"], (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const url = o.supportUrl && /^https:\/\//i.test(o.supportUrl) ? o.supportUrl : "/support";
+    res.redirect(302, url);
+  });
+  app.get("/docs/:section", (req, res) => {
+    const section = String(req.params.section ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 48);
+    res.redirect(301, section ? `/docs#${section}` : "/docs");
+  });
+  app.get(["/plans", "/upgrade"], (_req, res) => res.redirect(301, "/pricing"));
 }

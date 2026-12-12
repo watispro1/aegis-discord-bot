@@ -195,7 +195,7 @@ test("picker: every theme offered, Glass labelled Beta, Aurora gone, no inline s
   assert.ok(!/\sstyle="/.test(html), "no inline styles");
   assert.ok(!/\son[a-z]+="/.test(html), "no inline handlers");
   assert.ok(html.indexOf('src="/assets/theme-init.js?v=abc"') < html.indexOf("</head>"), "theme applied from <head>, before paint");
-  assert.ok(html.indexOf('src="/assets/theme-init.js') < html.indexOf("<body>"));
+  assert.ok(html.indexOf('src="/assets/theme-init.js') < html.indexOf("<body"));
 });
 
 test("theme-init: applies every saved theme before paint; Light is the default, System only when picked", () => {

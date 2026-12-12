@@ -151,7 +151,7 @@ test("server picker: refresh in the header, servers and invites in their own sec
   const guilds = [{ id: "800000000000000001", name: "Test Server", icon: null, owner: false, permissions: "32" }];
   const html = renderPicker(cfg, viewer, guilds as never, [{ guild: { ...guilds[0], id: "800000000000000002", name: "Other" } as never, inviteUrl: "https://discord.com/oauth2/authorize?guild_id=2" }], null);
   cspClean(html, "picker");
-  const headEnd = html.indexOf("</header>");
+  const headEnd = html.indexOf("</header>", html.indexOf("<main"));
   const refresh = html.indexOf('action="/dashboard/refresh"');
   assert.ok(refresh > 0 && refresh < headEnd, "refresh form is in the page header");
   assert.match(html, /name="_csrf" value="csrf-token"/);

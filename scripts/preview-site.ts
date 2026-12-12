@@ -12,9 +12,14 @@ import {
   renderPrivacy,
   renderSecurity,
   renderNotFound,
+  renderPricing,
+  renderPremium,
+  renderWhy,
+  renderRoadmap,
   type SiteConfig,
 } from "../src/web/pages";
 import { styles } from "../src/web/theme";
+import { minifyCss } from "../src/web/theme/minify";
 import { clientScript } from "../src/web/client";
 import { faviconSvg, markSvg, ogImageSvg, manifest, themeInitScript } from "../src/web/assets";
 import { loadCommands } from "../src/commands/loader";
@@ -61,12 +66,16 @@ async function main() {
     ["privacy.html", renderPrivacy(cfg)],
     ["terms.html", renderTerms(cfg)],
     ["security.html", renderSecurity(cfg)],
+    ["pricing.html", renderPricing(cfg, null, false)],
+    ["premium.html", renderPremium(cfg, null, false)],
+    ["why.html", renderWhy(cfg)],
+    ["roadmap.html", renderRoadmap(cfg, false)],
     ["404.html", renderNotFound(cfg)],
   ];
 
   const files: [string, string][] = [
     ...pages,
-    ["assets/site.css", styles],
+    ["assets/site.css", minifyCss(styles)],
     ["assets/site.js", clientScript],
     ["assets/theme-init.js", themeInitScript],
     ["assets/favicon.svg", faviconSvg],

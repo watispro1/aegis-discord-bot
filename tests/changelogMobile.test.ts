@@ -139,7 +139,7 @@ test("the footer and the header's Updates menu link the framework website", () =
     supportUrl: "",
     version: "0",
   });
-  const footer = html.slice(html.indexOf('<nav aria-label="Footer">'));
+  const footer = html.slice(html.indexOf('<nav aria-label="Source and framework">'));
   assert.ok(
     footer.includes(
       `<a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">Framework website</a>`,

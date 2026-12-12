@@ -22,14 +22,15 @@ const cfg: SiteConfig = {
   assetVersion: "t",
 };
 
-test("site nav: Pricing top-level, Help/Updates/More menus, and footer theme row", () => {
+test("site nav: Pricing and Docs top-level, Help/Updates menus; no More menu or footer theme row (4.6.0)", () => {
   const html = layout({ title: "T", description: "D", path: "/", body: "<p>hi</p>", inviteUrl: "/invite", supportUrl: "", version: "4.0.0" });
   assert.ok(html.includes('href="/pricing">Pricing</a>'));
   assert.ok(html.includes(">Help<"));
   assert.ok(html.includes(">Updates<"));
-  assert.ok(html.includes(">More<"));
+  assert.ok(!html.includes(">More<"));
+  assert.ok(html.includes('href="/docs">Docs</a>'));
   assert.ok(html.includes('href="/changelog/framework"'));
-  assert.ok(html.includes('class="footer-themes"'));
+  assert.ok(!html.includes('class="footer-themes"'));
 });
 
 test("themes: 8/12px corners, cross-fade switching, Mode/Style picker, and valid JS", () => {

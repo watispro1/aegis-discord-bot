@@ -169,15 +169,16 @@ export function faqBlock(items: { q: string; a: string }[]): string {
   </div>`;
 }
 
-/** Closing line at the bottom of most pages: one button, no banner. */
+/** The closing call to action at the foot of a page: one line, then Add to Discord, the dashboard and the support server. */
 export function endNote(cfg: SiteConfig, text: string): string {
-  return `<div class="end-note">
+  return `<aside class="end-note" aria-label="Get started">
     <p>${text}</p>
     <div class="btn-row">
       <a class="btn" href="${safeUrl(cfg.inviteUrl)}">Add to Discord</a>
+      <a class="btn ghost" href="/dashboard">Open dashboard</a>
       ${cfg.supportUrl ? `<a class="btn ghost" href="${safeUrl(cfg.supportUrl)}" rel="noopener noreferrer">Support server</a>` : ""}
     </div>
-  </div>`;
+  </aside>`;
 }
 
 /**

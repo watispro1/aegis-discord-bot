@@ -1,13 +1,14 @@
 /** Site chrome: header, search dialog, toasts, page furniture and the Discord mock. */
 export const cssChrome = String.raw`/* ── Header ─────────────────────────────────────────────────────────── */
+.site-header { position: sticky; top: 0; z-index: 50; }
 .nav {
-  position: sticky; top: 0; z-index: 50;
+  position: relative;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
   padding-top: env(safe-area-inset-top);
 }
 .nav-inner { display: flex; align-items: center; gap: 1.5rem; height: var(--nav-h); }
-.brand { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 650; font-size: 1.05rem; letter-spacing: -.01em; }
 .brand:hover { color: var(--text); }
 .brand-mark {
   display: inline-grid; place-items: center;
@@ -39,18 +40,11 @@ export const cssChrome = String.raw`/* ── Header ─────────
 }
 :is([data-theme="dark"], [data-theme="steel"], [data-theme="glass"]) .nav-dropdown-menu { box-shadow: 0 14px 32px rgba(0, 0, 0, .5); }
 .nav-dropdown-link {
-  display: flex; align-items: center; min-height: 40px; padding: .35rem .65rem;
+  display: flex; align-items: center; min-height: 44px; padding: .35rem .65rem;
   border-radius: var(--r); color: var(--text-2); text-decoration: none; font-size: .9rem; white-space: nowrap;
 }
 .nav-dropdown-link:hover { background: var(--hover); color: var(--text); }
 .nav-dropdown-link[aria-current="page"] { background: var(--accent-soft); color: var(--text); font-weight: 500; }
-.footer-themes { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
-.footer-theme-btn {
-  min-height: 32px; padding: .2rem .6rem; border: 1px solid var(--border); border-radius: 999px;
-  background: transparent; color: var(--muted); font: 400 .8rem/1.2 var(--sans); cursor: pointer;
-}
-.footer-theme-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--hover); }
-.footer-theme-btn[aria-pressed="true"] { color: var(--text); font-weight: 500; border-color: var(--accent); background: var(--accent-soft); }
 .nav-mobile-cta { display: none; }
 .nav-actions { display: flex; align-items: center; gap: .25rem; margin-left: auto; }
 .nav-actions .btn { margin-left: .5rem; }
@@ -65,11 +59,9 @@ html:not([data-theme-setting]) .theme-toggle .icon-sun { display: block; }
 html:not([data-theme-setting])[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
 html:not([data-theme-setting])[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
 
-/* Eight nav links plus the theme picker, search and CTA. Labels never wrap
-   ("Why Thalor" used to break onto two lines at 1280-1440px), so the spacing
-   is tight from 1041px up and the search shortcut hint goes below 1141px;
-   measured headless in every theme at 1041-1440px. Below 1040px the header
-   folds into the menu button. */
+/* Four links and two menus, then search, the theme picker and two buttons.
+   Labels never wrap; the search shortcut hint goes below 1141px and below
+   1040px the header folds into the menu button. */
 .nav-link, .site-search-trigger kbd { white-space: nowrap; }
 @media (min-width: 1041px) {
   .nav-inner { gap: 1rem; }

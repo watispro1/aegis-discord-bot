@@ -170,7 +170,7 @@ test("server.ts: public pages go through the HTML cache, /status and the dashboa
   assert.match(src, /route\.path !== "\/status"/);
   assert.doesNotMatch(src, /gzipSync/);
   // Assets are prepared once, outside any request handler.
-  assert.match(src, /prepareAsset\("text\/css", styles\)/);
+  assert.match(src, /prepareAsset\("text\/css", minifyCss\(styles\)\)/);
 });
 
 test("dashboard: signed-in responses are Cache-Control: private, no-store and Vary on Cookie", async () => {

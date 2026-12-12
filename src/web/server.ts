@@ -5,6 +5,7 @@ import { logger } from "../utils/logger";
 import { siteBaseUrl } from "../config/links";
 import { legacyHostRedirect } from "./legacyHost";
 import { styles } from "./theme";
+import { minifyCss } from "./theme/minify";
 import { clientScript } from "./client";
 import { statusScript } from "./client/status";
 import { type StatusPayload } from "./statusData";
@@ -160,7 +161,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
   // immutable caching only for ?v=<current build>; see assetCacheControl.
   const YEAR = 31536000;
   const staticAssets: Array<[string, StaticAsset, number]> = [
-    ["/assets/site.css", prepareAsset("text/css", styles), YEAR],
+    ["/assets/site.css", prepareAsset("text/css", minifyCss(styles)), YEAR],
     ["/assets/site.js", prepareAsset("text/javascript", clientScript), YEAR],
     ["/assets/dashboard.js", prepareAsset("text/javascript", dashboardScript), YEAR],
     ["/assets/status.js", prepareAsset("text/javascript", statusScript), YEAR],
@@ -184,7 +185,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
     const partial = stripeEnvWarnings();
     logger.info(`Thalor Premium: web checkout (Stripe) is off; ${partial.length ? `fix ${partial.join(", ")}` : `set ${missingStripeSettings().map(p => p.split(" ")[0]).join(", ")}`} to turn it on.`);
   }
-  registerSiteRoutes(app, { origin, inviteUrl: cfg.inviteUrl, sitemap: ROUTES });
+  registerSiteRoutes(app, { origin, inviteUrl: cfg.inviteUrl, supportUrl: cfg.supportUrl || SUPPORT_SERVER_INVITE, sitemap: ROUTES });
   registerMetricsRoute(app, { client, stats: () => collectStats(client), startedAt: STARTED_AT, version: SITE_VERSION });
   // Site-wide banner while /status is not operational; read at most every 30 s.
   const overall = cachedOverallState(async () => (await statusPayload()).status);

@@ -82,7 +82,7 @@ test("home: feature cards link to /features and the docs; the newest release and
   const r = getReleases().find(x => x.date)!;
   assert.ok(home.includes(`href="/changelog#${r.id}"`));
   assert.ok(home.includes('href="/roadmap"'), "footer links the roadmap");
-  assert.ok(home.includes("Free, nothing locked") && home.includes("No Administrator"));
+  assert.ok(home.includes("Free; Premium only raises limits") && home.includes("No Administrator"));
 });
 
 test("mobile hero: dominant full-width Add to Discord, compact secondary buttons, skip link and focus ring", async () => {
