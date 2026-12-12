@@ -65,6 +65,10 @@ wrote the change, or otherwise have the right to submit it.
 git commit -s -m "fix: keep ticket auto-close after a restart"
 ```
 
+How this sign-off fits the proprietary licence (contributor terms) is still
+open in [#106](https://github.com/watispro1/aegis-discord-bot/issues/106);
+until it is settled, sign off as above.
+
 `-s` adds the line using your `user.name` and `user.email`. To add it to commits
 you already made on your branch:
 

@@ -1,4 +1,4 @@
-/** The repository is private, so FadeHost runs uploaded code; the workflow only builds the zip. */
+/** FadeHost runs uploaded code with a prebuilt dist/; the workflow only builds the zip. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

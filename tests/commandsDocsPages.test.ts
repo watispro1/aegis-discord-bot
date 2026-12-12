@@ -118,7 +118,7 @@ test("docs: every table-of-contents entry has exactly one heading, and old links
   }
   assert.deepEqual(all.filter((id, i) => all.indexOf(id) !== i), [], "no duplicate ids");
   assert.deepEqual(DOC_GROUPS.map(g => g.title), ["Getting started", "Guides", "Reference", "Help"]);
-  assert.match(html, /<details class="toc-mobile">/, "collapsible table of contents on phones");
+  assert.match(html, /<details class="toc-mobile toc-sticky" data-toc-sticky>/, "collapsible table of contents on phones, kept on screen while scrolling");
   assert.match(html, /class="h-anchor" href="#hidden-channels"/, "headings carry copyable links");
 });
 

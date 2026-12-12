@@ -14,6 +14,7 @@ import {
 } from "discord.js";
 import { commands } from "./loader";
 import { contextMenuRegistrationData } from "./contextMenus";
+import { localizeCommand } from "./localizations";
 
 export function commandRegistrationData(): RESTPostAPIApplicationCommandsJSONBody[] {
   return [...slashCommandRegistrationData(), ...contextMenuRegistrationData()];
@@ -23,7 +24,10 @@ export function slashCommandRegistrationData(): RESTPostAPIChatInputApplicationC
   return Array.from(commands.values(), (command) => {
     // The CommandData union also covers subcommand builders, which are never
     // registered on their own; every loaded command is a top-level chat input.
-    const data = command.data.toJSON() as RESTPostAPIChatInputApplicationCommandsJSONBody;
+    // Translated names and descriptions are added on top (localizations.ts); English stays canonical.
+    const data = localizeCommand(
+      command.data.toJSON() as RESTPostAPIChatInputApplicationCommandsJSONBody,
+    );
     if (command.guildOnly) {
       if (!data.contexts) {
         data.contexts = [InteractionContextType.Guild];

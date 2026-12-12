@@ -9,7 +9,7 @@
  * "something went wrong". Pure apart from the random ID; unit-tested.
  */
 import { randomBytes } from "node:crypto";
-import { troubleshootingUrl } from "./format";
+import { troubleshootingUrl, type TroubleshootingTopic } from "./format";
 
 const ID_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // no 0/O or 1/I, easy to read back
 
@@ -55,6 +55,11 @@ export const DISCORD_ERROR_CODES = {
   invalidChannelType: 50024,
 } as const;
 
+/** `\n🔧 [Fix this](<…/troubleshooting#cat-…>)`, or "" without a topic. The <> keeps Discord from embedding the page. */
+export function fixThisLine(topic?: TroubleshootingTopic): string {
+  return topic ? `\n🔧 [Fix this](<${troubleshootingUrl(topic)}>)` : "";
+}
+
 export interface CommandErrorReport {
   /** What to show the member (always mentions the error ID). */
   message: string;
@@ -72,7 +77,8 @@ export function describeCommandError(err: unknown, label: string, errorId: strin
   const code = discordErrorCode(err);
   const C = DISCORD_ERROR_CODES;
   const idLine = `\n-# Error ID: \`${errorId}\``;
-  const known = (text: string): CommandErrorReport => ({ message: `${text}${idLine}`, silent: false, expected: true });
+  // An error with a matching /troubleshooting section ends with one "Fix this" link to it.
+  const known = (text: string, topic?: TroubleshootingTopic): CommandErrorReport => ({ message: `${text}${fixThisLine(topic)}${idLine}`, silent: false, expected: true });
 
   switch (code) {
     case C.unknownInteraction:
@@ -81,11 +87,11 @@ export function describeCommandError(err: unknown, label: string, errorId: strin
     case C.missingPermissions:
       return known(
         `❌ Discord refused part of \`${label}\` because Thalor is missing a permission here, or the target is above Thalor's highest role. ` +
-          "Check Thalor's role (Server Settings → Roles) and this channel's permission overrides, then run `/diagnostics`.\n" +
-          `Step-by-step fix: <${troubleshootingUrl("hierarchy")}>`,
+          "Check Thalor's role (Server Settings → Roles) and this channel's permission overrides, then run `/diagnostics`.",
+        "hierarchy",
       );
     case C.missingAccess:
-      return known(`❌ Thalor can't see a channel \`${label}\` needed. Give Thalor **View Channel** there (channel settings → Permissions).\nStep-by-step fix: <${troubleshootingUrl("hierarchy")}>`);
+      return known(`❌ Thalor can't see a channel \`${label}\` needed. Give Thalor **View Channel** there (channel settings → Permissions).`, "hierarchy");
     case C.cannotDm:
       return known("❌ That member doesn't accept DMs from Thalor (their privacy settings block it), so the message couldn't be delivered.");
     case C.unknownMember:
@@ -103,7 +109,7 @@ export function describeCommandError(err: unknown, label: string, errorId: strin
     case C.tooOld:
       return known("❌ Discord only lets bots bulk-delete messages younger than 14 days.");
     case C.invalidFormBody:
-      return known(`❌ Discord rejected what \`${label}\` tried to send, usually because some text was too long or a link was invalid. Shorten the text you entered and try again.`);
+      return known(`❌ Discord rejected what \`${label}\` tried to send, usually because some text was too long or a link was invalid. Shorten the text you entered and try again.`, "commands");
     case C.threadArchived:
       return known("❌ That thread is archived. Open it (send a message or unarchive it) and try again.");
     case C.maxPinsReached:
@@ -119,10 +125,10 @@ export function describeCommandError(err: unknown, label: string, errorId: strin
     case C.cannotEditOtherUser:
       return known("❌ Thalor can only edit its own messages. Pick a message Thalor posted.");
     case C.invalidChannelType:
-      return known(`❌ \`${label}\` doesn't work in this kind of channel. Try it in a regular text channel.`);
+      return known(`❌ \`${label}\` doesn't work in this kind of channel. Try it in a regular text channel.`, "commands");
     default:
       return {
-        message: `❌ Something went wrong running \`${label}\`. It's been logged. If it keeps happening, share the error ID with the Thalor support server.${idLine}`,
+        message: `❌ Something went wrong running \`${label}\`. It's been logged. If it keeps happening, share the error ID with the Thalor support server.${fixThisLine("commands")}${idLine}`,
         silent: false,
         expected: false,
       };

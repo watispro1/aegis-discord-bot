@@ -1,4 +1,5 @@
 import { DOC_GROUPS } from "../pages/docsData";
+import { getChangelog, plainText } from "../changelog";
 
 /** Guide sections for the site search, built from the docs table of contents. */
 export function docsSearchIndex(): { name: string; detail: string; href: string }[] {
@@ -14,8 +15,33 @@ export function docsSearchIndex(): { name: string; detail: string; href: string 
   return out;
 }
 
+/** Released bot versions for the site search, so "when did X ship" finds the release. */
+export function releasesSearchIndex(): {
+  name: string;
+  detail: string;
+  href: string;
+  keywords: string;
+}[] {
+  return getChangelog()
+    .releases.filter((r) => r.date)
+    .map((r) => {
+      const summary = r.summary.map(plainText);
+      const lead = summary[0] ?? "";
+      return {
+        name: `Thalor ${r.version}`,
+        detail: `Released ${r.date ?? ""}${lead ? ` · ${lead.length > 90 ? `${lead.slice(0, 89)}…` : lead}` : ""}`,
+        href: `/changelog#${r.id}`,
+        keywords: summary.join(" ").toLowerCase().slice(0, 400),
+      };
+    });
+}
+
 /* JSON for a <script>-free file, with "<" escaped so it can never close a tag. */
 const DOCS_INDEX_JSON = JSON.stringify(docsSearchIndex()).replace(/</g, "\\u003c");
+/* "${" in a release note would read as a template literal in site.js; "{" is escaped as \u007b. */
+const RELEASES_INDEX_JSON = JSON.stringify(releasesSearchIndex())
+  .replace(/</g, "\\u003c")
+  .replace(/\$\{/g, "$\\u007b");
 
 /** Opens the IIFE (theme picker is in ./theme): site search (Ctrl/Cmd+K), mobile nav and toasts. */
 export const jsCore = String.raw`
@@ -58,6 +84,8 @@ export const jsCore = String.raw`
     { name: 'Dashboard', detail: 'Log in with Discord to manage cases and settings', href: '/dashboard' },
     { name: 'Troubleshooting', detail: 'Missing permissions, missing commands and other fixes', href: '/troubleshooting', keywords: 'fix problem error broken not working' },
     { name: 'Changelog', detail: 'Release history', href: '/changelog', keywords: 'updates whats new release notes version' },
+    { name: 'Changelog archive', detail: 'Every release in one list, with a full-text search', href: '/changelog/archive', keywords: 'history old releases versions search' },
+    { name: 'Support server guide', detail: 'Joining, rules and getting help in the support server', href: '/support', keywords: 'discord community help bug report rules verify' },
     { name: 'Dashboard updates', detail: 'What changed in the web dashboard', href: '/dashboard/changelog' },
     { name: 'Framework updates', detail: 'MythicalPluginMk3 release history', href: '/changelog/framework' },
     { name: 'What\'s next', detail: 'Roadmap: planned work, not promises', href: '/roadmap' },
@@ -68,6 +96,7 @@ export const jsCore = String.raw`
     { name: 'Security', detail: 'Report a vulnerability', href: '/security', keywords: 'bug bounty disclosure' }
   ];
   var docsIndex = ${DOCS_INDEX_JSON};
+  var releasesIndex = ${RELEASES_INDEX_JSON};
 
   /*
    * Fuzzy match, highest score wins. Prefix matches beat substring matches,
@@ -281,6 +310,16 @@ export const jsCore = String.raw`
       if (score > 0) guides.push({ name: item.name, detail: item.detail, href: item.href, icon: '§', score: score - 50 });
     });
 
+    /* Releases: a version number ("4.2") or a word from a release's "In short" lines. */
+    var releases = [];
+    releasesIndex.forEach(function (item) {
+      var score = Math.max(
+        item.name.toLowerCase().indexOf(query) !== -1 ? 650 : -1,
+        item.keywords.indexOf(query) !== -1 ? 320 : -1
+      );
+      if (score > 0) releases.push({ name: item.name, detail: item.detail, href: item.href, icon: '\u21bb', score: score });
+    });
+
     var commands = [];
     var subcommands = [];
     if (commandIndex) {
@@ -334,6 +373,7 @@ export const jsCore = String.raw`
     var ordered = [
       { label: 'Pages', list: pages, rank: best(pages) },
       { label: 'Guides', list: guides, rank: best(guides) },
+      { label: 'Releases', list: releases, rank: best(releases) - 200 },
       { label: 'Commands', list: commands, rank: best(commands) + (slash ? 2000 : 0) },
       { label: 'Subcommands', list: subcommands, rank: best(subcommands) + (slash ? 1000 : 0) }
     ];

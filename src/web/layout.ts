@@ -33,10 +33,15 @@ export interface LayoutOptions {
    * search dialog stay.
    */
   app?: boolean;
+  /** Already-escaped notice shown under the site header (the status banner). */
+  banner?: string;
 }
 
-/** Private source repository. Only maintainers can open it, so public pages do not link to it. */
+/** Public source repository (readable by anyone; proprietary licence, not open source). */
 export const REPO_URL = "https://github.com/watispro1/aegis-discord-bot";
+
+/** GitHub's editor for the guides page source: a small fix there becomes a pull request. */
+export const DOCS_EDIT_URL = `${REPO_URL}/edit/main/src/web/pages/docs.ts`;
 
 /** The open-source (MIT) plugin framework Thalor is built on. */
 export const FRAMEWORK_URL = "https://github.com/watispro1/MythicalPluginMk3";
@@ -262,6 +267,7 @@ export function layout(o: LayoutOptions): string {
           ${flink("/troubleshooting", "Fix a problem")}
           ${flink("/status", "Is Thalor working?")}
           <li><a href="${supportUrl}" rel="noopener noreferrer">Support server</a></li>
+          ${flink("/support", "Support server guide")}
           ${flink("/security", "Report a security issue")}
         </ul>
       </div>
@@ -287,6 +293,7 @@ export function layout(o: LayoutOptions): string {
       <nav aria-label="Footer">
         <a class="back-to-top" href="#main">Back to top ↑</a>
         <a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">Framework website</a>
+        <a href="${REPO_URL}" rel="noopener noreferrer">Thalor source on GitHub</a>
         <a href="${FRAMEWORK_URL}" rel="noopener noreferrer">Framework on GitHub</a>
         <a href="/api/stats">API</a>
       </nav>
@@ -335,6 +342,7 @@ ${o.headExtra || ""}
 <a class="skip-link" href="#main">Skip to content</a>
 
 ${o.app ? "" : siteNav}
+${o.app ? "" : (o.banner ?? "")}
 
 <div class="site-search" id="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title" hidden>
   <div class="site-search-backdrop" data-site-search-close></div>

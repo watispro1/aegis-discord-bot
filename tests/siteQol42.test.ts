@@ -216,7 +216,7 @@ test("troubleshooting filter: every word, count, Escape, shareable ?q=", () => {
   }
 });
 
-test("404: docs section and near-command guesses, search box pre-filled, no private-repo link", () => {
+test("404: docs section and near-command guesses, search box pre-filled, and links to the public repo", () => {
   assert.equal(editDistance("bna", "ban"), 1, "a swap is one edit");
   assert.equal(editDistance("tikcet", "ticket"), 1);
   const anchors = docAnchors();
@@ -230,7 +230,9 @@ test("404: docs section and near-command guesses, search box pre-filled, no priv
   const html = renderNotFound(cfg, [], "/docs/tickets");
   assert.match(html, /id="notfound-q" name="q" type="search" value="tickets"/);
   assert.ok(html.includes('href="/docs#tickets"'));
-  assert.doesNotMatch(html, /issue on GitHub/, "the repository is private");
+  // The repository is public again: the 404 page points at its issues and source.
+  assert.ok(html.includes('href="https://github.com/watispro1/aegis-discord-bot/issues/new"'), "Open an issue");
+  assert.ok(html.includes('>Read the source</a>'), "Read the source");
 });
 
 test("meta: one description per page, at most 160 characters; og:locale and image alt", () => {

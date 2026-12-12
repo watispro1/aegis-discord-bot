@@ -66,6 +66,12 @@ export function newHereLine(inGuild: boolean, visibleNames: ReadonlySet<string>)
   return `${lead}, or open the web dashboard with the button below. @mention me any time for a quick start.`;
 }
 
+/** The first /help field: how many commands this member can run where /help was used, then where to start. */
+export function hereLine(available: number, total: number, categories: number, inGuild: boolean, visibleNames: ReadonlySet<string>): string {
+  const where = inGuild ? "in this server" : "in DMs";
+  return `You can run **${available}** of ${total} commands ${where}, across ${categories} ${categories === 1 ? "category" : "categories"}. ${newHereLine(inGuild, visibleNames)}`;
+}
+
 /** "🛠️ General" → "General"; the Apps page and Home have their own names. */
 function pageName(page: string): string {
   if (page === "all") return "Home";
@@ -107,10 +113,10 @@ function createHub(interaction: ChatInputCommandInteraction, allCmds: Command[],
           `💡 *Tip: Type \`/help command:name\` (e.g. \`/help command:warn\`) for detailed options & permission rules.*`,
         )
         .addFields(
-          { name: "📊 Your Commands", value: `**${allCmds.length}** of ${commands.size} commands are available to you, across ${categories.length} categories`, inline: false },
+          // First: what this member can actually run here, then where to start.
+          { name: "✅ Commands you can run here", value: hereLine(allCmds.length, commands.size, categories.length, interaction.inGuild(), visibleNames), inline: false },
           { name: "⚡ Quick Start", value: "• `/help` — Browse available commands & permission requirements\n• `/diagnostics` — Audit server configuration and bot permissions\n• `/warn` — Issue warnings with automatic auto-escalation\n• `/logging channel` — Configure audit logging\n• `/dashboard` — Manage your server from the web", inline: false },
           { name: "🖱️ Apps (right-click)", value: appsSectionText(contextMenus.values(), interaction.inGuild()), inline: false },
-          { name: "🚀 New here?", value: newHereLine(interaction.inGuild(), visibleNames), inline: false },
         )
         .setFooter(footer(tip))
         .setTimestamp() };

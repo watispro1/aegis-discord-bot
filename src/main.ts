@@ -168,7 +168,7 @@ async function main(): Promise<void> {
   // Order matters: stop timers first so nothing new starts, disconnect from
   // Discord so no more events arrive, then flush buffered writes and close Mongo.
   // The capped steps above bound the whole shutdown to ~10 s; the 20 s deadline
-  // stays well under fly.toml's kill_timeout (30 s).
+  // leaves room before a host's hard kill (commonly 30 s after SIGTERM).
   const shutdown = createShutdown({
     log: logger,
     timeoutMs: 20_000,

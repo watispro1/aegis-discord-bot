@@ -174,5 +174,6 @@ export function renderPricing(cfg: SiteConfig, offer: DiscordPremiumOffer | null
     description: `Thalor pricing: 100% free core Discord moderation bot. Premium tier is ${PREMIUM_PRICE_LABEL} per server for higher limits and a server badge.`,
     path: "/pricing",
     body,
+    faqs,
   });
 }

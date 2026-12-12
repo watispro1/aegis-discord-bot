@@ -38,6 +38,13 @@ export const CURATED_EXAMPLES: Record<string, string[]> = {
     "/autochannel thread remove channel:#suggestions",
     "/autochannel list",
   ],
+  antinuke: [
+    "/antinuke enable",
+    "/antinuke limits threshold:3 window:10",
+    "/antinuke action type:Remove their dangerous roles timeout_minutes:60",
+    "/antinuke whitelist add user:@member",
+    "/antinuke status",
+  ],
   dehoist: [
     "/dehoist enable fallback_name:Member",
     "/dehoist member user:@member",

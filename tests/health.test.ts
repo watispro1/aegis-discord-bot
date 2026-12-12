@@ -47,9 +47,8 @@ test("health: tracks the AegisDB probe when provided", () => {
   assert.equal(degradedBackend.aegisDb, false);
 });
 
-test("fly.toml checks GET /health", () => {
-  const toml = fs.readFileSync("fly.toml", "utf8");
-  assert.match(toml, /\[\[http_service\.checks\]\]/);
-  assert.match(toml, /path = '\/health'/);
-  assert.match(toml, /timeout = '5s'/);
+test("GET /health is served for the host's checks and kept out of search (fly.toml removed in 4.5.0)", () => {
+  assert.equal(fs.existsSync("fly.toml"), false);
+  assert.match(fs.readFileSync("src/web/apiRoutes.ts", "utf8"), /app\.get\("\/health"/);
+  assert.match(fs.readFileSync("src/web/siteRoutes.ts", "utf8"), /"Disallow: \/health"/);
 });

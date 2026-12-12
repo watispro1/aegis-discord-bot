@@ -37,6 +37,11 @@ export const OPTIONAL_BOT_PERMISSIONS: { flag: bigint; name: string; why: string
     name: "Create Public Threads",
     why: "only for /autochannel thread; give it to Thalor's role in the channels that should get a thread per post",
   },
+  {
+    flag: PermissionFlagsBits.ViewAuditLog,
+    name: "View Audit Log",
+    why: "only for /antinuke; Discord sends Thalor the audit log entries anti-nuke counts only when its role has it",
+  },
 ];
 
 /** Why Thalor asks for each invite permission, keyed by discord.js flag name. */

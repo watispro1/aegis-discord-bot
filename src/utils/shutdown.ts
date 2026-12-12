@@ -1,8 +1,8 @@
 /**
  * Graceful shutdown: runs each step in order, once, with a hard deadline.
  *
- * Fly.io sends SIGTERM (fly.toml kill_signal) and kills the machine
- * kill_timeout (30 s) later. Before
+ * Hosts send SIGTERM and kill the process some seconds later (commonly
+ * 30 s). Before
  * this helper a second signal started a second shutdown in parallel (closing
  * the database twice), a hung step (a stalled Mongo flush) kept the process
  * alive until it was killed, and the gateway stayed connected while the

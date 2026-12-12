@@ -161,6 +161,7 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
       "Thalor is a free Discord bot that helps you warn, mute and ban rule-breakers, stop spam automatically and keep a record of everything.",
     path: "/",
     body,
+    faqs,
     headExtra: jsonLd({
       "@context": "https://schema.org",
       "@graph": [

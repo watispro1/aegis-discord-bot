@@ -14,6 +14,7 @@ import {
 } from "discord.js";
 import type { Command, ContextMenu } from "../types/discord";
 import { describeCommandError, newErrorId } from "../utils/errorReport";
+import { botMetrics } from "../services/botMetrics";
 import { logger } from "../utils/logger";
 import { docsUrl } from "../config/links";
 import { permissionName } from "../utils/embedStyle";
@@ -217,12 +218,14 @@ async function run(
     : startSlowCommandGuard(interaction as unknown as SlowGuardInteraction);
   try {
     await body();
+    botMetrics.recordCommand(interaction.commandName, "ok");
     logger.debug(`${label} succeeded in ${Date.now() - startedAt}ms for ${interaction.user.tag}`);
   } catch (err) {
     // A failed run does not use up the cooldown.
     cooldowns.release(cooldownKey);
     const errorId = newErrorId();
     const report = describeCommandError(err, label, errorId);
+    botMetrics.recordCommand(interaction.commandName, report.expected ? "refused" : "error");
     const where = `${label} by ${interaction.user.tag} (${interaction.user.id}) in guild ${interaction.guildId ?? "DM"} after ${Date.now() - startedAt}ms`;
     const log = logger.child({ errorId, command: label, guildId: interaction.guildId ?? "DM", userId: interaction.user.id });
     if (report.expected) log.warn(`[${errorId}] Discord refused ${where}:`, err);

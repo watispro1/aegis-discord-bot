@@ -83,5 +83,6 @@ export function renderPremium(cfg: SiteConfig, offer: DiscordPremiumOffer | null
     description: `Thalor Premium: ${PREMIUM_PRICE_LABEL} per Discord server. Higher limits and a badge; every feature stays free.`,
     path: "/premium",
     body,
+    faqs,
   });
 }

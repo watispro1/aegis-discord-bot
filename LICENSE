@@ -5,11 +5,11 @@ Copyright (c) 2026 the Thalor maintainer (watispro1). All rights reserved.
 This repository contains the source code of Thalor, a Discord moderation bot,
 its web dashboard and its website (the "Software").
 
-1. Private source
+1. Source available, not open source
 
-   The source code is private and is not open source. Having a copy of it,
-   however you got it, does not grant any licence to it, except as stated
-   here.
+   The source code is published so that anyone can read it, but it is not
+   open source. Being able to read it, or having a copy of it, however you
+   got it, does not grant any licence to it, except as stated here.
 
 2. What needs written permission
 

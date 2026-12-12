@@ -128,7 +128,8 @@ test("FAQ: role order, hidden channels, registration delays, no Administrator an
 test("footer and docs: support server, framework repo and a visible changelog feed", () => {
   const shell = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "", version: "1" });
   assert.match(shell, /<a href="https:\/\/discord\.gg\/kyRXD5S89N" rel="noopener noreferrer">Support server<\/a>/, "default support server");
-  assert.ok(shell.includes('href="https://github.com/watispro1/MythicalPluginMk3"') && !shell.includes("aegis-discord-bot"), "no links to the private repo");
+  assert.ok(shell.includes('href="https://github.com/watispro1/MythicalPluginMk3"'), "framework repo");
+  assert.ok(shell.includes('<a href="https://github.com/watispro1/aegis-discord-bot" rel="noopener noreferrer">Thalor source on GitHub</a>'), "the public repo is linked in the footer");
   assert.ok(shell.includes('<a href="/changelog.xml">Get updates by RSS</a>'));
   const custom = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "https://discord.gg/other", version: "1" });
   assert.ok(custom.includes('href="https://discord.gg/other"') && !custom.includes("kyRXD5S89N"), "SUPPORT_SERVER_URL wins");

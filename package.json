@@ -1,6 +1,6 @@
 {
   "name": "thalor-discord-bot",
-  "version": "4.4.0",
+  "version": "4.5.0",
   "description": "Thalor - Discord moderation bot",
   "main": "dist/main.js",
   "private": true,
@@ -10,7 +10,7 @@
   "scripts": {
     "test": "npm run test:unit && npm run build && npx tsx scripts/smoke-web.ts",
     "test:unit": "tsx --test tests/*.test.ts",
-    "test:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && tsx --test --experimental-test-coverage --test-coverage-exclude='tests/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.ts && tsx scripts/coverage-summary.ts",
+    "test:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && tsx --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='tests/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.ts && tsx scripts/coverage-summary.ts",
     "dev": "tsx src/main.ts",
     "build": "tsc",
     "start": "node dist/main.js",

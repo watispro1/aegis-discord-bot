@@ -9,12 +9,13 @@ function quietLog() {
   return { lines, info: push, warn: push, error: push };
 }
 
-test("fly.toml: SIGTERM with a 30 s kill_timeout so AegisDB can close", () => {
-  const toml = fs.readFileSync("fly.toml", "utf8");
-  assert.match(toml, /^kill_signal = "SIGTERM"$/m);
-  assert.match(toml, /^kill_timeout = 30$/m);
-  // Top-level keys: they must come before the first [section].
-  assert.ok(toml.indexOf("kill_timeout") < toml.indexOf("["));
+test("SIGTERM shutdown: a 20 s deadline, well before a host's 30 s hard kill (fly.toml removed in 4.5.0)", () => {
+  assert.equal(fs.existsSync("fly.toml"), false, "the unused Fly.io config is gone");
+  const main = fs.readFileSync("src/main.ts", "utf8");
+  assert.match(main, /timeoutMs: 20_000/);
+  assert.match(main, /process\.on\("SIGTERM"/);
+  // The Docker image forwards SIGTERM to node (su-exec, no shell in between).
+  assert.match(fs.readFileSync("Dockerfile", "utf8"), /su-exec/);
 });
 
 test("shutdown: a capped step that hangs is abandoned and later steps still run", async () => {

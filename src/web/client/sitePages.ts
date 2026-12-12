@@ -41,6 +41,15 @@ export const jsSitePages = String.raw`  /* ── Docs: filter the table of cont
     });
   }
 
+  /* ── Docs: the sticky "On this page" menu closes after a jump ──────── */
+  var stickyToc = document.querySelector('[data-toc-sticky]');
+  if (stickyToc) {
+    stickyToc.addEventListener('click', function (e) {
+      var link = e.target && e.target.closest ? e.target.closest('a') : null;
+      if (link) stickyToc.open = false;
+    });
+  }
+
   /* ── Troubleshooting: #cat-commands-1 opens that fix ───────────────── */
   var openIssueFromHash = function () {
     var hash = window.location.hash;

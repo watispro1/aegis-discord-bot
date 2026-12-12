@@ -58,11 +58,11 @@ test("rename: package name is thalor-discord-bot in package.json and package-loc
   assert.doesNotMatch(read("README.md"), /still the package name/);
 });
 
-test("todo.md lists only open items and links the DCO issue", () => {
-  const todo = read("todo.md");
-  assert.doesNotMatch(todo, /- \[x\]/i, "no finished items");
-  assert.match(todo, /- \[ \] Decide how the DCO sign-off/);
-  assert.match(todo, /github\.com\/watispro1\/aegis-discord-bot\/issues\/\d+/);
+test("internal notes are gone (4.5.0) and the open DCO question is linked from CONTRIBUTING.md", () => {
+  for (const f of ["todo.md", "QOL_NOTES_SITE.md", "QOL_NOTES_DASHBOARD.md", "fly.toml"]) {
+    assert.equal(fs.existsSync(path.join(root, f)), false, `${f} removed`);
+  }
+  assert.match(read("CONTRIBUTING.md"), /github\.com\/watispro1\/aegis-discord-bot\/issues\/106/);
 });
 
 test("Paddle is gone from code, env checks and the env example", () => {
