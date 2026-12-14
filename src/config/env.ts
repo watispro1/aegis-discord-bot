@@ -20,6 +20,7 @@ export { stripeEnvWarnings } from "./stripe";
 import { MIN_SESSION_SECRET_LENGTH } from "../web/dashboard/config";
 import { trustProxyProblem, trustedProxyHeaderProblem } from "../web/clientIp";
 import { aegisDbEnabled, aegisDbEnabledProblem } from "./aegisDbSwitch";
+import { votePerkEnvProblem } from "../services/topggVotes";
 
 type Env = Record<string, string | undefined>;
 
@@ -158,6 +159,8 @@ export const ENV_SCHEMA: readonly EnvRule[] = [
   },
   { name: "RELEASE_ANNOUNCE_ROLE_ID", description: "role pinged by release posts", check: v => (SNOWFLAKE.test(v) ? null : "must be a Discord role ID") },
   { name: "PORT", description: "web server port", check: v => (isPort(v) ? null : "must be a port number (1-65535)") },
+  { name: "TOPGG_VOTE_COINS", description: "top.gg voter bonus (coins, 0 = off)", check: v => votePerkEnvProblem("TOPGG_VOTE_COINS", v) },
+  { name: "TOPGG_VOTE_WEEKEND_MULTIPLIER", description: "top.gg weekend vote multiplier", check: v => votePerkEnvProblem("TOPGG_VOTE_WEEKEND_MULTIPLIER", v) },
   { name: "LOG_LEVEL", description: "log level", check: oneOf("debug", "info", "warn", "error") },
   { name: "LOG_FORMAT", description: "log format", check: oneOf("json", "pretty") },
   { name: "TRUST_PROXY", description: "Express trust proxy setting", check: trustProxyProblem },

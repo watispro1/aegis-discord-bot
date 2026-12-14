@@ -367,8 +367,10 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `RATE_LIMIT_STORE`        | Optional | Dashboard and `/api` rate-limit counters: `memory` (default) or `mongo` (shared across instances) |
 | `RELEASE_ANNOUNCE_CHANNEL_ID` | Optional | Channel for the automatic release post on startup, or `off`. Unset: `#changelog` in the Thalor support server, when the bot is in it |
 | `RELEASE_ANNOUNCE_ROLE_ID` | Optional | Role pinged by release posts; no ping when unset |
-| `TOPGG_TOKEN`             | Optional | Posts the server count to Top.gg every 30 minutes               |
-| `TOPGG_WEBHOOK_AUTH`      | Optional | Shared secret for the Top.gg vote webhook                       |
+| `TOPGG_TOKEN`             | Optional | Posts the server count to top.gg on ready and about every 30 minutes; off when unset |
+| `TOPGG_WEBHOOK_AUTH`      | Optional | Shared secret for the top.gg vote webhook at `/webhooks/topgg` (see the README) |
+| `TOPGG_VOTE_COINS`        | Optional | Coins per vote, claimed with `/vote` in a server with the economy on (default `200`; `0` = off) |
+| `TOPGG_VOTE_WEEKEND_MULTIPLIER` | Optional | Weekend multiplier for the voter perk (default `2`; `1` = off; max `5`) |
 | `AEGIS_DB_PATH`           | Optional | AegisDB data directory (default `./data/aegis-db`; `/data/aegis-db` on FadeHost and in the Docker image) |
 | `AEGIS_DB_PORT`           | Optional | Port of AegisDB's local HTTP API for outside tools (default `4000`) |
 | `AEGIS_BACKEND_URL`       | Optional | Use an external AegisDB over HTTP instead of the in-process engine (normally unset) |

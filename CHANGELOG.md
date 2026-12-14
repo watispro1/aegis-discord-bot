@@ -11,6 +11,42 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.7.0] - 2026-12-13
+
+### In short
+
+- Thalor is on top.gg. It now posts its server count there, so the listing shows how many servers use it.
+- New `/vote` command: the top.gg vote link, when you can vote again, your vote streak and your voter perk.
+- Voting earns a coin bonus (200 coins, 400 on top.gg weekends). Press **Claim here** on `/vote` to add it to your wallet in that server.
+- Vote streaks: each vote within a day of being able to vote again adds 10% to the bonus, up to +50%.
+- Optional reminders: `/vote reminder:on` DMs you when you can vote again. After you vote, Thalor DMs a thank-you with your bonus and streak.
+- Server staff can turn vote bonuses off for their server with `/economy config vote_bonus:false`, without turning off the economy.
+
+New: one command (`/vote`, with a `reminder` option), one `/economy config` option (`vote_bonus`), two database collections (`topggvotes`, `topggvotereminders`), and two optional environment variables (`TOPGG_VOTE_COINS`, `TOPGG_VOTE_WEEKEND_MULTIPLIER`). No existing environment variable, cookie, database name or domain changes. Dashboard stays at 3.0.0.
+
+### Added
+- `/vote` (`src/commands/general/vote.ts`), in servers and in DMs, visible only to you: a "Vote on top.gg" link button (`https://top.gg/bot/<bot id>/vote`), when you last voted and can vote again (top.gg allows one vote every 12 hours), your vote count, your streak and best streak, whether reminders are on, and the perk. It never claims anything by itself.
+- "Claim here" button on `/vote` (`src/bot/interactions/topgg.ts`, `src/services/topggClaim.ts`), shown only when you have an unclaimed bonus and the server's economy and vote bonus are on. Its customId (`topggclaim_<user id>`) is all it needs, so it keeps working after a restart; only you can press it. The claim is atomic, so a double press or two servers at once pay once. A full wallet, the economy turned off, or vote bonuses turned off in that server leave the bonus waiting and say so.
+- Vote streaks (`src/services/topggStreaks.ts`): a vote within 24 hours of becoming able to vote again (at most 36 hours after the last vote) continues the streak; later, it starts again at 1. Each vote in a row after the first adds 10% of the base perk (`TOPGG_VOTE_COINS`, not the weekend amount), up to +50%. The streak and best streak are stored with the vote.
+- Vote reminders (`src/services/topggReminders.ts`): `/vote reminder:on` and `/vote reminder:off`. With reminders on, each vote schedules a DM for when you can vote again; one scan every 5 minutes sends what is due, so there is no per-user timer and nothing is lost on a restart. Each reminder is claimed atomically before it is sent, so it goes out once. Best effort: a reminder more than 12 hours late is dropped, and 3 undelivered DMs in a row turn reminders off.
+- Per-server staff switch for vote bonuses: `/economy config vote_bonus:true|false` (on by default), shown in the `/economy config` summary. Off means members can't claim vote bonuses in that server; the economy and everything else stay on. Not on the dashboard yet, and dashboard saves leave it unchanged.
+- top.gg vote webhook at `POST /webhooks/topgg` (`src/web/topggWebhook.ts`). It answers 503 until `TOPGG_WEBHOOK_AUTH` is set and 401 unless the Authorization header matches it (constant-time comparison). Test votes from top.gg's Test button are acknowledged and logged, never stored. A repeat delivery of the same vote (within 6 hours) answers 200 and changes nothing; a storage failure answers 500 so top.gg retries.
+- Thank-you DM after a vote (only if your DMs are open): the bonus and how to claim it (`/vote`, then **Claim here**), your streak, when you can vote again, and how to turn on reminders.
+- Voter perk (`src/services/topggVotes.ts`): `TOPGG_VOTE_COINS` coins per vote (default 200; `0` turns the perk and the streak bonus off) times `TOPGG_VOTE_WEEKEND_MULTIPLIER` on top.gg weekends (default 2; `1` turns the weekend bonus off; at most 5), plus the streak bonus. Bonuses do not stack: a new vote replaces an unclaimed one. Each bonus is paid once, into one server, through the economy's normal wallet credit, and appears in `/transactions` as "top.gg vote" (in the earnings filter). Both variables are checked at startup like the others.
+- `TopggVote` model (`src/database/topggVoteModels.ts`, collection `topggvotes`): per voter, the last vote time, vote count, weekend flag, streak, best streak and bonus state, deleted automatically 90 days after the last vote. `TopggVoteReminder` (collection `topggvotereminders`): per user who turned reminders on, when the next one is due and how many DMs in a row failed; deleted when turned off, after 3 undelivered DMs, or 90 days after the last vote or change. Both are on the privacy page and in the data-deletion registry (not server-scoped).
+- Tests: `tests/topgg.test.ts` (stats poster with a mocked fetch, Retry-After and backoff; webhook auth, test votes, idempotency, storage failures, the thank-you DM and the legacy path warning), `tests/topggVoteClaim.test.ts` (the claim button: double-claim race, wrong user, economy off, vote bonus off, full wallet; `/vote` and `/vote reminder`; the staff switch) and `tests/topggReminders.test.ts` (the reminder scan and the streak math).
+
+### Changed
+- top.gg server-count posting (`src/services/topgg.ts`) rewritten: posts when the bot is ready and then about every 30 minutes, adds `shard_id` and `shard_count` when the bot runs sharded, waits for top.gg's Retry-After on 429, backs off exponentially (1 minute up to 30) on other errors, times out each request after 15 seconds, never throws, and stops on shutdown. Without `TOPGG_TOKEN` it logs one line and stays off.
+- The Top.gg webhook handler moved from `src/web/apiRoutes.ts` to `src/web/topggWebhook.ts`. It used to only log the vote.
+- Privacy policy (last updated December 13, 2026): the stored top.gg vote record (with the streak), the vote reminder setting, vote bonuses in the economy history, the per-server vote bonus switch, and the thank-you and reminder DMs.
+- README, `DEPLOYMENT.md`, `.env.example`, `SECURITY.md` and `docs/DOMAIN_MOVE.md`: the new variables and the top.gg webhook setup (URL `https://aegis-d7af.fadehost.app/webhooks/topgg`).
+- The web dashboard's Economy page labels vote bonuses "top.gg vote" in the transaction list.
+- Features page: the "Coins, bank and rewards" card mentions the vote bonus, streaks and reminders and lists `/vote`.
+
+### Deprecated
+- `POST /api/topgg/webhook`, the old top.gg webhook address. It still works and runs the same handler, but the first vote that arrives there after each start logs one warning asking to set the webhook URL on top.gg to `/webhooks/topgg`. It will be removed in a later release.
+
 ## [4.6.1] - 2026-12-12
 
 ### In short

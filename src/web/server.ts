@@ -34,6 +34,7 @@ import { dashboardScript } from "./dashboard/client";
 import { securityHeaders } from "./securityHeaders";
 import { databaseConnected } from "../services/statusMonitor";
 import { backendHealthy, markStopping, registerApiRoutes, startBackendProbe, stopBackendProbe } from "./apiRoutes";
+import { registerTopggWebhook } from "./topggWebhook";
 import { listenErrorHint } from "../utils/startupHints";
 import type { Server } from "node:http";
 import { closeServer } from "./closeServer";
@@ -129,7 +130,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
     applySecurityHeaders(req, res);
     next();
   });
-  // Only GET/HEAD (and the Top.gg webhook and dashboard forms, which bound their own bodies) are served.
+  // Only GET/HEAD (and the top.gg webhook and dashboard forms, which bound their own bodies) are served.
   app.use((req: Request, res: Response, next: NextFunction) => {
     const length = Number(req.headers["content-length"] ?? 0);
     if (Number.isFinite(length) && length > MAX_REQUEST_BYTES) {
@@ -179,6 +180,8 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
   registerApiRoutes(app, {
     online, databaseReady: opts.databaseReady ?? databaseConnected, stats: () => collectStats(client), version: SITE_VERSION, startedAt: STARTED_AT,
   });
+  // top.gg vote webhook (POST /webhooks/topgg, plus the older /api/topgg/webhook).
+  registerTopggWebhook(app, { sendDm: (userId, content) => client.users.send(userId, { content, allowedMentions: { parse: [] } }) });
   if (!discordPremiumOffer()) logger.info("Thalor Premium: \"Subscribe in Discord\" is hidden; set DISCORD_PREMIUM_SKU_ID (and DISCORD_APPLICATION_ID) to sell it as a Discord in-app subscription.");
   if (readStripeConfig()) logger.info("Thalor Premium: web checkout (Stripe) is on.");
   else {

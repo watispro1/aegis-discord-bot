@@ -24,7 +24,8 @@ On 2026-11-29 the site, dashboard and bot moved from the Fly app `aegisdeno`
   one works.
 - Terms and Privacy URLs in the portal: `https://aegis-d7af.fadehost.app/terms`
   and `https://aegis-d7af.fadehost.app/privacy`.
-- top.gg webhook: `https://aegis-d7af.fadehost.app/api/topgg/webhook`.
+- top.gg webhook: `https://aegis-d7af.fadehost.app/webhooks/topgg` (the older
+  `/api/topgg/webhook` path still works).
 - Stripe webhook, if Stripe subscriptions remain:
   `https://aegis-d7af.fadehost.app/api/stripe/webhook`.
 - `SITE_URL` and `DASHBOARD_REDIRECT_URI` on FadeHost: unset (the defaults are

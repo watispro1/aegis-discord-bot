@@ -225,6 +225,16 @@ export class EconomyService {
     return { ok: true, balance, previous };
   }
 
+  /** Adds coins earned outside the economy (a top.gg vote bonus) to the wallet, logged as "vote". Null when the wallet is full. */
+  async grant(guildId: string, userId: string, amount: number, note: string): Promise<{ balance: number } | null> {
+    if (!(Number.isSafeInteger(amount) && amount >= 1 && amount <= MAX_BALANCE)) return null;
+    await this.store.ensureAccount(guildId, userId);
+    const after = await this.store.credit(guildId, userId, amount);
+    if (!after) return null;
+    await this.log(guildId, userId, "vote", amount, after.balance, { note: note.slice(0, 100) });
+    return { balance: after.balance };
+  }
+
   leaderboard(guildId: string, page: number, perPage: number, sort: LeaderboardSort = "total") {
     const safePage = Math.max(1, Math.floor(page));
     return this.store.leaderboard(guildId, (safePage - 1) * perPage, perPage, sort);
