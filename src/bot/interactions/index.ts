@@ -5,6 +5,7 @@ import { roleRoutes } from "./roles";
 import { verificationRoutes } from "./verification";
 import { reminderRoutes } from "./reminders";
 import { modmailRoutes } from "./modmail";
+import { topggRoutes } from "./topgg";
 import { aegisFramework } from "../../framework/aegis";
 import { frameworkRoute } from "../../framework/bridge";
 
@@ -17,6 +18,7 @@ export const componentRoutes: readonly ComponentRoute[] = [
   ...verificationRoutes,
   ...reminderRoutes,
   ...modmailRoutes,
+  ...topggRoutes,
 ];
 
 export const componentRouter = new InteractionRouter(componentRoutes);

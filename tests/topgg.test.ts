@@ -1,4 +1,4 @@
-/** top.gg: stats poster (mocked fetch), vote webhook auth and idempotency, the voter perk and /vote. No network, no Mongo. */
+/** top.gg: stats poster (mocked fetch), vote webhook auth, idempotency, the thank-you DM and the legacy alias. No network, no Mongo. Claims, /vote, reminders and streaks are in topggVoteClaim, topggReminders and topggStreaks tests. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
@@ -13,19 +13,19 @@ import {
 } from "../src/services/topgg";
 import {
   VOTE_COOLDOWN_MS,
-  claimVotePerk,
   memoryVoteStore,
   parseWebhookVote,
   perkAmount,
-  setVoteStore,
-  voteStatusLines,
   votePerkConfig,
   votePerkEnvProblem,
   voteUrl,
 } from "../src/services/topggVotes";
-import { TOPGG_WEBHOOK_PATHS, registerTopggWebhook } from "../src/web/topggWebhook";
-import { memoryEconomy } from "../src/services/economyService";
-import { command as voteCommand, setVotePerkEconomy } from "../src/commands/general/vote";
+import { memoryReminderStore } from "../src/services/topggReminders";
+import {
+  TOPGG_WEBHOOK_PATHS,
+  registerTopggWebhook,
+  resetLegacyWebhookWarning,
+} from "../src/web/topggWebhook";
 
 type Call = {
   url: string;
@@ -176,9 +176,14 @@ async function webhookServer(
   opts: { secret?: string; failStore?: boolean; now?: () => number } = {},
 ) {
   const store = memoryVoteStore();
+  const reminders = memoryReminderStore();
   const dms: Array<{ userId: string; content: string }> = [];
+  const warnings: string[] = [];
   const app = express();
+  resetLegacyWebhookWarning();
   registerTopggWebhook(app, {
+    reminders: () => reminders,
+    warn: (m) => warnings.push(m),
     store: () =>
       opts.failStore
         ? {
@@ -207,10 +212,21 @@ async function webhookServer(
       },
       body: JSON.stringify(body),
     });
-  return { store, dms, post, close: () => new Promise((r) => server.close(r)) };
+  return {
+    store,
+    reminders,
+    dms,
+    warnings,
+    post,
+    close: () => new Promise((r) => server.close(r)),
+  };
 }
 
 const USER = "123456789012345678";
+/** Lets the after-response work (reminder update, thank-you DM) finish. */
+const settle = async () => {
+  for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+};
 
 test("webhook auth: 503 without a secret, 401 on a wrong or missing header, 200 on the right one", async () => {
   const off = await webhookServer({});
@@ -262,7 +278,7 @@ test("webhook idempotency: a redelivered vote is recorded once, DMs once; a vote
   ).json();
   assert.deepEqual(first, { status: "ok", duplicate: false });
   assert.deepEqual(repeat, { status: "ok", duplicate: true });
-  await new Promise((r) => setImmediate(r));
+  await settle();
   assert.equal(s.dms.length, 1);
   assert.match(s.dms[0]!.content, /400 coin/);
   const rec = s.store.rows.get(USER)!;
@@ -280,8 +296,8 @@ test("webhook idempotency: a redelivered vote is recorded once, DMs once; a vote
   assert.equal(s.store.rows.get(USER)!.votes, 2);
   assert.equal(
     s.store.rows.get(USER)!.perkAmount,
-    200,
-    "a new vote replaces the bonus, it does not stack",
+    220,
+    "a new vote replaces the bonus (here 200 plus a 10% streak bonus), it does not stack",
   );
   await s.close();
 });
@@ -293,99 +309,40 @@ test("webhook: a storage failure answers 500 so top.gg retries", async () => {
   await s.close();
 });
 
-/* Perk claim */
-
-test("perk claim: pays once into a server with the economy on, logged as a vote", async () => {
-  const votes = memoryVoteStore();
-  const { service } = memoryEconomy();
-  const perk = { coins: 200, weekendMultiplier: 2 };
-  assert.equal((await claimVotePerk(votes, service, perk, USER, "g1")).status, "none");
-  await votes.record(USER, new Date(1_000), false, 200, 0);
-  assert.equal((await claimVotePerk(votes, service, perk, USER, null)).status, "not_here");
+test("webhook: the thank-you DM has the claim hint, the streak and the reminder state", async () => {
+  let now = Date.UTC(2026, 11, 14, 12);
+  const s = await webhookServer({ secret: "k", now: () => now });
+  await s.post("/webhooks/topgg", { user: USER, type: "upvote" }, "k");
+  await settle();
+  assert.match(s.dms[0]!.content, /press \*\*Claim here\*\*/);
+  assert.doesNotMatch(s.dms[0]!.content, /Vote streak/, "no streak line for a first vote");
+  assert.match(s.dms[0]!.content, /\/vote reminder:on/);
+  await s.reminders.enable(USER, null, new Date(now));
+  now += VOTE_COOLDOWN_MS + 60 * 60 * 1000;
+  await s.post("/webhooks/topgg", { user: USER, type: "upvote" }, "k");
+  await settle();
+  const second = s.dms[1]!.content;
+  assert.match(second, /Vote streak: \*\*2\*\* in a row/);
+  assert.match(second, /\*\*220 coin\*\*/, "200 + 10% streak bonus");
+  assert.doesNotMatch(second, /reminder:on/, "reminders are already on");
   assert.equal(
-    (await claimVotePerk(votes, service, { coins: 0, weekendMultiplier: 2 }, USER, "g1")).status,
-    "off",
+    s.reminders.rows.get(USER)!.remindAt!.getTime(),
+    now + VOTE_COOLDOWN_MS,
+    "the vote scheduled the next reminder",
   );
-  const claimed = await claimVotePerk(votes, service, perk, USER, "g1");
-  assert.deepEqual(claimed, { status: "claimed", amount: 200, balance: 200 });
-  assert.equal(
-    (await claimVotePerk(votes, service, perk, USER, "g2")).status,
-    "none",
-    "one claim per vote",
-  );
-  const history = await service.history("g1", USER);
-  assert.equal(history[0]!.type, "vote");
-  assert.equal(history[0]!.amount, 200);
+  await s.close();
 });
 
-test("perk claim: economy off keeps the bonus; a failed credit gives it back", async () => {
-  const votes = memoryVoteStore();
-  const perk = { coins: 200, weekendMultiplier: 2 };
-  await votes.record(USER, new Date(1_000), false, 200, 0);
-  const off = { config: async () => ({ enabled: false }), grant: async () => ({ balance: 0 }) };
-  assert.equal((await claimVotePerk(votes, off, perk, USER, "g1")).status, "economy_off");
-  const full = { config: async () => ({ enabled: true }), grant: async () => null };
-  assert.equal((await claimVotePerk(votes, full, perk, USER, "g1")).status, "failed");
-  assert.equal(votes.rows.get(USER)!.perkPending, true, "bonus is still waiting");
-});
-
-/* /vote */
-
-function fakeInteraction(guildId: string | null) {
-  const replies: Array<{
-    embeds: Array<{ toJSON(): { description?: string } }>;
-    components: Array<{ toJSON(): { components: Array<{ url?: string }> } }>;
-    flags?: unknown;
-  }> = [];
-  return {
-    replies,
-    interaction: {
-      guildId,
-      user: { id: USER },
-      client: { user: { id: "987654321098765432" } },
-      reply: async (payload: (typeof replies)[number]) => {
-        replies.push(payload);
-      },
-    },
-  };
-}
-
-test("/vote: shows the vote link, cooldown and perk, and claims the bonus in the server", async () => {
-  const votes = memoryVoteStore();
-  setVoteStore(votes);
-  const { service } = memoryEconomy();
-  setVotePerkEconomy(() => service);
-  try {
-    assert.equal(voteCommand.data.name, "vote");
-    const fresh = fakeInteraction(null);
-    await voteCommand.execute(fresh.interaction as never);
-    const freshText = fresh.replies[0]!.embeds[0]!.toJSON().description!;
-    assert.match(freshText, /You can vote now/);
-    assert.match(freshText, /Voter perk/);
+test("webhook: the legacy path still works and logs one deprecation warning", async () => {
+  const s = await webhookServer({ secret: "k", now: () => Date.UTC(2026, 11, 14) });
+  assert.equal((await s.post("/webhooks/topgg", { user: USER, type: "test" }, "k")).status, 200);
+  assert.equal(s.warnings.length, 0, "the current path does not warn");
+  for (let i = 0; i < 3; i++)
     assert.equal(
-      fresh.replies[0]!.components[0]!.toJSON().components[0]!.url,
-      "https://top.gg/bot/987654321098765432/vote",
+      (await s.post("/api/topgg/webhook", { user: USER, type: "test" }, "k")).status,
+      200,
     );
-
-    await votes.record(USER, new Date(Date.now() - 60_000), false, 200, 0);
-    const dm = fakeInteraction(null);
-    await voteCommand.execute(dm.interaction as never);
-    assert.match(
-      dm.replies[0]!.embeds[0]!.toJSON().description!,
-      /You can vote again <t:\d+:R>[\s\S]*unclaimed bonus/,
-    );
-
-    const inGuild = fakeInteraction("g1");
-    await voteCommand.execute(inGuild.interaction as never);
-    assert.match(inGuild.replies[0]!.embeds[0]!.toJSON().description!, /Added \*\*200 coins\*\*/);
-    assert.equal((await service.balance("g1", USER)).balance, 200);
-  } finally {
-    setVoteStore(null);
-    setVotePerkEconomy(null);
-  }
-});
-
-test("/vote status lines: perk off hides the perk", () => {
-  const lines = voteStatusLines(null, { coins: 0, weekendMultiplier: 2 }, { status: "off" }, 0);
-  assert.deepEqual(lines, ["✅ You can vote now."]);
+  assert.equal(s.warnings.length, 1);
+  assert.match(s.warnings[0]!, /deprecated \/api\/topgg\/webhook[\s\S]*\/webhooks\/topgg/);
+  await s.close();
 });

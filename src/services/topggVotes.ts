@@ -4,12 +4,13 @@
  * topggVoteMongo.ts, the memory store below is for tests and previews.
  *
  * The perk: each vote earns one coin bonus (doubled on top.gg's weekend by
- * default), claimed with /vote in one server whose economy is on. Bonuses do
- * not stack: a new vote replaces an unclaimed one. TOPGG_VOTE_COINS=0 turns it off.
+ * default, plus a small streak bonus), claimed with the Claim here button on
+ * /vote in one server whose economy is on. Bonuses do not stack: a new vote
+ * replaces an unclaimed one. TOPGG_VOTE_COINS=0 turns it off.
  */
+import { VOTE_COOLDOWN_MS, nextStreak, streakBonus } from "./topggStreaks";
 
-/** top.gg lets a user vote for a bot once every 12 hours. */
-export const VOTE_COOLDOWN_MS = 12 * 60 * 60 * 1000;
+export { VOTE_COOLDOWN_MS } from "./topggStreaks";
 /**
  * A second upvote for the same user inside this window is a redelivery of the
  * same vote (top.gg retries when it gets no 2xx), not a new one.
@@ -68,22 +69,55 @@ export interface VoteRecord {
   lastVoteAt: Date;
   weekend: boolean;
   votes: number;
-  /** Coins this vote is worth; 0 when the perk was off at vote time. */
+  /** Coins this vote is worth (streak bonus included); 0 when the perk was off at vote time. */
   perkAmount: number;
   /** True until the bonus is claimed (or replaced by the next vote). */
   perkPending: boolean;
   perkGuildId: string | null;
+  /** Votes in a row, each within 24 hours of the user becoming able to vote again. */
+  streak: number;
+  bestStreak: number;
 }
 
+/** What a new vote sets, worked out from the previous record. */
+export interface NewVote {
+  weekend: boolean;
+  perkAmount: number;
+  streak: number;
+  bestStreak: number;
+}
+
+/** The new vote's streak and bonus: the weekend perk plus the streak bonus (on the base coins). */
+export function buildVote(
+  prev: VoteRecord | null,
+  at: number,
+  weekend: boolean,
+  cfg: VotePerkConfig,
+): NewVote {
+  const streak = nextStreak(prev, at);
+  const base = perkAmount(cfg, weekend);
+  return {
+    weekend,
+    perkAmount: base > 0 ? base + streakBonus(cfg.coins, streak) : 0,
+    streak,
+    bestStreak: Math.max(streak, prev?.bestStreak ?? 0),
+  };
+}
+
+export type RecordOutcome = { outcome: "recorded"; record: VoteRecord } | { outcome: "duplicate" };
+
 export interface VoteStore {
-  /** Records an upvote unless one was recorded inside `duplicateWindowMs`. Atomic per user. */
+  /**
+   * Records an upvote unless one was recorded inside `duplicateWindowMs`.
+   * `build` turns the previous record into the new vote's values. Atomic per
+   * user: of two deliveries racing, one records and the other is a duplicate.
+   */
   record(
     userId: string,
     at: Date,
-    weekend: boolean,
-    perk: number,
     duplicateWindowMs: number,
-  ): Promise<"recorded" | "duplicate">;
+    build: (prev: VoteRecord | null) => NewVote,
+  ): Promise<RecordOutcome>;
   get(userId: string): Promise<VoteRecord | null>;
   /** Marks the pending bonus of the vote at `voteAt` as claimed in `guildId`; null when there is none (already claimed, or replaced). */
   takePerk(userId: string, voteAt: Date, guildId: string): Promise<VoteRecord | null>;
@@ -95,19 +129,24 @@ export function memoryVoteStore(): VoteStore & { rows: Map<string, VoteRecord> }
   const rows = new Map<string, VoteRecord>();
   return {
     rows,
-    async record(userId, at, weekend, perk, windowMs) {
+    async record(userId, at, windowMs, build) {
       const prev = rows.get(userId);
-      if (prev && prev.lastVoteAt.getTime() >= at.getTime() - windowMs) return "duplicate";
-      rows.set(userId, {
+      if (prev && prev.lastVoteAt.getTime() >= at.getTime() - windowMs)
+        return { outcome: "duplicate" };
+      const next = build(prev ? { ...prev } : null);
+      const row: VoteRecord = {
         userId,
         lastVoteAt: at,
-        weekend,
+        weekend: next.weekend,
         votes: (prev?.votes ?? 0) + 1,
-        perkAmount: perk,
-        perkPending: perk > 0,
+        perkAmount: next.perkAmount,
+        perkPending: next.perkAmount > 0,
         perkGuildId: null,
-      });
-      return "recorded";
+        streak: next.streak,
+        bestStreak: next.bestStreak,
+      };
+      rows.set(userId, row);
+      return { outcome: "recorded", record: { ...row } };
     },
     async get(userId) {
       const r = rows.get(userId);
@@ -183,118 +222,4 @@ export function nextVoteAt(
   if (!record) return null;
   const at = record.lastVoteAt.getTime() + VOTE_COOLDOWN_MS;
   return at > now ? at : null;
-}
-
-const ts = (ms: number, style = "R") => "<t:" + Math.floor(ms / 1000) + ":" + style + ">";
-
-/** Thank-you DM after a vote. */
-export function thanksMessage(perk: number, now: number): string {
-  const lines = ["💜 Thanks for voting for Thalor on top.gg! It helps more servers find the bot."];
-  if (perk > 0)
-    lines.push(
-      "🪙 You earned a **" +
-        perk.toLocaleString("en-US") +
-        " coin** bonus. Run `/vote` in a server with the economy on to add it to your wallet there.",
-    );
-  lines.push("🗳️ You can vote again " + ts(now + VOTE_COOLDOWN_MS) + ".");
-  return lines.join("\n");
-}
-
-export type ClaimResult =
-  | { status: "claimed"; amount: number; balance: number }
-  | { status: "none" | "off" | "not_here" | "economy_off" }
-  | { status: "failed" };
-
-/** What the economy needs to offer for a claim (EconomyService fits). */
-export interface PerkEconomy {
-  config(guildId: string): Promise<{ enabled: boolean }>;
-  grant(
-    guildId: string,
-    userId: string,
-    amount: number,
-    note: string,
-  ): Promise<{ balance: number } | null>;
-}
-
-/** Claims the pending bonus into `guildId`'s economy. Each vote pays at most once. */
-export async function claimVotePerk(
-  votes: VoteStore,
-  econ: PerkEconomy,
-  perk: VotePerkConfig,
-  userId: string,
-  guildId: string | null,
-): Promise<ClaimResult> {
-  if (perk.coins <= 0) return { status: "off" };
-  const record = await votes.get(userId);
-  if (!record || !record.perkPending || record.perkAmount <= 0) return { status: "none" };
-  if (!guildId) return { status: "not_here" };
-  const cfg = await econ.config(guildId);
-  if (!cfg.enabled) return { status: "economy_off" };
-  const taken = await votes.takePerk(userId, record.lastVoteAt, guildId);
-  if (!taken) return { status: "none" };
-  const after = await econ
-    .grant(guildId, userId, taken.perkAmount, "top.gg vote" + (taken.weekend ? " (weekend)" : ""))
-    .catch(() => null);
-  if (!after) {
-    await votes.returnPerk(userId, taken.lastVoteAt, guildId).catch(() => undefined);
-    return { status: "failed" };
-  }
-  return { status: "claimed", amount: taken.perkAmount, balance: after.balance };
-}
-
-/** The lines /vote shows below the vote button. */
-export function voteStatusLines(
-  record: VoteRecord | null,
-  perk: VotePerkConfig,
-  claim: ClaimResult,
-  now: number,
-): string[] {
-  const lines: string[] = [];
-  const next = nextVoteAt(record, now);
-  lines.push(next ? "⏳ You can vote again " + ts(next) + "." : "✅ You can vote now.");
-  if (record)
-    lines.push(
-      "🗳️ Last vote " +
-        ts(record.lastVoteAt.getTime()) +
-        " · " +
-        record.votes.toLocaleString("en-US") +
-        " vote" +
-        (record.votes === 1 ? "" : "s") +
-        " so far.",
-    );
-  if (perk.coins <= 0) return lines;
-  const weekend =
-    perk.weekendMultiplier > 1
-      ? " (" + perkAmount(perk, true).toLocaleString("en-US") + " on top.gg weekends)"
-      : "";
-  lines.push(
-    "🎁 Voter perk: **" +
-      perk.coins.toLocaleString("en-US") +
-      " coins**" +
-      weekend +
-      " per vote, claimed with `/vote` in one server with the economy on.",
-  );
-  if (claim.status === "claimed")
-    lines.push(
-      "🪙 Added **" +
-        claim.amount.toLocaleString("en-US") +
-        " coins** to your wallet here. Wallet: " +
-        claim.balance.toLocaleString("en-US") +
-        ".",
-    );
-  else if (claim.status === "not_here")
-    lines.push(
-      "🪙 You have an unclaimed bonus. Run `/vote` in a server with the economy on to claim it.",
-    );
-  else if (claim.status === "economy_off")
-    lines.push(
-      "🪙 You have an unclaimed bonus, but the economy is off in this server. Claim it in another server.",
-    );
-  else if (claim.status === "failed")
-    lines.push(
-      "⚠️ Your bonus couldn't be added (your wallet may be full). It's still waiting for you.",
-    );
-  else if (record && !record.perkPending && record.perkGuildId)
-    lines.push("🪙 Bonus for your last vote: claimed.");
-  return lines;
 }

@@ -233,7 +233,7 @@ Fill in `.env`. Every variable the code reads:
 | `DASHBOARD_REDIRECT_URI` | no | Must match a redirect under OAuth2 in the Developer Portal. Defaults to `https://aegis-d7af.fadehost.app/dashboard/callback`; locally use `http://localhost:3000/dashboard/callback`. |
 | `TOPGG_TOKEN` | no | top.gg API token (top.gg > your bot > Edit > Webhooks/API). Posts the server count when the bot is ready and about every 30 minutes, backing off on errors and on 429. Unset: posting is off (one log line). |
 | `TOPGG_WEBHOOK_AUTH` | no | Shared secret for the top.gg vote webhook (`POST /webhooks/topgg`). It must equal the Authorization value set on top.gg. The webhook answers 503 until it is set. |
-| `TOPGG_VOTE_COINS` | no | Voter perk: coins per top.gg vote, claimed with `/vote` in one server with the economy on. Default 200; `0` turns the perk off (votes are still recorded for `/vote`). |
+| `TOPGG_VOTE_COINS` | no | Voter perk: coins per top.gg vote, claimed with the **Claim here** button on `/vote` in one server with the economy on. Vote streaks add 10% of this per vote in a row, up to +50%. Default 200; `0` turns the perk and the streak bonus off (votes and streaks are still recorded for `/vote`). Servers can turn bonuses off with `/economy config vote_bonus:false`. |
 | `TOPGG_VOTE_WEEKEND_MULTIPLIER` | no | Multiplies the voter perk on top.gg weekends (Friday to Sunday, as top.gg reports it). Default 2; `1` turns the weekend bonus off; at most 5. |
 | `DISCORD_PREMIUM_SKU_ID` | no | Discord Monetization SKU for Thalor Premium ($4.99/month). With it (and `DISCORD_APPLICATION_ID`) Premium can be bought as a Discord in-app subscription ("Subscribe in Discord"). |
 | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | no | Stripe web checkout for Thalor Premium ("Pay on the website"), sold alongside the Discord subscription. It turns on only when all four are set and valid; a missing or malformed one keeps it off and never stops the bot. See DEPLOYMENT.md. |
@@ -265,12 +265,29 @@ the webhook:
 5. Press Test. The log shows `top.gg webhook: test vote received`; test votes
    are never stored and earn nothing.
 6. Vote once yourself: you get a thank-you DM (if your DMs are open), and
-   `/vote` shows the vote, the cooldown and the perk.
+   `/vote` shows the vote, the cooldown, your streak and the perk, with a
+   **Claim here** button in a server whose economy is on.
 
-The older address `/api/topgg/webhook` still works, so a listing that points
-there keeps working. A repeated delivery of the same vote is recorded once.
-Each vote stores the voter's ID, the time, the vote count and whether the
-bonus was claimed, and the row is deleted 90 days after the last vote.
+What members get:
+
+- **Bonus.** Each vote earns one bonus, claimed with the **Claim here** button
+  on `/vote` (only the voter can press it, and it pays once). `/vote` never
+  claims by itself. Staff can turn bonuses off for their server with
+  `/economy config vote_bonus:false` while keeping the economy on.
+- **Streaks.** A vote within 24 hours of being able to vote again continues
+  the streak and adds 10% of the base bonus per vote in a row, up to +50%.
+- **Reminders.** `/vote reminder:on` DMs the member when they can vote again
+  (12 hours after each vote); `/vote reminder:off` stops it. A scan every 5
+  minutes sends due reminders, so they survive restarts. Three undelivered DMs
+  in a row turn reminders off.
+
+The older address `/api/topgg/webhook` is deprecated: it still works, but the
+first vote that arrives there after each start logs a warning. Point the
+listing at `/webhooks/topgg`. A repeated delivery of the same vote is recorded
+once. Each vote stores the voter's ID, the time, the vote count, the streak and
+whether the bonus was claimed, and the row is deleted 90 days after the last
+vote. The reminder setting is a separate row, deleted when reminders are
+turned off or 90 days after the member's last vote or change.
 
 ## Data storage
 

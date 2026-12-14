@@ -157,6 +157,9 @@ async function main(): Promise<void> {
     await initGiveawayScheduler(c).catch(err => logger.error("Giveaway scheduler init error:", err));
     const { initTopGG } = await import("./services/topgg");
     initTopGG(c);
+    const { initVoteReminders, reminderMessage } = await import("./services/topggReminders");
+    const { voteUrl } = await import("./services/topggVotes");
+    initVoteReminders((userId) => c.users.send(userId, { content: reminderMessage(voteUrl(c.user.id)), allowedMentions: { parse: [] } }));
     const { startLowTrustSync } = await import("./services/lowTrustSync");
     startLowTrustSync(c);
     startRetentionSweep(c);
@@ -184,6 +187,7 @@ async function main(): Promise<void> {
       { name: "giveaway timers", run: () => shutdownGiveawayTimers() },
       { name: "low-trust sync", run: () => stopLowTrustSync() },
       { name: "top.gg stats", run: async () => { const { stopTopGG } = await import("./services/topgg"); stopTopGG(); } },
+      { name: "vote reminders", run: async () => { const { stopVoteReminders } = await import("./services/topggReminders"); stopVoteReminders(); } },
       { name: "watchlist sync", run: () => stopWatchlistSync() },
       { name: "incident timers", run: () => stopIncidentService() },
       { name: "activity timer", run: () => stopMemberActivity() },

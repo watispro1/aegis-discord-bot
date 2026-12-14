@@ -81,6 +81,7 @@ export function configEmbed(cfg: EconomyConfig): EmbedBuilder {
       { name: "Work levels", value: cfg.workLevelBonusPercent > 0 ? `+${cfg.workLevelBonusPercent}% pay per level` : "no level bonus", inline: true },
       { name: "Interest", value: cfg.bankInterestBps > 0 ? `${(cfg.bankInterestBps / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%/day${cfg.bankInterestMaxDaily > 0 ? `, max ${n(cfg.bankInterestMaxDaily)}` : ""}` : "off", inline: true },
       { name: "Rob", value: cfg.robEnabled ? `${cfg.robSuccessPercent}% · up to ${cfg.robMaxStealPercent}% (max ${n(cfg.robMaxSteal)}) · fine ${cfg.robFinePercent}% · every ${cfg.robCooldownMinutes} min` : "off", inline: true },
+      { name: "top.gg vote bonus", value: cfg.voteBonusEnabled ? "members can claim it here" : "off in this server", inline: true },
       { name: "Gambling", value: cfg.gamblingEnabled ? `bets ${n(cfg.gambleMinBet)}–${n(cfg.gambleMaxBet)} · loss cap ${cfg.gambleDailyLossCap > 0 ? `${n(cfg.gambleDailyLossCap)}/day` : "none"} · ${cfg.gambleCooldownSeconds}s apart` : "off", inline: true },
     )
     .setFooter(footer(`Change with /economy config and /economy risk, or on the dashboard's Economy page\n${betaFooterNote()}`));
@@ -131,7 +132,8 @@ export const command: Command = {
     .addSubcommand(s => {
       s.setName("config").setDescription("Show or change economy settings. Run with no options to see them.")
         .addStringOption(o => o.setName("currency_name").setDescription("e.g. coins, gems").setMaxLength(24))
-        .addStringOption(o => o.setName("currency_emoji").setDescription("One emoji, or a custom emoji").setMaxLength(64));
+        .addStringOption(o => o.setName("currency_emoji").setDescription("One emoji, or a custom emoji").setMaxLength(64))
+        .addBooleanOption(o => o.setName("vote_bonus").setDescription("Let members claim their top.gg vote bonus here (on by default)"));
       for (const [name, key, description] of CONFIG_OPTIONS) {
         s.addIntegerOption(o => o.setName(name).setDescription(description).setMinValue(ECONOMY_LIMITS[key][0]).setMaxValue(ECONOMY_LIMITS[key][1]));
       }
@@ -186,7 +188,11 @@ export const command: Command = {
 
     if (sub === "config" || sub === "risk") {
       const input: EconomySettingsInput = sub === "config"
-        ? { currencyName: interaction.options.getString("currency_name") ?? undefined, currencyEmoji: interaction.options.getString("currency_emoji") ?? undefined }
+        ? {
+          currencyName: interaction.options.getString("currency_name") ?? undefined,
+          currencyEmoji: interaction.options.getString("currency_emoji") ?? undefined,
+          voteBonusEnabled: interaction.options.getBoolean("vote_bonus") ?? undefined,
+        }
         : {
           crimeEnabled: interaction.options.getBoolean("crime") ?? undefined,
           gamblingEnabled: interaction.options.getBoolean("gambling") ?? undefined,
