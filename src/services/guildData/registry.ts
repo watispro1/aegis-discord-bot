@@ -116,6 +116,7 @@ export const NOT_GUILD_SCOPED: Readonly<Record<string, string>> = {
   StatusSample: "bot health samples, no server or user data",
   StatusNotice: "public status page notices",
   ReleaseAnnouncement: "last release posted per release-notes channel, bot-wide; no member data",
+  TopggVote: "one row per top.gg voter, bot-wide (at most the ID of the server a vote bonus went to); deleted 90 days after the last vote",
 };
 
 export { AEGIS_GUILD_COLLECTIONS, AEGIS_RETENTION } from "../../database/aegisDb/guildData";

@@ -35,6 +35,7 @@ New: one command (`/vote`), one database collection (`topggvotes`), and two opti
 - Privacy policy (last updated December 13, 2026): the stored top.gg vote record, vote bonuses in the economy history, and the thank-you DM.
 - README, `DEPLOYMENT.md`, `.env.example`, `SECURITY.md` and `docs/DOMAIN_MOVE.md`: the new variables and the top.gg webhook setup (URL `https://aegis-d7af.fadehost.app/webhooks/topgg`).
 - The web dashboard's Economy page labels vote bonuses "top.gg vote" in the transaction list.
+- Features page: the "Coins, bank and rewards" card mentions the vote bonus and lists `/vote`. `TopggVote` is listed as not server-scoped in the data-deletion registry (it is per voter, bot-wide).
 
 ## [4.6.1] - 2026-12-12
 
