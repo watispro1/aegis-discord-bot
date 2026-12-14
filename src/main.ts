@@ -183,6 +183,7 @@ async function main(): Promise<void> {
       { name: "framework plugins", run: () => aegisFramework.unload() },
       { name: "giveaway timers", run: () => shutdownGiveawayTimers() },
       { name: "low-trust sync", run: () => stopLowTrustSync() },
+      { name: "top.gg stats", run: async () => { const { stopTopGG } = await import("./services/topgg"); stopTopGG(); } },
       { name: "watchlist sync", run: () => stopWatchlistSync() },
       { name: "incident timers", run: () => stopIncidentService() },
       { name: "activity timer", run: () => stopMemberActivity() },

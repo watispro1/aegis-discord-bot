@@ -28,7 +28,7 @@ export const TX_NAMES: Record<TransactionType, string> = {
   withdraw: "👛 Withdrawal", gamble: "🎰 Gamble", pay_in: "📥 Received", pay_out: "📤 Sent", buy: "🛍️ Bought", sell: "💱 Sold",
   use: "✨ Used", refund: "↩️ Refund", admin_give: "➕ Staff gave", admin_take: "➖ Staff took", admin_reset: "♻️ Staff reset",
   rob: "🦹 Robbed someone", robbed: "💸 Was robbed", rob_fine: "🚓 Rob fine", interest: "💹 Interest",
-  quest: "📜 Daily quest", trade_in: "🤝 Trade received", trade_out: "🤝 Trade sent",
+  quest: "📜 Daily quest", trade_in: "🤝 Trade received", trade_out: "🤝 Trade sent", vote: "🗳️ top.gg vote",
 };
 
 /** One history line. Other members are shown as mentions, which never ping (allowedMentions is empty). */

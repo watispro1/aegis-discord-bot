@@ -22,7 +22,7 @@ review cases and change settings in a web dashboard.
 | Roadmap | https://aegis-d7af.fadehost.app/roadmap |
 | Support server | https://discord.gg/kyRXD5S89N |
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
-| Current version | bot 4.6.1, dashboard 3.0.0 |
+| Current version | bot 4.7.0, dashboard 3.0.0 |
 
 > **Self-hosting and the source.** Thalor is closed source. Copying, modifying, redistributing
 > or running your own copy, public or private, needs written permission from
@@ -231,8 +231,10 @@ Fill in `.env`. Every variable the code reads:
 | `DISCORD_CLIENT_SECRET` | for the dashboard | OAuth2 client secret from the Developer Portal. |
 | `DASHBOARD_SESSION_SECRET` | for the dashboard | At least 32 characters; signs session cookies and CSRF tokens. Generate with `openssl rand -hex 32`. |
 | `DASHBOARD_REDIRECT_URI` | no | Must match a redirect under OAuth2 in the Developer Portal. Defaults to `https://aegis-d7af.fadehost.app/dashboard/callback`; locally use `http://localhost:3000/dashboard/callback`. |
-| `TOPGG_TOKEN` | no | Posts the server count to Top.gg every 30 minutes. |
-| `TOPGG_WEBHOOK_AUTH` | no | Shared secret for the Top.gg vote webhook. The webhook answers 503 until it is set. |
+| `TOPGG_TOKEN` | no | top.gg API token (top.gg > your bot > Edit > Webhooks/API). Posts the server count when the bot is ready and about every 30 minutes, backing off on errors and on 429. Unset: posting is off (one log line). |
+| `TOPGG_WEBHOOK_AUTH` | no | Shared secret for the top.gg vote webhook (`POST /webhooks/topgg`). It must equal the Authorization value set on top.gg. The webhook answers 503 until it is set. |
+| `TOPGG_VOTE_COINS` | no | Voter perk: coins per top.gg vote, claimed with `/vote` in one server with the economy on. Default 200; `0` turns the perk off (votes are still recorded for `/vote`). |
+| `TOPGG_VOTE_WEEKEND_MULTIPLIER` | no | Multiplies the voter perk on top.gg weekends (Friday to Sunday, as top.gg reports it). Default 2; `1` turns the weekend bonus off; at most 5. |
 | `DISCORD_PREMIUM_SKU_ID` | no | Discord Monetization SKU for Thalor Premium ($4.99/month). With it (and `DISCORD_APPLICATION_ID`) Premium can be bought as a Discord in-app subscription ("Subscribe in Discord"). |
 | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | no | Stripe web checkout for Thalor Premium ("Pay on the website"), sold alongside the Discord subscription. It turns on only when all four are set and valid; a missing or malformed one keeps it off and never stops the bot. See DEPLOYMENT.md. |
 
@@ -248,6 +250,27 @@ npm run build && npm start  # compiled
 
 Slash commands are registered every time the bot starts. The website and the
 dashboard are served by the same process.
+
+### top.gg
+
+Thalor posts its server count to top.gg when `TOPGG_TOKEN` is set, and takes
+vote webhooks at `/webhooks/topgg` when `TOPGG_WEBHOOK_AUTH` is set. To set up
+the webhook:
+
+1. Generate a secret, for example `openssl rand -hex 32`, and set it as
+   `TOPGG_WEBHOOK_AUTH` on FadeHost (then redeploy or restart).
+2. On top.gg open your bot, then Edit > Webhooks.
+3. Webhook URL: `https://aegis-d7af.fadehost.app/webhooks/topgg`.
+4. Authorization: the same secret as `TOPGG_WEBHOOK_AUTH`. Save.
+5. Press Test. The log shows `top.gg webhook: test vote received`; test votes
+   are never stored and earn nothing.
+6. Vote once yourself: you get a thank-you DM (if your DMs are open), and
+   `/vote` shows the vote, the cooldown and the perk.
+
+The older address `/api/topgg/webhook` still works, so a listing that points
+there keeps working. A repeated delivery of the same vote is recorded once.
+Each vote stores the voter's ID, the time, the vote count and whether the
+bonus was claimed, and the row is deleted 90 days after the last vote.
 
 ## Data storage
 

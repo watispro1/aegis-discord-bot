@@ -97,11 +97,11 @@ export interface CooldownSwap {
 export type TransactionType =
   | "daily" | "weekly" | "work" | "crime" | "crime_fine" | "deposit" | "withdraw" | "gamble"
   | "pay_in" | "pay_out" | "buy" | "sell" | "use" | "refund" | "admin_give" | "admin_take" | "admin_reset"
-  | "rob" | "robbed" | "rob_fine" | "interest" | "quest" | "trade_in" | "trade_out";
+  | "rob" | "robbed" | "rob_fine" | "interest" | "quest" | "trade_in" | "trade_out" | "vote";
 
 export const TRANSACTION_TYPES: readonly TransactionType[] = [
   "daily", "weekly", "work", "crime", "crime_fine", "deposit", "withdraw", "gamble", "pay_in", "pay_out", "buy", "sell", "use", "refund",
-  "admin_give", "admin_take", "admin_reset", "rob", "robbed", "rob_fine", "interest", "quest", "trade_in", "trade_out",
+  "admin_give", "admin_take", "admin_reset", "rob", "robbed", "rob_fine", "interest", "quest", "trade_in", "trade_out", "vote",
 ];
 
 /** Server totals for /economy stats and the dashboard. */

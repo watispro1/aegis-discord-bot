@@ -11,6 +11,31 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.7.0] - 2026-12-13
+
+### In short
+
+- Thalor is on top.gg. It now posts its server count there, so the listing shows how many servers use it.
+- New `/vote` command: the top.gg vote link, when you can vote again, and your voter perk.
+- Voting earns a coin bonus (200 coins, 400 on top.gg weekends). Run `/vote` in a server with the economy on to add it to your wallet there, once per vote.
+- After you vote, Thalor DMs you a short thank-you (only if your DMs are open).
+
+New: one command (`/vote`), one database collection (`topggvotes`), and two optional environment variables (`TOPGG_VOTE_COINS`, `TOPGG_VOTE_WEEKEND_MULTIPLIER`). No existing environment variable, cookie, database name or domain changes. Dashboard stays at 3.0.0.
+
+### Added
+- `/vote` (`src/commands/general/vote.ts`), in servers and in DMs: a "Vote on top.gg" link button (`https://top.gg/bot/<bot id>/vote`), when you last voted and can vote again (top.gg allows one vote every 12 hours), your vote count, and the perk. In a server whose economy is on it also claims your unclaimed vote bonus there; the reply is visible only to you.
+- top.gg vote webhook at `POST /webhooks/topgg` (`src/web/topggWebhook.ts`). The old `POST /api/topgg/webhook` keeps working and runs the same handler. It answers 503 until `TOPGG_WEBHOOK_AUTH` is set and 401 unless the Authorization header matches it (constant-time comparison). Test votes from top.gg's Test button are acknowledged and logged, never stored. A repeat delivery of the same vote (within 6 hours) answers 200 and changes nothing; a storage failure answers 500 so top.gg retries.
+- Voter perk (`src/services/topggVotes.ts`): `TOPGG_VOTE_COINS` coins per vote (default 200; `0` turns the perk off) times `TOPGG_VOTE_WEEKEND_MULTIPLIER` on top.gg weekends (default 2; `1` turns the weekend bonus off; at most 5). Bonuses do not stack: a new vote replaces an unclaimed one. Each bonus is paid once, into one server, through the economy's normal wallet credit, and appears in `/transactions` as "top.gg vote" (in the earnings filter). Both variables are checked at startup like the others.
+- `TopggVote` model (`src/database/topggVoteModels.ts`, collection `topggvotes`): per voter, the last vote time, vote count, weekend flag and bonus state, deleted automatically 90 days after the last vote. Listed on the privacy page.
+- Tests: `tests/topgg.test.ts` (stats poster with a mocked fetch, Retry-After and backoff; webhook auth, test votes, idempotency and storage failures; perk claims; `/vote`).
+
+### Changed
+- top.gg server-count posting (`src/services/topgg.ts`) rewritten: posts when the bot is ready and then about every 30 minutes, adds `shard_id` and `shard_count` when the bot runs sharded, waits for top.gg's Retry-After on 429, backs off exponentially (1 minute up to 30) on other errors, times out each request after 15 seconds, never throws, and stops on shutdown. Without `TOPGG_TOKEN` it logs one line and stays off.
+- The Top.gg webhook handler moved from `src/web/apiRoutes.ts` to `src/web/topggWebhook.ts`. It used to only log the vote.
+- Privacy policy (last updated December 13, 2026): the stored top.gg vote record, vote bonuses in the economy history, and the thank-you DM.
+- README, `DEPLOYMENT.md`, `.env.example`, `SECURITY.md` and `docs/DOMAIN_MOVE.md`: the new variables and the top.gg webhook setup (URL `https://aegis-d7af.fadehost.app/webhooks/topgg`).
+- The web dashboard's Economy page labels vote bonuses "top.gg vote" in the transaction list.
+
 ## [4.6.1] - 2026-12-12
 
 ### In short
