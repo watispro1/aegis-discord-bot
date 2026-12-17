@@ -5,7 +5,7 @@
  * lifecycle hooks. See https://github.com/watispro1/MythicalPluginMk3 and its
  * docs at https://watispro1.github.io/MythicalPluginMk3/.
  */
-import { MongoConfigStore, createFramework, type Framework, type MongoConfigCollection } from "mythicalpluginmk3";
+import { MongoConfigStore, createFramework, type Framework, type FrameworkHealth, type MongoConfigCollection } from "mythicalpluginmk3";
 import type { Client } from "discord.js";
 import { FrameworkConfigModel } from "../database/frameworkModels";
 import { BOT_OWNER_IDS } from "../config/env";
@@ -62,4 +62,25 @@ export async function startFramework(client: Client): Promise<void> {
   await aegisFramework.load();
   aegisFramework.attach(client);
   await aegisFramework.ready(client);
+  const health = aegisFramework.health();
+  if (!health.ok) logger.warn(`framework: ${health.problems.join("; ")}`);
+}
+
+/** The public /health view of the plugins: counts only, no plugin names or error text. */
+export interface PublicPluginHealth {
+  ok: boolean;
+  total: number;
+  loaded: number;
+  failed: number;
+  errors: number;
+}
+
+export function publicPluginHealth(health: FrameworkHealth = aegisFramework.health()): PublicPluginHealth {
+  return {
+    ok: health.ok,
+    total: health.plugins.length,
+    loaded: health.plugins.filter((p) => p.status === "loaded").length,
+    failed: health.plugins.filter((p) => p.status === "failed").length,
+    errors: health.plugins.reduce((n, p) => n + p.errors, 0),
+  };
 }

@@ -5,6 +5,7 @@ import { Events, REST, Routes, Sweepers } from "discord.js";
 import { loadCommands, commands } from "./commands/loader";
 import { commandRegistrationData } from "./commands/registration";
 import { createClient, setupEvents } from "./bot/client";
+import { sweepableUser } from "./bot/cacheOptions";
 import { initScheduler, shutdownScheduler } from "./services/schedulerRunner";
 import { connectDatabase, closeDatabase } from "./database/mongo";
 import { aegisDbEnabled, startAegisBackend, stopAegisBackend } from "./database/aegisDb";
@@ -121,6 +122,7 @@ async function main(): Promise<void> {
     trims: [
       { name: "cached messages", run: () => { const f = Sweepers.outdatedMessageSweepFilter(60)(); if (f) client.sweepers.sweepMessages(f); } },
       { name: "trust scores", run: () => clearTrustCache() },
+      { name: "cached users", run: () => { client.sweepers.sweepUsers((user) => sweepableUser(user)); } },
     ],
   });
   memoryGuard.start();

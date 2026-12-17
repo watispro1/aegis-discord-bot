@@ -14,6 +14,7 @@ import {
   type CacheFactory,
   type GuildMember,
   type SweeperOptions,
+  type User,
 } from "discord.js";
 
 /** Messages kept per channel. Enough for recent edit/delete logs and quick-undo replies. */
@@ -27,6 +28,20 @@ export const MESSAGE_SWEEP_INTERVAL_SECONDS = 5 * 60;
 /** Archived threads older than this are swept, checked every hour. */
 export const THREAD_LIFETIME_SECONDS = 60 * 60;
 export const THREAD_SWEEP_INTERVAL_SECONDS = 60 * 60;
+/**
+ * How often cached users are swept (4.7.0). The user cache had no limit: every
+ * message author, member and interaction user stayed in client.users for the
+ * life of the process, long after the 200-per-guild member limit and the
+ * message sweeper had dropped what referenced them. Every read of
+ * client.users.cache already falls back to users.fetch, and cached members and
+ * messages keep their own reference to their user, so sweeping is safe.
+ */
+export const USER_SWEEP_INTERVAL_SECONDS = 30 * 60;
+
+/** Sweeps every cached user except Thalor's own. */
+export function sweepableUser(user: Pick<User, "id" | "client">): boolean {
+  return user.id !== user.client.user?.id;
+}
 
 /**
  * The gateway intents Thalor asks for.
@@ -83,4 +98,5 @@ export const BOT_SWEEPERS: SweeperOptions = {
   ...Options.DefaultSweeperSettings,
   messages: { interval: MESSAGE_SWEEP_INTERVAL_SECONDS, lifetime: MESSAGE_LIFETIME_SECONDS },
   threads: { interval: THREAD_SWEEP_INTERVAL_SECONDS, lifetime: THREAD_LIFETIME_SECONDS },
+  users: { interval: USER_SWEEP_INTERVAL_SECONDS, filter: () => (user: User) => sweepableUser(user) },
 };

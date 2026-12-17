@@ -11,6 +11,31 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.7.0] - 2026-12-16
+
+### In short
+
+- Thalor now runs on MythicalPluginMk3 0.5.0, the newest version of its plugin framework, installed from npm.
+- `/ping` and `/channelinfo` work exactly as before; the framework upgrade brings its 0.3.0 to 0.5.0 bug fixes with it.
+- `/health` reports whether the framework's plugins loaded, so a monitor can see a plugin that failed to start.
+- Lower memory use on small hosts: Thalor now drops users it no longer needs from its cache every 30 minutes.
+
+No command, option, permission, gateway intent, database, cookie, environment variable or domain changes. Dashboard stays at 3.0.0. No new dependencies: `mythicalpluginmk3` has none of its own.
+
+### Added
+- `/health` has a `plugins` field: `{ ok, total, loaded, failed, errors }` from the framework's `health()`, counts only (no plugin names or error text). `publicPluginHealth()` in `src/framework/aegis.ts`, passed to the API routes as the optional `plugins` dependency.
+- `/developer stats` shows the framework's plugin health (`formatHealth`): each plugin's status, listeners, timers and errors.
+- At startup, a plugin that fails to load is logged once as a `framework:` warning with the framework's own description of the problem.
+- Tests: `tests/framework050.test.ts` (the installed framework version, plugin health on `/health`, the user sweeper).
+
+### Changed
+- `mythicalpluginmk3` goes from `github:watispro1/MythicalPluginMk3#v0.2.0` to `^0.5.0` from npm (locked to 0.5.0 in `package-lock.json`). Nothing Thalor uses was removed or renamed between 0.2.0 and 0.5.0, so no plugin or bridge code had to change. Hot reload (`reloadPlugin`) is not used.
+- Memory: `client.users` is swept every 30 minutes (`users` in `BOT_SWEEPERS`, `src/bot/cacheOptions.ts`), keeping only Thalor's own user. The user cache had no limit, so every message author and member seen since the last restart stayed in it. Every read of the cache already falls back to fetching the user. The memory guard also clears it, next to cached messages and trust scores, past 80% of the host's limit.
+- `FRAMEWORK_CHANGELOG.md` says Thalor runs 0.5.0 since 4.7.0.
+
+### Fixed
+- Framework fixes picked up from 0.3.0 to 0.5.0 (see `/changelog/framework`): `unload()` at shutdown now waits for running plugin handlers and no longer runs `onUnload` for a plugin whose `onLoad` failed; a plugin that failed to load no longer receives events; `safeReply` after a button's `deferUpdate()` sends a private follow-up instead of overwriting the message; list and record config defaults can no longer be changed by one server for every other.
+
 ## [4.6.1] - 2026-12-12
 
 ### In short

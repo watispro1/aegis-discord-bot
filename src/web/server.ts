@@ -19,6 +19,7 @@ import { buildInviteUrl } from "./invite";
 import { SUPPORT_SERVER_INVITE } from "./layout";
 import { suggestPages } from "./notFound";
 import { commands } from "../commands/loader";
+import { publicPluginHealth } from "../framework/aegis";
 import { VERSION } from "../version";
 import { createDashboardRouter } from "./dashboard/router";
 import { readDashboardConfig, missingDashboardSettings } from "./dashboard/config";
@@ -178,6 +179,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
 
   registerApiRoutes(app, {
     online, databaseReady: opts.databaseReady ?? databaseConnected, stats: () => collectStats(client), version: SITE_VERSION, startedAt: STARTED_AT,
+    plugins: () => publicPluginHealth(),
   });
   if (!discordPremiumOffer()) logger.info("Thalor Premium: \"Subscribe in Discord\" is hidden; set DISCORD_PREMIUM_SKU_ID (and DISCORD_APPLICATION_ID) to sell it as a Discord in-app subscription.");
   if (readStripeConfig()) logger.info("Thalor Premium: web checkout (Stripe) is on.");
