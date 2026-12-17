@@ -98,5 +98,8 @@ export const BOT_SWEEPERS: SweeperOptions = {
   ...Options.DefaultSweeperSettings,
   messages: { interval: MESSAGE_SWEEP_INTERVAL_SECONDS, lifetime: MESSAGE_LIFETIME_SECONDS },
   threads: { interval: THREAD_SWEEP_INTERVAL_SECONDS, lifetime: THREAD_LIFETIME_SECONDS },
-  users: { interval: USER_SWEEP_INTERVAL_SECONDS, filter: () => (user: User) => sweepableUser(user) },
+  users: {
+    interval: USER_SWEEP_INTERVAL_SECONDS,
+    filter: () => (user: User) => sweepableUser(user),
+  },
 };
