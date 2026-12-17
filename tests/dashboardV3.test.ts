@@ -21,7 +21,7 @@ import { DASHBOARD_VERSION } from "../src/version";
 const cfg: SiteConfig = {
   inviteUrl: "https://discord.com/oauth2/authorize?client_id=1",
   supportUrl: "",
-  version: "4.6.1",
+  version: "4.7.0",
   contactEmail: "",
   assetVersion: "t",
 };

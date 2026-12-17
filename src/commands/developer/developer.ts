@@ -5,6 +5,8 @@ import { commands } from "../loader";
 import { contextMenus } from "../contextMenus";
 import { replyPagedList } from "../../utils/listPager";
 import { describeMirrorHealth } from "../../services/aegisMirror";
+import { formatHealth } from "mythicalpluginmk3";
+import { aegisFramework } from "../../framework/aegis";
 import { handlePremiumGrant, premiumGrantSubcommand, premiumRevokeSubcommand } from "./parts/premiumGrant";
 import { automodStatsSubcommand, handleAutomodStats } from "./parts/automodStats";
 import { announceReleaseSubcommand, handleAnnounceRelease } from "./parts/announceRelease";
@@ -79,6 +81,7 @@ export const command: Command = {
           { name: "Cached users", value: `\`${interaction.client.users.cache.size}\``,           inline: true },
           { name: "Started",      value: `<t:${Math.floor((Date.now() - uptimeSecs * 1000) / 1000)}:R>`, inline: true },
           { name: "AegisDB mirror", value: describeMirrorHealth(), inline: false },
+          { name: "Framework plugins", value: formatHealth(aegisFramework.health()).slice(0, 1024) || "none", inline: false },
         )
         .setTimestamp();
 
