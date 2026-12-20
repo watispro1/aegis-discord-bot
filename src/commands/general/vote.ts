@@ -5,18 +5,14 @@
  * handled by handleClaimPress in src/bot/interactions/topgg.ts. /vote
  * reminder:on|off turns the "you can vote again" DM on or off.
  *
- * Routing the press: topggRoutes (src/bot/interactions/topgg.ts) is not in the
- * persistent component router yet, because src/bot/interactions/index.ts is a
- * protected file whose change waits for the owner's approval. Until it is, the
- * /vote reply listens for its own button for CLAIM_COLLECT_MS (the pattern
- * other commands use). Once the router has the route, the listener is skipped,
- * so a press is never handled twice.
+ * The press is routed by the persistent component router (topggRoutes in
+ * src/bot/interactions/index.ts), so a button from before a restart still
+ * works and a press is handled exactly once.
  */
 import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  ComponentType,
   EmbedBuilder,
   InteractionContextType,
   MessageFlags,
@@ -70,48 +66,6 @@ export function voteButtons(
         .setEmoji("🪙"),
     );
   return row;
-}
-
-/** How long a /vote reply listens for its own Claim here button (Discord keeps the reply editable for 15 minutes). */
-export const CLAIM_COLLECT_MS = 10 * 60 * 1000;
-
-/** Whether the persistent component router already routes the Claim here button. */
-export function claimRoutedPersistently(userId: string): boolean {
-  try {
-    // Lazy: the router's module imports every route module, and this command is loaded first.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { componentRouter } =
-      require("../../bot/interactions") as typeof import("../../bot/interactions");
-    return Boolean(componentRouter.find(claimButtonId(userId)));
-  } catch {
-    return false;
-  }
-}
-
-/** Listens on the /vote reply for its Claim here button until the claim is done or CLAIM_COLLECT_MS passes. */
-async function collectClaim(
-  interaction: ChatInputCommandInteraction,
-  userId: string,
-): Promise<void> {
-  if (claimRoutedPersistently(userId)) return;
-  const message = await interaction.fetchReply();
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { handleClaimPress } =
-    require("../../bot/interactions/topgg") as typeof import("../../bot/interactions/topgg");
-  const collector = message.createMessageComponentCollector({
-    componentType: ComponentType.Button,
-    filter: (i) => i.customId === claimButtonId(userId),
-    time: CLAIM_COLLECT_MS,
-  });
-  collector.on("collect", (press) => {
-    handleClaimPress(press).then(
-      (status) => {
-        // The same results after which handleClaimPress removes the button.
-        if (status === "claimed" || status === "none" || status === "off") collector.stop("done");
-      },
-      (err: unknown) => logger.warn("/vote: Claim here press failed", err),
-    );
-  });
 }
 
 export function botIdOf(interaction: { client: { user?: { id: string } | null } }): string {
@@ -208,11 +162,6 @@ export const command: Command = {
       flags: MessageFlags.Ephemeral,
       allowedMentions: { parse: [] },
     });
-    if (availability === "claimable" && typeof interaction.fetchReply === "function") {
-      void collectClaim(interaction, userId).catch((err: unknown) =>
-        logger.warn("/vote: could not listen for Claim here", err),
-      );
-    }
   },
 };
 
