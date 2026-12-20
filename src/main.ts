@@ -139,10 +139,13 @@ async function main(): Promise<void> {
 
   // "ready" is deprecated in discord.js 14.22+; clientReady is the same event.
   client.once(Events.ClientReady, safeListener("clientReady (startup)", async (c) => {
-    // Clear any leftover guild commands so they never duplicate with global commands
-    try {
+    // Clear leftover guild commands so they never duplicate with global commands.
+    // Only for the guilds in DISCORD_CLEAR_GUILD_IDS (none when unset): one REST call per guild does not scale.
+    const clearOnReady = new Set((process.env.DISCORD_CLEAR_GUILD_IDS ?? "").split(",").map(id => id.trim()).filter(Boolean));
+    if (clearOnReady.size > 0) try {
       const rest = new REST({ version: "10" }).setToken(TOKEN);
       for (const [guildId, guild] of c.guilds.cache) {
+        if (!clearOnReady.has(guildId)) continue;
         const existing = (await rest.get(Routes.applicationGuildCommands(APPLICATION_ID, guildId)).catch(() => null)) as unknown[];
         if (Array.isArray(existing) && existing.length > 0) {
           logger.info(`clearing ${existing.length} duplicate guild command(s) in ${guild.name} (${guildId})`);
@@ -184,6 +187,8 @@ async function main(): Promise<void> {
       { name: "memory guard", run: () => memoryGuard.stop() },
       { name: "framework plugins", run: () => aegisFramework.unload() },
       { name: "giveaway timers", run: () => shutdownGiveawayTimers() },
+      { name: "top.gg stats", run: async () => { const { stopTopGG } = await import("./services/topgg"); stopTopGG(); } },
+      { name: "vote reminders", run: async () => { const { stopVoteReminders } = await import("./services/topggReminders"); stopVoteReminders(); } },
       { name: "low-trust sync", run: () => stopLowTrustSync() },
       { name: "watchlist sync", run: () => stopWatchlistSync() },
       { name: "incident timers", run: () => stopIncidentService() },
