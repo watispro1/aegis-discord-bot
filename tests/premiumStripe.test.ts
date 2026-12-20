@@ -265,7 +265,8 @@ test("isPremium caches, honours grace, and the webhook clears the cache", async 
   const store = memoryPremiumStore();
   setPremiumStore(store);
   try {
-    const t0 = Date.parse("2026-12-15T00:00:00Z");
+    // Anchored to the real clock: premiumLimit() reads Date.now(), so a fixed date made this test expire on 2026-12-18.
+    const t0 = Date.now();
     assert.equal(await isPremium(GUILD, t0), false);
     await store.save(ent({ status: "past_due", pastDueSince: new Date(t0) }));
     assert.equal(await isPremium(GUILD, t0 + 1000), false);
