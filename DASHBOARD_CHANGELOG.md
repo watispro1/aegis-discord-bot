@@ -13,17 +13,31 @@ page.
 
 ### In short
 
+- New **Votes** page: top.gg vote bonuses claimed in your server, who keeps a voting streak going, and a switch to turn the vote bonus on or off here.
+- New **Mod team** page: what each moderator did over 7, 30 or 90 days, split by warns, timeouts, kicks, bans and the rest.
+- **Search settings**: find any setting by what it does and jump straight to it. Works without JavaScript; results appear as you type with it.
+- The overview has a **Shortcuts** card, and phones get a bottom bar (Home, Cases, Members, Settings, Menu).
 - The Economy page's transaction list names top.gg vote bonuses "top.gg vote".
-- Nothing else on the dashboard changes: every page, setting and switch works as in 3.0.0.
-- Vote bonuses are switched per server in Discord with `/economy config vote_bonus`; dashboard saves leave that switch as it is.
 
-Dashboard 3.1.0, released alongside bot version 4.8.0 (top.gg votes). No route, form field, API, cookie, CSRF or session behaviour, environment variable or OAuth scope changed.
+Dashboard 3.1.0, released alongside bot version 4.8.0 (top.gg votes). New routes are listed below; every one is behind the same sign-in, Manage Server check and (for the switch) CSRF token as the rest of the dashboard. No cookie, session behaviour, environment variable, OAuth scope or dependency changed. Two small new files, `/assets/dashboard-plus.css` and `/assets/dashboard-plus.js`, are loaded on dashboard pages.
 
 ### Added
+- Votes page, `GET /dashboard/:guildId/votes` (`views/votes.ts`, `votesData.ts`): over the last 30 days, the bonuses claimed in this server (the economy's `vote` transactions), coins paid, voters, live streaks and claims per day, plus a streak leaderboard (current streak, best streak, total votes, claims here) read from the voters' top.gg vote records (at most 40 lookups). Sidebar: Community.
+- Vote bonus switch, `POST /dashboard/:guildId/votes/bonus` (`enabled=on|off`): sets the server's `voteBonusEnabled`, the same switch as `/economy config vote_bonus`. Audited as `votes.bonus`; notices `vote-bonus-on` and `vote-bonus-off`.
+- Mod team page, `GET /dashboard/:guildId/modteam?days=7|30|90` (`views/modTeam.ts`, `modTeamData.ts`): actions per moderator by type, total, most recent action and a by-type chart; revoked actions left out; each moderator links to the cases they handled. New data source with an in-memory version and a Mongo version (two grouped aggregations on the existing `{ guildId, moderatorId, createdAt }` indexes). Sidebar: Moderation.
+- Settings search, `GET /dashboard/:guildId/settings/search?q=` and `GET /dashboard/:guildId/settings/search.json?q=` (`settingsSearch.ts`, `views/settingsSearch.ts`): a fixed index of every sidebar page and about thirty individual settings, matched by word prefixes; field results jump to the field. The page is a plain GET form; with JavaScript, `dashboard-plus.js` fetches live results from the `.json` route.
+- Overview **Shortcuts** card (`shortcutsCard` in `views/overview.ts`): Search settings, Mod team, Votes, Cases, Members and Analytics.
+- Phone bottom bar (`bottomNav` in `views/layout.ts`, under 760px wide): Home, Cases, Members, Settings and Menu (opens the sidebar drawer; without JavaScript it jumps to the sidebar).
+- `/assets/dashboard-plus.css` and `/assets/dashboard-plus.js` (`plusAssets.ts`, linked from `views/layout.ts`): under 6 KB and 4 KB, plain ES5, no frameworks, no inline scripts or styles.
 - `vote: "top.gg vote"` in the Economy page's transaction labels (`TX_LABELS` in `views/economy.ts`), for the new `vote` transaction type the top.gg vote bonus writes.
+- Tests: `tests/dashboardPlus.test.ts` (sign-in and Manage Server on every new route, CSRF and audit on the switch, vote stats and leaderboard order, Mod team counts from both data sources, settings search with and without JavaScript, Shortcuts, bottom bar and assets). `tests/dashboardAuthz.test.ts` walks the new routes with all the others.
 
 ### Changed
-- Economy settings saved on the dashboard keep the server's `voteBonusEnabled` value (the switch is not on the dashboard yet).
+- Economy settings saved on the dashboard keep the server's `voteBonusEnabled` value; the switch lives on the Votes page.
+- The sidebar has two more pages (Mod team, Votes); every earlier page is where it was.
+
+### Fixed
+- The small hint lines under the figures in module pages' summary strips (Economy, Digest, Votes and others) showed as large as the figures; they are small and muted again (`dashboard-plus.css`).
 
 ## [3.0.0] - 2026-12-12
 

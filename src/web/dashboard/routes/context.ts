@@ -25,6 +25,8 @@ import { isPremium } from "../../../services/premium";
 import { entitlementActive } from "../../../services/premiumState";
 import type { PremiumDeps } from "./premium";
 import type { DiscordAutomodDashboard } from "../discordAutomod";
+import type { VotesDashboard } from "../votesData";
+import type { ModTeamDashboard } from "../modTeamData";
 import { loginHref, returnPathFromReferer, safeReturnPath } from "../returnTo";
 
 export const CASES_PER_PAGE = 25;
@@ -69,6 +71,10 @@ export interface DashboardDeps {
   premium?: PremiumDeps;
   /** The Discord AutoMod card on the Automod page. Without it the card is hidden. */
   discordAutomod?: DiscordAutomodDashboard;
+  /** Votes page (top.gg claims and streaks). Defaults to the economy above and an in-memory vote store; production passes the live vote store. */
+  votes?: VotesDashboard;
+  /** Mod team page (actions per moderator). Defaults to in-memory; production passes the Mongo version. */
+  modTeam?: ModTeamDashboard;
 }
 
 export interface Authed {

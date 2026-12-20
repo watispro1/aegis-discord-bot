@@ -41,8 +41,9 @@ export interface EconomyConfig {
   globalLeaderboardOptIn: boolean;
   /**
    * Whether members can claim top.gg vote bonuses here (on by default). Set
-   * with /economy config vote_bonus; not on the dashboard, so it is kept out of
-   * ECONOMY_BOOLEAN_KEYS (the dashboard form sets every key in that list).
+   * with /economy config vote_bonus or the switch on the dashboard's Votes
+   * page; kept out of ECONOMY_BOOLEAN_KEYS (the economy settings form sets
+   * every key in that list).
    */
   voteBonusEnabled: boolean;
   /** Most coins one member may send per UTC day; 0 = no limit. */

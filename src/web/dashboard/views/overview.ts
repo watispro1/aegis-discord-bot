@@ -72,6 +72,7 @@ export function renderOverview(cfg: SiteConfig, ctx: GuildContext, data: Overvie
       </section>
     </div>
     <div class="ov-col-side">
+      ${shortcutsCard(base)}
       ${quickToggles(ctx, model)}
       ${checks.length ? `<section class="panel-card" aria-labelledby="checklist-h">
         <h2 id="checklist-h">Setup checklist</h2>
@@ -82,4 +83,21 @@ export function renderOverview(cfg: SiteConfig, ctx: GuildContext, data: Overvie
   </div>
   ${cards.length ? `<section class="mod-section" aria-labelledby="modules-h"><h2 id="modules-h">Modules</h2>${moduleGrid(cards, model)}</section>` : ""}`,
   });
+}
+
+/** Overview shortcuts (3.1): one tap to the pages people open most from home. */
+export const OVERVIEW_SHORTCUTS: ReadonlyArray<{ label: string; href: string; icon: string }> = [
+  { label: "Search settings", href: "/settings/search", icon: "search" },
+  { label: "Mod team", href: "/modteam", icon: "modteam" },
+  { label: "Votes", href: "/votes", icon: "votes" },
+  { label: "Cases", href: "/cases", icon: "cases" },
+  { label: "Members", href: "/members", icon: "members" },
+  { label: "Analytics", href: "/analytics", icon: "analytics" },
+];
+
+export function shortcutsCard(base: string): string {
+  return `<section class="panel-card ov-shortcuts" aria-labelledby="shortcuts-h">
+        <h2 id="shortcuts-h">Shortcuts</h2>
+        <ul class="ov-shortcuts-list">${OVERVIEW_SHORTCUTS.map(x => `<li><a class="ov-shortcut" href="${base}${x.href}">${icon(x.icon)}<span>${esc(x.label)}</span></a></li>`).join("")}</ul>
+      </section>`;
 }

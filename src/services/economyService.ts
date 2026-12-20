@@ -244,6 +244,8 @@ export class EconomyService {
   rank(guildId: string, userId: string, sort: LeaderboardSort = "total") { return this.store.rank(guildId, userId, sort); }
 
   recentTransactions(guildId: string, limit: number, userId?: string) { return this.store.recentTransactions(guildId, limit, userId); }
+  /** Server-wide transactions of the given types since a time, newest first (the dashboard's Votes page). */
+  transactionsOfType(guildId: string, types: readonly TransactionType[], since: Date, limit: number) { return this.store.recentTransactions(guildId, Math.max(1, Math.min(5000, Math.floor(limit))), undefined, { types, since }); }
   items(guildId: string) { return this.store.listItems(guildId); }
   item(guildId: string, id: string) { return this.store.getItem(guildId, id); }
   inventory(guildId: string, userId: string) { return this.store.inventory(guildId, userId); }

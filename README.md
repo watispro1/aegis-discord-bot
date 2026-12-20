@@ -153,8 +153,10 @@ checklist and recent activity, browse and filter cases, edit a reason or revoke
 a case, review ban appeals, read ModMail transcripts and Incident Mode reports,
 post the ticket, verification and role panels, and change logging, escalation,
 automod, Trust Score, welcome, ticket, verification, starboard, economy and
-community settings. An Activity page shows who changed what. Everything it does
-is also available as a slash command.
+community settings. An Activity page shows who changed what, a Mod team page
+shows each moderator's actions by type, a Votes page shows top.gg vote bonuses
+and streaks (with the server's vote bonus switch), and Search settings finds any
+setting by name. Everything it does is also available as a slash command.
 
 What the bot and dashboard store, and for how long, is in the
 [privacy policy](https://aegis-d7af.fadehost.app/privacy). The rules for using them

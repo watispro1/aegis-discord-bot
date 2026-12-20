@@ -68,6 +68,8 @@ export const NOTICES: Record<string, { text: string; bad?: boolean }> = {
   "import-done": { text: "Settings imported. Thalor uses them from now on." },
   "economy-on": { text: "The economy is on. Members can use /daily, /work, /pay and the shop." },
   "economy-off": { text: "The economy is off. Balances and the shop are kept." },
+  "vote-bonus-on": { text: "The vote bonus is on. Members can claim their top.gg vote coins here with /vote." },
+  "vote-bonus-off": { text: "The vote bonus is off here. Members can still vote and claim in another server." },
   "economy-saved": { text: "Economy settings saved." },
   "economy-item-added": { text: "Item added to the shop." },
   "economy-item-saved": { text: "Item saved." },
