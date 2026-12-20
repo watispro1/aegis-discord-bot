@@ -2,7 +2,8 @@
  * Reads a Keep a Changelog file and turns it into structured releases, so the
  * site can't drift from the files in the repository. CHANGELOG.md feeds
  * /changelog and /changelog.xml; DASHBOARD_CHANGELOG.md feeds
- * /dashboard/changelog.
+ * /dashboard/changelog; FRAMEWORK_CHANGELOG.md feeds /changelog/framework;
+ * WEBSITE_CHANGELOG.md feeds /changelog/website.
  *
  * The parser only understands the subset of Markdown the changelog uses:
  * `## [version] - date` release headings, `### Section` headings, paragraphs,
@@ -220,6 +221,8 @@ export const CHANGELOG_FILE = "CHANGELOG.md";
 export const DASHBOARD_CHANGELOG_FILE = "DASHBOARD_CHANGELOG.md";
 /** Framework changelog file name, at the repository root. */
 export const FRAMEWORK_CHANGELOG_FILE = "FRAMEWORK_CHANGELOG.md";
+/** Website changelog file name, at the repository root. */
+export const WEBSITE_CHANGELOG_FILE = "WEBSITE_CHANGELOG.md";
 
 /** Parses one changelog file. A missing or unreadable file gives an empty changelog. */
 export function readChangelogFile(path: string): Changelog {
@@ -264,6 +267,11 @@ export function getDashboardChangelog(): Changelog {
 /** The framework changelog (FRAMEWORK_CHANGELOG.md). */
 export function getFrameworkChangelog(): Changelog {
   return loadChangelog(FRAMEWORK_CHANGELOG_FILE);
+}
+
+/** The public website changelog (WEBSITE_CHANGELOG.md). */
+export function getWebsiteChangelog(): Changelog {
+  return loadChangelog(WEBSITE_CHANGELOG_FILE);
 }
 
 /** Released versions only (skips Unreleased), newest first. */
@@ -332,7 +340,7 @@ export function plainText(html: string): string {
 }
 
 /** Changelog as JSON for /changelog.json: plain text and HTML per change, released versions only. */
-export function changelogJson(base: string): { version: 1; bot: unknown[]; dashboard: unknown[]; framework: unknown[] } {
+export function changelogJson(base: string): { version: 1; bot: unknown[]; dashboard: unknown[]; framework: unknown[]; website: unknown[] } {
   const map = (log: Changelog, path: string) =>
     log.releases.filter((r) => r.date !== null).map((r) => ({
       version: r.version,
@@ -352,6 +360,7 @@ export function changelogJson(base: string): { version: 1; bot: unknown[]; dashb
     bot: map(getChangelog(), "/changelog"),
     dashboard: map(getDashboardChangelog(), "/dashboard/changelog"),
     framework: map(getFrameworkChangelog(), "/changelog/framework"),
+    website: map(getWebsiteChangelog(), "/changelog/website"),
   };
 }
 

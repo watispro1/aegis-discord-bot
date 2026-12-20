@@ -89,6 +89,12 @@ export function renderHome(cfg: SiteConfig, stats: Stats, online: boolean): stri
         <a class="btn ghost" href="/dashboard">Open dashboard</a>
       </div>
       <p class="home-sub"><a href="${support}" rel="noopener noreferrer">Join the support server</a> <span aria-hidden="true">·</span> <a href="/commands">Browse all ${cs.commands} commands</a> <span aria-hidden="true">·</span> <a href="/docs#quickstart">Setup guide</a></p>
+      <dl class="hero-stats" aria-label="Thalor at a glance">
+        <div><dt>Servers</dt><dd data-live="guilds">${fmtNum(stats.guilds)}</dd></div>
+        <div><dt>Commands</dt><dd>${cs.commands}</dd></div>
+        <div><dt>Feature areas</dt><dd>${cs.categories}</dd></div>
+        <div><dt>Price</dt><dd>Free</dd></div>
+      </dl>
       <ul class="home-assurances" aria-label="Good to know">
         <li>${icon("check", "f-icon sm")}Free; Premium only raises limits</li>
         <li>${icon("check", "f-icon sm")}No Administrator permission</li>

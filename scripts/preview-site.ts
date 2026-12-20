@@ -20,6 +20,7 @@ import {
 } from "../src/web/pages";
 import { styles } from "../src/web/theme";
 import { minifyCss } from "../src/web/theme/minify";
+import { cssSiteV2 } from "../src/web/theme/siteV2";
 import { clientScript } from "../src/web/client";
 import { faviconSvg, markSvg, ogImageSvg, manifest, themeInitScript } from "../src/web/assets";
 import { loadCommands } from "../src/commands/loader";
@@ -76,6 +77,7 @@ async function main() {
   const files: [string, string][] = [
     ...pages,
     ["assets/site.css", minifyCss(styles)],
+    ["assets/site-v2.css", minifyCss(cssSiteV2)],
     ["assets/site.js", clientScript],
     ["assets/theme-init.js", themeInitScript],
     ["assets/favicon.svg", faviconSvg],
