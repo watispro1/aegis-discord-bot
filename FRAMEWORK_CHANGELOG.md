@@ -14,7 +14,8 @@ the changes in behaviour are bug fixes listed under Fixed.
 Install it with `npm install mythicalpluginmk3@0.5.0`
 ([npm](https://www.npmjs.com/package/mythicalpluginmk3/v/0.5.0)) or read the
 [v0.5.0 release](https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.5.0)
-on GitHub. Thalor itself still runs MythicalPluginMk3 0.2.0.
+on GitHub. Thalor runs MythicalPluginMk3 0.5.0 since Thalor 4.7.0 (2026-12-16),
+installed from npm; up to 4.6.1 it ran 0.2.0.
 
 ### Added
 - **ES module types.** The package now ships `.d.mts` types and an `.mjs`

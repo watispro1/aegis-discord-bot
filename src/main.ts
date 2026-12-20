@@ -5,6 +5,7 @@ import { Events, REST, Routes, Sweepers } from "discord.js";
 import { loadCommands, commands } from "./commands/loader";
 import { commandRegistrationData } from "./commands/registration";
 import { createClient, setupEvents } from "./bot/client";
+import { sweepableUser } from "./bot/cacheOptions";
 import { initScheduler, shutdownScheduler } from "./services/schedulerRunner";
 import { connectDatabase, closeDatabase } from "./database/mongo";
 import { aegisDbEnabled, startAegisBackend, stopAegisBackend } from "./database/aegisDb";
@@ -121,6 +122,7 @@ async function main(): Promise<void> {
     trims: [
       { name: "cached messages", run: () => { const f = Sweepers.outdatedMessageSweepFilter(60)(); if (f) client.sweepers.sweepMessages(f); } },
       { name: "trust scores", run: () => clearTrustCache() },
+      { name: "cached users", run: () => { client.sweepers.sweepUsers((user) => sweepableUser(user)); } },
     ],
   });
   memoryGuard.start();
@@ -157,9 +159,6 @@ async function main(): Promise<void> {
     await initGiveawayScheduler(c).catch(err => logger.error("Giveaway scheduler init error:", err));
     const { initTopGG } = await import("./services/topgg");
     initTopGG(c);
-    const { initVoteReminders, reminderMessage } = await import("./services/topggReminders");
-    const { voteUrl } = await import("./services/topggVotes");
-    initVoteReminders((userId) => c.users.send(userId, { content: reminderMessage(voteUrl(c.user.id)), allowedMentions: { parse: [] } }));
     const { startLowTrustSync } = await import("./services/lowTrustSync");
     startLowTrustSync(c);
     startRetentionSweep(c);
@@ -186,8 +185,6 @@ async function main(): Promise<void> {
       { name: "framework plugins", run: () => aegisFramework.unload() },
       { name: "giveaway timers", run: () => shutdownGiveawayTimers() },
       { name: "low-trust sync", run: () => stopLowTrustSync() },
-      { name: "top.gg stats", run: async () => { const { stopTopGG } = await import("./services/topgg"); stopTopGG(); } },
-      { name: "vote reminders", run: async () => { const { stopVoteReminders } = await import("./services/topggReminders"); stopVoteReminders(); } },
       { name: "watchlist sync", run: () => stopWatchlistSync() },
       { name: "incident timers", run: () => stopIncidentService() },
       { name: "activity timer", run: () => stopMemberActivity() },

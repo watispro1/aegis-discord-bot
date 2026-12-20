@@ -9,6 +9,7 @@ import { getAegisDbClient } from "../database/aegisDbClient";
 import { aegisDbEnabled, getAegisDbEngine } from "../database/aegisDb";
 import { isAuthorized } from "../database/aegisDb/auth";
 import type { Stats } from "./pages";
+import type { PublicPluginHealth } from "../framework/aegis";
 
 export interface ApiRouteDeps {
   online: () => boolean;
@@ -16,6 +17,8 @@ export interface ApiRouteDeps {
   stats: () => Stats;
   version: string;
   startedAt: number;
+  /** Framework plugin health (counts only); left out of /health when not given. */
+  plugins?: () => PublicPluginHealth;
 }
 
 /**
@@ -102,6 +105,8 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
       aegisDbMirror: publicMirrorStats(),
       aegisDbEnabled: enabled,
       retention: retentionSweepStatus(),
+      // MythicalPluginMk3 plugin health: counts only (names and errors stay in /developer stats).
+      plugins: deps.plugins?.(),
     });
   });
 

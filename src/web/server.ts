@@ -19,6 +19,7 @@ import { buildInviteUrl } from "./invite";
 import { SUPPORT_SERVER_INVITE } from "./layout";
 import { suggestPages } from "./notFound";
 import { commands } from "../commands/loader";
+import { publicPluginHealth } from "../framework/aegis";
 import { VERSION } from "../version";
 import { createDashboardRouter } from "./dashboard/router";
 import { readDashboardConfig, missingDashboardSettings } from "./dashboard/config";
@@ -179,6 +180,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
 
   registerApiRoutes(app, {
     online, databaseReady: opts.databaseReady ?? databaseConnected, stats: () => collectStats(client), version: SITE_VERSION, startedAt: STARTED_AT,
+    plugins: () => publicPluginHealth(),
   });
   // top.gg vote webhook (POST /webhooks/topgg, plus the older /api/topgg/webhook).
   registerTopggWebhook(app, { sendDm: (userId, content) => client.users.send(userId, { content, allowedMentions: { parse: [] } }) });

@@ -27,9 +27,9 @@ test("no workflow deploys to Fly.io any more; CI still runs the checks", () => {
   for (const step of ["npm run typecheck", "npm run test:coverage", "npm run check:versions"]) assert.ok(ci.includes(step), step);
 });
 
-test("the plugin framework is pinned to a release tag of its own repository", () => {
+test("the plugin framework is a published release (npm since 4.7.0), not a branch or a copy in this repository", () => {
   const pkg = JSON.parse(fs.readFileSync("package.json", "utf8")) as { dependencies: Record<string, string>; workspaces?: unknown };
-  assert.match(pkg.dependencies.mythicalpluginmk3 ?? "", /^github:watispro1\/MythicalPluginMk3#v\d+\.\d+\.\d+$/, "a tag, so installs are repeatable and carry the built dist");
+  assert.match(pkg.dependencies.mythicalpluginmk3 ?? "", /^(\^|~)?\d+\.\d+\.\d+$|^github:watispro1\/MythicalPluginMk3#v\d+\.\d+\.\d+$/, "an npm version or a tag, so installs are repeatable and carry the built dist");
   assert.equal(pkg.workspaces, undefined);
   assert.equal(fs.existsSync("packages/framework"), false);
 });
