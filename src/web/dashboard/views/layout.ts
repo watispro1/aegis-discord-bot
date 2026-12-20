@@ -50,7 +50,7 @@ export type GuildSection =
   | "moderation" | "automod" | "cases" | "appeals" | "watchlist" | "logging"
   | "welcome" | "verification" | "panels" | "tickets" | "starboard" | "suggestions" | "giveaways" | "polls"
   | "autoresponders" | "automations" | "announce"
-  | "activity" | "incident" | "trust" | "members" | "analytics" | "tools" | "modmail" | "digest" | "economy" | "premium";
+  | "activity" | "incident" | "trust" | "members" | "analytics" | "tools" | "modmail" | "digest" | "economy" | "premium" | "votes" | "modteam";
 
 interface NavItem { key: GuildSection; label: string; href: string; icon: string; tag?: string }
 
@@ -70,6 +70,7 @@ export const MODULE_NAV: ReadonlyArray<{ group: string; items: ReadonlyArray<Nav
     { key: "cases", label: "Cases", href: "/cases", icon: "▤" },
     { key: "appeals", label: "Appeals", href: "/appeals", icon: "✉" },
     { key: "members", label: "Members", href: "/members", icon: "☻" },
+    { key: "modteam", label: "Mod team", href: "/modteam", icon: "☷" },
     { key: "modmail", label: "ModMail", href: "/modmail", icon: "✆" },
     { key: "digest", label: "Staff digest", href: "/digest", icon: "☰" },
   ] },
@@ -90,6 +91,7 @@ export const MODULE_NAV: ReadonlyArray<{ group: string; items: ReadonlyArray<Nav
     { key: "polls", label: "Polls", href: "/polls", icon: "▮" },
     { key: "starboard", label: "Starboard", href: "/settings/starboard", icon: "★" },
     { key: "economy", label: "Economy", href: "/economy", icon: "¤", tag: ECONOMY_BETA_LABEL },
+    { key: "votes", label: "Votes", href: "/votes", icon: "▲" },
   ] },
   { group: "Messages", items: [
     { key: "autoresponders", label: "Autoresponders", href: "/autoresponders", icon: "↩" },
@@ -185,6 +187,28 @@ function sidebar(ctx: GuildContext, active: GuildSection): string {
   <div class="drawer-backdrop" data-drawer-close aria-hidden="true"></div>`;
 }
 
+/** Pages the phone bottom bar links to (3.1), relative to /dashboard/:guildId. */
+export const BOTTOM_NAV: ReadonlyArray<{ key: GuildSection; label: string; href: string; icon: string; also?: readonly GuildSection[] }> = [
+  { key: "overview", label: "Home", href: "", icon: "overview" },
+  { key: "cases", label: "Cases", href: "/cases", icon: "cases", also: ["appeals"] },
+  { key: "members", label: "Members", href: "/members", icon: "members", also: ["modteam"] },
+  { key: "settings", label: "Settings", href: "/settings/search", icon: "settings" },
+];
+
+/**
+ * The phone bottom bar (shown under 760px by dashboard-plus.css): the four
+ * places people go most, plus Menu, which opens the sidebar drawer
+ * (dashboard-plus.js). Without JavaScript Menu jumps to the sidebar instead.
+ */
+export function bottomNav(ctx: GuildContext, active: GuildSection): string {
+  const base = `/dashboard/${esc(ctx.guild.id)}`;
+  const links = BOTTOM_NAV.map(i => {
+    const on = i.key === active || (i.also ?? []).includes(active);
+    return `<a href="${base}${i.href}"${on ? ' aria-current="page"' : ""}>${icon(i.icon)}<span>${esc(i.label)}</span></a>`;
+  }).join("");
+  return `<nav class="bottom-nav" aria-label="Quick navigation">${links}<a href="#dash-sidebar" role="button" aria-controls="dash-sidebar" data-bottom-menu>${icon("menu")}<span>Menu</span></a></nav>`;
+}
+
 /* Shell */
 
 /** Placeholder shapes dashboard.js reveals while the next page loads; hidden otherwise. */
@@ -216,6 +240,7 @@ export function shell(cfg: SiteConfig, o: { title: string; path: string; body: s
       <main class="app-content" id="main" tabindex="-1">${PAGE_SKELETON}${o.body}</main>
       <footer class="dash-foot-wrap">${footer}</footer>
     </div>
+    ${bottomNav(o.guild, o.active ?? "overview")}
   </div>${APP_CHROME}`;
   } else {
     const ends = o.viewer ? sessionAttr(o.viewer) : "";
@@ -248,7 +273,8 @@ export function shell(cfg: SiteConfig, o: { title: string; path: string; body: s
     omitCanonical: true,
     assetVersion: cfg.assetVersion,
     app: Boolean(o.guild && o.viewer),
-    scripts: o.scripts === false ? "" : `<script src="/assets/dashboard.js${v}" defer></script>${o.extraScripts ?? ""}`,
+    headExtra: `<link rel="stylesheet" href="/assets/dashboard-plus.css${v}">`,
+    scripts: o.scripts === false ? "" : `<script src="/assets/dashboard.js${v}" defer></script><script src="/assets/dashboard-plus.js${v}" defer></script>${o.extraScripts ?? ""}`,
   });
 }
 

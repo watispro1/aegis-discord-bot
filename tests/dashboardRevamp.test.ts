@@ -37,7 +37,7 @@ test("sidebar (3.0): job-shaped groups in order (Premium joins where offered), e
   assert.equal(new Set(keys).size, keys.length, "no page is listed twice");
   assert.deepEqual(MODULE_NAV[0].items.map(i => i.key), ["overview", "activity", "analytics"]);
   assert.ok(MODULE_NAV.find(g => g.group === "Protection")!.items.some(i => i.key === "automod"), "Automod lives under Protection");
-  assert.equal(keys.length, 28, "every page from 2.x is still in the sidebar");
+  assert.equal(keys.length, 30, "every page from 2.x is still in the sidebar, plus 3.1's Mod team and Votes");
   assert.deepEqual(MODULE_NAV.at(-1)!.items.map(i => i.key), ["settings", "logging", "tools"]);
 });
 

@@ -29,6 +29,7 @@ import { registerInsightRoutes } from "./routes/insights";
 import { registerEconomyRoutes } from "./routes/economy";
 import { registerPremiumRoutes } from "./routes/premium";
 import { registerDiscordAutomodRoutes } from "./routes/discordAutomod";
+import { registerPlusRoutes } from "./routes/plus";
 
 export {
   CASES_PER_PAGE,
@@ -84,6 +85,8 @@ export function createDashboardRouter(deps: DashboardDeps): Router {
   registerInsightRoutes(router, kit);
   registerEconomyRoutes(router, kit);
   registerDiscordAutomodRoutes(router, kit);
+  // Votes, Mod team and Settings search; before the settings routes so /settings/search is not a section.
+  registerPlusRoutes(router, kit);
   registerSettingsRoutes(router, kit);
   registerAutomationRoutes(router, kit);
   registerCommunityRoutes(router, kit);

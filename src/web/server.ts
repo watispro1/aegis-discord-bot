@@ -33,6 +33,9 @@ import { rateLimitStoreFromEnv, rateLimitStoreKind } from "./dashboard/rateLimit
 import { mongoAuditStore } from "./dashboard/audit";
 import { mongoDashboardExtras } from "./dashboard/extrasMongo";
 import { dashboardScript } from "./dashboard/client";
+import { dashboardPlusCss, dashboardPlusScript } from "./dashboard/plusAssets";
+import { liveVotesDashboard } from "./dashboard/routes/plus";
+import { mongoModTeam } from "./dashboard/modTeamData";
 import { securityHeaders } from "./securityHeaders";
 import { databaseConnected } from "../services/statusMonitor";
 import { backendHealthy, markStopping, registerApiRoutes, startBackendProbe, stopBackendProbe } from "./apiRoutes";
@@ -173,6 +176,8 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
     ["/assets/site-v2.css", prepareAsset("text/css", minifyCss(cssSiteV2)), YEAR],
     ["/assets/site.js", prepareAsset("text/javascript", clientScript), YEAR],
     ["/assets/dashboard.js", prepareAsset("text/javascript", dashboardScript), YEAR],
+    ["/assets/dashboard-plus.css", prepareAsset("text/css", minifyCss(dashboardPlusCss)), YEAR],
+    ["/assets/dashboard-plus.js", prepareAsset("text/javascript", dashboardPlusScript), YEAR],
     ["/assets/status.js", prepareAsset("text/javascript", statusScript), YEAR],
     ["/assets/theme-init.js", prepareAsset("text/javascript", themeInitScript), YEAR],
     ["/assets/favicon.svg", prepareAsset("image/svg+xml", faviconSvg), YEAR],
@@ -263,6 +268,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
   if (!dashboardConfig) {
     logger.info(`Web dashboard off; missing: ${missingDashboardSettings().join(", ")}`);
   }
+  const dashboardExtras = mongoDashboardExtras(client);
   app.use("/dashboard", createDashboardRouter({
     site: cfg,
     config: dashboardConfig,
@@ -272,8 +278,10 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
     sessions: mongoSessionStore({ secret: dashboardConfig?.sessionSecret }),
     rateLimits,
     audit: mongoAuditStore(),
-    extras: mongoDashboardExtras(client),
+    extras: dashboardExtras,
     discordAutomod: liveDiscordAutomod(client),
+    votes: liveVotesDashboard(dashboardExtras.economy),
+    modTeam: mongoModTeam(),
   }));
 
   app.use((req: Request, res: Response) => {
