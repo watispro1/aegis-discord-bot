@@ -1,6 +1,7 @@
 /**
- * Decides what GET /health reports. Fly's check routes traffic away from a
- * machine that answers non-200, so the endpoint returns 503 only when the
+ * Decides what GET /health reports. A host health check (the Docker
+ * HEALTHCHECK, an uptime monitor) treats non-200 as unhealthy and may restart
+ * the app, so the endpoint returns 503 only when the
  * gateway or the database has been down for a while: never during boot, and
  * not for a gateway resume that takes a few seconds.
  */

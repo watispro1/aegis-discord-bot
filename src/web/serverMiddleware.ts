@@ -127,7 +127,7 @@ export function gzipAsync(body: Buffer): Promise<Buffer> {
 }
 
 /**
- * Gzip text responses. Fly terminates TLS and does not compress upstream.
+ * Gzip text responses. The host's proxy terminates TLS and does not compress upstream.
  * Compression runs on the threadpool (zlib.gzip, never gzipSync); bodies under
  * GZIP_MIN_BYTES and responses that already carry a Content-Encoding (the
  * precompressed assets) are sent as they are.

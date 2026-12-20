@@ -22,6 +22,7 @@ const EconomyConfigSchema = new mongoose.Schema({
   payMinMemberHours: Number,
   payMinAccountDays: Number,
   globalLeaderboardOptIn: Boolean,
+  voteBonusEnabled: { type: Boolean, default: true },
   payDailyLimit: Number,
   payTaxPercent: Number,
   shopSellPercent: Number,

@@ -9,6 +9,22 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [3.1.0] - 2026-12-19
+
+### In short
+
+- The Economy page's transaction list names top.gg vote bonuses "top.gg vote".
+- Nothing else on the dashboard changes: every page, setting and switch works as in 3.0.0.
+- Vote bonuses are switched per server in Discord with `/economy config vote_bonus`; dashboard saves leave that switch as it is.
+
+Dashboard 3.1.0, released alongside bot version 4.8.0 (top.gg votes). No route, form field, API, cookie, CSRF or session behaviour, environment variable or OAuth scope changed.
+
+### Added
+- `vote: "top.gg vote"` in the Economy page's transaction labels (`TX_LABELS` in `views/economy.ts`), for the new `vote` transaction type the top.gg vote bonus writes.
+
+### Changed
+- Economy settings saved on the dashboard keep the server's `voteBonusEnabled` value (the switch is not on the dashboard yet).
+
 ## [3.0.0] - 2026-12-12
 
 ### In short

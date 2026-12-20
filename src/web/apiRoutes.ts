@@ -1,8 +1,7 @@
-/** Health check and the small JSON API (stats, command catalog, Top.gg webhook). */
-import express, { type Express } from "express";
+/** Health check and the small JSON API (stats, command catalog). The top.gg vote webhook is in topggWebhook.ts. */
+import type { Express } from "express";
 import { logger } from "../utils/logger";
 import { buildCatalog, catalogStats, getCommand } from "./catalog";
-import { secretMatches } from "./securityHeaders";
 import { createHealthCheck } from "./health";
 import { mirrorQueueStats } from "../services/aegisMirror";
 import { retentionSweepStatus } from "../services/guildData/retention";
@@ -167,31 +166,6 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("X-Robots-Tag", "noindex");
     res.json({ commands: buildCatalog() });
-  });
-
-  // Top.gg sends a small JSON object; bound parsing prevents unauthenticated
-  // requests from consuming unbounded memory before the shared-secret check.
-  app.post("/api/topgg/webhook", express.json({ limit: "16kb" }), (req, res) => {
-    const auth = process.env.TOPGG_WEBHOOK_AUTH;
-    if (!auth) {
-      logger.warn("Rejected Top.gg webhook because TOPGG_WEBHOOK_AUTH is not configured.");
-      res.status(503).json({ error: "webhook_not_configured" });
-      return;
-    }
-    if (!secretMatches(req.headers.authorization, auth)) {
-      res.status(401).json({ error: "unauthorized" });
-      return;
-    }
-
-    const body = (req.body && typeof req.body === "object" ? req.body : {}) as Record<string, unknown>;
-    const field = (v: unknown) =>
-      typeof v === "string" || typeof v === "number" || typeof v === "boolean"
-        ? String(v).slice(0, 40).replace(/[^\w.-]/g, "")
-        : "?";
-    logger.info(
-      `top.gg vote: user ${field(body.user)}, type ${field(body.type)}, weekend ${field(body.isWeekend)}, guild ${body.guild ? field(body.guild) : "none"}`,
-    );
-    res.json({ status: "ok" });
   });
 
   app.get("/api/commands/:name", (req, res) => {

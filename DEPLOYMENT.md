@@ -344,11 +344,11 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `DISCORD_APPLICATION_ID`  | ✅       | Application ID from Discord Developer Portal                    |
 | `MONGO_URI`               | ✅       | MongoDB Atlas connection string                                 |
 | `DISCORD_TEST_GUILD_ID`   | Dev only | Register commands to this guild only (fast refresh)             |
-| `DISCORD_CLEAR_GUILD_IDS` | Optional | Comma-separated guild IDs to clear stale guild commands on boot |
+| `DISCORD_CLEAR_GUILD_IDS` | Optional | Comma-separated guild IDs to clear stale guild commands on boot (each must be a Discord ID) |
 | `BOT_ENV`                 | Optional | `development` or `production` (default: `development`)          |
 | `LOG_LEVEL`               | Optional | `debug`, `info`, `warn`, `error` (default: `info`)              |
 | `LOG_FORMAT`              | Optional | `json` or `pretty` (default: `json` when `NODE_ENV=production`, else `pretty`) |
-| `BOT_OWNER_IDS`           | Optional | Comma-separated owner user IDs for `/developer` and `/sync`. Fallback when unset (and `DISCORD_OWNER_ID` unset): `1320058519642177668` |
+| `BOT_OWNER_IDS`           | Optional | Comma-separated owner user IDs for `/developer` and `/sync`. Fallback when unset (and `DISCORD_OWNER_ID` unset): `1320058519642177668`; with `BOT_ENV=production` the startup log then warns that the built-in owner is in use |
 | `DISCORD_OWNER_ID`        | Optional | Legacy single owner ID, added to `BOT_OWNER_IDS`                |
 | `AEGIS_BACKEND_SECRET`    | With AegisDB | AegisDB shared secret; required outside development/test when `AEGIS_DB_ENABLED=true` |
 | `AEGIS_DB_ENABLED`        | Optional | `true` runs the AegisDB mirror; unset or `false` runs on MongoDB only (default: off) |
@@ -356,8 +356,8 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `SITE_URL`                | Optional | Public site URL, used for SEO, canonical links and links in bot replies (e.g. `https://aegis-d7af.fadehost.app`) |
 | `BOT_INVITE_URL`          | Optional | Custom OAuth2 invite URL                                        |
 | `SUPPORT_SERVER_URL`      | Optional | Discord support server invite (default: `https://discord.gg/kyRXD5S89N`) |
-| `JOIN_WELCOME`            | Optional | `off` disables the one-time welcome posted on server join     |
-| `CONTACT_EMAIL`           | Optional | Contact email shown on the terms and privacy pages              |
+| `JOIN_WELCOME`            | Optional | `off` disables the one-time welcome posted on server join; must be on/off, true/false, 1/0, yes/no or enabled/disabled |
+| `CONTACT_EMAIL`           | Optional | Contact email shown on the terms and privacy pages; must be an email address |
 | `DISCORD_PREMIUM_SKU_ID`  | Optional | Discord Monetization Subscription SKU ID; required to sell and grant Premium |
 | `DISCORD_CLIENT_SECRET`   | Dashboard | OAuth2 client secret; the dashboard is off without it          |
 | `DASHBOARD_SESSION_SECRET`| Dashboard | Signs session cookies and CSRF tokens; 32+ characters          |
@@ -367,9 +367,13 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `RATE_LIMIT_STORE`        | Optional | Dashboard and `/api` rate-limit counters: `memory` (default) or `mongo` (shared across instances) |
 | `RELEASE_ANNOUNCE_CHANNEL_ID` | Optional | Channel for the automatic release post on startup, or `off`. Unset: `#changelog` in the Thalor support server, when the bot is in it |
 | `RELEASE_ANNOUNCE_ROLE_ID` | Optional | Role pinged by release posts; no ping when unset |
-| `TOPGG_TOKEN`             | Optional | Posts the server count to Top.gg every 30 minutes               |
-| `TOPGG_WEBHOOK_AUTH`      | Optional | Shared secret for the Top.gg vote webhook                       |
-| `AEGIS_DB_PATH`           | Optional | AegisDB data directory (default `./data/aegis-db`; `/data/aegis-db` on FadeHost and in the Docker image) |
+| `TOPGG_TOKEN`             | Optional | Posts the server count to top.gg on ready and about every 30 minutes; off when unset. No spaces, quotes or line breaks |
+| `TOPGG_WEBHOOK_AUTH`      | Optional | Shared secret for the top.gg vote webhook at `/webhooks/topgg` (see the README); the webhook answers 503 without it. Shorter than 16 characters logs a SECURITY warning |
+| `TOPGG_VOTE_COINS`        | Optional | Coins per vote, claimed with `/vote` in a server with the economy on (default `200`; `0` = off) |
+| `TOPGG_VOTE_WEEKEND_MULTIPLIER` | Optional | Weekend multiplier for the voter perk (default `2`; `1` = off; max `5`) |
+| `AEGIS_DB_PATH`           | Optional | AegisDB data directory (default `./data/aegis-db`; `/data/aegis-db` on FadeHost and in the Docker image); a path, not a URL |
+| `METRICS_SECRET`          | Optional | Turns on `/metrics` (bearer secret, 16+ characters; shorter keeps it off and logs a SECURITY warning) |
+| `BETA_GUILD_ID`           | Optional | Beta test server ID (must be a Discord ID) |
 | `AEGIS_DB_PORT`           | Optional | Port of AegisDB's local HTTP API for outside tools (default `4000`) |
 | `AEGIS_BACKEND_URL`       | Optional | Use an external AegisDB over HTTP instead of the in-process engine (normally unset) |
 

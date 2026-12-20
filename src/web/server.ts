@@ -35,6 +35,7 @@ import { dashboardScript } from "./dashboard/client";
 import { securityHeaders } from "./securityHeaders";
 import { databaseConnected } from "../services/statusMonitor";
 import { backendHealthy, markStopping, registerApiRoutes, startBackendProbe, stopBackendProbe } from "./apiRoutes";
+import { registerTopggWebhook } from "./topggWebhook";
 import { listenErrorHint } from "../utils/startupHints";
 import type { Server } from "node:http";
 import { closeServer } from "./closeServer";
@@ -130,7 +131,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
     applySecurityHeaders(req, res);
     next();
   });
-  // Only GET/HEAD (and the Top.gg webhook and dashboard forms, which bound their own bodies) are served.
+  // Only GET/HEAD (and the top.gg webhook and dashboard forms, which bound their own bodies) are served.
   app.use((req: Request, res: Response, next: NextFunction) => {
     const length = Number(req.headers["content-length"] ?? 0);
     if (Number.isFinite(length) && length > MAX_REQUEST_BYTES) {
@@ -146,6 +147,10 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
   // Registered before the /api limiter: Stripe's bursts and retries come from a few shared
   // IPs, and a 429 would delay billing; every request is signature-checked instead.
   registerStripeWebhook(app);
+  // top.gg vote webhook (POST /webhooks/topgg, plus the older /api/topgg/webhook), also before the
+  // /api limiter: top.gg delivers from a few shared IPs and retries on 429. Every request is checked
+  // against TOPGG_WEBHOOK_AUTH (503 until it is set, 401 on a mismatch) and bodies are capped at 16 KB.
+  registerTopggWebhook(app, { sendDm: (userId, content) => client.users.send(userId, { content, allowedMentions: { parse: [] } }) });
   // In-memory by default; RATE_LIMIT_STORE=mongo shares the API and dashboard counts across instances.
   const rateLimits = rateLimitStoreFromEnv();
   app.use("/api", rateLimitStoreKind() === "mongo" ? sharedApiRateLimit(rateLimits) : apiRateLimit);

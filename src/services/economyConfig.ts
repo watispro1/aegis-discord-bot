@@ -39,6 +39,12 @@ export interface EconomyConfig {
   payMinAccountDays: number;
   /** Whether this server opts in to the global leaderboard (off by default). */
   globalLeaderboardOptIn: boolean;
+  /**
+   * Whether members can claim top.gg vote bonuses here (on by default). Set
+   * with /economy config vote_bonus; not on the dashboard, so it is kept out of
+   * ECONOMY_BOOLEAN_KEYS (the dashboard form sets every key in that list).
+   */
+  voteBonusEnabled: boolean;
   /** Most coins one member may send per UTC day; 0 = no limit. */
   payDailyLimit: number;
   /** Percent of each payment removed as tax (the recipient gets the rest). */
@@ -102,6 +108,7 @@ export const DEFAULT_ECONOMY_CONFIG: Readonly<EconomyConfig> = Object.freeze({
   payMinMemberHours: 24,
   payMinAccountDays: 7,
   globalLeaderboardOptIn: false,
+  voteBonusEnabled: true,
   payDailyLimit: 10_000,
   payTaxPercent: 0,
   shopSellPercent: 50,
@@ -244,6 +251,7 @@ export function normalizeEconomyConfig(raw: unknown): EconomyConfig {
   out.gamblingEnabled = r.gamblingEnabled === true;
   out.robEnabled = r.robEnabled === true;
   out.globalLeaderboardOptIn = r.globalLeaderboardOptIn === true;
+  out.voteBonusEnabled = r.voteBonusEnabled !== false;
   if (typeof r.currencyName === "string" && CURRENCY_NAME.test(r.currencyName.trim())) out.currencyName = r.currencyName.trim();
   if (typeof r.currencyEmoji === "string" && validCurrencyEmoji(r.currencyEmoji.trim())) out.currencyEmoji = r.currencyEmoji.trim();
   for (const key of ECONOMY_NUMBER_KEYS) {
@@ -255,8 +263,8 @@ export function normalizeEconomyConfig(raw: unknown): EconomyConfig {
 }
 
 export type EconomySettingsInput =
-  Partial<Record<Exclude<keyof EconomyConfig, EconomyBooleanKey | "staffTurnedOff">, string | number | null | undefined>> &
-  Partial<Record<EconomyBooleanKey, boolean>>;
+  Partial<Record<Exclude<keyof EconomyConfig, EconomyBooleanKey | "staffTurnedOff" | "voteBonusEnabled">, string | number | null | undefined>> &
+  Partial<Record<EconomyBooleanKey | "voteBonusEnabled", boolean>>;
 
 /**
  * Apply a change to the settings. Every field is optional (missing keeps the
@@ -268,6 +276,7 @@ export function applyEconomySettings(base: EconomyConfig, input: EconomySettings
   const next: EconomyConfig = { ...base };
   for (const key of ECONOMY_BOOLEAN_KEYS) if (typeof input[key] === "boolean") next[key] = input[key] as boolean;
   if (typeof input.enabled === "boolean") next.staffTurnedOff = !input.enabled;
+  if (typeof input.voteBonusEnabled === "boolean") next.voteBonusEnabled = input.voteBonusEnabled;
   if (input.currencyName !== undefined && input.currencyName !== null) {
     const name = String(input.currencyName).trim();
     if (!CURRENCY_NAME.test(name)) errors.currencyName = "Currency name: 1–24 letters, numbers, spaces, - or '.";

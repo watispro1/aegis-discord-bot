@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import express from "express";
 import { registerStripeWebhook, STRIPE_WEBHOOK_PATH } from "../src/web/stripeWebhook";
+import { registerTopggWebhook, TOPGG_LEGACY_WEBHOOK_PATH, TOPGG_WEBHOOK_PATH } from "../src/web/topggWebhook";
 import { API_RATE_MAX_CLIENTS, apiRateLimit, apiRateLimitSize, resetApiRateLimit, sweepApiRateLimits } from "../src/web/serverMiddleware";
 import { rateLimitKey } from "../src/web/clientIp";
 
@@ -104,6 +105,69 @@ test("apiRateLimit: the client map is LRU-bounded and swept by time, not per req
     const handler = src.slice(src.indexOf("export function apiRateLimit("), src.indexOf("export function sharedApiRateLimit"));
     assert.doesNotMatch(handler, /for \(const \[/, "no full-map loop on the request path");
   } finally {
+    resetApiRateLimit();
+  }
+});
+
+test("server.ts registers the top.gg webhook next to the Stripe webhook, before the /api rate limiter", () => {
+  const src = readFileSync(join(__dirname, "..", "src", "web", "server.ts"), "utf8");
+  const stripe = src.indexOf("registerStripeWebhook(app)");
+  const topgg = src.indexOf("registerTopggWebhook(app");
+  const limiter = src.indexOf('app.use("/api"');
+  assert.ok(stripe > 0 && topgg > 0 && limiter > 0, "all three are registered");
+  assert.ok(stripe < topgg && topgg < limiter, "the top.gg webhook is matched before the limiter runs");
+  assert.equal(src.split("registerTopggWebhook(app").length, 2, "registered once");
+});
+
+test("the top.gg webhook (both paths): 503 without TOPGG_WEBHOOK_AUTH, 401 on bad auth, never rate limited", async () => {
+  resetApiRateLimit();
+  const before = process.env.TOPGG_WEBHOOK_AUTH;
+  try {
+    let secret: string | undefined;
+    const app = express();
+    app.set("trust proxy", false);
+    // Same order as server.ts: the webhooks first, then the /api limiter.
+    registerTopggWebhook(app, { secret: () => secret, warn: () => {} });
+    app.use("/api", apiRateLimit);
+    app.get("/api/ping", (_req, res) => { res.json({ ok: true }); });
+    const vote = JSON.stringify({ user: "123456789012345678", type: "upvote" });
+    const post = (url: string, auth?: string) =>
+      fetch(url, { method: "POST", headers: { "content-type": "application/json", ...(auth ? { authorization: auth } : {}) }, body: vote });
+    await withApp(app, async url => {
+      // Unset (the default handler reads process.env.TOPGG_WEBHOOK_AUTH): 503 on both paths.
+      delete process.env.TOPGG_WEBHOOK_AUTH;
+      const defaults = express();
+      registerTopggWebhook(defaults, { warn: () => {} });
+      await withApp(defaults, async plain => {
+        for (const path of [TOPGG_WEBHOOK_PATH, TOPGG_LEGACY_WEBHOOK_PATH]) {
+          const res = await post(plain + path, "anything");
+          assert.equal(res.status, 503, path);
+          assert.deepEqual(await res.json(), { error: "webhook_not_configured" });
+        }
+      });
+      secret = "a-long-enough-webhook-secret";
+      for (const path of [TOPGG_WEBHOOK_PATH, TOPGG_LEGACY_WEBHOOK_PATH]) {
+        assert.equal((await post(url + path)).status, 401, `${path} without a header`);
+        assert.equal((await post(url + path, "wrong-secret")).status, 401, `${path} with a wrong header`);
+      }
+      // 130 deliveries from one address, more than the /api limit of 120 a minute: none is throttled.
+      for (let i = 0; i < 130; i++) {
+        const path = i % 2 ? TOPGG_LEGACY_WEBHOOK_PATH : TOPGG_WEBHOOK_PATH;
+        const res = await post(url + path, "wrong-secret");
+        assert.equal(res.status, 401, `webhook request ${i + 1} (${path}) is answered by the webhook, not the limiter`);
+        await res.arrayBuffer();
+      }
+      let limited = false;
+      for (let i = 0; i < 130 && !limited; i++) {
+        const res = await fetch(url + "/api/ping");
+        limited = res.status === 429;
+        await res.arrayBuffer();
+      }
+      assert.ok(limited, "the rest of /api keeps its limit");
+    });
+  } finally {
+    if (before === undefined) delete process.env.TOPGG_WEBHOOK_AUTH;
+    else process.env.TOPGG_WEBHOOK_AUTH = before;
     resetApiRateLimit();
   }
 });

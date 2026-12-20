@@ -37,11 +37,17 @@ COPY CHANGELOG.md DASHBOARD_CHANGELOG.md ./
 COPY docker/entrypoint.sh /usr/local/bin/aegis-entrypoint
 RUN chmod 755 /usr/local/bin/aegis-entrypoint
 
-# The entrypoint starts as root only to chown the mounted volume (Fly mounts
-# it root-owned), then execs the bot as `node` via su-exec.
+# The entrypoint starts as root only to chown the mounted volume (a volume
+# may be mounted root-owned), then execs the bot as `node` via su-exec.
 ENTRYPOINT ["/usr/local/bin/aegis-entrypoint"]
 
 # Web server port
 EXPOSE 3000
+
+# GET /health on the app's own port (PORT, default 3000). node's built-in fetch,
+# so no curl in the image; 503 (gateway or database down for a while) or no
+# answer within 5 seconds marks the container unhealthy.
+HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health',{signal:AbortSignal.timeout(5000)}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 
 CMD ["node", "dist/main.js"]

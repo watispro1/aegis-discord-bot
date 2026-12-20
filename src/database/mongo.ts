@@ -31,24 +31,39 @@ export function watchConnection(
   };
 }
 
-export async function connectDatabase(): Promise<void> {
-  const uri = process.env.MONGO_URI;
-  if (!uri) {
-    logger.error("MONGO_URI is not set");
-    logger.error("Please create a free cluster at MongoDB Atlas (mongodb.com) and paste your connection string.");
-    process.exit(1);
+/** Why connectDatabase() failed. main()'s catch logs it ("Fatal startup error") and exits 1. */
+export class DatabaseConnectError extends Error {
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = "DatabaseConnectError";
+  }
+}
+
+/**
+ * Connects to MongoDB. Throws DatabaseConnectError instead of exiting, so the
+ * caller decides: main() logs it and exits 1 (the host restarts the process),
+ * and tests can assert on it without the test runner being killed.
+ */
+export async function connectDatabase(
+  uri: string | undefined = process.env.MONGO_URI,
+  connect: (uri: string) => Promise<unknown> = (u) => mongoose.connect(u),
+): Promise<void> {
+  if (!uri?.trim()) {
+    throw new DatabaseConnectError(
+      "MONGO_URI is not set. Create a free cluster at MongoDB Atlas (mongodb.com) and set MONGO_URI to its connection string.",
+    );
   }
 
   try {
     mongoose.set("strictQuery", false);
-    await mongoose.connect(uri);
-    logger.info("connected to mongodb");
-    unwatchConnection ??= watchConnection();
+    await connect(uri);
   } catch (error) {
     const hint = mongoConnectHint(error);
-    logger.error(`Failed to connect to MongoDB${hint ? ` (${hint})` : ""}:`, error);
-    process.exit(1);
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new DatabaseConnectError(`Failed to connect to MongoDB${hint ? ` (${hint})` : ""}: ${reason}`, { cause: error });
   }
+  logger.info("connected to mongodb");
+  unwatchConnection ??= watchConnection();
 }
 
 export async function closeDatabase(): Promise<void> {
