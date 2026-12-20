@@ -29,6 +29,8 @@ const BASE = {
   DISCORD_APPLICATION_ID: "123456789012345678",
   MONGO_URI: "mongodb+srv://u:p@cluster/db",
   BOT_ENV: "production",
+  // An owner is set, so the 4.8.0 "default owner in production" warning stays out of these tests.
+  BOT_OWNER_IDS: "123456789012345678",
 };
 
 function walk(dir: string): string[] {
@@ -58,11 +60,18 @@ test("rename: package name is thalor-discord-bot in package.json and package-loc
   assert.doesNotMatch(read("README.md"), /still the package name/);
 });
 
-test("internal notes are gone (4.5.0) and the open DCO question is linked from CONTRIBUTING.md", () => {
+test("internal notes are gone (4.5.0); CONTRIBUTING.md has proprietary contributor terms instead of a DCO sign-off (#106, 4.8.0)", () => {
   for (const f of ["todo.md", "QOL_NOTES_SITE.md", "QOL_NOTES_DASHBOARD.md", "fly.toml"]) {
     assert.equal(fs.existsSync(path.join(root, f)), false, `${f} removed`);
   }
-  assert.match(read("CONTRIBUTING.md"), /github\.com\/watispro1\/aegis-discord-bot\/issues\/106/);
+  const contributing = read("CONTRIBUTING.md");
+  assert.match(contributing, /github\.com\/watispro1\/aegis-discord-bot\/issues\/106/);
+  assert.match(contributing, /## Contributor terms/);
+  assert.match(contributing, /You have the right to submit it/);
+  assert.match(contributing, /You license it to the owner/);
+  assert.match(contributing, /There is no open-source grant/);
+  assert.doesNotMatch(contributing, /## Sign-off \(DCO\)|Every commit needs a `Signed-off-by:`|git commit -s/);
+  assert.doesNotMatch(read(".github/pull_request_template.md"), /Signed-off-by/);
 });
 
 test("Paddle is gone from code, env checks and the env example", () => {

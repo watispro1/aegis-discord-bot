@@ -6,7 +6,7 @@ import { inspect } from "node:util";
  * Two formats, picked by LOG_FORMAT:
  *   - pretty: coloured, human-readable lines (the default outside production)
  *   - json:   one JSON object per line, no ANSI codes (the default when
- *             NODE_ENV=production), for Fly's log shipping and grep/jq
+ *             NODE_ENV=production), for the host's log viewer and grep/jq
  * LOG_FORMAT=json|pretty always wins over the NODE_ENV default.
  *
  * LOG_LEVEL (debug|info|warn|error, default info) drops lines below it.

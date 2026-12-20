@@ -11,7 +11,7 @@
 
 ## Checklist
 
-- [ ] Every commit has a `Signed-off-by:` line (`git commit -s`)
+- [ ] I agree to the contributor terms in `CONTRIBUTING.md` (I have the right to submit this, and it is licensed to the owner)
 - [ ] `CHANGELOG.md` and/or `DASHBOARD_CHANGELOG.md` has a dated entry, and the version is bumped to match
 - [ ] Website copy, docs and the privacy policy still match what the code does
 - [ ] No secrets, tokens or personal data in the diff

@@ -11,8 +11,9 @@
  * would be a new runtime dependency for ~100 lines of checks.
  *
  * A `.env` file is loaded only outside production (NODE_ENV !== "production").
- * In production (the Docker image sets NODE_ENV=production) Fly secrets are the
- * only source, so a stray `.env` baked into an image can never override them.
+ * In production (the Docker image and FadeHost set NODE_ENV=production) the
+ * host's environment variables are the only source, so a stray `.env` baked
+ * into an image or upload bundle can never override them.
  */
 import * as dotenv from "dotenv";
 import { webCheckoutEnabled } from "./stripe";
@@ -62,6 +63,11 @@ export function parseOwnerIds(env: Env = process.env): Set<string> {
 
 export const BOT_OWNER_IDS: ReadonlySet<string> = parseOwnerIds();
 
+/** Whether BOT_OWNER_IDS or DISCORD_OWNER_ID names at least one valid owner (false means DEFAULT_BOT_OWNER_ID is in use). */
+export function hasConfiguredOwner(env: Env = process.env): boolean {
+  return [...splitList(env.BOT_OWNER_IDS), clean(env.DISCORD_OWNER_ID)].some(id => SNOWFLAKE.test(id));
+}
+
 function isHttpUrl(v: string): boolean {
   try {
     const u = new URL(v);
@@ -70,6 +76,30 @@ function isHttpUrl(v: string): boolean {
     return false;
   }
 }
+
+/** Control characters (line breaks, tabs, NUL) never belong in a single-line setting; they come from a bad paste. */
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+
+/** A pasted secret or token still wrapped in quotes, or with control characters in it. */
+function pastedValueProblem(v: string): string | null {
+  if (CONTROL_CHARS.test(v)) return "contains a line break or control character";
+  if (/^(["'`]).*\1$/.test(v)) return "is wrapped in quotes; remove them";
+  return null;
+}
+
+/**
+ * Same value as METRICS_SECRET_MIN_LENGTH in src/web/metricsRoute.ts (a test keeps them equal). Not imported
+ * from there: this module loads first, before .env, and metricsRoute pulls in the logger.
+ */
+export const METRICS_SECRET_MIN_LENGTH = 16;
+
+/** Minimum length for shared secrets that guard an endpoint (TOPGG_WEBHOOK_AUTH); shorter only warns. */
+export const MIN_ENDPOINT_SECRET_LENGTH = 16;
+
+/** Values JOIN_WELCOME understands (anything off-like turns the join welcome off). */
+const JOIN_WELCOME_VALUES = ["on", "off", "true", "false", "1", "0", "yes", "no", "enabled", "disabled"];
+
+const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
 
 function isPort(v: string): boolean {
   return /^\d+$/.test(v) && Number(v) > 0 && Number(v) < 65536;
@@ -161,6 +191,38 @@ export const ENV_SCHEMA: readonly EnvRule[] = [
   { name: "PORT", description: "web server port", check: v => (isPort(v) ? null : "must be a port number (1-65535)") },
   { name: "TOPGG_VOTE_COINS", description: "top.gg voter bonus (coins, 0 = off)", check: v => votePerkEnvProblem("TOPGG_VOTE_COINS", v) },
   { name: "TOPGG_VOTE_WEEKEND_MULTIPLIER", description: "top.gg weekend vote multiplier", check: v => votePerkEnvProblem("TOPGG_VOTE_WEEKEND_MULTIPLIER", v) },
+  {
+    name: "TOPGG_TOKEN",
+    description: "top.gg API token for server-count posting (optional; posting is off without it)",
+    check: v => pastedValueProblem(v) ?? (/\s/.test(v) ? "must be the top.gg API token, with no spaces" : null),
+  },
+  {
+    name: "TOPGG_WEBHOOK_AUTH",
+    description: "shared secret top.gg sends to POST /webhooks/topgg (optional; the webhook answers 503 without it)",
+    check: pastedValueProblem,
+  },
+  {
+    name: "METRICS_SECRET",
+    description: "bearer secret for /metrics (optional; shorter than 16 characters keeps /metrics off, with a warning)",
+    check: pastedValueProblem,
+  },
+  {
+    name: "DISCORD_CLEAR_GUILD_IDS",
+    description: "servers whose guild-scoped commands are cleared at startup",
+    check: v => (splitList(v).every(id => SNOWFLAKE.test(id)) ? null : "must be a comma-separated list of Discord server IDs"),
+  },
+  {
+    name: "JOIN_WELCOME",
+    description: "the \"Run /help to get started\" message when Thalor joins a server",
+    check: v => (JOIN_WELCOME_VALUES.includes(v.toLowerCase()) ? null : `must be one of ${JOIN_WELCOME_VALUES.join(", ")}`),
+  },
+  { name: "CONTACT_EMAIL", description: "contact address on the legal pages", check: v => (EMAIL.test(v) ? null : "must be an email address such as legal@example.com") },
+  {
+    name: "AEGIS_DB_PATH",
+    description: "AegisDB data directory",
+    check: v => (CONTROL_CHARS.test(v) ? "contains a line break or control character" : /^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? "must be a directory path, not a URL" : null),
+  },
+  { name: "BETA_GUILD_ID", description: "beta test server", check: v => (SNOWFLAKE.test(v) ? null : "must be a Discord server ID") },
   { name: "LOG_LEVEL", description: "log level", check: oneOf("debug", "info", "warn", "error") },
   { name: "LOG_FORMAT", description: "log format", check: oneOf("json", "pretty") },
   { name: "TRUST_PROXY", description: "Express trust proxy setting", check: trustProxyProblem },
@@ -224,6 +286,20 @@ export function envWarnings(env: Env = process.env): string[] {
   if (legacy) {
     const bad = legacy.split(",").map(h => h.trim()).filter(h => h && !/^[a-z0-9.-]+(:\d+)?$/i.test(h));
     if (bad.length) out.push(`LEGACY_HOSTS: ignoring ${bad.length} entr${bad.length === 1 ? "y" : "ies"} that are not hostnames (no scheme or path)`);
+  }
+  if (botEnv === "production" && !hasConfiguredOwner(env)) {
+    out.push(
+      `BOT_OWNER_IDS and DISCORD_OWNER_ID are not set, so the built-in owner ${DEFAULT_BOT_OWNER_ID} can run /developer and /sync. ` +
+      "Set BOT_OWNER_IDS to your own Discord ID if this is not your deployment",
+    );
+  }
+  const metrics = clean(env.METRICS_SECRET);
+  if (metrics && metrics.length < METRICS_SECRET_MIN_LENGTH) {
+    out.push(`SECURITY: METRICS_SECRET is shorter than ${METRICS_SECRET_MIN_LENGTH} characters, so /metrics stays OFF; use a long random value (e.g. openssl rand -hex 32)`);
+  }
+  const webhookAuth = clean(env.TOPGG_WEBHOOK_AUTH);
+  if (webhookAuth && webhookAuth.length < MIN_ENDPOINT_SECRET_LENGTH) {
+    out.push(`SECURITY: TOPGG_WEBHOOK_AUTH is shorter than ${MIN_ENDPOINT_SECRET_LENGTH} characters; anyone who guesses it can post fake votes. Use a long random value`);
   }
   if (!aegisDbEnabled(env)) {
     const ignored = ["AEGIS_BACKEND_URL", "AEGIS_DB_PORT", "AEGIS_DB_PATH"].filter(k => clean(env[k]));

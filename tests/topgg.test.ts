@@ -346,3 +346,18 @@ test("webhook: the legacy path still works and logs one deprecation warning", as
   assert.match(s.warnings[0]!, /deprecated \/api\/topgg\/webhook[\s\S]*\/webhooks\/topgg/);
   await s.close();
 });
+
+test("initTopGG starts the poster and the vote-reminder scan; stopTopGG (exported for shutdown) stops both and is safe twice", async () => {
+  const { initTopGG, stopTopGG } = await import("../src/services/topgg");
+  const before = process.env.TOPGG_TOKEN;
+  delete process.env.TOPGG_TOKEN;
+  try {
+    const client = { user: { id: "123456789012345678" }, guilds: { cache: new Map() }, users: { send: async () => undefined } };
+    initTopGG(client as never);
+    initTopGG(client as never);
+    stopTopGG();
+    stopTopGG();
+  } finally {
+    if (before !== undefined) process.env.TOPGG_TOKEN = before;
+  }
+});

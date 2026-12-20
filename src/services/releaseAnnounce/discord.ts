@@ -62,6 +62,8 @@ export async function resolveChannel(client: Client, config: AnnounceConfig): Pr
     const channel = await client.channels.fetch(target.channelId).catch(() => null);
     return isPostChannel(channel) ? { channel } : { skip: `channel ${target.channelId} is not a text or announcement channel Thalor can see` };
   }
+  // Info, not a warning: the official bot relies on this lookup.
+  logger.info(`Release notes: RELEASE_ANNOUNCE_CHANNEL_ID is not set, so looking for #${target.name} in the support server.`);
   const guild = client.guilds.cache.get(target.guildId);
   if (!guild) return { skip: "RELEASE_ANNOUNCE_CHANNEL_ID is not set and Thalor is not in the support server" };
   const candidates = [...guild.channels.cache.values()].map(c => ({ id: c.id, name: c.name, postable: isPostChannel(c), channel: c }));

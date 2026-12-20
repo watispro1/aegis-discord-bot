@@ -3,11 +3,14 @@
  * about every 30 minutes. Off (one log line) when TOPGG_TOKEN is unset.
  *
  * A 429 waits for the Retry-After top.gg sends; other failures back off
- * exponentially up to the normal interval. Nothing here throws: a failed post
- * is logged and the next one is scheduled.
+ * exponentially up to the normal interval. Each request times out after 15
+ * seconds. Nothing here throws: a failed post is logged and the next one is
+ * scheduled. initTopGG also starts the vote-reminder scan (topggReminders.ts).
  */
 import type { Client } from "discord.js";
 import { logger } from "../utils/logger";
+import { initVoteReminders, reminderMessage, stopVoteReminders } from "./topggReminders";
+import { voteUrl } from "./topggVotes";
 
 export const POST_INTERVAL_MS = 30 * 60 * 1000;
 const FIRST_RETRY_MS = 60 * 1000;
@@ -162,9 +165,19 @@ export function startStatsPoster(deps: StatsPosterDeps): StatsPoster | null {
 
 let active: StatsPoster | null = null;
 
-/** Called from the ready handler. Safe to call twice (the old poster is stopped). */
+/**
+ * Called from the ready handler (src/main.ts already calls it). Starts the
+ * server-count poster and the vote-reminder scan, so reminders need no line of
+ * their own in main.ts. Safe to call twice (the old poster and scan are stopped).
+ */
 export function initTopGG(client: Client): void {
   stopTopGG();
+  initVoteReminders((userId) =>
+    client.users.send(userId, {
+      content: reminderMessage(voteUrl(client.user?.id ?? process.env.DISCORD_APPLICATION_ID ?? "")),
+      allowedMentions: { parse: [] },
+    }),
+  );
   active = startStatsPoster({
     token: process.env.TOPGG_TOKEN,
     botId: () => client.user?.id ?? null,
@@ -177,7 +190,13 @@ export function initTopGG(client: Client): void {
   });
 }
 
+/**
+ * Stops the server-count poster and the vote-reminder scan. Both timers are
+ * unref'd, so a process exit never waits on them; this is for an orderly
+ * shutdown (to be called from main.ts's shutdown steps once that is approved).
+ */
 export function stopTopGG(): void {
   active?.stop();
   active = null;
+  stopVoteReminders();
 }

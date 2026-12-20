@@ -1,8 +1,9 @@
 name: FadeHost upload bundle
 
-# The repository is private, so FadeHost's free plan cannot clone it. FadeHost
-# runs uploaded code instead. This workflow builds the zip to upload: the
-# tracked files plus a prebuilt dist/ (the host's 256 MB is too small for tsc).
+# FadeHost runs uploaded code (the app is set up for "Uploaded code", and the
+# repository was private when this was set up). This workflow builds the zip to
+# upload: the tracked files plus a prebuilt dist/ (the host's 256 MB is too
+# small for tsc).
 # Download the artifact, drop it on Files > Your code, then press Deploy.
 # It runs only on demand, to save Actions minutes.
 

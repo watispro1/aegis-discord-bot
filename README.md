@@ -341,8 +341,8 @@ CI runs `npm ci`, the version check, lint, the typecheck, `npm test` and the
 coverage summary on Node 22 for every push and pull request. Lint lives in
 `tools/lint` with its own lockfile because typescript-eslint needs the
 TypeScript 6 API and the app builds with TypeScript 7. See [`CONTRIBUTING.md`](./CONTRIBUTING.md) before opening a pull
-request: commits need a `Signed-off-by:` line, and user-facing changes need a
-changelog entry.
+request: contributions are made under its contributor terms (licensed to the
+owner, no open-source grant), and user-facing changes need a changelog entry.
 
 The website lives in `src/web/`: pages are TypeScript template strings rendered
 by Express, with no framework and no build step for the front end.

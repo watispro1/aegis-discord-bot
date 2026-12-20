@@ -10,9 +10,9 @@ import {
 } from "../src/services/topggClaim";
 import { memoryReminderStore, setReminderStore } from "../src/services/topggReminders";
 import { memoryEconomy } from "../src/services/economyService";
-import { command as voteCommand, setVotePerkEconomy } from "../src/commands/general/vote";
+import { CLAIM_COLLECT_MS, claimRoutedPersistently, command as voteCommand, setVotePerkEconomy } from "../src/commands/general/vote";
 import { handleClaimPress, topggRoutes } from "../src/bot/interactions/topgg";
-import { componentRouter } from "../src/bot/interactions";
+import { InteractionRouter, componentRouter } from "../src/bot/interactions";
 import {
   DEFAULT_ECONOMY_CONFIG,
   ECONOMY_BOOLEAN_KEYS,
@@ -81,13 +81,16 @@ async function withStores<T>(
 
 /* The button */
 
-test("claim button: customId is user-bound and routed after a restart", () => {
+test("claim button: customId is user-bound; topggRoutes matches it, and /vote listens itself until the router has it", () => {
   assert.equal(claimButtonId(USER), "topggclaim_" + USER);
   assert.equal(claimButtonOwner("topggclaim_" + USER), USER);
   assert.equal(claimButtonOwner("topggclaim_abc"), null);
   assert.equal(claimButtonOwner("topggclaim_" + USER + "_x"), null);
-  const hit = componentRouter.find(claimButtonId(USER));
-  assert.equal(hit?.route, topggRoutes[0], "the persistent router owns the button");
+  assert.equal(new InteractionRouter(topggRoutes).find(claimButtonId(USER))?.route, topggRoutes[0], "topggRoutes owns the button");
+  // topggRoutes joins the persistent router (src/bot/interactions/index.ts) only with the owner's approval.
+  // Until then the /vote reply collects its own press; after, the collector is skipped so a press is handled once.
+  const routed = Boolean(componentRouter.find(claimButtonId(USER)));
+  assert.equal(claimRoutedPersistently(USER), routed);
 });
 
 test("claim button: pays once, removes the button, then says it's claimed", async () => {
@@ -326,4 +329,37 @@ test("staff toggle: /economy config has a vote_bonus option", async () => {
   const config = json.options.find((o) => o.name === "config")!;
   const opt = config.options!.find((o) => o.name === "vote_bonus");
   assert.equal(opt?.type, 5, "a boolean option");
+});
+
+test("/vote: with a claimable bonus the reply listens for its own Claim here press, which pays once", async (t) => {
+  if (claimRoutedPersistently(USER)) return t.skip("the persistent router handles the button; /vote does not collect");
+  const votes = await votesWithBonus();
+  const { service } = memoryEconomy();
+  await withStores(votes, service, async () => {
+    const s = slash("g1");
+    let options: { time?: number; filter?: (i: { customId: string }) => boolean } | null = null;
+    let onCollect: ((press: unknown) => void) | null = null;
+    let stopped: string | null = null;
+    const collector = {
+      on: (event: string, fn: (press: unknown) => void) => { if (event === "collect") onCollect = fn; return collector; },
+      stop: (reason: string) => { stopped = reason; },
+    };
+    const interaction = {
+      ...s.interaction,
+      fetchReply: async () => ({
+        createMessageComponentCollector: (o: typeof options) => { options = o; return collector; },
+      }),
+    };
+    await voteCommand.execute(interaction as never);
+    for (let i = 0; i < 5 && !onCollect; i++) await new Promise((r) => setImmediate(r));
+    assert.ok(onCollect, "the reply listens for the button");
+    assert.equal(options!.time, CLAIM_COLLECT_MS);
+    assert.equal(options!.filter!({ customId: claimButtonId(USER) }), true);
+    assert.equal(options!.filter!({ customId: "something_else" }), false);
+    const p = press(USER, "g1");
+    onCollect!(p.i);
+    for (let i = 0; i < 20 && !stopped; i++) await new Promise((r) => setImmediate(r));
+    assert.equal((await service.balance("g1", USER)).balance, 200, "the press paid the bonus");
+    assert.equal(stopped, "done", "the listener stops once the bonus is claimed");
+  });
 });

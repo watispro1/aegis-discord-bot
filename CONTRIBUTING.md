@@ -52,30 +52,34 @@ there, then bump the tag here.
 2. Keep each pull request to one change. Open it as a draft while you are still
    working.
 3. Fill in the pull request template: what changed, why, and how you tested it.
-4. CI must pass. The maintainer reviews and merges. Every push to `main`
-   deploys to production on FadeHost, so nothing is pushed to `main` directly.
+4. CI must pass. The maintainer reviews and merges, and nothing is pushed to
+   `main` directly. Deploys to FadeHost are manual (see `DEPLOYMENT.md`).
 
-## Sign-off (DCO)
+## Contributor terms
 
-Every commit needs a `Signed-off-by:` line. By adding it you certify the
-[Developer Certificate of Origin](https://developercertificate.org/): that you
-wrote the change, or otherwise have the right to submit it.
+Thalor is proprietary (see [`LICENSE`](./LICENSE)), so contributions are made
+on these terms instead of an open-source licence or a Developer Certificate of
+Origin sign-off. By opening a pull request, or otherwise submitting code,
+documentation or other material to this repository, you agree that:
 
-```bash
-git commit -s -m "fix: keep ticket auto-close after a restart"
-```
+1. **You have the right to submit it.** The contribution is your own work, or
+   you have permission to contribute it on these terms, and it does not include
+   code under a licence that conflicts with them (for example copyleft code).
+   If your employer has rights in your work, you have its permission.
+2. **You license it to the owner.** You grant the Thalor maintainer
+   (watispro1) a perpetual, worldwide, non-exclusive, royalty-free,
+   irrevocable licence to use, copy, modify, distribute, sublicense and
+   otherwise exploit the contribution as part of Thalor or otherwise, including
+   under the proprietary licence. You keep the copyright in your contribution.
+3. **There is no open-source grant.** Contributing does not give you or anyone
+   else any licence to Thalor's code beyond what [`LICENSE`](./LICENSE) already
+   allows, and the maintainer is under no obligation to merge or use your
+   contribution.
+4. **No warranty.** The contribution is provided as is.
 
-How this sign-off fits the proprietary licence (contributor terms) is still
-open in [#106](https://github.com/watispro1/aegis-discord-bot/issues/106);
-until it is settled, sign off as above.
-
-`-s` adds the line using your `user.name` and `user.email`. To add it to commits
-you already made on your branch:
-
-```bash
-git rebase --signoff main
-git push --force-with-lease
-```
+A `Signed-off-by:` line is no longer required (it was until 4.8.0; see
+[#106](https://github.com/watispro1/aegis-discord-bot/issues/106)). Commits that
+already have one are fine.
 
 ## Tests and checks
 

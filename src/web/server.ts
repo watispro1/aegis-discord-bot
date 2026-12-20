@@ -147,6 +147,10 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
   // Registered before the /api limiter: Stripe's bursts and retries come from a few shared
   // IPs, and a 429 would delay billing; every request is signature-checked instead.
   registerStripeWebhook(app);
+  // top.gg vote webhook (POST /webhooks/topgg, plus the older /api/topgg/webhook), also before the
+  // /api limiter: top.gg delivers from a few shared IPs and retries on 429. Every request is checked
+  // against TOPGG_WEBHOOK_AUTH (503 until it is set, 401 on a mismatch) and bodies are capped at 16 KB.
+  registerTopggWebhook(app, { sendDm: (userId, content) => client.users.send(userId, { content, allowedMentions: { parse: [] } }) });
   // In-memory by default; RATE_LIMIT_STORE=mongo shares the API and dashboard counts across instances.
   const rateLimits = rateLimitStoreFromEnv();
   app.use("/api", rateLimitStoreKind() === "mongo" ? sharedApiRateLimit(rateLimits) : apiRateLimit);
@@ -182,8 +186,6 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
     online, databaseReady: opts.databaseReady ?? databaseConnected, stats: () => collectStats(client), version: SITE_VERSION, startedAt: STARTED_AT,
     plugins: () => publicPluginHealth(),
   });
-  // top.gg vote webhook (POST /webhooks/topgg, plus the older /api/topgg/webhook).
-  registerTopggWebhook(app, { sendDm: (userId, content) => client.users.send(userId, { content, allowedMentions: { parse: [] } }) });
   if (!discordPremiumOffer()) logger.info("Thalor Premium: \"Subscribe in Discord\" is hidden; set DISCORD_PREMIUM_SKU_ID (and DISCORD_APPLICATION_ID) to sell it as a Discord in-app subscription.");
   if (readStripeConfig()) logger.info("Thalor Premium: web checkout (Stripe) is on.");
   else {
