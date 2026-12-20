@@ -78,6 +78,7 @@ export function navGroups(supportUrl: string): NavGroup[] {
       items: [
         { label: "Fix a problem", href: "/troubleshooting" },
         { label: "Status", href: "/status" },
+        { label: "Vote for Thalor", href: "/vote" },
         { label: "Support server guide", href: "/support" },
         { label: "Why Thalor", href: "/why" },
         { label: "Join the support server", href: supportUrl, external: true },
@@ -88,6 +89,7 @@ export function navGroups(supportUrl: string): NavGroup[] {
       items: [
         { label: "What's new", href: "/changelog" },
         { label: "Dashboard updates", href: "/dashboard/changelog" },
+        { label: "Website updates", href: "/changelog/website" },
         { label: "Framework updates", href: "/changelog/framework" },
         { label: "Framework website", href: FRAMEWORK_SITE_URL, external: true },
         { label: "What's next", href: "/roadmap" },
@@ -270,6 +272,7 @@ export function layout(o: LayoutOptions): string {
           ${flink("/changelog", "What's new")}
           ${flink("/changelog/archive", "Release archive")}
           ${flink("/dashboard/changelog", "Dashboard updates")}
+          ${flink("/changelog/website", "Website updates")}
           ${flink("/changelog/framework", "Framework updates")}
           ${flink("/roadmap", "What's next")}
         </ul>
@@ -328,6 +331,7 @@ ${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">
 <link rel="alternate" type="application/atom+xml" title="Thalor changelog" href="/changelog.xml">
 
 <link rel="stylesheet" href="/assets/site.css${v}">
+${o.app ? "" : `<link rel="stylesheet" href="/assets/site-v2.css${v}">`}
 <script src="/assets/theme-init.js${v}"></script>
 ${o.headExtra || ""}
 </head>

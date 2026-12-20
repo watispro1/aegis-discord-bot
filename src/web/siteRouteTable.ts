@@ -34,10 +34,13 @@ import {
 } from "./pages";
 import { renderSupport } from "./pages/support";
 import { renderChangelogArchive } from "./pages/changelogArchive";
+import { renderVote } from "./pages/vote";
+import { renderWebsiteChangelog } from "./pages/changelog";
 import {
   getChangelog,
   getDashboardChangelog,
   getFrameworkChangelog,
+  getWebsiteChangelog,
   type Changelog,
 } from "./changelog";
 import { premiumOffered, webCheckoutEnabled } from "../config/stripe";
@@ -76,6 +79,7 @@ export const PAGE_UPDATED: Readonly<Record<string, string>> = {
   "/refunds": "2026-12-08",
   "/security": "2026-12-08",
   "/support": "2026-12-12",
+  "/vote": "2026-12-19",
 };
 
 const MONTHS = [
@@ -163,6 +167,12 @@ export const ROUTES: RouteDef[] = [
     lastmod: () => newestReleaseDate(getFrameworkChangelog()),
   },
   {
+    path: "/changelog/website",
+    render: (c) => renderWebsiteChangelog(c),
+    priority: "0.4",
+    lastmod: () => newestReleaseDate(getWebsiteChangelog()),
+  },
+  {
     path: "/roadmap",
     render: (c) => renderRoadmap(c, premiumOffered()),
     priority: "0.5",
@@ -213,6 +223,7 @@ export const ROUTES: RouteDef[] = [
     priority: "0.4",
     lastmod: legal,
   },
+  { path: "/vote", render: (c) => renderVote(c), priority: "0.5", lastmod: fixed("/vote") },
   {
     path: "/security",
     render: (c) => renderSecurity(c),
@@ -232,8 +243,10 @@ export const SUGGESTABLE = [
   { href: "/changelog", label: "Changelog" },
   { href: "/changelog/archive", label: "Changelog archive" },
   { href: "/changelog/framework", label: "Framework changelog" },
+  { href: "/changelog/website", label: "Website changelog" },
   { href: "/roadmap", label: "What's next" },
   { href: "/status", label: "Status" },
+  { href: "/vote", label: "Vote for Thalor" },
   { href: "/pricing", label: "Pricing" },
   { href: "/premium", label: "Premium" },
   { href: "/refunds", label: "Refund Policy" },

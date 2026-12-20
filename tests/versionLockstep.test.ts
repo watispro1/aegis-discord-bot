@@ -22,9 +22,13 @@ test("newestChangelogVersion skips Unreleased and reads the first numbered relea
 test("readmeVersions reads the Current version table row", () => {
   assert.deepEqual(
     readmeVersions("| a | b |\n| Current version | bot 3.15.0, dashboard 2.1.0 |\n"),
-    { bot: "3.15.0", dashboard: "2.1.0" },
+    { bot: "3.15.0", dashboard: "2.1.0", website: null },
   );
-  assert.deepEqual(readmeVersions("no table"), { bot: null, dashboard: null });
+  assert.deepEqual(
+    readmeVersions("| Current version | bot 4.8.0, dashboard 3.1.0, website 1.0.0 |\n"),
+    { bot: "4.8.0", dashboard: "3.1.0", website: "1.0.0" },
+  );
+  assert.deepEqual(readmeVersions("no table"), { bot: null, dashboard: null, website: null });
 });
 
 test("tsConst reads exported string constants", () => {
@@ -59,5 +63,5 @@ test("mismatches reports disagreement and unreadable sources", () => {
 test("the repository's versions agree (package.json, src/version.ts, README, changelogs)", () => {
   const groups = collect(join(__dirname, ".."));
   assert.deepEqual(mismatches(groups), []);
-  assert.ok(groups.bot.length >= 4 && groups.dashboard.length >= 3);
+  assert.ok(groups.bot.length >= 4 && groups.dashboard.length >= 3 && groups.website.length >= 3);
 });

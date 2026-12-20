@@ -4,17 +4,18 @@ import {
   getChangelog,
   getDashboardChangelog,
   getFrameworkChangelog,
+  getWebsiteChangelog,
   releaseCounts,
   sectionKind,
   type ChangeKind,
   type Changelog,
   type ChangelogRelease,
 } from "../changelog";
-import { DASHBOARD_VERSION } from "../../version";
+import { DASHBOARD_VERSION, WEBSITE_VERSION } from "../../version";
 import { FRAMEWORK_SITE_URL, FRAMEWORK_URL } from "../layout";
 import { type SiteConfig, breadcrumb, endNote, escapeHtml, jsonLd, page } from "./shared";
 
-/* Changelog: /changelog (bot), /dashboard/changelog, and /changelog/framework */
+/* Changelog: /changelog (bot), /dashboard/changelog, /changelog/website and /changelog/framework */
 
 /**
  * Releases whose technical details start expanded. Every release shows its
@@ -30,7 +31,7 @@ function plural(n: number, word: string): string {
   return `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 }
 
-type Product = "bot" | "dashboard" | "framework";
+type Product = "bot" | "dashboard" | "website" | "framework";
 
 interface ProductInfo {
   product: Product;
@@ -50,6 +51,16 @@ function productInfo(product: Product): ProductInfo {
       heading: "What's new in the dashboard",
       lead: "Every dashboard update, newest first. Each one lists what you will notice. Open “Technical details” if you want the full list.",
       crumb: "Dashboard updates",
+    };
+  }
+  if (product === "website") {
+    return {
+      product,
+      path: "/changelog/website",
+      file: "WEBSITE_CHANGELOG.md",
+      heading: "What's new on the website",
+      lead: "Updates to Thalor's public pages (home, features, commands, docs, pricing, status and these changelogs), newest first.",
+      crumb: "Website updates",
     };
   }
   if (product === "framework") {
@@ -72,14 +83,15 @@ function productInfo(product: Product): ProductInfo {
   };
 }
 
-/** Bot / Dashboard / Framework switch. Plain links, so it works without JavaScript. */
-function productSwitch(current: Product, bot: Changelog, dash: Changelog, fw: Changelog): string {
+/** Bot / Dashboard / Website / Framework switch. Plain links, so it works without JavaScript. */
+function productSwitch(current: Product, bot: Changelog, dash: Changelog, fw: Changelog, web: Changelog): string {
   const latest = (log: Changelog) => log.releases.find(r => r.date)?.version;
   const tab = (p: Product, label: string, href: string, version: string | undefined) =>
     `<a class="cl-product-tab" href="${href}"${p === current ? ` aria-current="page"` : ""}>${label}${version ? ` <span class="cl-product-v">v${escapeHtml(version)}</span>` : ""}</a>`;
   return `<nav class="cl-product" aria-label="Which changelog">
       ${tab("bot", "Bot", "/changelog", latest(bot))}
       ${tab("dashboard", "Dashboard", "/dashboard/changelog", latest(dash) ?? DASHBOARD_VERSION)}
+      ${tab("website", "Website", "/changelog/website", latest(web) ?? WEBSITE_VERSION)}
       ${tab("framework", "Framework", "/changelog/framework", latest(fw))}
     </nav>`;
 }
@@ -196,7 +208,8 @@ function renderLog(cfg: SiteConfig, product: Product): string {
   const bot = getChangelog();
   const dash = getDashboardChangelog();
   const fw = getFrameworkChangelog();
-  const log = product === "bot" ? bot : product === "dashboard" ? dash : fw;
+  const web = getWebsiteChangelog();
+  const log = product === "bot" ? bot : product === "dashboard" ? dash : product === "website" ? web : fw;
   const latestIndex = log.releases.findIndex(r => r.date);
 
   const releases = log.releases.length
@@ -221,7 +234,9 @@ function renderLog(cfg: SiteConfig, product: Product): string {
     ? endNote(cfg, `Thalor is on version ${escapeHtml(cfg.version)}.`)
     : product === "dashboard"
       ? `<div class="end-note"><p>The dashboard is on version ${escapeHtml(DASHBOARD_VERSION)}.</p><div class="btn-row"><a class="btn" href="/dashboard">Open dashboard</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`
-      : `<div class="end-note"><p>MythicalPluginMk3 is open-source under the MIT license.</p><div class="btn-row"><a class="btn" href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">Framework website</a><a class="btn ghost" href="${FRAMEWORK_URL}" rel="noopener noreferrer">View on GitHub</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`;
+      : product === "website"
+        ? `<div class="end-note"><p>The website is on version ${escapeHtml(WEBSITE_VERSION)}, served by Thalor ${escapeHtml(cfg.version)}.</p><div class="btn-row"><a class="btn" href="/">Home</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`
+        : `<div class="end-note"><p>MythicalPluginMk3 is open-source under the MIT license.</p><div class="btn-row"><a class="btn" href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">Framework website</a><a class="btn ghost" href="${FRAMEWORK_URL}" rel="noopener noreferrer">View on GitHub</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`;
 
   return `
 <div class="wrap cl-page" data-cl-page>
@@ -232,7 +247,7 @@ function renderLog(cfg: SiteConfig, product: Product): string {
       <p class="lead">${info.lead}</p>
       <p class="cl-feeds">${feeds}</p>
     </div>
-    ${productSwitch(product, bot, dash, fw)}
+    ${productSwitch(product, bot, dash, fw, web)}
   </div>
   ${log.releases.length ? toolbar(log) : ""}
 
@@ -295,5 +310,15 @@ export function renderFrameworkChangelog(cfg: SiteConfig): string {
     description: "What's new in MythicalPluginMk3, the open-source plugin framework Thalor runs on.",
     path: "/changelog/framework",
     body: renderLog(cfg, "framework"),
+  });
+}
+
+/** /changelog/website: rendered from WEBSITE_CHANGELOG.md (the public site). */
+export function renderWebsiteChangelog(cfg: SiteConfig): string {
+  return page(cfg, {
+    title: "Website changelog | Thalor",
+    description: "What's new on the Thalor website: design, navigation and page updates, newest first.",
+    path: "/changelog/website",
+    body: renderLog(cfg, "website"),
   });
 }

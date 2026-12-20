@@ -7,6 +7,8 @@
  *              the README summary table, the newest release in CHANGELOG.md
  *   dashboard: DASHBOARD_VERSION in src/version.ts, the README summary table,
  *              the newest release in DASHBOARD_CHANGELOG.md
+ *   website:   WEBSITE_VERSION in src/version.ts, the README summary table,
+ *              the newest release in WEBSITE_CHANGELOG.md
  *
  * Run with `npm run check:versions`. An "Unreleased" section at the top of a
  * changelog is skipped; the first numbered release is the one compared.
@@ -27,12 +29,17 @@ export function newestChangelogVersion(markdown: string): string | null {
   return m ? m[1] : null;
 }
 
-/** The README "Current version" table row: `| Current version | bot X, dashboard Y |`. */
-export function readmeVersions(markdown: string): { bot: string | null; dashboard: string | null } {
+/** The README "Current version" table row: `| Current version | bot X, dashboard Y, website Z |`. */
+export function readmeVersions(markdown: string): {
+  bot: string | null;
+  dashboard: string | null;
+  website: string | null;
+} {
   const row = /^\|\s*Current version\s*\|(.*)\|\s*$/im.exec(markdown)?.[1] ?? "";
   const bot = new RegExp(String.raw`\bbot\s+v?(${SEMVER})`, "i").exec(row)?.[1] ?? null;
   const dashboard = new RegExp(String.raw`\bdashboard\s+v?(${SEMVER})`, "i").exec(row)?.[1] ?? null;
-  return { bot, dashboard };
+  const website = new RegExp(String.raw`\bwebsite\s+v?(${SEMVER})`, "i").exec(row)?.[1] ?? null;
+  return { bot, dashboard, website };
 }
 
 /** `export const NAME = "x.y.z";` from src/version.ts. */
@@ -96,7 +103,15 @@ export function collect(root: string): Record<string, Found[]> {
       value: newestChangelogVersion(read("DASHBOARD_CHANGELOG.md")),
     },
   ];
-  return { bot, dashboard };
+  const website: Found[] = [
+    { source: "src/version.ts WEBSITE_VERSION", value: tsConst(versionTs, "WEBSITE_VERSION") },
+    { source: "README.md Current version (website)", value: readme.website },
+    {
+      source: "WEBSITE_CHANGELOG.md newest release",
+      value: newestChangelogVersion(read("WEBSITE_CHANGELOG.md")),
+    },
+  ];
+  return { bot, dashboard, website };
 }
 
 function main(): void {
@@ -107,7 +122,7 @@ function main(): void {
     process.exit(1);
   }
   console.log(
-    `Versions agree: bot ${groups.bot[0].value}, dashboard ${groups.dashboard[0].value}.`,
+    `Versions agree: bot ${groups.bot[0].value}, dashboard ${groups.dashboard[0].value}, website ${groups.website[0].value}.`,
   );
 }
 

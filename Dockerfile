@@ -32,8 +32,9 @@ RUN apk add --no-cache su-exec \
 COPY package.json ./
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
-# The website renders /changelog and /dashboard/changelog from these files at runtime.
-COPY CHANGELOG.md DASHBOARD_CHANGELOG.md ./
+# The website renders /changelog, /dashboard/changelog, /changelog/framework and
+# /changelog/website from these files at runtime.
+COPY CHANGELOG.md DASHBOARD_CHANGELOG.md FRAMEWORK_CHANGELOG.md WEBSITE_CHANGELOG.md ./
 COPY docker/entrypoint.sh /usr/local/bin/aegis-entrypoint
 RUN chmod 755 /usr/local/bin/aegis-entrypoint
 

@@ -21,6 +21,7 @@ separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 - Thalor posts its server count to top.gg, and top.gg's vote webhook is never slowed down by the website's rate limit.
 - Startup checks more settings and warns about risky ones; a failed database connection now goes through the normal startup error report.
 - Contributors no longer add a DCO sign-off; CONTRIBUTING.md now has short proprietary contributor terms.
+- A refreshed website (Website 1.0.0) with a new Vote page and a Website tab on the changelog pages; every address still works.
 
 New: one command (`/vote`, with a `reminder` option), one `/economy config` option (`vote_bonus`), two database collections (`topggvotes`, `topggvotereminders`), two optional environment variables (`TOPGG_VOTE_COINS`, `TOPGG_VOTE_WEEKEND_MULTIPLIER`) and startup checks for eight existing optional ones. No existing cookie, database name or domain changes, and no new dependencies. Dashboard 3.1.0 (one label). The vote features need `TOPGG_WEBHOOK_AUTH` (votes) and `TOPGG_TOKEN` (server count) on the host; without them the bot runs as before.
 
@@ -40,6 +41,9 @@ New: one command (`/vote`, with a `reminder` option), one `/economy config` opti
 - An info line when release notes look for `#changelog` in the support server because `RELEASE_ANNOUNCE_CHANNEL_ID` is unset.
 - Dockerfile `HEALTHCHECK`: `GET http://127.0.0.1:<PORT>/health` (`PORT`, default 3000) every 60 seconds with node's built-in `fetch` (no curl in the image), 5-second timeout, 60-second start period, 3 retries.
 - Tests: `tests/envValidation48.test.ts` (the new rules and warnings, and the live FadeHost variable set still validating) and `tests/mongoConnect.test.ts`.
+
+- Website 1.0.0 (see `/changelog/website` and `WEBSITE_CHANGELOG.md`): a design layer for the public site (`/assets/site-v2.css`, `src/web/theme/siteV2.ts`, linked after `/assets/site.css` on public pages only), a `/vote` page (`src/web/pages/vote.ts`) built from the same perk and streak settings as `/vote`, a numbers row in the home hero, and a Website changelog type: `WEBSITE_CHANGELOG.md`, `/changelog/website`, a Website tab in the changelog product switch, `website` in `/changelog.json`, and `WEBSITE_VERSION` (1.0.0) in `src/version.ts`, checked by `npm run check:versions` against the README and the newest release. No route was removed or renamed (`tests/website100.test.ts`).
+- `FRAMEWORK_CHANGELOG.md` (`/changelog/framework`): MythicalPluginMk3 0.6.0 (2026-12-18), as published upstream, with a note that Thalor 4.8.0 still runs 0.5.0, and a paragraph on how Thalor uses 0.5.0 (plugin health on `/health` and `/developer stats`, shutdown draining).
 
 ### Changed
 - top.gg server-count posting (`src/services/topgg.ts`) rewritten: posts when the bot is ready and then about every 30 minutes, adds `shard_id` and `shard_count` when the bot runs sharded, waits for top.gg's Retry-After on 429, backs off exponentially (1 minute up to 30) on other errors, times out each request after 15 seconds and never throws. `stopTopGG()` is exported and stops the poster and the reminder scan; `src/main.ts` now runs it ("top.gg stats") and `stopVoteReminders()` ("vote reminders") as shutdown steps, before the Discord client disconnects (the timers are unref'd too, so they never hold the process open). Without `TOPGG_TOKEN` it logs one line and stays off.

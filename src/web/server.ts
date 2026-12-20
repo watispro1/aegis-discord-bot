@@ -6,6 +6,7 @@ import { siteBaseUrl } from "../config/links";
 import { legacyHostRedirect } from "./legacyHost";
 import { styles } from "./theme";
 import { minifyCss } from "./theme/minify";
+import { cssSiteV2 } from "./theme/siteV2";
 import { clientScript } from "./client";
 import { statusScript } from "./client/status";
 import { type StatusPayload } from "./statusData";
@@ -61,6 +62,7 @@ const STARTED_AT = Date.now();
 /** Cache-busting token derived from asset contents, so deploys invalidate caches. */
 const ASSET_VERSION = createHash("sha256")
   .update(styles)
+  .update(cssSiteV2)
   .update(clientScript)
   .update(themeInitScript)
   .update(dashboardScript)
@@ -168,6 +170,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
   const YEAR = 31536000;
   const staticAssets: Array<[string, StaticAsset, number]> = [
     ["/assets/site.css", prepareAsset("text/css", minifyCss(styles)), YEAR],
+    ["/assets/site-v2.css", prepareAsset("text/css", minifyCss(cssSiteV2)), YEAR],
     ["/assets/site.js", prepareAsset("text/javascript", clientScript), YEAR],
     ["/assets/dashboard.js", prepareAsset("text/javascript", dashboardScript), YEAR],
     ["/assets/status.js", prepareAsset("text/javascript", statusScript), YEAR],
