@@ -255,24 +255,16 @@ export function loadChangelog(fileName: string): Changelog {
 }
 
 /** The bot changelog (CHANGELOG.md). */
-export function getChangelog(): Changelog {
-  return loadChangelog(CHANGELOG_FILE);
-}
+export const getChangelog = (): Changelog => loadChangelog(CHANGELOG_FILE);
 
 /** The dashboard changelog (DASHBOARD_CHANGELOG.md). */
-export function getDashboardChangelog(): Changelog {
-  return loadChangelog(DASHBOARD_CHANGELOG_FILE);
-}
+export const getDashboardChangelog = (): Changelog => loadChangelog(DASHBOARD_CHANGELOG_FILE);
 
 /** The framework changelog (FRAMEWORK_CHANGELOG.md). */
-export function getFrameworkChangelog(): Changelog {
-  return loadChangelog(FRAMEWORK_CHANGELOG_FILE);
-}
+export const getFrameworkChangelog = (): Changelog => loadChangelog(FRAMEWORK_CHANGELOG_FILE);
 
 /** The public website changelog (WEBSITE_CHANGELOG.md). */
-export function getWebsiteChangelog(): Changelog {
-  return loadChangelog(WEBSITE_CHANGELOG_FILE);
-}
+export const getWebsiteChangelog = (): Changelog => loadChangelog(WEBSITE_CHANGELOG_FILE);
 
 /** Released versions only (skips Unreleased), newest first. */
 export function getReleases(): ChangelogRelease[] {
