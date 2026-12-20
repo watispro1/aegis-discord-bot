@@ -80,7 +80,8 @@ export function claimRoutedPersistently(userId: string): boolean {
   try {
     // Lazy: the router's module imports every route module, and this command is loaded first.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { componentRouter } = require("../../bot/interactions") as typeof import("../../bot/interactions");
+    const { componentRouter } =
+      require("../../bot/interactions") as typeof import("../../bot/interactions");
     return Boolean(componentRouter.find(claimButtonId(userId)));
   } catch {
     return false;
@@ -88,11 +89,15 @@ export function claimRoutedPersistently(userId: string): boolean {
 }
 
 /** Listens on the /vote reply for its Claim here button until the claim is done or CLAIM_COLLECT_MS passes. */
-async function collectClaim(interaction: ChatInputCommandInteraction, userId: string): Promise<void> {
+async function collectClaim(
+  interaction: ChatInputCommandInteraction,
+  userId: string,
+): Promise<void> {
   if (claimRoutedPersistently(userId)) return;
   const message = await interaction.fetchReply();
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { handleClaimPress } = require("../../bot/interactions/topgg") as typeof import("../../bot/interactions/topgg");
+  const { handleClaimPress } =
+    require("../../bot/interactions/topgg") as typeof import("../../bot/interactions/topgg");
   const collector = message.createMessageComponentCollector({
     componentType: ComponentType.Button,
     filter: (i) => i.customId === claimButtonId(userId),

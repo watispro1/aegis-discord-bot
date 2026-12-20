@@ -10,7 +10,12 @@ import {
 } from "../src/services/topggClaim";
 import { memoryReminderStore, setReminderStore } from "../src/services/topggReminders";
 import { memoryEconomy } from "../src/services/economyService";
-import { CLAIM_COLLECT_MS, claimRoutedPersistently, command as voteCommand, setVotePerkEconomy } from "../src/commands/general/vote";
+import {
+  CLAIM_COLLECT_MS,
+  claimRoutedPersistently,
+  command as voteCommand,
+  setVotePerkEconomy,
+} from "../src/commands/general/vote";
 import { handleClaimPress, topggRoutes } from "../src/bot/interactions/topgg";
 import { InteractionRouter, componentRouter } from "../src/bot/interactions";
 import {
@@ -86,7 +91,11 @@ test("claim button: customId is user-bound; topggRoutes matches it, and /vote li
   assert.equal(claimButtonOwner("topggclaim_" + USER), USER);
   assert.equal(claimButtonOwner("topggclaim_abc"), null);
   assert.equal(claimButtonOwner("topggclaim_" + USER + "_x"), null);
-  assert.equal(new InteractionRouter(topggRoutes).find(claimButtonId(USER))?.route, topggRoutes[0], "topggRoutes owns the button");
+  assert.equal(
+    new InteractionRouter(topggRoutes).find(claimButtonId(USER))?.route,
+    topggRoutes[0],
+    "topggRoutes owns the button",
+  );
   // topggRoutes joins the persistent router (src/bot/interactions/index.ts) only with the owner's approval.
   // Until then the /vote reply collects its own press; after, the collector is skipped so a press is handled once.
   const routed = Boolean(componentRouter.find(claimButtonId(USER)));
@@ -332,7 +341,8 @@ test("staff toggle: /economy config has a vote_bonus option", async () => {
 });
 
 test("/vote: with a claimable bonus the reply listens for its own Claim here press, which pays once", async (t) => {
-  if (claimRoutedPersistently(USER)) return t.skip("the persistent router handles the button; /vote does not collect");
+  if (claimRoutedPersistently(USER))
+    return t.skip("the persistent router handles the button; /vote does not collect");
   const votes = await votesWithBonus();
   const { service } = memoryEconomy();
   await withStores(votes, service, async () => {
@@ -341,13 +351,21 @@ test("/vote: with a claimable bonus the reply listens for its own Claim here pre
     let onCollect: ((press: unknown) => void) | null = null;
     let stopped: string | null = null;
     const collector = {
-      on: (event: string, fn: (press: unknown) => void) => { if (event === "collect") onCollect = fn; return collector; },
-      stop: (reason: string) => { stopped = reason; },
+      on: (event: string, fn: (press: unknown) => void) => {
+        if (event === "collect") onCollect = fn;
+        return collector;
+      },
+      stop: (reason: string) => {
+        stopped = reason;
+      },
     };
     const interaction = {
       ...s.interaction,
       fetchReply: async () => ({
-        createMessageComponentCollector: (o: typeof options) => { options = o; return collector; },
+        createMessageComponentCollector: (o: typeof options) => {
+          options = o;
+          return collector;
+        },
       }),
     };
     await voteCommand.execute(interaction as never);

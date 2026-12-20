@@ -352,7 +352,11 @@ test("initTopGG starts the poster and the vote-reminder scan; stopTopGG (exporte
   const before = process.env.TOPGG_TOKEN;
   delete process.env.TOPGG_TOKEN;
   try {
-    const client = { user: { id: "123456789012345678" }, guilds: { cache: new Map() }, users: { send: async () => undefined } };
+    const client = {
+      user: { id: "123456789012345678" },
+      guilds: { cache: new Map() },
+      users: { send: async () => undefined },
+    };
     initTopGG(client as never);
     initTopGG(client as never);
     stopTopGG();
