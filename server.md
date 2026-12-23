@@ -419,7 +419,7 @@ New to Thalor? Add it from https://aegis-d7af.fadehost.app/invite, apply a prese
 
 `#links-and-faq`
 ```text
-Official Thalor links. Website: https://aegis-d7af.fadehost.app/ - Invite: https://aegis-d7af.fadehost.app/invite - Dashboard: https://aegis-d7af.fadehost.app/dashboard - Docs: https://aegis-d7af.fadehost.app/docs - Status: https://aegis-d7af.fadehost.app/status - Framework (MIT): https://github.com/watispro1/MythicalPluginMk3 - Support server: https://discord.gg/kyRXD5S89N. Any other site claiming to be Thalor is fake.
+Official Thalor links. Website: https://aegis-d7af.fadehost.app/ - Invite: https://aegis-d7af.fadehost.app/invite - Dashboard: https://aegis-d7af.fadehost.app/dashboard - Docs: https://aegis-d7af.fadehost.app/docs - Status: https://aegis-d7af.fadehost.app/status - Framework (MIT): https://github.com/watispro1/djs-plugin - Support server: https://discord.gg/kyRXD5S89N. Any other site claiming to be Thalor is fake.
 ```
 
 #### `changelog`
@@ -1159,7 +1159,7 @@ exist means doing it twice.
 | Dashboard changelog | https://aegis-d7af.fadehost.app/dashboard/changelog |
 | Security reports | https://aegis-d7af.fadehost.app/security |
 | Terms and privacy | https://aegis-d7af.fadehost.app/terms and https://aegis-d7af.fadehost.app/privacy |
-| Plugin framework (MIT, open source) | https://github.com/watispro1/MythicalPluginMk3 |
+| Plugin framework (MIT, open source) | https://github.com/watispro1/djs-plugin |
 
 The old `aegisdeno.fly.dev` address, the old `watispro1/aegisdeno` GitHub path
 and the old `discord.gg/HwTbCYC4PM` invite are retired. Treat any other site

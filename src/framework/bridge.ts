@@ -5,12 +5,26 @@
  * all see it), and the framework's customIds get one route in the component
  * router.
  */
-import { LEVELS, describeLevel, normalizeCooldown, safeReply, type Framework } from "mythicalpluginmk3";
+import { LEVELS, describeLevel, normalizeCooldown, safeReply, type CommandDefinition, type Framework } from "djs-plugin";
 import type { PermissionResolvable } from "discord.js";
 import type { Command } from "../types/discord";
 import type { ComponentRoute } from "../bot/interactions/router";
 
 export const UNKNOWN_SUBCOMMAND = "❌ That option isn't available any more. Discord may still be loading the updated command list; try again in a minute.";
+
+function hasAutocomplete(command: CommandDefinition): boolean {
+  if (command.autocomplete) return true;
+  if (command.subcommands?.some((s) => Boolean(s.autocomplete))) return true;
+  if (command.subcommandGroups?.some((g) => g.subcommands.some((s) => Boolean(s.autocomplete)))) return true;
+  return false;
+}
+
+function hasDeclarativeDefer(command: CommandDefinition): boolean {
+  if (command.defer !== undefined) return true;
+  if (command.subcommands?.some((s) => s.defer !== undefined)) return true;
+  if (command.subcommandGroups?.some((g) => g.defer !== undefined || g.subcommands.some((s) => s.defer !== undefined))) return true;
+  return false;
+}
 
 /** Plugin commands as loader commands. Throws when a plugin names a /help category Thalor doesn't have. */
 export function frameworkCommands(framework: Framework, categories: readonly string[]): Command[] {
@@ -27,7 +41,8 @@ export function frameworkCommands(framework: Framework, categories: readonly str
       // The framework applies cooldowns itself, per command and subcommand.
       cooldownMs: 0,
       displayCooldownMs: normalizeCooldown(command.cooldown, framework.options.defaultCooldownMs).ms,
-      noAutoDefer: command.meta?.noAutoDefer === true,
+      // Skip the executor's slow-command auto-defer when the plugin opts out or uses djs-plugin's declarative defer.
+      noAutoDefer: command.meta?.noAutoDefer === true || hasDeclarativeDefer(command),
       async execute(interaction) {
         // False means Discord sent a subcommand the plugin no longer has (registration is behind the code).
         if (!(await framework.runCommand(interaction))) await safeReply(interaction, UNKNOWN_SUBCOMMAND);
@@ -40,7 +55,7 @@ export function frameworkCommands(framework: Framework, categories: readonly str
       legacy.accessText = levelText(level);
       legacy.visibleTo = (permissions, inGuild) => inGuild && framework.levelFromPermissions(permissions) >= level;
     }
-    if (command.autocomplete) {
+    if (hasAutocomplete(command)) {
       legacy.autocomplete = async (interaction) => {
         await framework.autocomplete(interaction);
       };

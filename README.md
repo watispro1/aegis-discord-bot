@@ -31,7 +31,7 @@ review cases and change settings in a web dashboard.
 > [Terms](https://aegis-d7af.fadehost.app/terms#source)). Using the bot in your server
 > does not give you any rights to the code, name or branding. Want to build a
 > bot like it? The plugin framework Thalor runs on is open source (MIT) as
-> [MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3).
+> [djs-plugin](https://github.com/watispro1/djs-plugin).
 
 ## Contents
 
@@ -193,7 +193,7 @@ its role Manage Server, or open the invite again to grant it. The full table is 
 Thalor is **not open source** (see [Licence](#licence)). Running your own copy,
 public or private, needs written permission from the maintainer; ask in the
 [support server](https://discord.gg/kyRXD5S89N). To build your own bot
-instead, start from [MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3),
+instead, start from [djs-plugin](https://github.com/watispro1/djs-plugin),
 the MIT-licensed framework Thalor's plugins use. With permission, you need:
 
 - Node.js 22 or newer (`engines` in `package.json`; CI and the Docker image use 22).
@@ -397,7 +397,7 @@ permission from the maintainer, as section "Source code and licence" of the
 [support server](https://discord.gg/kyRXD5S89N).
 
 The plugin framework is the exception: it lives in its own repository,
-[MythicalPluginMk3](https://github.com/watispro1/MythicalPluginMk3), under the
+[djs-plugin](https://github.com/watispro1/djs-plugin), under the
 MIT licence, and Thalor installs it as a dependency.
 
 Versions before 3.13.0 were published under the MIT licence; from 3.13.0 the

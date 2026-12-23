@@ -128,13 +128,13 @@ test("FAQ: role order, hidden channels, registration delays, no Administrator an
 test("footer and docs: support server, framework repo and a visible changelog feed", () => {
   const shell = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "", version: "1" });
   assert.match(shell, /<a class="btn ghost sm" href="https:\/\/discord\.gg\/kyRXD5S89N" rel="noopener noreferrer">Support server<\/a>/, "default support server");
-  assert.ok(shell.includes('href="https://github.com/watispro1/MythicalPluginMk3"'), "framework repo");
+  assert.ok(shell.includes('href="https://github.com/watispro1/djs-plugin"'), "framework repo");
   assert.ok(shell.includes('<a href="https://github.com/watispro1/aegis-discord-bot" rel="noopener noreferrer">Thalor source on GitHub</a>'), "the public repo is linked in the footer");
   assert.ok(shell.includes('<a href="/changelog.xml">RSS feed</a>'));
   const custom = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "https://discord.gg/other", version: "1" });
   assert.ok(custom.includes('href="https://discord.gg/other"') && !custom.includes("kyRXD5S89N"), "SUPPORT_SERVER_URL wins");
   const docs = renderDocs(cfg);
-  for (const href of ["https://discord.gg/kyRXD5S89N", "https://github.com/watispro1/MythicalPluginMk3", "/changelog.xml"]) assert.ok(docs.includes(`href="${href}"`), href);
+  for (const href of ["https://discord.gg/kyRXD5S89N", "https://github.com/watispro1/djs-plugin", "/changelog.xml"]) assert.ok(docs.includes(`href="${href}"`), href);
   assert.ok(renderChangelog(cfg).includes("Get updates in a feed reader (RSS)"));
 });
 

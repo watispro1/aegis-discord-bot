@@ -1,18 +1,19 @@
 /**
- * Thalor's instance of MythicalPluginMk3. Plugins listed here run next to the
+ * Thalor's instance of djs-plugin. Plugins listed here run next to the
  * commands in src/commands: the loader registers their commands, the
  * component router sends their customIds here, and main.ts runs their
- * lifecycle hooks. See https://github.com/watispro1/MythicalPluginMk3 and its
- * docs at https://watispro1.github.io/MythicalPluginMk3/.
+ * lifecycle hooks. See https://github.com/watispro1/djs-plugin and its
+ * docs at https://watispro1.github.io/djs-plugin/.
  */
-import { MongoConfigStore, createFramework, type Framework, type FrameworkHealth, type MongoConfigCollection } from "mythicalpluginmk3";
+import { createFramework, type Framework, type FrameworkHealth } from "djs-plugin";
+import { MongoConfigStore, type MongoConfigCollection } from "djs-plugin/storage/mongo";
 import type { Client } from "discord.js";
 import { FrameworkConfigModel } from "../database/frameworkModels";
 import { BOT_OWNER_IDS } from "../config/env";
 import { PREMIUM_LIMITS, type PremiumLimitKey } from "../config/premium";
-import { supportServerUrl } from "../config/links";
+import { docsUrl, supportServerUrl } from "../config/links";
 import { isPremium, premiumLimit } from "../services/premium";
-import { COLORS } from "../utils/embedStyle";
+import { COLORS, permissionName } from "../utils/embedStyle";
 import { logger } from "../utils/logger";
 import { newErrorId } from "../utils/errorReport";
 import { cooldownMessage } from "../commands/executor";
@@ -52,6 +53,8 @@ export const aegisFramework: Framework = createFramework({
     notYours: (label) => notYoursMessage(label.replace(/^\//, "")),
     staleComponent: () => EXPIRED_COMPONENT_MESSAGE,
     guildOnly: () => "❌ This command can only be used in a server.",
+    missingBotPermissions: (permissions) =>
+      `❌ Thalor is missing the ${permissions.length === 1 ? "permission" : "permissions"} **${permissions.map(permissionName).join(", ")}** here.\nPermissions guide: ${docsUrl("permissions")}`,
   },
   logger,
   newErrorId: () => newErrorId(),

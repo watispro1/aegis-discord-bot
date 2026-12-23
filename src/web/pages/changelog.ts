@@ -68,7 +68,7 @@ function productInfo(product: Product): ProductInfo {
       product,
       path: "/changelog/framework",
       file: "FRAMEWORK_CHANGELOG.md",
-      heading: "What's new in MythicalPluginMk3",
+      heading: "What's new in djs-plugin",
       lead: "Updates to the open-source plugin framework Thalor runs on, newest first. Its guides and API reference are on the framework website.",
       crumb: "Framework updates",
     };
@@ -224,8 +224,8 @@ function renderLog(cfg: SiteConfig, product: Product): string {
     product === "bot" ? `<a href="/roadmap">What's coming next</a>` : "",
     product === "bot" ? `<a href="/changelog/archive">Archive and full-text search</a>` : "",
     product === "bot" ? `<a href="/changelog.xml">Get updates in a feed reader (RSS)</a>` : "",
-    product === "framework" ? `<a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">MythicalPluginMk3 website</a>` : "",
-    product === "framework" ? `<a href="${FRAMEWORK_URL}" rel="noopener noreferrer">MythicalPluginMk3 on GitHub</a>` : "",
+    product === "framework" ? `<a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">djs-plugin website</a>` : "",
+    product === "framework" ? `<a href="${FRAMEWORK_URL}" rel="noopener noreferrer">djs-plugin on GitHub</a>` : "",
     `<a href="/changelog.json">JSON</a>`,
   ].filter(Boolean).join(`<span class="sep" aria-hidden="true">·</span>`);
 
@@ -236,7 +236,7 @@ function renderLog(cfg: SiteConfig, product: Product): string {
       ? `<div class="end-note"><p>The dashboard is on version ${escapeHtml(DASHBOARD_VERSION)}.</p><div class="btn-row"><a class="btn" href="/dashboard">Open dashboard</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`
       : product === "website"
         ? `<div class="end-note"><p>The website is on version ${escapeHtml(WEBSITE_VERSION)}, served by Thalor ${escapeHtml(cfg.version)}.</p><div class="btn-row"><a class="btn" href="/">Home</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`
-        : `<div class="end-note"><p>MythicalPluginMk3 is open-source under the MIT license.</p><div class="btn-row"><a class="btn" href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">Framework website</a><a class="btn ghost" href="${FRAMEWORK_URL}" rel="noopener noreferrer">View on GitHub</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`;
+        : `<div class="end-note"><p>djs-plugin is open-source under the MIT license.</p><div class="btn-row"><a class="btn" href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">Framework website</a><a class="btn ghost" href="${FRAMEWORK_URL}" rel="noopener noreferrer">View on GitHub</a><a class="btn ghost" href="/changelog">Bot updates</a></div></div>`;
 
   return `
 <div class="wrap cl-page" data-cl-page>
@@ -303,11 +303,11 @@ export function renderDashboardChangelog(cfg: SiteConfig): string {
   });
 }
 
-/** /changelog/framework: rendered from FRAMEWORK_CHANGELOG.md (MythicalPluginMk3). */
+/** /changelog/framework: rendered from FRAMEWORK_CHANGELOG.md (djs-plugin). */
 export function renderFrameworkChangelog(cfg: SiteConfig): string {
   return page(cfg, {
     title: "Framework changelog | Thalor",
-    description: "What's new in MythicalPluginMk3, the open-source plugin framework Thalor runs on.",
+    description: "What's new in djs-plugin, the open-source plugin framework Thalor runs on.",
     path: "/changelog/framework",
     body: renderLog(cfg, "framework"),
   });

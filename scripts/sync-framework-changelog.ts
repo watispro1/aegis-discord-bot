@@ -1,5 +1,5 @@
 /**
- * Syncs FRAMEWORK_CHANGELOG.md from the installed MythicalPluginMk3 package
+ * Syncs FRAMEWORK_CHANGELOG.md from the installed djs-plugin package
  * (or from GitHub when --remote is passed).
  */
 import { copyFileSync, existsSync, writeFileSync } from "node:fs";
@@ -7,8 +7,8 @@ import { join } from "node:path";
 
 const ROOT = join(__dirname, "..");
 const TARGET = join(ROOT, "FRAMEWORK_CHANGELOG.md");
-const LOCAL_SOURCE = join(ROOT, "node_modules", "mythicalpluginmk3", "CHANGELOG.md");
-const REMOTE_URL = "https://raw.githubusercontent.com/watispro1/MythicalPluginMk3/main/CHANGELOG.md";
+const LOCAL_SOURCE = join(ROOT, "node_modules", "djs-plugin", "CHANGELOG.md");
+const REMOTE_URL = "https://raw.githubusercontent.com/watispro1/djs-plugin/main/CHANGELOG.md";
 
 async function main(): Promise<void> {
   const remote = process.argv.includes("--remote");

@@ -99,7 +99,7 @@ test("security page names the supported versions and private reporting", () => {
 
 test("footer links legal pages, security, the framework and the release notes", () => {
   const html = layout({ title: "t", description: "d", path: "/", body: "", inviteUrl: "#", supportUrl: "", version: "9.9.9" });
-  for (const href of ["/terms", "/privacy", "/security", "https://github.com/watispro1/MythicalPluginMk3", "https://discord.gg/kyRXD5S89N", "/changelog#v9.9.9", "/dashboard/changelog"]) {
+  for (const href of ["/terms", "/privacy", "/security", "https://github.com/watispro1/djs-plugin", "https://discord.gg/kyRXD5S89N", "/changelog#v9.9.9", "/dashboard/changelog"]) {
     assert.ok(html.includes(`href="${href}"`), href);
   }
 });

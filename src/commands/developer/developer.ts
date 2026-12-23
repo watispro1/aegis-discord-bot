@@ -5,7 +5,7 @@ import { commands } from "../loader";
 import { contextMenus } from "../contextMenus";
 import { replyPagedList } from "../../utils/listPager";
 import { describeMirrorHealth } from "../../services/aegisMirror";
-import { formatHealth } from "mythicalpluginmk3";
+import { formatHealth, formatMetrics } from "djs-plugin";
 import { aegisFramework } from "../../framework/aegis";
 import { handlePremiumGrant, premiumGrantSubcommand, premiumRevokeSubcommand } from "./parts/premiumGrant";
 import { automodStatsSubcommand, handleAutomodStats } from "./parts/automodStats";
@@ -82,6 +82,7 @@ export const command: Command = {
           { name: "Started",      value: `<t:${Math.floor((Date.now() - uptimeSecs * 1000) / 1000)}:R>`, inline: true },
           { name: "AegisDB mirror", value: describeMirrorHealth(), inline: false },
           { name: "Framework plugins", value: formatHealth(aegisFramework.health()).slice(0, 1024) || "none", inline: false },
+          { name: "Framework metrics", value: formatMetrics(aegisFramework.metrics()).slice(0, 1024) || "none", inline: false },
         )
         .setTimestamp();
 

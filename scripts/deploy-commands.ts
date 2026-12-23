@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { REST, Routes } from "discord.js";
+import { diffCommands } from "djs-plugin";
 import { loadCommands } from "../src/commands/loader";
 import { commandRegistrationData } from "../src/commands/registration";
 import { logger } from "../src/utils/logger";
@@ -20,6 +21,7 @@ const APPLICATION_ID: string = RAW_APPLICATION_ID;
 const args = process.argv.slice(2);
 const cleanGuildsOnly = args.includes("--clean-guilds") || args.includes("-c");
 const guildOnly = args.includes("--guild-only") || args.includes("-g");
+const dryRun = args.includes("--dry-run") || args.includes("-n");
 
 async function main(): Promise<void> {
   const rest = new REST({ version: "10" }).setToken(TOKEN);
@@ -60,6 +62,27 @@ async function main(): Promise<void> {
 
   await loadCommands();
   const commandData = commandRegistrationData();
+
+  if (dryRun) {
+    const route = guildOnly
+      ? (() => {
+          if (!TEST_GUILD_ID) {
+            logger.error("Missing DISCORD_TEST_GUILD_ID in .env for --guild-only --dry-run.");
+            process.exit(1);
+          }
+          return Routes.applicationGuildCommands(APPLICATION_ID, TEST_GUILD_ID);
+        })()
+      : Routes.applicationCommands(APPLICATION_ID);
+    const remote = (await rest.get(route)) as unknown[];
+    const diff = diffCommands(Array.isArray(remote) ? remote : [], commandData);
+    logger.info(
+      `Command diff (${guildOnly ? `guild ${TEST_GUILD_ID}` : "global"}): +${diff.added.length} added, ~${diff.changed.length} changed, -${diff.removed.length} removed, ${diff.unchanged.length} unchanged`,
+    );
+    if (diff.added.length) logger.info(`  added: ${diff.added.join(", ")}`);
+    if (diff.changed.length) logger.info(`  changed: ${diff.changed.join(", ")}`);
+    if (diff.removed.length) logger.info(`  removed: ${diff.removed.join(", ")}`);
+    return;
+  }
 
   // Mode 2: Guild-only deployment (for isolated dev servers)
   if (guildOnly) {

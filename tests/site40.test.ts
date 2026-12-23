@@ -47,7 +47,7 @@ test("framework changelog: parses FRAMEWORK_CHANGELOG.md and renders /changelog/
   const fw = getFrameworkChangelog();
   assert.ok(fw.releases.length > 0, "FRAMEWORK_CHANGELOG.md has releases");
   const html = renderFrameworkChangelog(cfg);
-  assert.ok(html.includes("MythicalPluginMk3"));
+  assert.ok(html.includes("djs-plugin"));
   assert.ok(html.includes('aria-current="page">Framework'));
   const json = changelogJson("");
   assert.ok(Array.isArray(json.framework) && json.framework.length > 0);

@@ -15,7 +15,7 @@ import {
   type Guild,
   type GuildBasedChannel,
 } from "discord.js";
-import { defineCommand, defineComponent } from "mythicalpluginmk3";
+import { defineButton, defineCommand } from "djs-plugin";
 import { channelTypeLabel, slowmodeLabel, yesNo } from "../../services/lookupFormat";
 import { dateAndAgo } from "../../services/infoFormat";
 import { isObfuscatedChannel } from "../../utils/channels";
@@ -155,14 +155,14 @@ export const channelinfoCommand = defineCommand<InfoConfig>({
   },
 });
 
-export const channelOverwrites = defineComponent<InfoConfig>({
+export const channelOverwrites = defineButton<InfoConfig>({
   name: CHANNEL_OVERWRITES,
   version: 1,
   label: "/channelinfo",
+  guildOnly: true,
   cooldown: 2000,
   async run(ctx) {
     const i = ctx.interaction;
-    if (!i.isButton()) return;
     const channelId = ctx.args[0] ?? "";
     const channel = i.guild && SNOWFLAKE.test(channelId) ? await findChannel(i.guild, channelId) : null;
     if (!i.guild || !channel) {

@@ -2,7 +2,7 @@
  * Changelog on phones and the framework website link: tables under a change
  * become labelled tables (changelogBlocks.ts), the phone stylesheet keeps its
  * rules (theme/changelogMobile.ts), and the footer, header, /changelog/framework
- * and /docs link https://watispro1.github.io/MythicalPluginMk3/.
+ * and /docs link https://watispro1.github.io/djs-plugin/.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -129,7 +129,7 @@ test("stylesheet keeps the changelog phone rules", () => {
 });
 
 test("the footer and the header's Updates menu link the framework website", () => {
-  assert.equal(FRAMEWORK_SITE_URL, "https://watispro1.github.io/MythicalPluginMk3/");
+  assert.equal(FRAMEWORK_SITE_URL, "https://watispro1.github.io/djs-plugin/");
   const html = layout({
     title: "t",
     description: "d",
@@ -164,7 +164,7 @@ test("/changelog/framework and /docs link the framework website", () => {
   const fw = renderFrameworkChangelog(cfg);
   assert.ok(
     fw.includes(
-      `<a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">MythicalPluginMk3 website</a>`,
+      `<a href="${FRAMEWORK_SITE_URL}" rel="noopener noreferrer">djs-plugin website</a>`,
     ),
     "feed links",
   );

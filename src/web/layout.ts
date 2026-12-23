@@ -44,10 +44,10 @@ export const REPO_URL = "https://github.com/watispro1/aegis-discord-bot";
 export const DOCS_EDIT_URL = `${REPO_URL}/edit/main/src/web/pages/docs.ts`;
 
 /** The open-source (MIT) plugin framework Thalor is built on. */
-export const FRAMEWORK_URL = "https://github.com/watispro1/MythicalPluginMk3";
+export const FRAMEWORK_URL = "https://github.com/watispro1/djs-plugin";
 
 /** The framework's documentation website (GitHub Pages). */
-export const FRAMEWORK_SITE_URL = "https://watispro1.github.io/MythicalPluginMk3/";
+export const FRAMEWORK_SITE_URL = "https://watispro1.github.io/djs-plugin/";
 
 /** Public support server, used when SUPPORT_SERVER_URL is not set. */
 export const SUPPORT_SERVER_INVITE = "https://discord.gg/kyRXD5S89N";

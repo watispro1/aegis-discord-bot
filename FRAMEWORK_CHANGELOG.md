@@ -1,9 +1,181 @@
 # Changelog
 
-Notable changes to MythicalPluginMk3, newest first. The format follows
+Notable changes to djs-plugin, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
+
+## 0.9.0 (2026-12-22)
+
+Pre-1.0 polish release: runtime drain fixes, ergonomic interaction contexts,
+typed component builders, declarative `defer`, pluggable distributed cooldowns,
+idiomatic Prometheus histograms and health gauges, CLI `diff` / `deploy`,
+cleaner subpath exports, and a completely rebuilt documentation website.
+
+Install it with `npm install djs-plugin@0.9.0`
+([npm](https://www.npmjs.com/package/djs-plugin/v/0.9.0)) or read the
+[v0.9.0 release](https://github.com/watispro1/djs-plugin/releases/tag/v0.9.0)
+on GitHub (formerly published as `mythicalpluginmk3`). Thalor runs
+`djs-plugin` 0.9.0 (`^0.9.0`), using `djs-plugin/storage/mongo` for plugin
+config, `defineButton` and declarative `defer` in `infoPlugin`,
+`formatMetrics()` alongside `formatHealth()` in `/developer stats`,
+in-flight interaction draining on shutdown, and `djs-plugin/testing` for
+plugin tests.
+
+### Breaking Changes
+- **Subpath exports cleaned up:**
+  - `MongoConfigStore` and `MongoConfigCollection` moved from `djs-plugin`
+    to `djs-plugin/storage/mongo` (matching `sqlite`, `redis`, `postgres`).
+  - UI & modal helpers (`defineModal`, `readModalFields`, `confirmButtons`,
+    `paginationButtons`, `pagedSelectMenu`, `paginateItems`) moved to
+    `djs-plugin/ui`.
+  - `Scheduler`, `createScheduler`, `MAX_TIMER_DELAY_MS`,
+    `createConcurrencyLimiter`, and `createTokenBucket` moved to
+    `djs-plugin/scheduler`.
+- **Removed filler exports:** `replyAndFollowUp`, `shardInfo`, `isPrimaryShard`,
+  and `ShardStatus` have been removed.
+- **`AutocompleteContext<S>`:** `autocomplete` handlers now take a single
+  `ctx: AutocompleteContext<S>` argument (`ctx.interaction`, `ctx.config`,
+  `ctx.log`, `ctx.service()`, `ctx.requireService()`, `ctx.premium`,
+  `ctx.commandPath`) instead of `(interaction, { config })`.
+- **Async `ctx.useCooldown()`:** `ctx.useCooldown(key, ms)` now returns
+  `Promise<number | null>` so distributed `CooldownStore` implementations work
+  consistently across gates and manual plugin cooldowns.
+- **Prometheus duration histograms:** `metricsToPrometheus()` now exports
+  `handler_duration_seconds` histograms (`_bucket`, `_sum`, `_count`) in seconds
+  instead of all-time `handler_duration_ms_avg` / `handler_duration_ms_max`
+  gauges.
+
+### Added
+- **`ctx.setConfig(patch)`** on `CommandContext`, `ContextMenuContext`, and
+  `ComponentContext` (throws `FrameworkError("guild_only")` in DMs).
+- **Per-subcommand `autocomplete`** on `SubcommandDefinition<S>`, plus
+  autocomplete error reporting (`plugin.onError`), metrics (`kind: "autocomplete"`),
+  and in-flight tracking.
+- **Typed component builders:** `defineButton<S>` (`ButtonContext<S>`) and
+  `defineSelectMenu<S>` (`SelectMenuContext<S>`) with runtime interaction-kind
+  guards, plus `guildOnly` and `botPermissions` gates on `ComponentDefinition<S>`.
+- **Declarative `defer`:** `defer: true | "ephemeral" | "update"` on commands,
+  subcommands, context menus, and components (automatically falls back to
+  ephemeral `deferReply` when `"update"` is used on non-button/select interactions).
+- **Richer & per-plugin middleware:** `MiddlewareContext` now exposes `config`,
+  `branding`, `log`, `service()`, and `requireService()`. Plugins may declare
+  their own `middleware` array running inside global middleware.
+- **Pluggable `CooldownStore` & `RedisCooldownStore`:** pass `cooldownStore` to
+  `createFramework()`. `RedisCooldownStore` (from `djs-plugin/storage/redis`)
+  uses atomic `SET ... PX ... NX` and `PTTL`.
+- **Prometheus health metrics:** `healthToPrometheus()` and optional `health`
+  option on `metricsToPrometheus()` (auto-included by `createObservabilityHandler`
+  on `GET /metrics`).
+- **CLI `diff` and `deploy`:** `djs-plugin diff` and `djs-plugin deploy` (`--global`,
+  `--guild`, `--app-id`, `--token`, `--dry-run`, `--force`), backed by
+  normalized `diffCommands()` and `ReadableCommandRest`.
+- **Rebuilt static documentation website** in `docs/` with a 3-column docs
+  layout, scroll-spy TOC, subpath-filterable API reference, instant search
+  palette, and updated starter generator.
+
+### Fixed
+- **In-flight interaction draining:** `framework.idle()`, `unload()`,
+  `unloadPlugin()`, and `reloadPlugin()` now wait for running slash commands,
+  context menus, components, and autocomplete handlers before tearing down.
+- **Metric cleanup:** `unloadPlugin()` now removes the unloaded plugin's entries
+  from `framework.metrics()`.
+
+## 0.8.0 (2026-12-22)
+
+Write commands and handlers without a plugin, generate standalone handler files
+from the CLI, and export config schemas as JSON Schema. Nothing from 0.7.0 was
+removed, and there are still no runtime dependencies.
+
+### Added
+- **Standalone app (`app` option).** `createFramework({ app })` and
+  `createTestHarness({ app })` run commands, components, context menus and
+  client events without a plugin wrapper. `defineApp({ name, config, commands,
+  contextMenus, components, events })` groups them and marks the object so
+  `djs-plugin validate` finds it. `defineEvents({ ... })` defines event handlers.
+  The app is stored as a plugin named `app` (`APP_NAME`), so gates, config,
+  cooldowns, customIds, middleware, health and config helpers work the same as
+  for a plugin. `plugins` is now optional, and `FrameworkOptions<S>` and
+  `TestHarnessOptions<S>` pass the app's config type to its handlers. An
+  `app.name` that matches a plugin throws a `DefinitionError`. New exports:
+  `defineApp`, `defineEvents`, `APP_NAME`, `isAppDefinition`,
+  `isCommandDefinition`, `isComponentDefinition`,
+  `isContextMenuDefinition`, `isEventsDefinition` and `PluginEvents`.
+- **CLI handler commands.** `djs-plugin create-command`,
+  `djs-plugin create-component`, `djs-plugin create-context-menu` and
+  `djs-plugin create-event` write standalone handler files in TypeScript, ESM or
+  CommonJS, with an optional `--test` file. They write to `src/commands`,
+  `src/components`, `src/context-menus` and `src/events` by default, and the
+  test file uses `createTestHarness({ app })`. `djs-plugin init` now starts with
+  a standalone `ping` command wired through `app`. `djs-plugin validate` finds
+  exported handlers and config modules that export `app`, `plugins`,
+  `commands`, `components`, `contextMenus` or `events`.
+- **JSON Schema export.** `configJsonSchema(schema, { title, description })`
+  returns a JSON Schema draft 2020-12 object for a config schema, with every
+  field's type, limits, choices and default. Unknown properties are
+disallowed. Limits that JSON Schema cannot express are left out (regex flags
+  other than none, and defaults JSON cannot carry). New exports:
+  `configJsonSchema`, `JSON_SCHEMA_DIALECT`, `ConfigJsonSchema` and
+  `ConfigJsonSchemaOptions`.
+- **Docs.** New guide `docs/standalone.md`, a "Commands without a plugin"
+  section in the README, new CLI sections in `docs/cli.md`, and API reference
+  entries for the new exports.
+
+### Changed
+- `FrameworkOptions.plugins` is optional when `app` is given.
+- `field` definitions record their JSON Schema constraints and validate limits
+  when the schema is built.
+
+## 0.7.0 (2026-12-21)
+
+An official CLI, a richer test harness with a virtual clock and interaction
+sessions, metrics and health export helpers in a new observability subpath,
+SQLite, Redis and Postgres config store adapters, and new guides. Nothing from
+0.6.0 was removed, and there are still no runtime dependencies.
+
+### Added
+- **CLI (`djs-plugin`).** The package now has a `bin` entry (`dist/cli.js`):
+  `djs-plugin init [dir]` scaffolds a TypeScript bot (package.json, tsconfig,
+  `.env.example`, `.gitignore`, `src/index.ts`, one example plugin);
+  `djs-plugin create-plugin <name>` writes a TypeScript, ESM or CommonJS plugin
+  (plus a `node:test` file with `--test`, which runs with `node --test`);
+  `djs-plugin validate [files...]` loads a
+  `djs-plugin.config.ts/.js/.mjs/.cjs` or plugin files and reports every problem
+  from `validatePlugin` and `validateRegistry` without a client or network.
+  Bad names, existing files and non-empty folders fail loudly before anything
+  is written. Zero runtime dependencies; flags only.
+- **Test harness virtual clock.** `createTestClock()` provides `now()`,
+  `advance(ms)`, `setTimeout`/`clearTimeout` and `pending`. The harness exposes
+  `h.clock`, `h.now()` and `await h.advance(ms)`. Framework option `now`
+  (default `Date.now`) drives cooldowns and guild data export timestamps;
+  `SchedulerOptions.timers` accepts injected timer functions.
+- **Interaction sessions.** `h.session(defaults)` runs command, menu, button,
+  select and modal steps with shared user/guild/permission defaults, tracks
+  `session.last`, and adds `session.pressFromReply()` with the new
+  `customIdInReply()` helper.
+- **Payload snapshots.** `h.payloads()` and `snapshotPayloads()` return sorted,
+  key-stable copies of command and context-menu registration payloads.
+- **Observability subpath (`djs-plugin/observability`).**
+  `metricsToPrometheus(metrics, { prefix })` renders Prometheus text 0.0.4;
+  `createObservabilityHandler({ framework })` serves `GET /health` (200/503
+  JSON), `GET /metrics` (Prometheus text or JSON), 404 and 405;
+  `createObservabilityServer()` starts a localhost-bound `node:http` server with
+  `close()`. Uses only `node:http`; no auto-start and no built-in auth.
+- **Storage adapters (`djs-plugin/storage/*`).** Three zero-dependency
+  `ConfigStore` implementations that take an injected client:
+  `SqliteConfigStore` (`/storage/sqlite`, works with better-sqlite3 and
+  node:sqlite), `RedisConfigStore` (`/storage/redis`, one hash per guild) and
+  `PostgresConfigStore` with `ensurePostgresSchema` (`/storage/postgres`,
+  values in JSONB). All reject bad guild ids, plugin keys and non-identifier
+  table names, and copy values in and out.
+- **Docs.** New guides: `docs/services-and-events.md`, `docs/cli.md` and
+  `docs/observability.md`, plus README sections for the CLI, harness additions,
+  storage adapters and observability export. The API reference now covers the
+  `/observability` and `/storage/*` subpath exports too.
+
+### Changed
+- `FrameworkOptions` accepts `now?: () => number` for tests; `SchedulerOptions`
+  accepts `timers?: SchedulerTimers`. Defaults keep the previous behaviour.
 
 ## 0.6.0 (2026-12-18)
 
@@ -12,13 +184,6 @@ context menus, automatic bot-permission checks, composable middleware, runtime
 telemetry metrics, Discord native localizations, UI confirmation/pagination
 helpers, a zero-dependency JSON file config store, and smart command sync +
 diffing. Nothing from 0.5.0 was removed.
-
-Install it with `npm install mythicalpluginmk3@0.6.0`
-([npm](https://www.npmjs.com/package/mythicalpluginmk3/v/0.6.0)) or read the
-[v0.6.0 release](https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.6.0)
-on GitHub. Thalor 4.8.0 still runs 0.5.0 (`^0.5.0`, locked to 0.5.0 in
-`package-lock.json`); 0.6.0 is listed here so this page matches the
-framework's own changelog, and Thalor will move to it in a later release.
 
 ### Added
 - **Typed inter-plugin services.** Plugins can expose a service via
@@ -38,7 +203,7 @@ framework's own changelog, and Thalor will move to it in a later release.
   three-level Discord slash commands (`/config channel set`) with gate
   inheritance (`subcommand -> group -> command`), validation, registration,
   autocomplete, `declaredLevel`, and shorthand `"config channel set"` in
-  `mythicalpluginmk3/testing`.
+  `djs-plugin/testing`.
 - **User & message context menus.** Plugins can declare `contextMenus` (with
   `defineContextMenu`), built via `buildContextMenu` / `contextMenuPayloads` /
   `framework.contextMenuPayloads()` / `framework.allCommandPayloads()`, routed
@@ -83,21 +248,6 @@ Hot reload, scoped resources, dependency version ranges, plugin health, a test
 harness, and proper ES module types. A minor release: nothing was removed, and
 the changes in behaviour are bug fixes listed under Fixed.
 
-Install it with `npm install mythicalpluginmk3@0.5.0`
-([npm](https://www.npmjs.com/package/mythicalpluginmk3/v/0.5.0)) or read the
-[v0.5.0 release](https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.5.0)
-on GitHub. Thalor runs MythicalPluginMk3 0.5.0 since Thalor 4.7.0 (2026-12-16),
-installed from npm; up to 4.6.1 it ran 0.2.0.
-
-How Thalor uses 0.5.0: the framework's plugin health (`framework.health()`)
-feeds the `plugins` field of Thalor's `/health` endpoint as counts only
-(`{ ok, total, loaded, failed, errors }`, no plugin names or error text) and
-the owner-only `/developer stats` (`formatHealth`); a plugin that fails to load
-is logged once at startup with the framework's own description. Shutdown
-waits for running plugin handlers (`unload()` and `drainTimeoutMs`), and the
-0.3.0 to 0.5.0 lifecycle fixes listed under Fixed below apply to Thalor's
-`/ping` and `/channelinfo`, which run on the framework.
-
 ### Added
 - **ES module types.** The package now ships `.d.mts` types and an `.mjs`
   entry next to the CommonJS build, chosen by the `import`/`require`
@@ -134,7 +284,7 @@ waits for running plugin handlers (`unload()` and `drainTimeoutMs`), and the
   `formatHealth(health)` prints it for an owner-only status command.
   `framework.pluginStatus(name)`, `framework.idle()` and
   `diagnostics().pluginStatus`.
-- **Testing helper.** `mythicalpluginmk3/testing`: `createTestHarness({ plugins })`
+- **Testing helper.** `djs-plugin/testing`: `createTestHarness({ plugins })`
   runs plugins through a real framework with a `MockClient`, and
   `h.command()`, `h.press()`, `h.select()`, `h.submitModal()`,
   `h.autocomplete()` and `h.emit()` return the replies they produced. The
@@ -180,11 +330,10 @@ waits for running plugin handlers (`unload()` and `drainTimeoutMs`), and the
 
 ## 0.4.1 (2026-12-10)
 
-Published to npm; exports map; install docs. See
-[0.4.1 on npm](https://www.npmjs.com/package/mythicalpluginmk3/v/0.4.1).
+Published to npm; exports map; install docs.
 
 ### Changed
-- Published to npm as `mythicalpluginmk3`: `npm install mythicalpluginmk3 discord.js`.
+- Published to npm as `djs-plugin`: `npm install djs-plugin discord.js`.
   Installing from a git tag still works.
 - `package.json` has an `exports` map (`.` and `./package.json`) and
   `sideEffects: false`. The code and API are unchanged from 0.4.0.
@@ -382,4 +531,4 @@ First public release.
   replaceable member-facing messages, logger and error hook.
 - `examples/basic-bot`, a complete small bot built on the framework.
 
-[0.1.0]: https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.1.0
+[0.1.0]: https://github.com/watispro1/djs-plugin/releases/tag/v0.1.0
