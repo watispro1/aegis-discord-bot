@@ -2,7 +2,7 @@
  * The info plugin (/ping, /channelinfo) on djs-plugin 0.9.0, and the bridge
  * that runs plugins next to the commands in src/commands.
  */
-import { test, before } from "node:test";
+import { test, before, mock } from "node:test";
 import assert from "node:assert/strict";
 import { MemoryConfigStore, createFramework, definePlugin, type Framework } from "djs-plugin";
 import { createTestHarness } from "djs-plugin/testing";
@@ -13,6 +13,7 @@ import { UNKNOWN_SUBCOMMAND, frameworkCommands, levelText } from "../src/framewo
 import { infoPlugin } from "../src/plugins/info";
 import { notYoursMessage } from "../src/commands/shared/componentOwner";
 import { EXPIRED_COMPONENT_MESSAGE } from "../src/bot/interactions/expired";
+import { executeCommand } from "../src/commands/executor";
 
 const GUILD = "100000000000000001";
 const USER = "200000000000000002";
@@ -377,4 +378,84 @@ test("/help sees a plugin command's level and cooldown, not the executor's empty
   assert.equal(notes?.accessText, "Moderator level", "the lowest subcommand level decides who sees it");
   assert.equal(notes?.visibleTo?.(1n << 2n, true), true);
   assert.equal(levelText(42), "Level 42");
+});
+
+test("mixed subcommands: only the subcommand that declares defer skips the executor's slow-command guard", async () => {
+  let started!: () => void;
+  const handlerStarted = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  let release!: () => void;
+  const blocker = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const plugin = definePlugin({
+    name: "mixeddefer",
+    commands: [
+      {
+        name: "mixed",
+        description: "Mixed defer",
+        subcommands: [
+          { name: "declared", description: "Declared", defer: "ephemeral", run: async () => { await blocker; } },
+          { name: "plain", description: "Plain", run: async () => { started(); await blocker; } },
+        ],
+      },
+    ],
+  });
+  const fw = createFramework({
+    branding: { name: "Fork" },
+    store: new MemoryConfigStore(),
+    plugins: [plugin],
+  });
+  const [mixed] = frameworkCommands(fw, COMMAND_CATEGORIES);
+  const setting = mixed?.noAutoDefer;
+  if (typeof setting !== "function") assert.fail("mixed subcommands must decide the guard per interaction");
+  const probe = (subcommand: string) => ({ options: { getSubcommand: () => subcommand, getSubcommandGroup: () => null } });
+  assert.equal(setting(probe("declared") as never), true, "the declarative-defer subcommand skips the guard");
+  assert.equal(setting(probe("plain") as never), false, "the sibling without defer keeps the guard");
+
+  const deferCalls: Array<Record<string, unknown> | undefined> = [];
+  const plain = {
+    commandName: "mixed",
+    user: { id: USER, tag: "user#0001" },
+    guildId: GUILD,
+    channelId: CHANNEL,
+    memberPermissions: { bitfield: 0n, has: () => true },
+    member: { roles: [] },
+    guild: { ownerId: OTHER },
+    options: { getSubcommand: () => "plain", getSubcommandGroup: () => null },
+    replied: false,
+    deferred: false,
+    async deferReply(options?: Record<string, unknown>) {
+      deferCalls.push(options);
+      plain.deferred = true;
+    },
+    async reply(p: { content?: string }) {
+      plain.replied = true;
+      return p;
+    },
+    async editReply() {
+      return {};
+    },
+    async followUp() {
+      return {};
+    },
+  };
+  const settle = async () => {
+    for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
+  };
+
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    const running = executeCommand(mixed!, plain as never);
+    await handlerStarted;
+    await settle();
+    mock.timers.tick(2500);
+    await settle();
+    assert.equal(deferCalls.length, 1, "the slow plain sibling still gets auto-deferred");
+    release();
+    await running;
+  } finally {
+    mock.timers.reset();
+  }
 });
