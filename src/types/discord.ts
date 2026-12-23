@@ -1,5 +1,6 @@
 import type {
   ChatInputCommandInteraction,
+  CommandInteraction,
   ContextMenuCommandBuilder,
   MessageContextMenuCommandInteraction,
   UserContextMenuCommandInteraction,
@@ -41,8 +42,8 @@ export interface Command {
   guildOnly?: boolean;
   /** Per-user cooldown in milliseconds; defaults to 1500. 0 turns it off. */
   cooldownMs?: number;
-  /** Disable the 2.5s auto-deferral guard (required for commands that open a modal). */
-  noAutoDefer?: boolean;
+  /** Disable the 2.5s auto-deferral guard (required for commands that open a modal), or decide it per interaction. */
+  noAutoDefer?: boolean | ((interaction: CommandInteraction) => boolean);
   /** Framework plugin commands apply their own cooldown; this is what /help and the docs show for it. */
   displayCooldownMs?: number;
   /** Framework plugin commands: who may run it, as /help shows it, e.g. "Moderator level". */
