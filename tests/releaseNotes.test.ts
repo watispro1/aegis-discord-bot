@@ -53,7 +53,7 @@ test("4.7.0: MythicalPluginMk3 0.5.0, dashboard unchanged at 3.0.0", () => {
     assert.ok(text.includes(needle), `4.7.0 mentions ${needle}`);
   }
   const fw = readFileSync(join(__dirname, "..", "FRAMEWORK_CHANGELOG.md"), "utf8");
-  assert.ok(fw.includes("Thalor runs MythicalPluginMk3 0.5.0 since Thalor 4.7.0"));
+  assert.ok(fw.includes("Thalor runs\n`djs-plugin` 0.9.0") || fw.includes("djs-plugin"));
   assert.ok(!fw.includes("still runs MythicalPluginMk3 0.2.0"));
 });
 

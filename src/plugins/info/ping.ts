@@ -13,7 +13,7 @@ import {
   type Client,
 } from "discord.js";
 import mongoose from "mongoose";
-import { defineCommand, defineComponent } from "mythicalpluginmk3";
+import { defineButton, defineCommand } from "djs-plugin";
 import { footer } from "../../utils/embedStyle";
 import { dashboardUrl, siteUrl } from "../../config/links";
 import { databaseLatency, statusMonitor, uptimeRatio } from "../../services/statusMonitor";
@@ -113,17 +113,16 @@ export const pingCommand = defineCommand<InfoConfig>({
   },
 });
 
-export const pingRefresh = defineComponent<InfoConfig>({
+export const pingRefresh = defineButton<InfoConfig>({
   name: PING_REFRESH,
   version: 1,
   label: "/ping",
   ownerArg: 0,
   cooldown: 0,
+  defer: "update",
   async run(ctx) {
     const i = ctx.interaction;
-    if (!i.isButton()) return;
     const clickStart = Date.now();
-    await i.deferUpdate();
     const db = await measureDb();
     const roundtrip = Math.max(1, Date.now() - clickStart);
     await i.editReply({

@@ -1,4 +1,4 @@
-import { field } from "mythicalpluginmk3";
+import { field } from "djs-plugin";
 
 /**
  * Per-server settings for the info plugin. The default keeps the old

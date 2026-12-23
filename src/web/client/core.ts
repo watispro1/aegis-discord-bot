@@ -87,7 +87,7 @@ export const jsCore = String.raw`
     { name: 'Changelog archive', detail: 'Every release in one list, with a full-text search', href: '/changelog/archive', keywords: 'history old releases versions search' },
     { name: 'Support server guide', detail: 'Joining, rules and getting help in the support server', href: '/support', keywords: 'discord community help bug report rules verify' },
     { name: 'Dashboard updates', detail: 'What changed in the web dashboard', href: '/dashboard/changelog' },
-    { name: 'Framework updates', detail: 'MythicalPluginMk3 release history', href: '/changelog/framework' },
+    { name: 'Framework updates', detail: 'djs-plugin release history', href: '/changelog/framework' },
     { name: 'What\'s next', detail: 'Roadmap: planned work, not promises', href: '/roadmap' },
     { name: 'Status', detail: 'Gateway latency and uptime', href: '/status', keywords: 'uptime down outage online ping incident' },
     { name: 'Privacy', detail: 'What is stored and for how long', href: '/privacy', keywords: 'data gdpr delete retention' },

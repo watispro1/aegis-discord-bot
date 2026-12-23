@@ -161,29 +161,26 @@ test("Dockerfile ships every changelog the site renders", () => {
   }
 });
 
-test("framework changelog: 0.6.0 from upstream, and how Thalor uses 0.5.0 (plugin health)", () => {
+test("framework changelog: 0.9.0 from upstream, and how Thalor uses djs-plugin 0.9.0", () => {
   const fw = getFrameworkChangelog();
   assert.deepEqual(
     fw.releases.slice(0, 2).map((r) => r.version),
-    ["0.6.0", "0.5.0"],
+    ["0.9.0", "0.8.0"],
   );
-  const v060 = [...fw.releases[0].notes, ...fw.releases[0].sections.flatMap((s) => s.items)].join(
+  const v090 = [...fw.releases[0].notes, ...fw.releases[0].sections.flatMap((s) => s.items)].join(
     " ",
   );
-  assert.ok(v060.includes("Thalor 4.8.0 still runs 0.5.0"));
-  assert.ok(v060.includes("defineServiceKey"));
-  const v050 = fw.releases[1].notes.join(" ");
   for (const needle of [
-    "Thalor 4.7.0",
-    "framework.health()",
-    "/developer stats",
-    "formatHealth",
-    "drainTimeoutMs",
+    "djs-plugin",
+    "djs-plugin/storage/mongo",
+    "defineButton",
+    "formatMetrics()",
+    "djs-plugin/testing",
   ]) {
-    assert.ok(v050.includes(needle), needle);
+    assert.ok(v090.includes(needle), needle);
   }
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
     dependencies: Record<string, string>;
   };
-  assert.equal(pkg.dependencies.mythicalpluginmk3, "^0.5.0", "the dependency is not changed");
+  assert.equal(pkg.dependencies["djs-plugin"], "^0.9.0");
 });

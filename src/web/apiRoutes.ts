@@ -105,7 +105,7 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
       aegisDbMirror: publicMirrorStats(),
       aegisDbEnabled: enabled,
       retention: retentionSweepStatus(),
-      // MythicalPluginMk3 plugin health: counts only (names and errors stay in /developer stats).
+      // djs-plugin health: counts only (names and errors stay in /developer stats).
       plugins: deps.plugins?.(),
     });
   });

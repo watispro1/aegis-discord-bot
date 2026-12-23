@@ -1,23 +1,24 @@
-/** Thalor 4.7.0: MythicalPluginMk3 0.5.0 from npm, plugin health on /health and /developer stats, and the user cache sweeper. */
+/** Framework integration: djs-plugin 0.9.x from npm, plugin health & metrics on /health and /developer stats, and the user cache sweeper. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import express from "express";
-import { MemoryConfigStore, createFramework, definePlugin, formatHealth } from "mythicalpluginmk3";
+import { MemoryConfigStore, createFramework, definePlugin, formatHealth, formatMetrics } from "djs-plugin";
 import { aegisFramework, publicPluginHealth } from "../src/framework/aegis";
 import { infoPlugin } from "../src/plugins/info";
 import { registerApiRoutes } from "../src/web/apiRoutes";
 import { BOT_SWEEPERS, USER_SWEEP_INTERVAL_SECONDS, sweepableUser } from "../src/bot/cacheOptions";
 
-test("the framework is MythicalPluginMk3 0.5.x from npm, locked in package-lock.json", () => {
+test("the framework is djs-plugin 0.9.x from npm, locked in package-lock.json", () => {
   const pkg = JSON.parse(fs.readFileSync("package.json", "utf8")) as {
     dependencies: Record<string, string>;
   };
-  assert.equal(pkg.dependencies.mythicalpluginmk3, "^0.5.0");
+  assert.equal(pkg.dependencies["djs-plugin"], "^0.9.0");
+  assert.equal(pkg.dependencies.mythicalpluginmk3, undefined, "legacy mythicalpluginmk3 dependency removed");
   const installed = JSON.parse(
-    fs.readFileSync("node_modules/mythicalpluginmk3/package.json", "utf8"),
+    fs.readFileSync("node_modules/djs-plugin/package.json", "utf8"),
   ) as { version: string; dependencies?: Record<string, string> };
-  assert.match(installed.version, /^0\.5\.\d+$/);
+  assert.match(installed.version, /^0\.9\.\d+$/);
   assert.equal(
     Object.keys(installed.dependencies ?? {}).length,
     0,
@@ -26,9 +27,9 @@ test("the framework is MythicalPluginMk3 0.5.x from npm, locked in package-lock.
   const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8")) as {
     packages: Record<string, { version?: string; resolved?: string; integrity?: string }>;
   };
-  const entry = lock.packages["node_modules/mythicalpluginmk3"];
-  assert.match(entry.version ?? "", /^0\.5\.\d+$/);
-  assert.match(entry.resolved ?? "", /^https:\/\/registry\.npmjs\.org\/mythicalpluginmk3\//);
+  const entry = lock.packages["node_modules/djs-plugin"];
+  assert.match(entry.version ?? "", /^0\.9\.\d+$/);
+  assert.match(entry.resolved ?? "", /^https:\/\/registry\.npmjs\.org\/djs-plugin\//);
   assert.ok(entry.integrity, "an integrity hash, so installs are repeatable");
 });
 
@@ -38,7 +39,7 @@ test("no hot reload in Thalor's code paths", () => {
   }
 });
 
-test("plugin health: counts only, ok before and after load", async () => {
+test("plugin health and metrics: counts only, ok before and after load", async () => {
   const fw = createFramework({
     branding: { name: "Thalor" },
     customIdPrefix: "aegis",
@@ -49,6 +50,7 @@ test("plugin health: counts only, ok before and after load", async () => {
   const h = publicPluginHealth(fw.health());
   assert.deepEqual(h, { ok: true, total: 1, loaded: 1, failed: 0, errors: 0 });
   assert.match(formatHealth(fw.health()), /info/);
+  assert.equal(typeof formatMetrics(fw.metrics()), "string");
   await fw.unload();
   // Thalor's own instance before startFramework: registered, nothing failed.
   const own = publicPluginHealth(aegisFramework.health());
@@ -83,7 +85,7 @@ test("GET /health includes the plugins reading when given one", async () => {
     online: () => true,
     databaseReady: () => true,
     stats: () => ({ guilds: 1, users: 2, commands: 3, ping: 4, uptime: 5_000 }),
-    version: "4.7.0",
+    version: "4.8.0",
     startedAt: Date.now() - 5_000,
     plugins: () => ({ ok: true, total: 1, loaded: 1, failed: 0, errors: 0 }),
   });
@@ -102,10 +104,9 @@ test("GET /health includes the plugins reading when given one", async () => {
     fs.readFileSync("src/web/server.ts", "utf8"),
     /plugins: \(\) => publicPluginHealth\(\)/,
   );
-  assert.match(
-    fs.readFileSync("src/commands/developer/developer.ts", "utf8"),
-    /formatHealth\(aegisFramework\.health\(\)\)/,
-  );
+  const devSrc = fs.readFileSync("src/commands/developer/developer.ts", "utf8");
+  assert.match(devSrc, /formatHealth\(aegisFramework\.health\(\)\)/);
+  assert.match(devSrc, /formatMetrics\(aegisFramework\.metrics\(\)\)/);
 });
 
 test("memory: cached users are swept every 30 minutes, except Thalor's own", () => {
