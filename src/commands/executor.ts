@@ -188,7 +188,7 @@ export function compactWait(seconds: number): string {
 }
 
 async function run(
-  spec: Checked & Pick<Command, "cooldownMs">,
+  spec: Checked & Pick<Command, "cooldownMs" | "noAutoDefer">,
   interaction: CommandInteraction,
   body: () => Promise<unknown>,
 ): Promise<void> {
@@ -213,7 +213,11 @@ async function run(
   // If the command has not answered in ~2.5s, defer for it so Discord does not
   // show "The application did not respond" while the work continues.
   // Commands that open a modal must not be auto-deferred (Discord rejects showModal after deferReply).
-  const stopSlowGuard = (spec as { noAutoDefer?: boolean }).noAutoDefer
+  // A plugin command can choose per subcommand: only the subcommands with a declarative defer skip the guard.
+  const noAutoDefer = typeof spec.noAutoDefer === "function"
+    ? spec.noAutoDefer(interaction)
+    : spec.noAutoDefer === true;
+  const stopSlowGuard = noAutoDefer
     ? () => {}
     : startSlowCommandGuard(interaction as unknown as SlowGuardInteraction);
   try {
