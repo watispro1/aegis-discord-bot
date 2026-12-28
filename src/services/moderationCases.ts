@@ -3,9 +3,21 @@ import { ModerationCaseModel, WarningModel } from "../database/mongo";
 import { noteIncidentCase } from "./incidentHooks";
 import { noteTrustChange } from "./trustHooks";
 import { logger } from "../utils/logger";
-import { getAegisDbClient } from "../database/aegisDbClient";
-import { MODERATION_ACTIONS } from "../database/aegisDb/validation";
-import { mirrorToAegis } from "./aegisMirror";
+
+export const MODERATION_ACTIONS = [
+  "warn",
+  "kick",
+  "ban",
+  "softban",
+  "temprole",
+  "timeout",
+  "untimeout",
+  "unban",
+  "clearwarnings",
+  "purge",
+  "lock",
+  "unlock",
+] as const;
 
 export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
 
@@ -30,43 +42,10 @@ export interface ModerationCaseInput {
   reason: string;
   details?: string;
   proofUrl?: string | null;
-  /** Display names and duration are mirrored to AegisDB only (Mongo keeps them in `details`). */
+  /** Optional display fields carried by callers; Mongo keeps them in `details`. */
   targetTag?: string;
   modTag?: string;
   durationMs?: number;
-}
-
-/**
- * Mirrors a case already saved in Mongo into AegisDB, keyed by its Mongo _id
- * (`case_ref`) so later revokes and edits from the bot find the same case and
- * a retried create is a no-op. Never throws; failures are logged and retried.
- */
-function mirrorCase(id: string, input: ModerationCaseInput): Promise<void> {
-  return mirrorToAegis({
-    key: `case:${input.guildId}`,
-    label: `createCase ${input.guildId}/${id}`,
-    run: () => getAegisDbClient().createCase(input.guildId, {
-      case_ref: id,
-      target_id: input.userId,
-      target_tag: input.targetTag,
-      mod_id: input.moderatorId,
-      mod_tag: input.modTag,
-      action: input.action,
-      reason: input.reason,
-      duration_ms: input.durationMs,
-    }),
-  });
-}
-
-function mirrorCasePatch(guildId: string, caseId: string, payload: Record<string, unknown>, what: string): Promise<void> {
-  return mirrorToAegis({
-    key: `case:${guildId}`,
-    label: `${what} ${guildId}/${caseId}`,
-    run: async () => {
-      const updated = await getAegisDbClient().patchCase(guildId, caseId, payload);
-      if (!updated) throw new Error("case not in AegisDB yet");
-    },
-  });
 }
 
 export async function addModerationCase(input: ModerationCaseInput): Promise<string | null> {
@@ -74,7 +53,6 @@ export async function addModerationCase(input: ModerationCaseInput): Promise<str
     const { targetTag: _t, modTag: _m, durationMs: _d, ...stored } = input;
     const doc = await ModerationCaseModel.create(stored);
     const id = String(doc._id);
-    void mirrorCase(id, input);
     noteIncidentCase(input.guildId, id, input.action, input.userId);
     noteTrustChange(input.guildId, input.userId);
     return id;
@@ -99,7 +77,6 @@ export async function addModerationCases(inputs: ReadonlyArray<ModerationCaseInp
     const ids = docs.map(d => String(d._id));
     docs.forEach((doc, n) => {
       const input = inputs[n];
-      void mirrorCase(String(doc._id), input);
       noteIncidentCase(input.guildId, String(doc._id), input.action, input.userId);
       noteTrustChange(input.guildId, input.userId);
     });
@@ -121,7 +98,6 @@ export async function revokeModerationCase(guildId: string, caseId: string, revo
       { $set: { revoked: true, revokedBy, revokedAt: new Date() } },
     );
     if (result) noteTrustChange(guildId, String((result as { userId?: unknown }).userId ?? ""));
-    if (result) void mirrorCasePatch(guildId, caseId, { revoked: true, revoked_by: revokedBy }, "revokeCase");
     return result !== null;
   } catch (error) {
     logger.error(`Failed to revoke case ${caseId} in guild ${guildId}:`, error);
@@ -138,9 +114,8 @@ export interface DeletedCase {
 }
 
 /**
- * Permanently remove a moderation case (`/case delete`). Mirrors the delete to
- * AegisDB and refreshes the member's trust score, like every other case write.
- * Returns the removed case, or null when there was none.
+ * Permanently remove a moderation case (`/case delete`) and refresh the
+ * member's trust score. Returns the removed case, or null when there was none.
  */
 export async function deleteModerationCase(guildId: string, caseId: string): Promise<DeletedCase | null> {
   if (!isValidObjectId(caseId)) return null;
@@ -149,12 +124,6 @@ export async function deleteModerationCase(guildId: string, caseId: string): Pro
     if (!removed) return null;
     const record = removed as unknown as DeletedCase;
     noteTrustChange(guildId, record.userId);
-    void mirrorToAegis({
-      key: `case:${guildId}`,
-      label: `deleteCase ${guildId}/${caseId}`,
-      // Null means AegisDB never had it (mirroring was off when it was made): nothing to remove.
-      run: () => getAegisDbClient().deleteCase(guildId, caseId),
-    });
     return { userId: record.userId, moderatorId: record.moderatorId, action: record.action, reason: record.reason ?? null };
   } catch (error) {
     logger.error(`Failed to delete case ${caseId} in guild ${guildId}:`, error);
@@ -180,7 +149,6 @@ export async function editCaseReason(
     { returnDocument: "before" },
   ).catch(() => null);
   if (record) {
-    void mirrorCasePatch(guildId, caseId, { reason }, "editCase");
     return { kind: "case", userId: record.userId, previousReason: record.reason };
   }
 

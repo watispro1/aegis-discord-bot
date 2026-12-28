@@ -65,8 +65,14 @@ test("/changelog/commands renders grouped command history, supports ?q= filter, 
   const empty = renderChangelogCommands(cfg, { q: "definitely-not-a-real-command-xyz" });
   assert.ok(empty.includes("No command history matches."));
 
-  assert.ok(ROUTES.some((r) => r.path === "/changelog/commands"), "routed in siteRouteTable");
-  assert.ok(SUGGESTABLE.some((s) => s.href === "/changelog/commands"), "suggested on 404");
+  assert.ok(
+    ROUTES.some((r) => r.path === "/changelog/commands"),
+    "routed in siteRouteTable",
+  );
+  assert.ok(
+    SUGGESTABLE.some((s) => s.href === "/changelog/commands"),
+    "suggested on 404",
+  );
 
   const commandsHtml = renderCommands(cfg);
   assert.ok(commandsHtml.includes('href="/changelog/commands?q=ban">History</a>'));
@@ -99,7 +105,8 @@ test("buildCommandChangelog + filterCommandChangelog handle empty queries and le
 });
 
 test("extractJumpUrl extracts valid Discord jump links and ignores non-Discord URLs", () => {
-  const valid = "https://discord.com/channels/100000000000000001/200000000000000002/300000000000000003";
+  const valid =
+    "https://discord.com/channels/100000000000000001/200000000000000002/300000000000000003";
   assert.equal(
     extractJumpUrl([
       { components: [{ url: null }, { url: "https://example.com/channels/1/2/3" }] },

@@ -42,8 +42,8 @@ function walk(dir: string): string[] {
 
 // ── Renames ─────────────────────────────────────────────────────────────────
 
-test("rename: the AegisDB client no longer says Rust anywhere in src", () => {
-  assert.ok(fs.existsSync(path.join(root, "src/database/aegisDbClient.ts")));
+test("rename: neither rustClient nor unused aegisDbClient remains in src", () => {
+  assert.ok(!fs.existsSync(path.join(root, "src/database/aegisDbClient.ts")));
   assert.ok(!fs.existsSync(path.join(root, "src/database/rustClient.ts")));
   for (const f of walk(path.join(root, "src")).filter(f => f.endsWith(".ts"))) {
     const text = fs.readFileSync(f, "utf8");
@@ -91,31 +91,18 @@ test("env: the startup error lists one problem per line and says where the varia
   assert.match(lines[lines.length - 1], /DEPLOYMENT\.md/);
 });
 
-test("env: AEGIS_BACKEND_URL and AEGIS_DB_PORT are checked only while AegisDB is on", () => {
-  const on = { ...BASE, AEGIS_DB_ENABLED: "true", AEGIS_BACKEND_SECRET: "s".repeat(32) };
-  const bad = { AEGIS_BACKEND_URL: "other-host:4000", AEGIS_DB_PORT: "abc" };
-  const problems = envProblems({ ...on, ...bad }).join("\n");
-  assert.match(problems, /AEGIS_BACKEND_URL \(must be an http\(s\) URL/);
-  assert.match(problems, /AEGIS_DB_PORT \(must be a port number/);
-  assert.deepEqual(envProblems({ ...on, AEGIS_BACKEND_URL: "http://other-host:4000", AEGIS_DB_PORT: "4001" }), []);
-  assert.deepEqual(envProblems({ ...BASE, ...bad }), [], "off: ignored, so not fatal");
-});
-
 test("env warnings: fallbacks and ignored settings are named, without secrets", () => {
   assert.deepEqual(envWarnings(BASE), []);
   const w = envWarnings({
     ...BASE, BOT_ENV: "staging", RATE_LIMIT_STORE: "redis", SUPPORT_SERVER_URL: "discord.gg/x",
     BOT_INVITE_URL: "http://example.com/invite", LEGACY_HOSTS: "aegisdeno.fly.dev, https://old.example/x",
-    AEGIS_BACKEND_URL: "http://x:4000", AEGIS_DB_PATH: "/data/aegis-db",
   }).join("\n");
   assert.match(w, /BOT_ENV is "staging"/);
   assert.match(w, /RATE_LIMIT_STORE is "redis".*using memory/);
   assert.match(w, /SUPPORT_SERVER_URL is not an http\(s\) URL/);
   assert.match(w, /BOT_INVITE_URL must be https/);
   assert.match(w, /LEGACY_HOSTS: ignoring 1 entry/);
-  assert.match(w, /AEGIS_BACKEND_URL, AEGIS_DB_PATH set but AegisDB is off/);
   assert.match(envWarnings({ ...BASE, NODE_ENV: "production", BOT_ENV: "development" }).join(), /development rules apply/);
-  assert.deepEqual(envWarnings({ ...BASE, AEGIS_DB_ENABLED: "true", AEGIS_DB_PATH: "/data/aegis-db" }), [], "on: AegisDB settings are used");
 });
 
 // ── Startup hints ───────────────────────────────────────────────────────────
@@ -140,8 +127,8 @@ test("startup hints: Discord login, command registration, MongoDB and the web po
 });
 
 test("startup summary names the version, Node and every optional feature", () => {
-  const line = formatStartupSummary({ version: "4.2.0", node: "v22.1.0", mode: "production", dashboard: true, aegisDb: false, webCheckout: false, discordPremium: true });
-  assert.equal(line, "starting aegis 4.2.0 (Node 22.1.0, production): dashboard on, AegisDB mirror off, Stripe checkout off, Discord Premium on");
+  const line = formatStartupSummary({ version: "4.2.0", node: "v22.1.0", mode: "production", dashboard: true, webCheckout: false, discordPremium: true });
+  assert.equal(line, "starting aegis 4.2.0 (Node 22.1.0, production): dashboard on, Stripe checkout off, Discord Premium on");
   assert.match(read("src/main.ts"), /formatStartupSummary\(/);
   assert.match(read("src/main.ts"), /for \(const warning of envWarnings\(\)\)/);
 });

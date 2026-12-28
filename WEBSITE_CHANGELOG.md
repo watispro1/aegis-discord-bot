@@ -30,6 +30,7 @@ Website 1.1.0, released with bot version 4.9.0 and dashboard 3.1.0. No route was
 
 ### Changed
 - Renamed all public site references and links from `MythicalPluginMk3` to `djs-plugin` (`FRAMEWORK_URL` → `https://github.com/watispro1/djs-plugin`, `FRAMEWORK_SITE_URL` → `https://watispro1.github.io/djs-plugin/`) across `layout.ts`, `/changelog/framework`, `/docs`, `/why`, `/terms`, and `Ctrl+K` search (`src/web/client/core.ts`).
+- Consolidated 12 generational CSS/JS override files into `src/web/theme/siteLayers.ts`, `src/web/theme/dashboardLayers.ts`, and `src/web/dashboard/clientLayers.ts`, and replaced repeated `localStorage` try/catch blocks in `src/web/client/` with shared `safeStorage` helpers.
 - Synced `/changelog/framework` (`FRAMEWORK_CHANGELOG.md`) through `djs-plugin` 0.9.0 with Thalor adoption notes.
 - Updated `/roadmap` (`src/web/pages/roadmap.ts`) to move "Snooze keeps the jump link" into Shipped (4.9.0) and remove the now-shipped "Command changelog" from Planned; updated `PAGE_UPDATED` dates in `src/web/siteRouteTable.ts`.
 

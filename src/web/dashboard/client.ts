@@ -1,14 +1,16 @@
 import { dashboardAppScript } from "./clientApp";
 import { dashboardPaletteScript } from "./clientPalette";
-import { dashboardQolScript } from "./clientQol";
-import { dashboardRedesignScript } from "./clientRedesign";
 import { dashboardModulesScript } from "./clientModules";
 import { dashboardModulePagesScript } from "./clientModulePages";
 import { dashboardTrustPagesScript } from "./clientTrustPages";
 import { dashboardCommunityPagesScript } from "./clientCommunityPages";
-import { dashboardRefreshScript } from "./clientRefresh";
-import { dashboardRevampScript } from "./clientRevamp";
-import { dashboardPolishScript } from "./clientPolish";
+import {
+  dashboardPolishScript,
+  dashboardQolScript,
+  dashboardRedesignScript,
+  dashboardRefreshScript,
+  dashboardRevampScript,
+} from "./clientLayers";
 
 /**
  * Script served from /assets/dashboard.js. Plain ES5, progressive only: every

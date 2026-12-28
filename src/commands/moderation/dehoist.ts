@@ -127,11 +127,24 @@ async function runMember(interaction: ChatInputCommandInteraction) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const member = await guild.members.fetch(user.id).catch(() => null);
   if (!member) return interaction.editReply("❌ That user isn't in this server.");
-  if (member.id === interaction.user.id) return interaction.editReply("❌ You cannot dehoist yourself.");
-  const hierarchyOk = await isRoleHierarchyValid(interaction.client, guild.id, interaction.user.id, member.id);
+  if (member.id === interaction.user.id)
+    return interaction.editReply("❌ You cannot dehoist yourself.");
+  const hierarchyOk = await isRoleHierarchyValid(
+    interaction.client,
+    guild.id,
+    interaction.user.id,
+    member.id,
+  );
   if (!hierarchyOk) {
     return interaction.editReply(
-      await hierarchyRefusalText(guild, "you", interaction.user.id, member.id, "rename", member.user.tag),
+      await hierarchyRefusalText(
+        guild,
+        "you",
+        interaction.user.id,
+        member.id,
+        "rename",
+        member.user.tag,
+      ),
     );
   }
   const s = await dehoistService.settings(guild.id);

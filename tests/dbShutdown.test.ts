@@ -47,12 +47,11 @@ test("runStep: an uncapped step and a fast capped step resolve normally", async 
   await assert.rejects(runStep({ name: "c", run: () => new Promise(() => {}), timeoutMs: 5 }), StepTimeoutError);
 });
 
-test("main: AegisDB closes last, after capped database and mirror steps, inside a 20 s deadline", () => {
+test("main: database closes last, after discord and activity flush, inside a 20 s deadline", () => {
   const main = fs.readFileSync("src/main.ts", "utf8");
   assert.match(main, /timeoutMs: 20_000/);
-  const mirror = main.indexOf('name: "aegis-db mirror"');
-  const engine = main.indexOf('name: "aegis-db",');
-  assert.ok(mirror > 0 && engine > mirror);
-  assert.match(main.slice(mirror, engine), /timeoutMs: \d/);
+  const discord = main.indexOf('name: "discord client"');
+  const db = main.indexOf('name: "database"');
+  assert.ok(discord > 0 && db > discord);
   assert.match(main, /name: "database", run: \(\) => closeDatabase\(\), timeoutMs: \d/);
 });

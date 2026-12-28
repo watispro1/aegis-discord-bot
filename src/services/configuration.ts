@@ -1,8 +1,6 @@
 import { GuildConfigModel, LegacyPluginSettingsModel } from "../database/mongo";
 import { TtlCache } from "../utils/ttlCache";
 import { logger } from "../utils/logger";
-import { getAegisDbClient } from "../database/aegisDbClient";
-import { mirrorToAegis } from "./aegisMirror";
 import {
   DISCORD_ID, asRecord, guildConfigSetPaths, normalizeGuildConfig, normalizeMaxRolesPerPanel,
   type GuildConfig, type GuildConfigUpdate, type StoredGuildConfig,
@@ -145,14 +143,6 @@ export function createGuildConfigService(store: GuildConfigStore, ttlMs = GUILD_
     cache.delete(guildId);
     const config = normalizeGuildConfig(guildId, saved ?? applySetPaths({}, set));
     cache.set(guildId, config);
-    const snapshot = structuredClone(config) as unknown as Record<string, unknown>;
-    void mirrorToAegis({
-      key: `cfg:${guildId}`,
-      label: `saveGuildConfig ${guildId}`,
-      // Each save is the whole config, so a newer one replaces older queued ones.
-      supersedes: true,
-      run: () => getAegisDbClient().saveGuildConfig(guildId, snapshot),
-    });
     return structuredClone(config);
   }
 

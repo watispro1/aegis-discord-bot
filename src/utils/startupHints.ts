@@ -72,7 +72,6 @@ export interface StartupSummary {
   node: string;
   mode: string;
   dashboard: boolean;
-  aegisDb: boolean;
   webCheckout: boolean;
   discordPremium: boolean;
 }
@@ -80,5 +79,5 @@ export interface StartupSummary {
 /** One line saying what this process is about to run, so a log reader sees the setup at a glance. */
 export function formatStartupSummary(s: StartupSummary): string {
   const onOff = (v: boolean) => (v ? "on" : "off");
-  return `starting aegis ${s.version} (Node ${s.node.replace(/^v/, "")}, ${s.mode}): dashboard ${onOff(s.dashboard)}, AegisDB mirror ${onOff(s.aegisDb)}, Stripe checkout ${onOff(s.webCheckout)}, Discord Premium ${onOff(s.discordPremium)}`;
+  return `starting aegis ${s.version} (Node ${s.node.replace(/^v/, "")}, ${s.mode}): dashboard ${onOff(s.dashboard)}, Stripe checkout ${onOff(s.webCheckout)}, Discord Premium ${onOff(s.discordPremium)}`;
 }

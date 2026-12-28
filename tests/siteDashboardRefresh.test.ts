@@ -166,7 +166,7 @@ test("server picker: refresh in the header, servers and invites in their own sec
 });
 
 test("refresh files stay under 400 lines", () => {
-  for (const f of ["src/web/theme/siteRefresh.ts", "src/web/theme/dashboardRefresh.ts", "src/web/pages/security.ts", "src/web/pages/why.ts", "src/web/content.ts", "src/web/theme/index.ts"]) {
+  for (const f of ["src/web/theme/siteLayers.ts", "src/web/theme/dashboardLayers.ts", "src/web/pages/security.ts", "src/web/pages/why.ts", "src/web/content.ts", "src/web/theme/index.ts"]) {
     assert.ok(readFileSync(f, "utf8").split("\n").length < 400, f);
   }
 });

@@ -33,9 +33,12 @@ Dashboard stays at 3.1.0 (unchanged). No new required environment variables, dat
 - **Tests:** `tests/contextInvariants.test.ts` (AutoSyncer shutdown cancellation, `main.ts` shutdown wiring, `/watchlist add` and `/dehoist member` hierarchy refusals), `tests/website110.test.ts` (`/changelog/commands` indexing, filtering, sitemap, and Website 1.1.0 checks), and expanded `tests/frameworkInfoPlugin.test.ts` using `createTestHarness` from `djs-plugin/testing`.
 
 ### Changed
+- **Fail-closed owner configuration (`src/config/env.ts`):** `parseOwnerIds()` now returns an empty set when neither `BOT_OWNER_IDS` nor `DISCORD_OWNER_ID` is set (disabling `/developer` and `/sync` until explicitly configured instead of falling back to a hardcoded ID).
+- **CI coverage floor (`.github/workflows/ci.yml`, `scripts/coverage-summary.ts`):** Added `MIN_LINE_COVERAGE=50` enforcement to `npm run test:coverage` in CI.
 - **Framework upgraded to `djs-plugin@^0.9.0`:** Replaced `mythicalpluginmk3@^0.5.0` with `djs-plugin@^0.9.0` from npm (zero transitive dependencies). Moved `MongoConfigStore` / `MongoConfigCollection` imports to `djs-plugin/storage/mongo` and wired `messages.missingBotPermissions` in `src/framework/aegis.ts`.
 - **`infoPlugin` modernized (`src/plugins/info/`):** Added `version: "1.0.0"`, migrated `pingRefresh` to `defineButton` + `defer: "update"`, and migrated `channelOverwrites` to `defineButton` + `guildOnly: true`.
-- **Framework bridge (`src/framework/bridge.ts`):** `frameworkCommands()` now detects per-subcommand and `subcommandGroups` autocomplete handlers (`hasAutocomplete`) and automatically sets `noAutoDefer: true` when a plugin command, subcommand, or group uses declarative `defer` (`hasDeclarativeDefer`).
+- **Framework bridge (`src/framework/bridge.ts`):** `frameworkCommands()` now detects per-subcommand and `subcommandGroups` autocomplete handlers (`hasAutocomplete`) and supports per-interaction declarative `defer` (`noAutoDefer`).
+- **Consolidated web stylesheet & dashboard client layers:** Merged 12 generational override files into `src/web/theme/siteLayers.ts`, `src/web/theme/dashboardLayers.ts`, and `src/web/dashboard/clientLayers.ts`, and replaced repeated `localStorage` catches in `src/web/client/` with shared `safeStorageGet`/`safeStorageSet`/`safeStorageRemove` helpers.
 - **Framework changelog & links:** Synced `FRAMEWORK_CHANGELOG.md` through `djs-plugin` 0.9.0 (`scripts/sync-framework-changelog.ts`), updated `FRAMEWORK_URL` (`https://github.com/watispro1/djs-plugin`) and `FRAMEWORK_SITE_URL` (`https://watispro1.github.io/djs-plugin/`), and updated all `MythicalPluginMk3` references across the site, docs, `README.md`, and `server.md`.
 - **Roadmap (`/roadmap`):** Moved "Snooze keeps the jump link" to Shipped (`4.9.0`, `/remindme snooze`) and removed "Command changelog" from Planned.
 
@@ -46,6 +49,7 @@ Dashboard stays at 3.1.0 (unchanged). No new required environment variables, dat
 - **Shutdown timer hygiene (`src/services/discordAutomod/autoSync.ts`, `src/main.ts`):** Added `cancelAll()` and `stopNativeAutoSync()` to cancel pending debounced Discord AutoMod sync timers during graceful shutdown, and bounded `aegisFramework.unload()` with `timeoutMs: 5_000`.
 
 ### Removed
+- **Unused AegisDB subsystem & deprecated `rustBackend` aliases:** Removed the disabled-by-default `src/database/aegisDb/` embedded database, `src/database/aegisDbClient.ts`, `src/services/aegisMirror.ts`, `src/config/aegisDbSwitch.ts`, `/api/backend/stats`, and the deprecated `rustBackend` fields on `/health` and `/api/stats`. MongoDB remains the single authoritative store (`constantTimeEquals` moved to `src/utils/timingSafe.ts` and `MODERATION_ACTIONS` moved into `src/services/moderationCases.ts`).
 - Removed the legacy `mythicalpluginmk3` package dependency in favour of `djs-plugin`.
 
 ## [4.8.0] - 2026-12-19

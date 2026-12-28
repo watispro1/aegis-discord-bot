@@ -8,8 +8,6 @@ import { createClient, setupEvents } from "./bot/client";
 import { sweepableUser } from "./bot/cacheOptions";
 import { initScheduler, shutdownScheduler } from "./services/schedulerRunner";
 import { connectDatabase, closeDatabase } from "./database/mongo";
-import { aegisDbEnabled, startAegisBackend, stopAegisBackend } from "./database/aegisDb";
-import { drainMirrorQueue } from "./services/aegisMirror";
 import { logger, setupLogger } from "./utils/logger";
 import { startWebServer } from "./web/server";
 import { flushMemberActivity, stopMemberActivity } from "./services/memberActivity";
@@ -90,7 +88,6 @@ async function main(): Promise<void> {
     node: process.version,
     mode: env.BOT_ENV,
     dashboard: env.dashboardEnabled,
-    aegisDb: aegisDbEnabled(),
     webCheckout: webCheckoutEnabled(),
     discordPremium: discordPremiumOffer() !== null,
   }));
@@ -100,13 +97,7 @@ async function main(): Promise<void> {
 
   await loadCommands();
 
-  // The AegisDB mirror runs only with AEGIS_DB_ENABLED=true (off by default; MongoDB stays authoritative).
-  if (aegisDbEnabled()) {
-    await startAegisBackend().catch((err) => logger.error("AegisDB did not start; continuing on MongoDB only (mirror writes are retried, then dropped):", err));
-  }
-  else logger.info("AegisDB mirror off (the default; set AEGIS_DB_ENABLED=true to turn it on); MongoDB only.");
-
-  // Start the web server before registering commands so Fly's health check
+  // Start the web server before registering commands so the host's health check
   // passes while Discord's API is slow.
   const client = createClient();
   setupEvents(client);
@@ -197,11 +188,6 @@ async function main(): Promise<void> {
       { name: "discord client", run: () => client.destroy() },
       { name: "activity flush", run: () => flushMemberActivity() },
       { name: "database", run: () => closeDatabase(), timeoutMs: 5_000 },
-      // One last retry of queued AegisDB mirror writes before the engine closes.
-      // budgetMs stops new attempts; timeoutMs also abandons an attempt that
-      // hangs, so the engine below always gets to checkpoint and close its WAL.
-      { name: "aegis-db mirror", run: () => drainMirrorQueue({ force: true, budgetMs: 3_000 }), timeoutMs: 4_000 },
-      { name: "aegis-db", run: () => stopAegisBackend() },
     ],
   });
 

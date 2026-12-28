@@ -18,7 +18,6 @@
 | Discord | discord.js v14 | Intents: Server Members + Message Content. No Presence intent. |
 | HTTP | Express 5 | Serves public site, dashboard, metrics, webhooks, health |
 | Database | MongoDB via Mongoose 9 | Authoritative store |
-| Optional mirror | AegisDB (internal) | Off by default; enabled with `AEGIS_DB_ENABLED=true` |
 | Package manager | npm | Lockfile committed |
 | Framework plugins | `djs-plugin` (`^0.9.0`) | MIT; used for extensible plugin loading (`djs-plugin/storage/mongo`, `djs-plugin/testing`) |
 | Tests | Node test runner + custom smoke | `npm test` = unit + build + web smoke |
@@ -37,7 +36,7 @@ src/
   bot/                    # Client construction, event wiring, interactions router, presence, cache
   commands/               # Slash + context-menu commands (category folders)
   config/                 # Env validation, Stripe/SKU helpers
-  database/               # Mongoose models + mongo connection + optional AegisDB
+  database/               # Mongoose models + mongo connection
   framework/              # Plugin host (djs-plugin integration & command/component bridge)
   permissions/            # Shared permission helpers
   plugins/                # Framework plugins
@@ -62,14 +61,13 @@ Supporting root docs: `README.md`, `DEPLOYMENT.md`, `OPERATIONAL.md`, `SECURITY.
 1. Load and validate environment (`src/config/env`). Fail fast with a single error listing every missing/invalid variable.
 2. Connect MongoDB.
 3. Load commands.
-4. Optionally start AegisDB backend + mirror.
-5. Create Discord client, wire events, start Express web server (so health checks pass while Discord is slow).
-6. Start memory guard (critical on low-RAM hosts).
-7. Register slash commands (global by default; clean guild-scoped commands when configured).
-8. Login. On `ClientReady`: start framework plugins, scheduler, giveaway timers, top.gg, low-trust sync, retention, Discord AutoMod sync, release announcements.
+4. Create Discord client, wire events, start Express web server (so health checks pass while Discord is slow).
+5. Start memory guard (critical on low-RAM hosts).
+6. Register slash commands (global by default; clean guild-scoped commands when configured).
+7. Login. On `ClientReady`: start framework plugins, scheduler, giveaway timers, top.gg, low-trust sync, retention, Discord AutoMod sync, release announcements.
 
 **Shutdown (ordered, ~20 s budget):**
-Web (503 stopping) → schedulers/timers → framework (drains in-flight interactions) → Discord destroy → flush activity → close Mongo → drain AegisDB mirror → stop AegisDB.
+Web (503 stopping) → schedulers/timers → framework (drains in-flight interactions) → Discord destroy → flush activity → close Mongo.
 
 Unhandled rejections are logged and the process continues; uncaught exceptions trigger clean shutdown with non-zero exit so the host restarts cleanly.
 
@@ -138,7 +136,6 @@ Other notable services: anti-nuke, channel lock, starboard, tickets, verificatio
 - Connection and lifecycle: `src/database/mongo.ts`.
 - Models are split by domain (`economyModels.ts`, `modmailModels.ts`, `dashboardModels.ts`, `featureModels.ts`, `extraModels.ts`, etc.).
 - Query safety helpers exist; prefer atomic updates (especially economy balances) with checks inside the query so double-spend / double-claim cannot occur.
-- Optional **AegisDB** mirror (`src/database/aegisDb*`, `aegisMirror.ts`): secondary, best-effort. MongoDB remains source of truth. Mirror writes are queued and drained on shutdown.
 
 Retention sweeps remove expired data according to product policy (see privacy page and retention service).
 
@@ -211,13 +208,12 @@ Dashboard additionally needs:
 - `DASHBOARD_SESSION_SECRET` (≥ 32 characters)
 
 Important optional groups:
-- Owner IDs (`BOT_OWNER_IDS` / legacy `DISCORD_OWNER_ID`)
+- Owner IDs (`BOT_OWNER_IDS` / legacy `DISCORD_OWNER_ID` — fails closed when unset; `/developer` and `/sync` require an explicit owner ID)
 - `BOT_ENV` / logging
 - `SITE_URL`, `PORT`, invite and support URLs
 - top.gg (`TOPGG_TOKEN`, `TOPGG_WEBHOOK_AUTH`, vote coin settings)
 - Premium (Discord SKU and/or full Stripe set)
 - Metrics secret
-- AegisDB enable flag and related secrets
 - Test guild / clear-guild command registration helpers
 
 Full table and validation logic live in `src/config/env` and are mirrored in `.env.example` and the README. Startup fails with a complete list of problems rather than partial boot.
@@ -264,7 +260,7 @@ When adding features that store new personal data or change retention, update th
 
 ## 14. Common Pitfalls
 
-1. Treating AegisDB as primary storage.
+1. Forgetting to set `BOT_OWNER_IDS` in production (owner-only commands fail closed when unset).
 2. Registering the same command in both global and guild scopes (duplicates in the client).
 3. Skipping hierarchy checks in a new moderation path.
 4. Reporting success before the Mongo write completes.

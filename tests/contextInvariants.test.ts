@@ -54,11 +54,17 @@ test("createAutoSyncer.cancelAll clears every pending debounced timer", () => {
 test("src/main.ts stops native automod sync on shutdown and bounds framework unload", () => {
   const main = fs.readFileSync("src/main.ts", "utf8");
   assert.match(main, /name: "native automod sync",\s*run: \(\) => stopNativeAutoSync\(\)/);
-  assert.match(main, /name: "framework plugins",\s*run: \(\) => aegisFramework\.unload\(\),\s*timeoutMs: 5_000/);
+  assert.match(
+    main,
+    /name: "framework plugins",\s*run: \(\) => aegisFramework\.unload\(\),\s*timeoutMs: 5_000/,
+  );
   assert.doesNotMatch(main, /so Fly sees a crash/);
 });
 
-function fakeGuildWithRoles(ownerId: string, rolesByUser: Record<string, { pos: number; name: string; tag: string }>) {
+function fakeGuildWithRoles(
+  ownerId: string,
+  rolesByUser: Record<string, { pos: number; name: string; tag: string }>,
+) {
   const membersMap = new Map(
     Object.entries(rolesByUser).map(([id, r]) => [
       id,

@@ -136,7 +136,10 @@ test("Website changelog: WEBSITE_CHANGELOG.md matches WEBSITE_VERSION and includ
   );
   const json = changelogJson("https://x.test");
   assert.equal((json.website[0] as { version: string; url: string }).version, WEBSITE_VERSION);
-  assert.equal((json.website[0] as { url: string }).url, `https://x.test/changelog/website#v${WEBSITE_VERSION}`);
+  assert.equal(
+    (json.website[0] as { url: string }).url,
+    `https://x.test/changelog/website#v${WEBSITE_VERSION}`,
+  );
   const updates = navGroups("#").find((g) => g.label === "Updates")!.items;
   assert.ok(updates.some((i) => i.href === "/changelog/website"));
 });

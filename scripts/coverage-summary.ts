@@ -98,10 +98,26 @@ function main(): void {
     console.log(`No coverage file at ${path}; run \`npm run test:coverage\` first.`);
     return;
   }
-  const md = summarize(parseLcov(readFileSync(path, "utf8")));
+  const files = parseLcov(readFileSync(path, "utf8"));
+  const md = summarize(files);
   const target = process.env.GITHUB_STEP_SUMMARY;
   if (target) appendFileSync(target, md + "\n");
   console.log(md);
+
+  const minLines = Number(process.env.MIN_LINE_COVERAGE ?? "");
+  if (Number.isFinite(minLines) && minLines > 0) {
+    let hit = 0;
+    let found = 0;
+    for (const f of files) {
+      hit += f.lines[0];
+      found += f.lines[1];
+    }
+    const linePct = found === 0 ? 0 : (hit / found) * 100;
+    if (linePct < minLines) {
+      console.error(`Line coverage ${linePct.toFixed(1)}% is below minimum floor ${minLines}%.`);
+      process.exit(1);
+    }
+  }
 }
 
 if (require.main === module) main();

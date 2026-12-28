@@ -120,11 +120,8 @@ export const NOT_GUILD_SCOPED: Readonly<Record<string, string>> = {
   TopggVoteReminder: "one row per user who turned on top.gg vote reminders, bot-wide, no server ID; deleted when turned off, after 3 undelivered DMs, or 90 days after the last vote or change",
 };
 
-export { AEGIS_GUILD_COLLECTIONS, AEGIS_RETENTION } from "../../database/aegisDb/guildData";
-
 /** In-memory state tied to a server, cleared by the purge. `before` runs ahead of the database deletes. */
 export const MEMORY_GUILD_STORES = [
-  { name: "mirror", label: "queued AegisDB writes", when: "before" },
   { name: "activity", label: "unsaved member activity", when: "before" },
   { name: "lowTrust", label: "queued low-trust rechecks", when: "before" },
   { name: "configCache", label: "cached server settings", when: "after" },

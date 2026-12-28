@@ -36,24 +36,15 @@ test("env: a minimal development env is valid", () => {
 });
 
 test("env: every missing or invalid variable is reported in one error", () => {
-  const bad = { DISCORD_APPLICATION_ID: "nope", MONGO_URI: "postgres://x", PORT: "99999", LOG_FORMAT: "xml", BOT_ENV: "production", AEGIS_DB_ENABLED: "true" };
+  const bad = { DISCORD_APPLICATION_ID: "nope", MONGO_URI: "postgres://x", PORT: "99999", LOG_FORMAT: "xml", BOT_ENV: "production" };
   let err: unknown;
   try { validateEnv(bad); } catch (e) { err = e; }
   assert.ok(err instanceof EnvValidationError);
   const names = (err as EnvValidationError).problems.map(p => p.split(" ")[0]);
-  for (const n of ["DISCORD_TOKEN", "DISCORD_APPLICATION_ID", "MONGO_URI", "AEGIS_BACKEND_SECRET", "PORT", "LOG_FORMAT"]) assert.ok(names.includes(n), n);
-  assert.match((err as Error).message, /6 problems/);
+  for (const n of ["DISCORD_TOKEN", "DISCORD_APPLICATION_ID", "MONGO_URI", "PORT", "LOG_FORMAT"]) assert.ok(names.includes(n), n);
+  assert.match((err as Error).message, /5 problems/);
   // Never echoes values.
   assert.doesNotMatch((err as Error).message, /postgres:\/\/x|99999/);
-});
-
-test("env: AEGIS_BACKEND_SECRET is required only outside development/test, with the AegisDB mirror on", () => {
-  const on = { ...BASE, AEGIS_DB_ENABLED: "true" };
-  assert.deepEqual(envProblems({ ...on, BOT_ENV: "test" }), []);
-  assert.ok(envProblems({ ...on, BOT_ENV: "production" }).some(p => p.startsWith("AEGIS_BACKEND_SECRET")));
-  assert.deepEqual(envProblems({ ...on, BOT_ENV: "production", AEGIS_BACKEND_SECRET: "s".repeat(32) }), []);
-  // Mirror off (the default): production needs no AegisDB secret.
-  assert.deepEqual(envProblems({ ...BASE, BOT_ENV: "production" }), []);
 });
 
 test("env: the dashboard session secret is required once the dashboard client secret is set", () => {
@@ -80,8 +71,8 @@ test("env: Stripe settings never block startup; sales are on only with the full 
   assert.ok(envProblems({ ...BASE, SITE_URL: "not a url" }).some(p => p.startsWith("SITE_URL")));
 });
 
-test("env: owner IDs come from BOT_OWNER_IDS/DISCORD_OWNER_ID with a documented fallback", () => {
-  assert.deepEqual([...parseOwnerIds({})], [DEFAULT_BOT_OWNER_ID]);
+test("env: owner IDs come from BOT_OWNER_IDS/DISCORD_OWNER_ID and fail closed when unset", () => {
+  assert.deepEqual([...parseOwnerIds({})], []);
   assert.deepEqual([...parseOwnerIds({ BOT_OWNER_IDS: "111111111111111111, 222222222222222222" })].sort(), ["111111111111111111", "222222222222222222"]);
   assert.deepEqual([...parseOwnerIds({ DISCORD_OWNER_ID: "333333333333333333" })], ["333333333333333333"]);
   assert.ok(envProblems({ ...BASE, BOT_OWNER_IDS: "111111111111111111,abc" }).some(p => p.startsWith("BOT_OWNER_IDS")));

@@ -23,7 +23,13 @@ export interface CommandHistoryGroup {
   readonly entries: readonly CommandChangeEntry[];
 }
 
-const TRACKED_SECTIONS = new Set<CommandChangeKind>(["Added", "Changed", "Fixed", "Removed", "Security"]);
+const TRACKED_SECTIONS = new Set<CommandChangeKind>([
+  "Added",
+  "Changed",
+  "Fixed",
+  "Removed",
+  "Security",
+]);
 const COMMAND_TOKEN = /(?:^|[\s(`>])\/([a-z][a-z0-9-]{1,31})(?=[\s.,;:!?`)\]<]|$)/g;
 
 /** Extracts unique slash-command root names mentioned in a changelog item. Pure. */
@@ -113,7 +119,8 @@ export function filterCommandChangelog(
   if (!clean) return [...groups];
   const words = clean.split(/\s+/).filter(Boolean).slice(0, 6);
   return groups.filter((g) => {
-    const hay = `${g.name} ${g.entries.map((e) => `${e.version} ${e.kind} ${e.text}`).join(" ")}`.toLowerCase();
+    const hay =
+      `${g.name} ${g.entries.map((e) => `${e.version} ${e.kind} ${e.text}`).join(" ")}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 }
@@ -209,7 +216,8 @@ export function renderChangelogCommands(
 
   return page(cfg, {
     title: "Command changelog | Thalor",
-    description: "Every added, changed, fixed, or removed Thalor slash command across releases, grouped by command.",
+    description:
+      "Every added, changed, fixed, or removed Thalor slash command across releases, grouped by command.",
     path: "/changelog/commands",
     body,
   });
