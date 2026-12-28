@@ -15,6 +15,8 @@ import {
   dehoistName,
   isHoisted,
 } from "../../services/dehoistLogic";
+import { isRoleHierarchyValid } from "../../permissions/hierarchy";
+import { hierarchyRefusalText } from "../../permissions/hierarchyExplain";
 
 export const command: Command = {
   data: new SlashCommandBuilder()
@@ -125,6 +127,13 @@ async function runMember(interaction: ChatInputCommandInteraction) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const member = await guild.members.fetch(user.id).catch(() => null);
   if (!member) return interaction.editReply("❌ That user isn't in this server.");
+  if (member.id === interaction.user.id) return interaction.editReply("❌ You cannot dehoist yourself.");
+  const hierarchyOk = await isRoleHierarchyValid(interaction.client, guild.id, interaction.user.id, member.id);
+  if (!hierarchyOk) {
+    return interaction.editReply(
+      await hierarchyRefusalText(guild, "you", interaction.user.id, member.id, "rename", member.user.tag),
+    );
+  }
   const s = await dehoistService.settings(guild.id);
   const plan = planForMember(member, s.fallbackName);
   if (!plan.change)

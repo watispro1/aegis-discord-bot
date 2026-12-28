@@ -82,7 +82,7 @@ export function renderChangelogArchive(
   </div>`
       : `<p class="empty-state"><strong>Nothing matches.</strong> Try one word, or a version number.</p>`
   }
-  <p><a class="text-link" href="/changelog">&larr; What's new</a> · <a class="text-link" href="/changelog.xml">Get updates by RSS</a></p>
+  <p><a class="text-link" href="/changelog">&larr; What's new</a> · <a class="text-link" href="/changelog/commands">Command history</a> · <a class="text-link" href="/changelog.xml">Get updates by RSS</a></p>
 </div>`;
 
   return page(cfg, {

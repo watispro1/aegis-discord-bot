@@ -17,7 +17,7 @@ import { statusMonitor } from "./services/statusMonitor";
 import { createShutdown } from "./utils/shutdown";
 import { shutdownGiveawayTimers } from "./services/giveawayService";
 import { startRetentionSweep, stopRetentionSweep } from "./services/guildData/retention";
-import { startNativeAutoSync } from "./services/discordAutomod/autoSync";
+import { startNativeAutoSync, stopNativeAutoSync } from "./services/discordAutomod/autoSync";
 import { stopLowTrustSync } from "./services/lowTrustSync";
 import { stopWatchlistSync } from "./services/watchlistCache";
 import { stopIncidentService } from "./services/incidentDiscord";
@@ -177,7 +177,7 @@ async function main(): Promise<void> {
   const shutdown = createShutdown({
     log: logger,
     timeoutMs: 20_000,
-    // Exit 1 when a fatal error started (or joined) the shutdown, so Fly sees a crash.
+    // Exit 1 when a fatal error started (or joined) the shutdown, so the host sees a crash.
     exit: (code) => process.exit(effectiveExitCode(code, process.exitCode)),
     steps: [
       // First: /health answers 503 "stopping" and the site stops taking new connections.
@@ -185,11 +185,12 @@ async function main(): Promise<void> {
       { name: "scheduler", run: () => shutdownScheduler() },
       { name: "retention sweep", run: () => stopRetentionSweep() },
       { name: "memory guard", run: () => memoryGuard.stop() },
-      { name: "framework plugins", run: () => aegisFramework.unload() },
+      { name: "framework plugins", run: () => aegisFramework.unload(), timeoutMs: 5_000 },
       { name: "giveaway timers", run: () => shutdownGiveawayTimers() },
       { name: "top.gg stats", run: async () => { const { stopTopGG } = await import("./services/topgg"); stopTopGG(); } },
       { name: "vote reminders", run: async () => { const { stopVoteReminders } = await import("./services/topggReminders"); stopVoteReminders(); } },
       { name: "low-trust sync", run: () => stopLowTrustSync() },
+      { name: "native automod sync", run: () => stopNativeAutoSync() },
       { name: "watchlist sync", run: () => stopWatchlistSync() },
       { name: "incident timers", run: () => stopIncidentService() },
       { name: "activity timer", run: () => stopMemberActivity() },

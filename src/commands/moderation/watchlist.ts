@@ -17,6 +17,8 @@ import { Command } from "../../types/discord";
 import { WatchlistEntryModel } from "../../database/mongo";
 import { fitLines } from "../../utils/safeText";
 import { updateWatchCache, removeWatchFromCache, resolveWatchEvents } from "../../services/watchlistService";
+import { isRoleHierarchyValid } from "../../permissions/hierarchy";
+import { hierarchyRefusalText } from "../../permissions/hierarchyExplain";
 
 /** Most watches /watchlist list shows; the rest are counted. */
 export const WATCHLIST_LIST_MAX = 25;
@@ -110,6 +112,17 @@ export const command: Command = {
       if (target.id === interaction.guild?.ownerId) {
         await interaction.reply({ content: "❌ You cannot watch the server owner.", flags: MessageFlags.Ephemeral });
         return;
+      }
+      const targetMember = await interaction.guild?.members.fetch(target.id).catch(() => null);
+      if (targetMember) {
+        const hierarchyOk = await isRoleHierarchyValid(interaction.client, guildId, modId, target.id);
+        if (!hierarchyOk) {
+          await interaction.reply({
+            content: await hierarchyRefusalText(interaction.guild!, "you", modId, target.id, "watch", target.tag),
+            flags: MessageFlags.Ephemeral,
+          });
+          return;
+        }
       }
 
       const durationMap: Record<string, number> = {

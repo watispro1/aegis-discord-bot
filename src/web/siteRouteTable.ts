@@ -34,6 +34,7 @@ import {
 } from "./pages";
 import { renderSupport } from "./pages/support";
 import { renderChangelogArchive } from "./pages/changelogArchive";
+import { renderChangelogCommands } from "./pages/changelogCommands";
 import { renderVote } from "./pages/vote";
 import { renderWebsiteChangelog } from "./pages/changelog";
 import {
@@ -70,10 +71,10 @@ export interface RouteDef {
 /** Hand-kept last-change dates for pages that are not built from a changelog or the legal date. */
 export const PAGE_UPDATED: Readonly<Record<string, string>> = {
   "/features": "2026-12-12",
-  "/why": "2026-12-12",
-  "/docs": "2026-12-12",
+  "/why": "2026-12-28",
+  "/docs": "2026-12-28",
   "/troubleshooting": "2026-12-08",
-  "/roadmap": "2026-12-12",
+  "/roadmap": "2026-12-28",
   "/pricing": "2026-12-12",
   "/premium": "2026-12-08",
   "/refunds": "2026-12-08",
@@ -161,6 +162,13 @@ export const ROUTES: RouteDef[] = [
     lastmod: botRelease,
   },
   {
+    path: "/changelog/commands",
+    render: (c, x) => renderChangelogCommands(c, x.query),
+    priority: "0.5",
+    query: { q: 100 },
+    lastmod: botRelease,
+  },
+  {
     path: "/changelog/framework",
     render: (c) => renderFrameworkChangelog(c),
     priority: "0.4",
@@ -242,6 +250,7 @@ export const SUGGESTABLE = [
   { href: "/support", label: "Support server guide" },
   { href: "/changelog", label: "Changelog" },
   { href: "/changelog/archive", label: "Changelog archive" },
+  { href: "/changelog/commands", label: "Command changelog" },
   { href: "/changelog/framework", label: "Framework changelog" },
   { href: "/changelog/website", label: "Website changelog" },
   { href: "/roadmap", label: "What's next" },

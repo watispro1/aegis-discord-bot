@@ -31,6 +31,8 @@ export interface AutoSyncer {
   schedule(guildId: string): void;
   /** Drop a pending sync (Thalor left the server). */
   cancel(guildId: string): void;
+  /** Drop every pending sync (process shutdown). */
+  cancelAll(): void;
   /** Servers with a sync waiting (tests). */
   pending(): string[];
 }
@@ -75,6 +77,10 @@ export function createAutoSyncer(deps: AutoSyncDeps): AutoSyncer {
       if (t !== undefined) clearTimer(t);
       timers.delete(guildId);
     },
+    cancelAll() {
+      for (const t of timers.values()) clearTimer(t);
+      timers.clear();
+    },
     pending: () => [...timers.keys()],
   };
 }
@@ -109,4 +115,10 @@ export function startNativeAutoSync(client: Client): AutoSyncer {
 /** Drop a pending automatic sync for a server Thalor left. */
 export function cancelNativeAutoSync(guildId: string): void {
   live?.cancel(guildId);
+}
+
+/** Cancel every pending automatic sync timer during graceful shutdown. */
+export function stopNativeAutoSync(): void {
+  live?.cancelAll();
+  live = null;
 }

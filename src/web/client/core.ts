@@ -85,6 +85,7 @@ export const jsCore = String.raw`
     { name: 'Troubleshooting', detail: 'Missing permissions, missing commands and other fixes', href: '/troubleshooting', keywords: 'fix problem error broken not working' },
     { name: 'Changelog', detail: 'Release history', href: '/changelog', keywords: 'updates whats new release notes version' },
     { name: 'Changelog archive', detail: 'Every release in one list, with a full-text search', href: '/changelog/archive', keywords: 'history old releases versions search' },
+    { name: 'Command changelog', detail: 'Every added, changed or fixed slash command across releases', href: '/changelog/commands', keywords: 'history commands releases updates diff' },
     { name: 'Support server guide', detail: 'Joining, rules and getting help in the support server', href: '/support', keywords: 'discord community help bug report rules verify' },
     { name: 'Dashboard updates', detail: 'What changed in the web dashboard', href: '/dashboard/changelog' },
     { name: 'Framework updates', detail: 'djs-plugin release history', href: '/changelog/framework' },

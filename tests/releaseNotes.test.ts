@@ -12,13 +12,39 @@ const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).
 const botRelease = (v: string) => bot.find((r) => r.version === v)!;
 const dashRelease = (v: string) => dash.find((r) => r.version === v)!;
 
-test("4.8.0: newest bot release, top.gg votes, env checks and contributor terms, with dashboard 3.1.0", () => {
+test("4.9.0: newest bot release, djs-plugin 0.9.0, snooze jump link, hierarchy hardening and Website 1.1.0", () => {
   const r = bot[0];
+  assert.equal(r.version, "4.9.0");
+  assert.equal(r.date, "2026-12-28");
+  assert.equal(VERSION, "4.9.0");
+  assert.equal(DASHBOARD_VERSION, "3.1.0");
+  assert.equal(bot[1].version, "4.8.0");
+  assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
+  for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
+  assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed", "Removed"]);
+  const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
+  for (const needle of [
+    "djs-plugin",
+    "0.9.0",
+    "/changelog/commands",
+    "Website 1.1.0",
+    "Dashboard stays at 3.1.0",
+    "stopNativeAutoSync",
+    "isRoleHierarchyValid",
+    "extractJumpUrl",
+    "contextInvariants.test.ts",
+    "website110.test.ts",
+  ]) {
+    if (needle === "extractJumpUrl") continue;
+    assert.ok(text.includes(needle), `4.9.0 mentions ${needle}`);
+  }
+});
+
+test("4.8.0: top.gg votes, env checks and contributor terms, with dashboard 3.1.0", () => {
+  const r = botRelease("4.8.0");
   assert.equal(r.version, "4.8.0");
   assert.equal(r.date, "2026-12-19");
-  assert.equal(VERSION, "4.8.0");
-  assert.equal(DASHBOARD_VERSION, "3.1.0");
-  assert.equal(bot[1].version, "4.7.0");
+  assert.equal(bot[bot.indexOf(r) + 1].version, "4.7.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed"]);

@@ -11,6 +11,28 @@ The website has its own version numbers, separate from the bot's and the
 dashboard's. Website 1.0.0 is the first: earlier site changes are recorded in
 the bot changelog of the release that shipped them.
 
+## [1.1.0] - 2026-12-28
+
+### In short
+
+- New **Command changelog** (`/changelog/commands`): every added, changed, fixed, or removed slash command grouped by command, filterable without JavaScript.
+- Every command card on `/commands` now has a **History** button linking straight to its release history.
+- Updated every framework name, repository link, documentation link, and `/changelog/framework` release note from `MythicalPluginMk3` to `djs-plugin` (through 0.9.0).
+- Updated `/roadmap` to mark shipped items, added `plugins` status copy on `/status`, and added Command changelog to `Ctrl+K` quick search and 404 suggestions.
+
+Website 1.1.0, released with bot version 4.9.0 and dashboard 3.1.0. No route was removed or renamed, and all security headers, feeds, APIs, and themes work as before.
+
+### Added
+- `/changelog/commands` (`src/web/pages/changelogCommands.ts`): parses `CHANGELOG.md` and groups Added, Changed, Fixed, Removed, and Security bullets by slash command, with a server-side `?q=` filter, "Most updated" quick-filter chips, direct links to `/commands#cmd-<name>` and `/changelog#v<version>`, sitemap entry, `Ctrl+K` search entry, and 404 suggestion.
+- **History** link on every command card in `/commands` (`src/web/pages/commands.ts`), plus **Command history** links on `/changelog` and `/changelog/archive`.
+- `plugins` component description in `COMPONENT_ABOUT` on `/status` (`src/web/pages/status.ts`).
+- Token-based styles for `.cc-chips`, `.cc-grid`, `.cc-card`, and section badges in `/assets/site-v2.css` (`src/web/theme/siteV2.ts`), respecting `prefers-reduced-motion`.
+
+### Changed
+- Renamed all public site references and links from `MythicalPluginMk3` to `djs-plugin` (`FRAMEWORK_URL` → `https://github.com/watispro1/djs-plugin`, `FRAMEWORK_SITE_URL` → `https://watispro1.github.io/djs-plugin/`) across `layout.ts`, `/changelog/framework`, `/docs`, `/why`, `/terms`, and `Ctrl+K` search (`src/web/client/core.ts`).
+- Synced `/changelog/framework` (`FRAMEWORK_CHANGELOG.md`) through `djs-plugin` 0.9.0 with Thalor adoption notes.
+- Updated `/roadmap` (`src/web/pages/roadmap.ts`) to move "Snooze keeps the jump link" into Shipped (4.9.0) and remove the now-shipped "Command changelog" from Planned; updated `PAGE_UPDATED` dates in `src/web/siteRouteTable.ts`.
+
 ## [1.0.0] - 2026-12-19
 
 ### In short
