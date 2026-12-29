@@ -297,7 +297,7 @@ test("status: periods without samples say Not recorded, with when history starts
   assert.match(historyStartLine(null), /No checks have been recorded yet/);
 });
 
-test("/health reports the AegisDB mirror queue (counts only)", async () => {
+test("/health reports gateway, database and retention without removed AegisDB mirror", async () => {
   const app = express();
   registerApiRoutes(app, {
     online: () => true, databaseReady: () => true,
@@ -305,9 +305,11 @@ test("/health reports the AegisDB mirror queue (counts only)", async () => {
   });
   const { server, base } = await listen(app);
   try {
-    const body = await (await fetch(`${base}/health`)).json() as { aegisDbMirror?: Record<string, unknown> };
-    assert.deepEqual(Object.keys(body.aegisDbMirror ?? {}).sort(), ["dropped", "inFlight", "oldestPendingMs", "pending", "superseded"]);
-    for (const value of Object.values(body.aegisDbMirror ?? {})) assert.equal(typeof value, "number");
+    const body = await (await fetch(`${base}/health`)).json() as Record<string, unknown>;
+    assert.equal(body.gateway, true);
+    assert.equal(body.database, true);
+    assert.equal("aegisDbMirror" in body, false);
+    assert.equal("rustBackend" in body, false);
   } finally {
     server.close();
   }

@@ -125,7 +125,7 @@ function commandEntry(cmd: CommandInfo, catalog: CommandInfo[], hidden: boolean)
   return `<details class="cref-cmd" id="${anchor}" data-name="${name}" data-cat="${esc(cmd.category)}" data-access="${commandAccess(cmd)}"${flags}${hidden ? " hidden" : ""}>
 <summary><span class="cref-name">/${name}</span><span class="cref-desc">${esc(cmd.description)}</span><span class="cref-meta">${accessBadge(cmd)}${subs ? `<span class="tag">${subs} subcommand${subs === 1 ? "" : "s"}</span>` : ""}${premium.length ? `<span class="tag tag-premium" title="Thalor Premium raises a limit here">✦ Premium</span>` : ""}</span></summary>
 <div class="cref-body">${facts(cmd)}${premium.length ? `<p class="cref-premium"><strong>With <a href="/pricing">Thalor Premium</a>:</strong> ${premium.map(esc).join("; ")}. Everything else stays free.</p>` : ""}${subs ? subcommands(cmd, examples) : `${usage(`/${cmd.name}`, cmd.options)}${optionList(cmd.options)}${exampleList(examples)}`}
-<p class="cref-links"><button class="copy-btn" type="button" data-js-only data-copy-link="#${anchor}" aria-label="Copy a link to /${name}">Copy link</button><a class="copy-btn" href="/api/commands/${encodeURIComponent(cmd.name)}">JSON</a></p></div>
+<p class="cref-links"><button class="copy-btn" type="button" data-js-only data-copy-link="#${anchor}" aria-label="Copy a link to /${name}">Copy link</button><a class="copy-btn" href="/changelog/commands?q=${encodeURIComponent(cmd.name)}">History</a><a class="copy-btn" href="/api/commands/${encodeURIComponent(cmd.name)}">JSON</a></p></div>
 </details>`;
 }
 

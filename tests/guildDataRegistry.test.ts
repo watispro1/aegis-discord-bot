@@ -4,9 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import mongoose from "mongoose";
 import {
-  AEGIS_GUILD_COLLECTIONS, AEGIS_RETENTION, MEMORY_GUILD_STORES, MONGO_GUILD_STORES, NOT_GUILD_SCOPED, mongoModel,
+  MEMORY_GUILD_STORES, MONGO_GUILD_STORES, NOT_GUILD_SCOPED, mongoModel,
 } from "../src/services/guildData/registry";
-import { VALID_COLLECTIONS } from "../src/database/aegisDb/engine";
 import { defaultPurgeDeps } from "../src/services/guildData/purge";
 
 const SRC = path.join(__dirname, "..", "src");
@@ -56,11 +55,6 @@ test("each registry entry resolves to its model, and retention fields exist on t
     assert.ok(model.schema.path("guildId"), `${store.model} has no guildId`);
     if (store.retention) assert.ok(model.schema.path(store.retention.field), `${store.model}.${store.retention.field} missing`);
   }
-});
-
-test("every AegisDB collection is purged", () => {
-  assert.deepEqual([...VALID_COLLECTIONS].sort(), [...AEGIS_GUILD_COLLECTIONS].sort());
-  for (const col of Object.keys(AEGIS_RETENTION)) assert.ok(AEGIS_GUILD_COLLECTIONS.includes(col as never));
 });
 
 test("every memory store has a purge step", () => {

@@ -1,12 +1,7 @@
 /** /case edit and delete: who may change a case, and delete going through moderationCases. */
-import { after, test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { canManageCase } from "../src/commands/moderation/lib/caseAuthority";
-import { AegisDbEngine } from "../src/database/aegisDb/engine";
-import * as ops from "../src/database/aegisDb/operations";
 import { ModerationCaseModel } from "../src/database/mongo";
 import { deleteModerationCase } from "../src/services/moderationCases";
 import { setTrustChangeSink } from "../src/services/trustHooks";
@@ -26,26 +21,6 @@ test("canManageCase: author, outranking member, owner or Manage Server only", ()
   assert.equal(canManageCase({ ...base, moderatorId: OWNER, actorTop: 99 }), false, "nobody outranks the owner");
   assert.equal(canManageCase({ ...base, actorTop: null }), false, "unknown actor fails closed");
   assert.equal(canManageCase({ ...base, actorTop: 1, moderatorTop: null }), true, "an author who left is outranked");
-});
-
-const dirs: string[] = [];
-after(() => { for (const d of dirs) fs.rmSync(d, { recursive: true, force: true }); });
-
-test("AegisDB deleteCase removes the case and its case_ref", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-casedel-"));
-  dirs.push(dir);
-  const db = new AegisDbEngine(dir);
-  try {
-    const G = "300000000000000001";
-    const ref = "65f000000000000000000001";
-    assert.equal(ops.createCase(db, G, { case_ref: ref, target_id: OTHER, mod_id: AUTHOR, action: "warn", reason: "r" }).status, 201);
-    assert.equal(ops.deleteCase(db, G, ref).status, 200);
-    assert.equal(ops.getCase(db, G, ref).status, 404);
-    assert.equal(ops.deleteCase(db, G, ref).status, 404, "a second delete finds nothing");
-    assert.equal(ops.deleteCase(db, G, "../x").status, 400);
-  } finally {
-    db.close();
-  }
 });
 
 test("deleteModerationCase deletes, refreshes the trust score and reports what was removed", async (t) => {

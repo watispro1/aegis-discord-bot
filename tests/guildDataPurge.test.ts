@@ -1,9 +1,5 @@
-import { after, test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { AegisDbEngine } from "../src/database/aegisDb/engine";
 import { MEMORY_GUILD_STORES, MONGO_GUILD_STORES, type MemoryStoreName } from "../src/services/guildData/registry";
 import { purgeGuildData, type PurgeDeps } from "../src/services/guildData/purge";
 import {
@@ -12,42 +8,10 @@ import {
 import { deleteDataResult } from "../src/commands/config/kit/deleteData";
 import { memoryModels, type MemoryModel } from "./helpers/memoryGuildModels";
 
-// These tests exercise the AegisDB mirror, which is off by default since 4.2.0.
-process.env.AEGIS_DB_ENABLED = "true";
-
 // B starts with A's digits, so a prefix match on A would wrongly hit B.
 const A = "111111111111111111";
 const B = "1111111111111111112";
 const C = "333333333333333333";
-
-const engines: AegisDbEngine[] = [];
-const dirs: string[] = [];
-after(() => {
-  for (const e of engines) e.close();
-  for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
-});
-
-function engine(): AegisDbEngine {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-purge-"));
-  dirs.push(dir);
-  const e = new AegisDbEngine(dir);
-  engines.push(e);
-  return e;
-}
-
-function seedAegis(e: AegisDbEngine, guildId: string): void {
-  e.put("guild_configs", `cfg:${guildId}`, { guildId });
-  e.put("cases", `case:${guildId}:1`, { case_id: 1, guild_id: guildId, created_at: Date.now() });
-  e.put("counters", `case:${guildId}`, 1);
-  e.put("case_refs", `case_ref:${guildId}:abc`, 1);
-  e.put("warnings", `warn:${guildId}:u1:w1`, { created_at: Date.now() });
-  e.put("economy", `eco:${guildId}:u1`, { wallet: 5 });
-}
-
-function aegisKeys(e: AegisDbEngine, guildId: string): number {
-  const cols = ["guild_configs", "cases", "counters", "case_refs", "warnings", "economy"] as const;
-  return cols.reduce((n, c) => n + e.prefixScan(c, "").filter(([k]) => k.split(":")[1] === guildId).length, 0);
-}
 
 function setup() {
   const models = memoryModels();
@@ -58,41 +22,34 @@ function setup() {
       models[store.model].insert({ guildId, n: 1, ...premium, ...extra(1) }, { guildId, n: 2, ...premium, ...extra(2) });
     }
   }
-  const e = engine();
-  seedAegis(e, A);
-  seedAegis(e, B);
   const memoryCalls: string[] = [];
   const memory = Object.fromEntries(MEMORY_GUILD_STORES.map(s => [s.name, (g: string) => { memoryCalls.push(`${s.name}:${g}`); return 1; }])) as PurgeDeps["memory"];
   const cancelled: string[] = [];
   const deps: PurgeDeps = {
     model: name => models[name],
-    aegis: () => e,
     memory,
     cancelTask: id => { cancelled.push(`task:${id}`); return true; },
     cancelGiveaway: id => { cancelled.push(`giveaway:${id}`); return true; },
   };
-  return { models, e, deps, memoryCalls, cancelled };
+  return { models, deps, memoryCalls, cancelled };
 }
 
 const remaining = (models: Record<string, MemoryModel>, guildId: string) =>
   Object.entries(models).filter(([, m]) => m.count({ guildId }) > 0).map(([name]) => name);
 
 test("an owner's request removes everything for guild A and nothing for guild B", async () => {
-  const { models, e, deps, memoryCalls, cancelled } = setup();
+  const { models, deps, memoryCalls, cancelled } = setup();
   const report = await purgeGuildData(A, "request", deps);
 
   assert.equal(report.complete, true);
   assert.deepEqual(remaining(models, A), []);
   for (const m of Object.values(models)) assert.equal(m.count({ guildId: B }), 2);
-  assert.equal(aegisKeys(e, A), 0);
-  assert.equal(aegisKeys(e, B), 6);
   assert.deepEqual(cancelled.sort(), [`giveaway:${A}-m1`, `giveaway:${A}-m2`, `task:${A}-t1`, `task:${A}-t2`]);
   assert.deepEqual(memoryCalls.sort(), MEMORY_GUILD_STORES.map(s => `${s.name}:${A}`).sort());
   const byStore = Object.fromEntries(report.stores.map(s => [s.store, s.deleted]));
   assert.equal(byStore.Warning, 2);
-  assert.equal(byStore.aegisdb, 6);
   assert.equal(byStore.GuildPurge, 2);
-  assert.equal(report.total, MONGO_GUILD_STORES.length * 2 + 6 + MEMORY_GUILD_STORES.length);
+  assert.equal(report.total, MONGO_GUILD_STORES.length * 2 + MEMORY_GUILD_STORES.length);
 });
 
 test("leaving keeps Premium records; everything else goes", async () => {
@@ -104,7 +61,7 @@ test("leaving keeps Premium records; everything else goes", async () => {
 });
 
 test("a re-run after a partial failure finishes the job", async () => {
-  const { models, e, deps } = setup();
+  const { models, deps } = setup();
   models.Ticket.failNext = 1;
   const memoryFail = deps.memory.activity;
   let failMemory = true;
@@ -114,7 +71,6 @@ test("a re-run after a partial failure finishes the job", async () => {
   assert.equal(first.complete, false);
   assert.deepEqual(first.stores.filter(s => s.error).map(s => s.store).sort(), ["Ticket", "memory:activity"]);
   assert.deepEqual(remaining(models, A).sort(), ["GuildPurge", "Ticket"], "the pending record stays so the sweep retries");
-  assert.equal(aegisKeys(e, A), 0, "other stores were still cleared");
 
   const second = await purgeGuildData(A, "request", deps);
   assert.equal(second.complete, true);
@@ -195,7 +151,7 @@ test("servers removed while offline are queued, never when the cache is empty", 
 
 test("memory store names line up with the registry type", () => {
   const names: MemoryStoreName[] = MEMORY_GUILD_STORES.map(s => s.name);
-  assert.ok(names.includes("activity") && names.includes("mirror"));
+  assert.ok(names.includes("activity") && names.includes("frameworkCache"));
 });
 
 test("purge helpers drop only the target server's queued work", async () => {
@@ -205,16 +161,6 @@ test("purge helpers drop only the target server's queued work", async () => {
   buffer.record(B, "u1", 1);
   assert.equal(buffer.dropGuild(A), 1);
   assert.deepEqual(buffer.drain().map(e => e.guildId), [B]);
-
-  const mirror = await import("../src/services/aegisMirror");
-  mirror.resetMirrorQueue();
-  const failing = () => Promise.reject(new Error("down"));
-  await mirror.mirrorToAegis({ key: `cfg:${B}`, label: "b", run: failing });
-  await mirror.mirrorToAegis({ key: `cfg:${A}`, label: "a", run: failing });
-  await mirror.mirrorToAegis({ key: `warn:${A}:u`, label: "a2", run: failing });
-  assert.equal(mirror.dropMirrorJobsForGuild(A), 2);
-  assert.equal(mirror.mirrorQueueStats().pending, 1);
-  mirror.resetMirrorQueue();
 });
 
 test("the purge resets the plugin framework's settings through its write queue", async () => {

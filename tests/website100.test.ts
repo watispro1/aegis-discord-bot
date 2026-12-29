@@ -106,12 +106,13 @@ test("/vote: perk numbers from the bot's config, vote link, FAQ data, routed and
   );
 });
 
-test("Website changelog: WEBSITE_CHANGELOG.md 1.0.0 matches WEBSITE_VERSION and renders /changelog/website", () => {
+test("Website changelog: WEBSITE_CHANGELOG.md matches WEBSITE_VERSION and includes 1.0.0", () => {
   const log = getWebsiteChangelog();
-  assert.equal(WEBSITE_VERSION, "1.0.0");
   assert.equal(log.releases[0]?.version, WEBSITE_VERSION);
-  assert.equal(log.releases[0]?.date, "2026-12-19");
-  assert.ok(log.releases[0].summary.length >= 3 && log.releases[0].summary.length <= 8);
+  const v100 = log.releases.find((r) => r.version === "1.0.0");
+  assert.ok(v100, "1.0.0 release is in WEBSITE_CHANGELOG.md");
+  assert.equal(v100.date, "2026-12-19");
+  assert.ok(v100.summary.length >= 3 && v100.summary.length <= 8);
   const html = renderWebsiteChangelog(cfg);
   assert.match(
     html,
@@ -134,8 +135,11 @@ test("Website changelog: WEBSITE_CHANGELOG.md 1.0.0 matches WEBSITE_VERSION and 
     "Bot, Dashboard, Website, Framework",
   );
   const json = changelogJson("https://x.test");
-  assert.equal((json.website[0] as { version: string; url: string }).version, "1.0.0");
-  assert.equal((json.website[0] as { url: string }).url, "https://x.test/changelog/website#v1.0.0");
+  assert.equal((json.website[0] as { version: string; url: string }).version, WEBSITE_VERSION);
+  assert.equal(
+    (json.website[0] as { url: string }).url,
+    `https://x.test/changelog/website#v${WEBSITE_VERSION}`,
+  );
   const updates = navGroups("#").find((g) => g.label === "Updates")!.items;
   assert.ok(updates.some((i) => i.href === "/changelog/website"));
 });
@@ -145,7 +149,7 @@ test("check:versions covers the website", () => {
   assert.deepEqual(mismatches(groups), []);
   assert.deepEqual(
     groups.website.map((f) => f.value),
-    ["1.0.0", "1.0.0", "1.0.0"],
+    [WEBSITE_VERSION, WEBSITE_VERSION, WEBSITE_VERSION],
   );
 });
 

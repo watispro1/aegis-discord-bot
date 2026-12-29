@@ -57,7 +57,6 @@ export const ROADMAP: RoadmapGroup[] = [
     title: "Bot",
     items: [
       { title: "Paging follow-ups", text: "More of the long lists in Discord replies get Prev and Next buttons, and the existing pagers get small consistency fixes." },
-      { title: "Snooze keeps the jump link", text: "Snoozing a personal reminder from its DM keeps the link back to the message it was set from." },
       { title: "Richer /status command", text: "The /status bot reply shows the same component breakdown as the public /status page, plus the shard the guild is on." },
       { title: "Scam link blocking", text: "An automod filter fed by a maintained list of known phishing and fake-gift domains, updated without a bot restart." },
     ],
@@ -68,7 +67,6 @@ export const ROADMAP: RoadmapGroup[] = [
     title: "Website",
     items: [
       { title: "Legal pages redesign", text: "The terms and privacy policy get the same layout as the rest of the site, with the plain-language summaries kept." },
-      { title: "Command changelog", text: "A filtered view of the changelog that shows only entries tagged with added, changed, or fixed commands, one per command." },
     ],
   },
   {
@@ -89,6 +87,7 @@ export const ROADMAP: RoadmapGroup[] = [
  * under Planned. Newest first.
  */
 export const SHIPPED: ShippedItem[] = [
+  { title: "Snooze keeps the jump link", text: "Snoozing a personal reminder from its DM keeps the link back to the message it was set from.", command: "/remindme snooze", version: "4.9.0" },
   { title: "Anti-nuke protection", text: "Opt-in: spots one account deleting channels or roles, banning or kicking far faster than normal, strips its dangerous roles or times it out, and alerts the log channel.", command: "/antinuke", version: "4.5.0" },
   { title: "Daily quests", text: "Small daily goals that pay out coins: 3 a day, 5 with Thalor Premium.", command: "/quests", version: "4.0.0" },
   { title: "Buy more than one", text: "A quantity option on the shop's buy and sell commands.", command: "/shop buy quantity", version: "3.14.0" },

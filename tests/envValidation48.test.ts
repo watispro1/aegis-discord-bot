@@ -122,16 +122,16 @@ test("a short TOPGG_WEBHOOK_AUTH warns", () => {
   );
 });
 
-test("production with no owner set warns that the built-in owner is in use (and keeps the fallback)", () => {
+test("production with no owner set warns and fails closed (empty BOT_OWNER_IDS)", () => {
   const prod = { ...BASE, BOT_ENV: "production" };
   assert.equal(hasConfiguredOwner(prod), false);
   const w = envWarnings(prod).join("\n");
   assert.match(w, /BOT_OWNER_IDS and DISCORD_OWNER_ID are not set/);
-  assert.ok(w.includes(DEFAULT_BOT_OWNER_ID));
+  assert.match(w, /fail-closed/);
   assert.deepEqual(
     validateEnv(prod).BOT_OWNER_IDS,
-    new Set([DEFAULT_BOT_OWNER_ID]),
-    "the fallback still applies",
+    new Set(),
+    "fails closed when no owner is configured",
   );
   for (const owner of [
     { BOT_OWNER_IDS: "123456789012345678" },

@@ -13,7 +13,7 @@ import type { CheckItem } from "../src/web/dashboard/views/overviewParts";
 import type { ModuleCard } from "../src/web/dashboard/views/overviewModules";
 import { SECTION_NAV } from "../src/web/dashboard/views/settings";
 import { dashboardScript } from "../src/web/dashboard/client";
-import { dashboardRevampScript } from "../src/web/dashboard/clientRevamp";
+import { dashboardRevampScript } from "../src/web/dashboard/clientLayers";
 import { styles } from "../src/web/theme";
 import type { SiteConfig } from "../src/web/pages";
 import type { OverviewData } from "../src/web/dashboard/data";

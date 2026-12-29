@@ -21,6 +21,7 @@ import { isObfuscatedChannel } from "../../utils/channels";
 import { databaseLatency } from "../../services/statusMonitor";
 import { footer } from "../../utils/embedStyle";
 import { ownsComponent } from "../shared/componentOwner";
+import { publicPluginHealth } from "../../framework/aegis";
 
 export type AboutView = "overview" | "runtime" | "network" | "database";
 export const ABOUT_VIEWS: readonly AboutView[] = ["overview", "runtime", "network", "database"];
@@ -116,6 +117,9 @@ export const command: Command = {
       const filled  = Math.min(10, Math.round(heapPct / 10));
       const heapBar = "█".repeat(filled) + "░".repeat(Math.max(0, 10 - filled));
 
+      const ph = publicPluginHealth();
+      const pluginSummary = ph.failed > 0 ? `⚠️ \`${ph.loaded}/${ph.total} loaded (${ph.failed} failed)\`` : `\`${ph.loaded}/${ph.total} loaded\``;
+
       return new EmbedBuilder()
         .setColor(colour)
         .setTitle("⚙️ Runtime Telemetry")
@@ -130,6 +134,7 @@ export const command: Command = {
           { name: "🏓 Gateway Ping",   value: `\`${ping}ms\``,                                        inline: true },
           { name: "💻 Platform",       value: `\`${process.platform} (${process.arch})\``,            inline: true },
           { name: "🔧 Node Version",   value: `\`${process.version}\``,                               inline: true },
+          { name: "🧩 Plugins",        value: pluginSummary,                                          inline: true },
           { name: "📝 PID",            value: `\`${process.pid}\``,                                   inline: true },
         )
         .setFooter({ ...footer("Runtime metrics · press Refresh for new numbers"), iconURL: client.user?.displayAvatarURL() })

@@ -7,8 +7,7 @@ export const jsTheme = String.raw`
   var THEME_COLORS = { light: '#fbfaf8', dark: '#161716', steel: '#0c0d0f', glass: '#0b0d12' };
 
   function getSavedTheme() {
-    var t = null;
-    try { t = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    var t = safeStorageGet(STORAGE_KEY);
     return t && Object.prototype.hasOwnProperty.call(THEME_LABELS, t) ? t : 'light';
   }
 
@@ -41,7 +40,7 @@ export const jsTheme = String.raw`
     root.classList.add('theme-switching');
     clearTimeout(switchTimer);
     switchTimer = setTimeout(function () { root.classList.remove('theme-switching'); }, 260);
-    try { localStorage.setItem(STORAGE_KEY, theme); } catch (e) {}
+    safeStorageSet(STORAGE_KEY, theme);
     syncTheme();
   }
 

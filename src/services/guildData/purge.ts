@@ -7,10 +7,6 @@
  * `last` store) is kept until a run succeeds everywhere, so the retention
  * sweep retries.
  */
-import { aegisDbEnabled, externalBackendUrl, getAegisDbEngine } from "../../database/aegisDb";
-import { purgeAegisGuild, type AegisEngineLike, type AegisSweepResult } from "../../database/aegisDb/guildData";
-import { getAegisDbClient } from "../../database/aegisDbClient";
-import { dropMirrorJobsForGuild } from "../aegisMirror";
 import { dropGuildActivity } from "../memberActivity";
 import { cancelGuildRechecks } from "../lowTrustSync";
 import { invalidateGuildConfig } from "../configuration";
@@ -24,7 +20,7 @@ import { cancelGiveawayTimer } from "../giveawayService";
 import { aegisFramework } from "../../framework/aegis";
 import { forgetChannelFeatures } from "../channelFeatureMemory";
 import {
-  AEGIS_GUILD_COLLECTIONS, MEMORY_GUILD_STORES, MONGO_GUILD_STORES, mongoModel,
+  MEMORY_GUILD_STORES, MONGO_GUILD_STORES, mongoModel,
   type GuildModel, type MemoryStoreName, type MongoGuildStore,
 } from "./registry";
 
@@ -46,28 +42,8 @@ export interface PurgeReport {
   stores: StoreResult[];
 }
 
-export type { AegisEngineLike };
-
-/**
- * An external AegisDB server (AEGIS_BACKEND_URL). Each call answers null when
- * the server does not know the route, which counts as a failure so the
- * deletion stays queued.
- */
-export interface AegisRemote {
-  purgeGuild(guildId: string): Promise<{ deleted: number } | null>;
-  sweepRetention(): Promise<{ results: AegisSweepResult[] } | null>;
-}
-
-/** The external AegisDB this process writes to, or null when it uses the in-process engine. */
-export function configuredAegisRemote(): AegisRemote | null {
-  return externalBackendUrl() ? getAegisDbClient() : null;
-}
-
 export interface PurgeDeps {
   model(name: string): GuildModel;
-  aegis(): AegisEngineLike | null;
-  /** Used when there is no in-process engine. Leave out for no external AegisDB. */
-  aegisRemote?(): AegisRemote | null;
   memory: Record<MemoryStoreName, (guildId: string) => number | Promise<number>>;
   cancelTask(id: string): boolean;
   cancelGiveaway(messageId: string): boolean;
@@ -76,12 +52,9 @@ export interface PurgeDeps {
 export function defaultPurgeDeps(): PurgeDeps {
   return {
     model: mongoModel,
-    aegis: getAegisDbEngine,
-    aegisRemote: configuredAegisRemote,
     cancelTask,
     cancelGiveaway: cancelGiveawayTimer,
     memory: {
-      mirror: dropMirrorJobsForGuild,
       activity: dropGuildActivity,
       lowTrust: cancelGuildRechecks,
       configCache: (g) => { invalidateGuildConfig(g); return 0; },
@@ -121,24 +94,6 @@ async function purgeMongoStore(store: MongoGuildStore, guildId: string, deps: Pu
   }
 }
 
-/**
- * AegisDB: the in-process engine when this process runs one, otherwise the
- * external server. Skipped only when there is neither.
- */
-async function purgeAegisStore(guildId: string, deps: PurgeDeps): Promise<StoreResult> {
-  try {
-    const engine = deps.aegis();
-    if (engine) return { store: "aegisdb", deleted: purgeAegisGuild(engine, guildId) };
-    const remote = deps.aegisRemote?.() ?? null;
-    if (!remote) return { store: "aegisdb", deleted: 0, skipped: aegisDbEnabled() ? "not running in this process" : "turned off (AEGIS_DB_ENABLED is not true)" };
-    const res = await remote.purgeGuild(guildId);
-    if (!res) return { store: "aegisdb", deleted: 0, error: "the external AegisDB does not support server deletion; update it" };
-    return { store: "aegisdb", deleted: Number(res.deleted) || 0 };
-  } catch (err) {
-    return { store: "aegisdb", deleted: 0, error: errorText(err) };
-  }
-}
-
 async function runMemory(when: "before" | "after", guildId: string, deps: PurgeDeps): Promise<StoreResult[]> {
   const out: StoreResult[] = [];
   for (const m of MEMORY_GUILD_STORES.filter(s => s.when === when)) {
@@ -164,8 +119,6 @@ export async function purgeGuildData(guildId: string, reason: PurgeReason, deps:
     }
     stores.push(await purgeMongoStore(store, guildId, deps, reason));
   }
-
-  stores.push(await purgeAegisStore(guildId, deps));
 
   stores.push(...await runMemory("after", guildId, deps));
 

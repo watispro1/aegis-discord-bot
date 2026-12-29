@@ -38,12 +38,11 @@ import { liveVotesDashboard } from "./dashboard/routes/plus";
 import { mongoModTeam } from "./dashboard/modTeamData";
 import { securityHeaders } from "./securityHeaders";
 import { databaseConnected } from "../services/statusMonitor";
-import { backendHealthy, markStopping, registerApiRoutes, startBackendProbe, stopBackendProbe } from "./apiRoutes";
+import { markStopping, registerApiRoutes } from "./apiRoutes";
 import { registerTopggWebhook } from "./topggWebhook";
 import { listenErrorHint } from "../utils/startupHints";
 import type { Server } from "node:http";
 import { closeServer } from "./closeServer";
-import { aegisDbEnabled } from "../config/aegisDbSwitch";
 import { registerStripeWebhook } from "./stripeWebhook";
 import { missingStripeSettings, readStripeConfig, stripeEnvWarnings, webCheckoutEnabled } from "../config/stripe";
 import { discordPremiumOffer } from "../config/discordSku";
@@ -118,8 +117,6 @@ export interface WebServerHandle {
 }
 
 export function startWebServer(client: Client, opts: WebServerOptions = {}): WebServerHandle {
-  // main() starts AegisDB before the web server; here we only watch its health.
-  startBackendProbe();
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
   const cfg = siteConfig();
@@ -164,7 +161,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
 
   // Heartbeat samples, the public status payload and /api/status (statusRoutes.ts).
   const statusPayload = registerStatusRoutes(app, {
-    online, stats: () => collectStats(client), client, version: SITE_VERSION, startedAt: STARTED_AT, aegisDbHealthy: aegisDbEnabled() ? backendHealthy : undefined,
+    online, stats: () => collectStats(client), client, version: SITE_VERSION, startedAt: STARTED_AT,
   });
 
   // Static assets are built from TS strings, so they are gzipped once here at
@@ -312,7 +309,6 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
     server,
     async stop() {
       markStopping();
-      stopBackendProbe();
       await closeServer(server);
     },
   };

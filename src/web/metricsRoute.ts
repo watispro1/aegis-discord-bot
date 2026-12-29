@@ -9,7 +9,7 @@
  */
 import type { Express, Request } from "express";
 import type { Client } from "discord.js";
-import { constantTimeEquals } from "../database/aegisDb/auth";
+import { constantTimeEquals } from "../utils/timingSafe";
 import { botMetrics, type BotMetrics } from "../services/botMetrics";
 import { logger } from "../utils/logger";
 import type { Stats } from "./pages";

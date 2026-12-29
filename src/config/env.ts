@@ -20,7 +20,6 @@ import { webCheckoutEnabled } from "./stripe";
 export { stripeEnvWarnings } from "./stripe";
 import { MIN_SESSION_SECRET_LENGTH } from "../web/dashboard/config";
 import { trustProxyProblem, trustedProxyHeaderProblem } from "../web/clientIp";
-import { aegisDbEnabled, aegisDbEnabledProblem } from "./aegisDbSwitch";
 import { votePerkEnvProblem } from "../services/topggVotes";
 
 type Env = Record<string, string | undefined>;
@@ -53,17 +52,18 @@ function splitList(v: string | undefined): string[] {
 
 /**
  * Bot owner IDs (who may run /developer and /sync): BOT_OWNER_IDS (comma list)
- * plus the legacy single DISCORD_OWNER_ID. When both are empty, DEFAULT_BOT_OWNER_ID.
- * Entries that are not Discord IDs are ignored here; validateEnv() reports them.
+ * plus the legacy single DISCORD_OWNER_ID. Fails closed (empty set) when neither
+ * is configured; entries that are not Discord IDs are ignored here and reported
+ * by validateEnv().
  */
 export function parseOwnerIds(env: Env = process.env): Set<string> {
   const ids = [...splitList(env.BOT_OWNER_IDS), clean(env.DISCORD_OWNER_ID)].filter(id => SNOWFLAKE.test(id));
-  return new Set(ids.length ? ids : [DEFAULT_BOT_OWNER_ID]);
+  return new Set(ids);
 }
 
 export const BOT_OWNER_IDS: ReadonlySet<string> = parseOwnerIds();
 
-/** Whether BOT_OWNER_IDS or DISCORD_OWNER_ID names at least one valid owner (false means DEFAULT_BOT_OWNER_ID is in use). */
+/** Whether BOT_OWNER_IDS or DISCORD_OWNER_ID names at least one valid owner. */
 export function hasConfiguredOwner(env: Env = process.env): boolean {
   return [...splitList(env.BOT_OWNER_IDS), clean(env.DISCORD_OWNER_ID)].some(id => SNOWFLAKE.test(id));
 }
@@ -145,27 +145,6 @@ export const ENV_SCHEMA: readonly EnvRule[] = [
   { name: "DISCORD_TOKEN", description: "bot token", required: true },
   { name: "DISCORD_APPLICATION_ID", description: "application (client) ID", required: true, check: v => (SNOWFLAKE.test(v) ? null : "must be a Discord ID") },
   { name: "MONGO_URI", description: "MongoDB connection string", required: true, check: v => (/^mongodb(\+srv)?:\/\//.test(v) ? null : "must start with mongodb:// or mongodb+srv://") },
-  {
-    name: "AEGIS_DB_ENABLED",
-    description: "AegisDB mirror switch: true to run the mirror, false (default) to run on MongoDB only",
-    check: aegisDbEnabledProblem,
-  },
-  {
-    name: "AEGIS_BACKEND_URL",
-    description: "external AegisDB URL (normally unset)",
-    // Ignored while AegisDB is off, so only checked when it is on.
-    check: (v, env) => (!aegisDbEnabled(env) || isHttpUrl(v) ? null : "must be an http(s) URL such as http://other-host:4000"),
-  },
-  {
-    name: "AEGIS_DB_PORT",
-    description: "port of AegisDB's local HTTP API",
-    check: (v, env) => (!aegisDbEnabled(env) || isPort(v) ? null : "must be a port number (1-65535)"),
-  },
-  {
-    name: "AEGIS_BACKEND_SECRET",
-    description: "AegisDB shared secret (required outside development when AEGIS_DB_ENABLED=true; AegisDB refuses to start without it)",
-    required: env => !isDev(env) && aegisDbEnabled(env),
-  },
   {
     name: "DASHBOARD_SESSION_SECRET",
     description: "dashboard session secret (required when DISCORD_CLIENT_SECRET turns the dashboard on)",
@@ -289,8 +268,8 @@ export function envWarnings(env: Env = process.env): string[] {
   }
   if (botEnv === "production" && !hasConfiguredOwner(env)) {
     out.push(
-      `BOT_OWNER_IDS and DISCORD_OWNER_ID are not set, so the built-in owner ${DEFAULT_BOT_OWNER_ID} can run /developer and /sync. ` +
-      "Set BOT_OWNER_IDS to your own Discord ID if this is not your deployment",
+      "BOT_OWNER_IDS and DISCORD_OWNER_ID are not set, so /developer and /sync are disabled (fail-closed). " +
+      "Set BOT_OWNER_IDS to your Discord ID to enable owner tools",
     );
   }
   const metrics = clean(env.METRICS_SECRET);
@@ -300,10 +279,6 @@ export function envWarnings(env: Env = process.env): string[] {
   const webhookAuth = clean(env.TOPGG_WEBHOOK_AUTH);
   if (webhookAuth && webhookAuth.length < MIN_ENDPOINT_SECRET_LENGTH) {
     out.push(`SECURITY: TOPGG_WEBHOOK_AUTH is shorter than ${MIN_ENDPOINT_SECRET_LENGTH} characters; anyone who guesses it can post fake votes. Use a long random value`);
-  }
-  if (!aegisDbEnabled(env)) {
-    const ignored = ["AEGIS_BACKEND_URL", "AEGIS_DB_PORT", "AEGIS_DB_PATH"].filter(k => clean(env[k]));
-    if (ignored.length) out.push(`${ignored.join(", ")} set but AegisDB is off, so ignored; set AEGIS_DB_ENABLED=true to use ${ignored.length === 1 ? "it" : "them"}`);
   }
   return out;
 }

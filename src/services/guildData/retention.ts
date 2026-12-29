@@ -8,11 +8,9 @@
  * watchlist has no index on its expiry, so the sweep is what enforces those.
  */
 import type { Client } from "discord.js";
-import { getAegisDbEngine } from "../../database/aegisDb";
-import { aegisGuildIds, sweepAegisRetention } from "../../database/aegisDb/guildData";
 import { logger } from "../../utils/logger";
 import { queueMissingGuilds, runDuePurges } from "./departures";
-import { configuredAegisRemote, summarizePurge, type AegisEngineLike, type AegisRemote } from "./purge";
+import { summarizePurge } from "./purge";
 import { MONGO_GUILD_STORES, mongoModel, type GuildModel } from "./registry";
 
 const DAY_MS = 86_400_000;
@@ -21,12 +19,9 @@ const FIRST_SWEEP_DELAY_MS = 2 * 60_000;
 
 export interface SweepDeps {
   model(name: string): GuildModel;
-  aegis(): AegisEngineLike | null;
-  /** Used when there is no in-process engine. Leave out for no external AegisDB. */
-  aegisRemote?(): AegisRemote | null;
 }
 
-const defaultSweepDeps = (): SweepDeps => ({ model: mongoModel, aegis: getAegisDbEngine, aegisRemote: configuredAegisRemote });
+const defaultSweepDeps = (): SweepDeps => ({ model: mongoModel });
 
 export interface SweepResult {
   store: string;
@@ -46,18 +41,6 @@ export async function sweepRetention(nowMs = Date.now(), deps: SweepDeps = defau
     } catch (err) {
       out.push({ store: store.model, deleted: 0, error: err instanceof Error ? err.message : String(err) });
     }
-  }
-  try {
-    const engine = deps.aegis();
-    const remote = engine ? null : deps.aegisRemote?.() ?? null;
-    if (engine) out.push(...sweepAegisRetention(engine, nowMs));
-    else if (remote) {
-      const res = await remote.sweepRetention();
-      if (res) out.push(...res.results);
-      else out.push({ store: "aegisdb", deleted: 0, error: "the external AegisDB does not support the retention sweep; update it" });
-    }
-  } catch (err) {
-    out.push({ store: "aegisdb", deleted: 0, error: err instanceof Error ? err.message : String(err) });
   }
   return out;
 }
@@ -125,8 +108,6 @@ export async function storedGuildIds(deps: SweepDeps = defaultSweepDeps()): Prom
     if (store.keepOnLeave || store.last) continue;
     for (const id of await deps.model(store.model).distinct("guildId", {})) if (id) ids.add(String(id));
   }
-  const engine = deps.aegis();
-  if (engine) for (const id of aegisGuildIds(engine)) ids.add(id);
   return [...ids];
 }
 

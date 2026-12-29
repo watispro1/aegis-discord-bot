@@ -85,6 +85,7 @@ export const jsCore = String.raw`
     { name: 'Troubleshooting', detail: 'Missing permissions, missing commands and other fixes', href: '/troubleshooting', keywords: 'fix problem error broken not working' },
     { name: 'Changelog', detail: 'Release history', href: '/changelog', keywords: 'updates whats new release notes version' },
     { name: 'Changelog archive', detail: 'Every release in one list, with a full-text search', href: '/changelog/archive', keywords: 'history old releases versions search' },
+    { name: 'Command changelog', detail: 'Every added, changed or fixed slash command across releases', href: '/changelog/commands', keywords: 'history commands releases updates diff' },
     { name: 'Support server guide', detail: 'Joining, rules and getting help in the support server', href: '/support', keywords: 'discord community help bug report rules verify' },
     { name: 'Dashboard updates', detail: 'What changed in the web dashboard', href: '/dashboard/changelog' },
     { name: 'Framework updates', detail: 'djs-plugin release history', href: '/changelog/framework' },
@@ -121,9 +122,20 @@ export const jsCore = String.raw`
     return score;
   }
 
+  /* Safe localStorage wrappers (private browsing / disabled storage never throws). */
+  function safeStorageGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeStorageSet(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) { /* storage unavailable */ }
+  }
+  function safeStorageRemove(key) {
+    try { localStorage.removeItem(key); } catch (e) { /* storage unavailable */ }
+  }
+
   function readRecent() {
     try {
-      var raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      var raw = JSON.parse(safeStorageGet(RECENT_KEY) || '[]');
       return Array.isArray(raw) ? raw.filter(function (s) { return typeof s === 'string' && s; }).slice(0, 5) : [];
     } catch (e) { return []; }
   }
@@ -133,11 +145,11 @@ export const jsCore = String.raw`
     if (!value) return;
     var list = readRecent().filter(function (s) { return s.toLowerCase() !== value.toLowerCase(); });
     list.unshift(value);
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 5))); } catch (e) {}
+    safeStorageSet(RECENT_KEY, JSON.stringify(list.slice(0, 5)));
   }
 
   function clearRecent() {
-    try { localStorage.removeItem(RECENT_KEY); } catch (e) {}
+    safeStorageRemove(RECENT_KEY);
   }
 
   /* "/ban" and "ban" mean the same thing to every matcher. */
