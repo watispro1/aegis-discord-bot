@@ -5,6 +5,22 @@ import { createHealthCheck } from "./health";
 import { retentionSweepStatus } from "../services/guildData/retention";
 import type { Stats } from "./pages";
 import type { PublicPluginHealth } from "../framework/aegis";
+import { memorySnapshot } from "../utils/memoryGuard";
+
+/** The heap part of /health: used, reserved and V8's limit, in MB. */
+export function heapReading(snapshot = memorySnapshot()): {
+  usedMb: number;
+  totalMb: number;
+  limitMb: number;
+  externalMb: number;
+} {
+  return {
+    usedMb: snapshot.heapUsedMb,
+    totalMb: snapshot.heapTotalMb,
+    limitMb: snapshot.heapLimitMb,
+    externalMb: snapshot.externalMb,
+  };
+}
 
 export interface ApiRouteDeps {
   online: () => boolean;
@@ -46,6 +62,8 @@ export function registerApiRoutes(app: Express, deps: ApiRouteDeps): void {
       uptime: Math.floor(stats.uptime / 1000),
       startedAt: new Date(deps.startedAt).toISOString(),
       memoryMb: Math.round(process.memoryUsage().rss / 1_048_576),
+      // Live heap next to resident size (4.10.0): V8 keeps freed heap reserved, so memoryMb alone overstates use.
+      heap: heapReading(),
       guilds: stats.guilds,
       users: stats.users,
       commands: stats.commands,

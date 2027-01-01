@@ -243,6 +243,8 @@ export function repoFilePath(fileName: string): string | null {
 }
 
 const cache = new Map<string, Changelog>();
+/** Forget every parsed changelog (about 1.6 MB of heap); server.ts registers it as the memory guard's "changelogs" trim (4.10.0). */
+export const clearChangelogCache = (): void => cache.clear();
 
 /** Parsed changelog for a root-level file (released versions only), read once per process. */
 export function loadChangelog(fileName: string): Changelog {

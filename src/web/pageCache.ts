@@ -104,6 +104,12 @@ export class HtmlCache {
     this.evict();
   }
 
+  /** Drop every entry (the memory guard's "page cache" trim, 4.10.0). */
+  clear(): void {
+    this.entries.clear();
+    this.totalBytes = 0;
+  }
+
   get size(): number {
     return this.entries.size;
   }

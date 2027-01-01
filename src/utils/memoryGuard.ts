@@ -19,6 +19,19 @@ export const MEMORY_SOFT_RATIO = 0.8;
 export const HEAP_SHARE_MAX = 0.75;
 export const MEMORY_CHECK_MS = 60_000;
 const WARN_EVERY_MS = 10 * 60_000;
+/**
+ * Past this share of the limit the guard trims on every check, cooldown or not.
+ * Below it, after one trim the guard waits TRIM_COOLDOWN_MS before the next (4.10.0).
+ */
+export const MEMORY_HARD_RATIO = 0.95;
+/**
+ * Minimum gap between two trims while resident size sits between the soft and
+ * hard ratios (4.10.0). V8 rarely hands freed heap back to the OS, so resident
+ * size can stay above the soft ratio long after a trim worked; trimming every
+ * minute then only threw away the message cache that edit and delete logs read
+ * from, without lowering resident size any further.
+ */
+export const TRIM_COOLDOWN_MS = 5 * 60_000;
 /** cgroup files report "max" or a huge number when there is no limit. */
 const NO_LIMIT = 2 ** 60;
 
@@ -62,6 +75,58 @@ export interface MemoryTrim {
   run: () => void;
 }
 
+/**
+ * Trims other modules add for themselves (4.10.0), so a cache can be emptied
+ * under memory pressure without wiring it into the guard in main.ts. Each
+ * guard runs them after the trims it was created with. Registering the same
+ * name again replaces the earlier trim.
+ */
+const registeredTrims = new Map<string, MemoryTrim>();
+
+export function registerMemoryTrim(trim: MemoryTrim): () => void {
+  registeredTrims.set(trim.name, trim);
+  return () => {
+    if (registeredTrims.get(trim.name) === trim) registeredTrims.delete(trim.name);
+  };
+}
+
+/** The names of the registered trims (for tests and diagnostics). */
+export function registeredMemoryTrims(): string[] {
+  return [...registeredTrims.keys()];
+}
+
+export interface MemorySnapshot {
+  rssMb: number;
+  heapUsedMb: number;
+  heapTotalMb: number;
+  /** V8's heap limit (--max-old-space-size plus the young generation). */
+  heapLimitMb: number;
+  externalMb: number;
+}
+
+const toMb = (bytes: number) => Math.round(bytes / 1_048_576);
+
+/**
+ * Resident size alone says little on a small host: V8 keeps freed heap
+ * reserved, so a process with 60 MB of live objects can show 200 MB resident.
+ * /health reports these next to memoryMb so the two can be told apart.
+ */
+export function memorySnapshot(
+  usage: Pick<
+    NodeJS.MemoryUsage,
+    "rss" | "heapUsed" | "heapTotal" | "external"
+  > = process.memoryUsage(),
+  heapLimitBytes = v8.getHeapStatistics().heap_size_limit,
+): MemorySnapshot {
+  return {
+    rssMb: toMb(usage.rss),
+    heapUsedMb: toMb(usage.heapUsed),
+    heapTotalMb: toMb(usage.heapTotal),
+    heapLimitMb: toMb(heapLimitBytes),
+    externalMb: toMb(usage.external),
+  };
+}
+
 export interface MemoryGuardOptions {
   limitBytes: number;
   trims: MemoryTrim[];
@@ -80,14 +145,23 @@ export function createMemoryGuard(o: MemoryGuardOptions) {
   const rss = o.rss ?? (() => process.memoryUsage().rss);
   const now = o.now ?? Date.now;
   let lastWarn = -Infinity;
+  let lastTrim = -Infinity;
   let timer: ReturnType<typeof setInterval> | null = null;
 
   function check(): MemoryCheck {
     const before = rss();
     if (before < o.limitBytes * MEMORY_SOFT_RATIO)
       return { rssBytes: before, limitBytes: o.limitBytes, trimmed: false };
+    const hard = before >= o.limitBytes * MEMORY_HARD_RATIO;
+    if (!hard && now() - lastTrim < TRIM_COOLDOWN_MS)
+      return { rssBytes: before, limitBytes: o.limitBytes, trimmed: false };
+    lastTrim = now();
+    const trims = [
+      ...o.trims,
+      ...[...registeredTrims.values()].filter((t) => !o.trims.some((own) => own.name === t.name)),
+    ];
     const failed: string[] = [];
-    for (const t of o.trims) {
+    for (const t of trims) {
       try {
         t.run();
       } catch {
@@ -97,7 +171,7 @@ export function createMemoryGuard(o: MemoryGuardOptions) {
     if (now() - lastWarn >= WARN_EVERY_MS) {
       lastWarn = now();
       o.log.warn(
-        `memory: ${mb(before)} of ${mb(o.limitBytes)} in use; trimmed ${o.trims.map((t) => t.name).join(", ") || "nothing"}` +
+        `memory: ${mb(before)} of ${mb(o.limitBytes)} in use; trimmed ${trims.map((t) => t.name).join(", ") || "nothing"}` +
           `${failed.length ? ` (failed: ${failed.join(", ")})` : ""}.`,
       );
     }
