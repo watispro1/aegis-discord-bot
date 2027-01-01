@@ -8,6 +8,11 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    # @types/node follows the Node major the bot runs on (engines, CI, Dockerfile: 22),
+    # so the types never offer an API the runtime lacks. Raise it with the Node 24 move.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /tools/lint

@@ -18,7 +18,7 @@ export interface HealthReading {
   status: HealthState;
   gateway: boolean;
   database: boolean;
-  /** AegisDB mirror answers; absent when AEGIS_DB_ENABLED is off. */
+  /** Legacy AegisDB probe (removed in 4.9.0); only present when a caller passes one. */
   aegisDb?: boolean;
 }
 

@@ -4,7 +4,7 @@ import { normalizeModuleSwitches, MODULE_SWITCH_KEYS } from "../../../services/g
 import { parseModuleSwitches } from "../extrasValidation";
 import { exportSettings, parseSettingsImport } from "../settingsTransfer";
 import { ANALYTICS_RANGES, renderAnalytics, renderTools } from "../views/insights";
-import type { FormBody } from "../validation";
+import { field, type FormBody } from "../validation";
 import type { GuildContext } from "../views";
 import { type GuildLocals, type RouteKit } from "./context";
 
@@ -64,7 +64,7 @@ export function registerInsightRoutes(router: Router, k: RouteKit): void {
   router.post("/:guildId/tools/import", ...importPost, async (req, res, next) => {
     try {
       const ctx = locals(res);
-      const text = String((req.body as FormBody)?.json ?? "");
+      const text = field(req.body as FormBody, "json");
       const parsed = parseSettingsImport(text, validationContext(ctx));
       const switches = await switchesOf(ctx);
       if (!parsed.ok) return send(res, renderTools(deps.site, ctx, { switches, noticeCode: null, importError: parsed.error, importText: text.slice(0, 200_000) }), 400);

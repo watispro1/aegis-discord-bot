@@ -4,7 +4,7 @@ import { normalizeIncidentConfig } from "../../../services/incidentLogic";
 import { parseIncidentSettings, parseIncidentStart } from "../extrasValidation";
 import { submittedValues } from "../views/form";
 import { incidentValues, renderIncident, renderIncidentReport } from "../views/incident";
-import type { FormBody } from "../validation";
+import { field, type FormBody } from "../validation";
 import type { GuildContext } from "../views";
 import { type GuildLocals, type RouteKit } from "./context";
 
@@ -69,7 +69,7 @@ export function registerIncidentRoutes(router: Router, k: RouteKit): void {
   router.post("/:guildId/incident/end", ...guildPost, async (req, res, next) => {
     try {
       const ctx = locals(res);
-      const reason = String((req.body as FormBody)?.reason ?? "").trim().slice(0, 300) || "Ended from the dashboard";
+      const reason = field(req.body as FormBody, "reason").slice(0, 300) || "Ended from the dashboard";
       const result = await extras.incidents.end(ctx.guild.id, reason, actorOf(ctx));
       if (!result.ok) return res.redirect(303, `/dashboard/${ctx.guild.id}/incident?notice=${result.error === "busy" ? "incident-busy" : "incident-not-active"}`);
       await logAudit(ctx, "incident.end", result.incident.id, `restored ${result.restored} channel(s)${result.notes.length ? `, ${result.notes.length} note(s)` : ""}`);

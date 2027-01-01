@@ -198,7 +198,8 @@ export const ENV_SCHEMA: readonly EnvRule[] = [
   { name: "CONTACT_EMAIL", description: "contact address on the legal pages", check: v => (EMAIL.test(v) ? null : "must be an email address such as legal@example.com") },
   {
     name: "AEGIS_DB_PATH",
-    description: "AegisDB data directory",
+    // Kept so an old value that is malformed is still reported; unused since AegisDB was removed (4.9.0).
+    description: "AegisDB data directory (retired in 4.9.0)",
     check: v => (CONTROL_CHARS.test(v) ? "contains a line break or control character" : /^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? "must be a directory path, not a URL" : null),
   },
   { name: "BETA_GUILD_ID", description: "beta test server", check: v => (SNOWFLAKE.test(v) ? null : "must be a Discord server ID") },
@@ -245,6 +246,13 @@ export function envProblems(env: Env = process.env, schema: readonly EnvRule[] =
  * Non-fatal notes for the startup log: values the bot quietly falls back from
  * or ignores, so a typo does not go unnoticed. Never includes secret values.
  */
+/**
+ * AegisDB settings that 4.9.0 made meaningless (the engine and mirror were
+ * removed). Named in a startup warning. AEGIS_DB_PATH is left out: the Docker
+ * image still sets it (ENV in the Dockerfile), and it is harmless.
+ */
+export const RETIRED_AEGIS_DB_VARS = ["AEGIS_DB_ENABLED", "AEGIS_DB_PORT", "AEGIS_BACKEND_URL", "AEGIS_BACKEND_SECRET"] as const;
+
 export function envWarnings(env: Env = process.env): string[] {
   const out: string[] = [];
   const botEnv = clean(env.BOT_ENV).toLowerCase();
@@ -252,7 +260,7 @@ export function envWarnings(env: Env = process.env): string[] {
     out.push(`BOT_ENV is "${clean(env.BOT_ENV)}"; expected development, production or test (treated as production)`);
   }
   if (clean(env.NODE_ENV) === "production" && (botEnv === "development" || botEnv === "test")) {
-    out.push(`NODE_ENV is production but BOT_ENV is ${botEnv}; development rules apply (AegisDB secret not required)`);
+    out.push(`NODE_ENV is production but BOT_ENV is ${botEnv}; development rules apply`);
   }
   const store = clean(env.RATE_LIMIT_STORE).toLowerCase();
   if (store && store !== "memory" && store !== "mongo") out.push(`RATE_LIMIT_STORE is "${clean(env.RATE_LIMIT_STORE)}"; expected memory or mongo (using memory)`);
@@ -271,6 +279,10 @@ export function envWarnings(env: Env = process.env): string[] {
       "BOT_OWNER_IDS and DISCORD_OWNER_ID are not set, so /developer and /sync are disabled (fail-closed). " +
       "Set BOT_OWNER_IDS to your Discord ID to enable owner tools",
     );
+  }
+  const retired = RETIRED_AEGIS_DB_VARS.filter((name) => clean(env[name]));
+  if (retired.length) {
+    out.push(`${retired.join(", ")} ${retired.length === 1 ? "is set but does" : "are set but do"} nothing: AegisDB was removed in 4.9.0 and MongoDB is the only store. You can delete ${retired.length === 1 ? "it" : "them"} from the host`);
   }
   const metrics = clean(env.METRICS_SECRET);
   if (metrics && metrics.length < METRICS_SECRET_MIN_LENGTH) {
