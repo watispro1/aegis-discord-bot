@@ -11,6 +11,37 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.10.0] - 2027-01-01
+
+### In short
+
+- New `/voice` command: disconnect, move, server-mute or server-deafen a member, or move a whole voice channel at once, with Undo and a mod log entry.
+- Memory on small hosts: the memory guard stops trimming every minute, and can now also empty the website's page cache and parsed changelogs.
+- `/health` now shows the live heap (`heap.usedMb`, `heap.limitMb`) next to `memoryMb`, so reserved memory can be told apart from real use.
+- MongoDB uses a small connection pool (10 at most, idle ones closed after a minute) instead of the driver's 100.
+- Startup warns when retired AegisDB variables are still set, and the docs no longer describe AegisDB as something to turn on.
+
+Dashboard 3.1.1 (form fields read consistently; see `DASHBOARD_CHANGELOG.md`) and Website 1.2.0 (see `WEBSITE_CHANGELOG.md`). One new command (`/voice`), no new required environment variables, database collections or invite permissions: Move, Mute and Deafen Members are optional and only `/voice` uses them.
+
+### Added
+- `/voice` (`src/commands/moderation/voice.ts`, rules in `src/commands/moderation/voice/logic.ts`): `disconnect`, `move` (with `channel`), `mute`, `unmute`, `deafen`, `undeafen` and `moveall` (`from`, `to`, `include_bots`), each with an optional `reason` with suggestions (`VOICE_REASON_PRESETS`). Each subcommand checks its own permission for the moderator and for Thalor (`voicePermission()`: Move Members for disconnect, move and moveall; Mute Members; Deafen Members), refuses members who aren't in voice, says so when nothing would change (already muted, already in that channel), refuses disconnecting, muting or deafening yourself, and applies role hierarchy like `/timeout` (moving yourself is allowed). Both the moderator and Thalor must be able to join the destination channel. `mute`, `unmute`, `deafen`, `undeafen` and `move` offer the 60-second Undo (move puts the member back where they were). Every action is logged to the mod log (`modActions`). No moderation case is created, as with `/nickname`.
+- `/voice moveall` (`moveAllPlan()`): moves up to 50 members (`MOVE_ALL_MAX`) one at a time, skips bots unless `include_bots:true` and skips members the moderator doesn't outrank (the moderator moves along); the reply counts moved, skipped and failed members and says when more are left.
+- Move Members, Mute Members and Deafen Members in `OPTIONAL_BOT_PERMISSIONS` (`src/permissions/botPermissionGuide.ts`): listed on `/docs` as optional, never requested on the invite, so the invite integer is unchanged.
+- `registerMemoryTrim()` in `src/utils/memoryGuard.ts`: modules add their own trim without wiring it into `main.ts`. The website's rendered page cache (`HtmlCache.clear()`, up to 8 MB) and the parsed changelogs (`clearChangelogCache()`, about 1.6 MB) register themselves. Booting the site and warming every page, the two trims freed 7 MB of heap in a local run.
+- `heap` on `GET /health` (`heapReading()` in `src/web/apiRoutes.ts`, `memorySnapshot()` in `src/utils/memoryGuard.ts`): `usedMb`, `totalMb`, `limitMb` and `externalMb`. `memoryMb` (resident size) is unchanged.
+- A startup warning (`envWarnings()`, `RETIRED_AEGIS_DB_VARS` in `src/config/env.ts`) naming `AEGIS_DB_ENABLED`, `AEGIS_DB_PORT`, `AEGIS_BACKEND_URL` or `AEGIS_BACKEND_SECRET` when set: they do nothing since AegisDB was removed in 4.9.0. Values are never logged. `AEGIS_DB_PATH` is not warned about because the Docker image still sets it.
+- Tests: `tests/release4100.test.ts` (memory guard cooldown and registered trims, heap readings, page and changelog cache trims, MongoDB pool options, `/voice` rules and definition, retired variable warnings, dashboard form fields, `/favicon.ico`, `@types/node`).
+
+### Changed
+- Memory guard cooldown (`TRIM_COOLDOWN_MS`, `MEMORY_HARD_RATIO`): between 80% and 95% of the memory limit it trims at most once every 5 minutes; past 95% it trims on every check as before. V8 rarely returns freed heap to the system, so resident size stayed above 80% after a trim and the guard emptied the message cache (which edit and delete logs read) every minute without lowering it further.
+- MongoDB connection options (`MONGO_CONNECT_OPTIONS` in `src/database/mongo.ts`): `maxPoolSize` 10 (driver default 100), `minPoolSize` 0, `maxIdleTimeMS` 60000 and `serverSelectionTimeoutMS` 15000 (startup gives up on an unreachable database after 15 seconds instead of 30). These take precedence over the same settings in `MONGO_URI`.
+- `@types/node` pinned to `^22` to match the Node 22 runtime (engines, CI, Dockerfile), so the types no longer offer APIs Node 22 lacks; Dependabot ignores its major updates until the Node 24 move.
+- README, `DEPLOYMENT.md`, `.env.example`, `/docs` and `/troubleshooting` describe MongoDB as the only store; the AegisDB setup sections, variable rows and the "set `AEGIS_DB_ENABLED=false`" memory tip are gone. `/troubleshooting` now suggests `NODE_OPTIONS=--max-old-space-size=192` and reading `heap.usedMb` on `/health`.
+- `/developer announce-release` example version in the `version` option description.
+
+### Fixed
+- The `NODE_ENV`/`BOT_ENV` startup warning no longer mentions the removed AegisDB secret.
+
 ## [4.9.0] - 2026-12-28
 
 ### In short

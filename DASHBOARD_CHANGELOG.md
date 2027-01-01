@@ -9,6 +9,19 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [3.1.1] - 2027-01-01
+
+### In short
+
+- Dashboard forms read every posted field the same way: a repeated field no longer turns into odd text in a case reason.
+- The Economy and Votes on/off buttons and the settings import use the same reader.
+- No page, setting or permission changed.
+
+Dashboard 3.1.1, released with bot version 4.10.0 and Website 1.2.0.
+
+### Fixed
+- The Cases reason form, the Members action form, the Economy and Votes on/off buttons, ending Incident Mode and the settings import (`src/web/dashboard/routes/cases.ts`, `members.ts`, `economy.ts`, `plus.ts`, `incident.ts`, `insights.ts`) read posted values with `field()` from `formFields.ts` (the last value, trimmed, and empty for anything that isn't text) instead of `String()` on the raw body, which turned a repeated field into `"a,b"`.
+
 ## [3.1.0] - 2026-12-19
 
 ### In short

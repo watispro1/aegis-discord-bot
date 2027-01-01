@@ -70,11 +70,11 @@ export interface RouteDef {
 
 /** Hand-kept last-change dates for pages that are not built from a changelog or the legal date. */
 export const PAGE_UPDATED: Readonly<Record<string, string>> = {
-  "/features": "2026-12-12",
+  "/features": "2027-01-01",
   "/why": "2026-12-28",
-  "/docs": "2026-12-28",
-  "/troubleshooting": "2026-12-08",
-  "/roadmap": "2026-12-28",
+  "/docs": "2027-01-01",
+  "/troubleshooting": "2027-01-01",
+  "/roadmap": "2027-01-01",
   "/pricing": "2026-12-12",
   "/premium": "2026-12-08",
   "/refunds": "2026-12-08",

@@ -22,7 +22,7 @@ review cases and change settings in a web dashboard.
 | Roadmap | https://aegis-d7af.fadehost.app/roadmap |
 | Support server | https://discord.gg/kyRXD5S89N |
 | Security | https://aegis-d7af.fadehost.app/security (report privately, see [`SECURITY.md`](./SECURITY.md)) |
-| Current version | bot 4.9.0, dashboard 3.1.0, website 1.1.0 |
+| Current version | bot 4.10.0, dashboard 3.1.1, website 1.2.0 |
 
 > **Self-hosting and the source.** Thalor is closed source. Copying, modifying, redistributing
 > or running your own copy, public or private, needs written permission from
@@ -220,7 +220,7 @@ Fill in `.env`. Every variable the code reads:
 | `DISCORD_CLEAR_GUILD_IDS` | no | Comma-separated server IDs whose guild-scoped commands are cleared at startup, so a command does not appear twice after testing. |
 | `BOT_OWNER_IDS` | no | Comma-separated user IDs allowed to run `/developer` and `/sync`. When neither this nor `DISCORD_OWNER_ID` is set, the original owner ID `1320058519642177668` is used. |
 | `DISCORD_OWNER_ID` | no | Legacy single owner ID; added to `BOT_OWNER_IDS`. |
-| `BOT_ENV` | no | `development`, `test` or `production` (the default when unset or unknown). Takes precedence over `NODE_ENV` for the development rules: in `development` or `test`, AegisDB may run without `AEGIS_BACKEND_SECRET` (and accepts requests without it), and the startup summary logs the mode. Any other value is treated as production and logged as a warning. |
+| `BOT_ENV` | no | `development`, `test` or `production` (the default when unset or unknown). Takes precedence over `NODE_ENV` for the development rules: in `development` or `test` the startup summary logs the mode. Any other value is treated as production and logged as a warning. |
 | `METRICS_SECRET` | no | Turns on `GET /metrics` (off and answering 404 when unset or shorter than 16 characters): server, member, shard and command counts, Discord refusals and unexpected errors, per command, since the process started. Send the secret as `Authorization: Bearer <secret>` or `x-metrics-secret`. JSON by default, Prometheus text with `?format=prometheus`. No server names, user IDs or error text. |
 | `LOG_LEVEL` | no | `debug`, `info` (default), `warn` or `error`. |
 | `LOG_FORMAT` | no | `json` (one JSON object per line, no colours) or `pretty`. Defaults to `json` when `NODE_ENV=production`, else `pretty`. |
@@ -296,26 +296,17 @@ turned off or 90 days after the member's last vote or change.
 **MongoDB is the authoritative store** in production: everything the bot and the
 dashboard read and write lives there.
 
-**AegisDB** (`src/database/aegisDb`, a TypeScript key-value engine with a
-write-ahead log) is an optional secondary store, off by default. When turned on
-it runs inside the bot process, and the bot mirrors moderation cases, warnings and config snapshots into it after each
-MongoDB write succeeds, calling it directly rather than over HTTP. If AegisDB is
-unavailable the bot keeps working: mirror writes are retried briefly and then
-dropped, MongoDB still has everything, and the status page shows AegisDB as
-degraded. Its data directory is `AEGIS_DB_PATH` (default `./data/aegis-db`); see
-[`DEPLOYMENT.md`](./DEPLOYMENT.md) for its settings and backups.
-
-AegisDB is off unless `AEGIS_DB_ENABLED=true`: by default the bot opens no engine,
-mirrors nothing and keeps everything in MongoDB alone, which saves the engine's
-memory on small hosts (production runs this way). Set `AEGIS_DB_ENABLED=true` (and
-`AEGIS_BACKEND_SECRET` outside development) to turn the mirror on.
+AegisDB, the experimental in-process mirror of MongoDB, was removed in 4.9.0.
+Its `AEGIS_DB_*` and `AEGIS_BACKEND_*` settings do nothing now; startup logs a
+warning naming `AEGIS_DB_ENABLED`, `AEGIS_DB_PORT` or `AEGIS_BACKEND_*` when set,
+so they can be deleted from the host.
 
 ## Deploying to FadeHost
 
 Thalor runs on FadeHost's free plan at https://aegis-d7af.fadehost.app. FadeHost
 runs uploaded code: the zip from `scripts/fadehost-bundle.sh`, which is the
 tracked files plus a prebuilt `dist/` (build command `echo prebuilt`, start
-command `npm start`, `PORT=8080`, AegisDB in `/data/aegis-db`). Pushes do not
+command `npm start`, `PORT=8080`). Pushes do not
 deploy; upload the zip and press Deploy on FadeHost. The old Fly.io
 configuration was removed in 4.5.0.
 

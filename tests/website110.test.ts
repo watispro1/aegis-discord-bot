@@ -37,11 +37,13 @@ before(async () => {
   clearCatalogCache();
 });
 
-test("Website 1.1.0: WEBSITE_VERSION matches WEBSITE_CHANGELOG.md newest release", () => {
-  assert.equal(WEBSITE_VERSION, "1.1.0");
+test("Website 1.1.0 is in WEBSITE_CHANGELOG.md, followed by 1.0.0 (1.2.0 since bot 4.10.0)", () => {
+  assert.equal(WEBSITE_VERSION, "1.2.0");
   const log = getWebsiteChangelog();
-  assert.equal(log.releases[0]?.version, "1.1.0");
-  assert.equal(log.releases[1]?.version, "1.0.0");
+  assert.equal(log.releases[0]?.version, WEBSITE_VERSION);
+  const i = log.releases.findIndex((r) => r.version === "1.1.0");
+  assert.ok(i > 0);
+  assert.equal(log.releases[i + 1]?.version, "1.0.0");
 });
 
 test("extractCommandNames finds slash commands and skips site routes", () => {
