@@ -42,6 +42,21 @@ export const OPTIONAL_BOT_PERMISSIONS: { flag: bigint; name: string; why: string
     name: "View Audit Log",
     why: "only for /antinuke; Discord sends Thalor the audit log entries anti-nuke counts only when its role has it",
   },
+  {
+    flag: PermissionFlagsBits.MoveMembers,
+    name: "Move Members",
+    why: "only for /voice disconnect, move and moveall",
+  },
+  {
+    flag: PermissionFlagsBits.MuteMembers,
+    name: "Mute Members",
+    why: "only for /voice mute and unmute",
+  },
+  {
+    flag: PermissionFlagsBits.DeafenMembers,
+    name: "Deafen Members",
+    why: "only for /voice deafen and undeafen",
+  },
 ];
 
 /** Why Thalor asks for each invite permission, keyed by discord.js flag name. */
