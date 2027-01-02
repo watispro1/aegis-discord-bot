@@ -29,16 +29,29 @@ export interface VoiceModerationState {
 }
 
 /** Where one log category is posted, from the saved logging settings. Pure. */
-export function logRoute(guild: SettingsSnapshot["guild"], key: string, channels: readonly ChannelOption[]): LogRoute {
+export function logRoute(
+  guild: SettingsSnapshot["guild"],
+  key: string,
+  channels: readonly ChannelOption[],
+): LogRoute {
   if (!guild.loggingEnabled) return { state: "off", why: "logging-off" };
   if (!isLogCategoryOn(guild.logCategories, key)) return { state: "off", why: "category-off" };
   const override = guild.logChannels?.[key] || "";
   const channelId = override || guild.loggingChannelId || "";
   if (!channelId) return { state: "off", why: "no-channel" };
-  return { state: "on", channelId, channelName: channels.find(c => c.id === channelId)?.name ?? null, override: Boolean(override) };
+  return {
+    state: "on",
+    channelId,
+    channelName: channels.find((c) => c.id === channelId)?.name ?? null,
+    override: Boolean(override),
+  };
 }
 
-export function voiceModerationState(snapshot: SettingsSnapshot, channels: readonly ChannelOption[], perms: VoicePermissions | null): VoiceModerationState {
+export function voiceModerationState(
+  snapshot: SettingsSnapshot,
+  channels: readonly ChannelOption[],
+  perms: VoicePermissions | null,
+): VoiceModerationState {
   return {
     modLog: logRoute(snapshot.guild, "modActions", channels),
     voiceActivity: logRoute(snapshot.guild, "voiceEvents", channels),
@@ -54,7 +67,9 @@ const OFF_TEXT: Record<Extract<LogRoute, { state: "off" }>["why"], string> = {
 
 function routeText(r: LogRoute): string {
   if (r.state === "off") return esc(OFF_TEXT[r.why]);
-  const where = r.channelName ? `<code class="inline">#${esc(r.channelName)}</code>` : `a channel Thalor cannot see (<code class="inline">${esc(r.channelId)}</code>)`;
+  const where = r.channelName
+    ? `<code class="inline">#${esc(r.channelName)}</code>`
+    : `a channel Thalor cannot see (<code class="inline">${esc(r.channelId)}</code>)`;
   return `Posted to ${where}${r.override ? " (its own channel)" : ""}.`;
 }
 
@@ -63,7 +78,9 @@ function pill(on: boolean, onLabel: string, offLabel: string): string {
 }
 
 /** The voice permissions Thalor is missing, with the subcommands each one blocks. Pure. */
-export function missingVoicePermissions(p: VoicePermissions): Array<{ name: string; blocks: string }> {
+export function missingVoicePermissions(
+  p: VoicePermissions,
+): Array<{ name: string; blocks: string }> {
   const out: Array<{ name: string; blocks: string }> = [];
   if (!p.move) out.push({ name: "Move Members", blocks: "/voice disconnect, move and moveall" });
   if (!p.mute) out.push({ name: "Mute Members", blocks: "/voice mute" });
@@ -74,11 +91,12 @@ export function missingVoicePermissions(p: VoicePermissions): Array<{ name: stri
 export function voiceModerationPanel(ctx: GuildContext, s: VoiceModerationState): string {
   const dash = `/dashboard/${esc(ctx.guild.id)}`;
   const missing = s.perms ? missingVoicePermissions(s.perms) : [];
-  const permsRow = s.perms === null
-    ? `<span class="status-pill off">Unknown</span> <span class="muted">Thalor could not read its own permissions in this server right now.</span>`
-    : missing.length
-      ? `<span class="status-pill off">${missing.length} missing</span> <span class="muted">Give Thalor's role ${missing.map(m => `<strong>${esc(m.name)}</strong> (for <code class="inline">${esc(m.blocks)}</code>)`).join(", ")}. The rest of /voice works without ${missing.length === 1 ? "it" : "them"}.</span>`
-      : `<span class="status-pill on">All set</span> <span class="muted">Thalor can move, mute and deafen members.</span>`;
+  const permsRow =
+    s.perms === null
+      ? `<span class="status-pill off">Unknown</span> <span class="muted">Thalor could not read its own permissions in this server right now.</span>`
+      : missing.length
+        ? `<span class="status-pill off">${missing.length} missing</span> <span class="muted">Give Thalor's role ${missing.map((m) => `<strong>${esc(m.name)}</strong> (for <code class="inline">${esc(m.blocks)}</code>)`).join(", ")}. The rest of /voice works without ${missing.length === 1 ? "it" : "them"}.</span>`
+        : `<span class="status-pill on">All set</span> <span class="muted">Thalor can move, mute and deafen members.</span>`;
   return `<section class="panel-card voice-mod" aria-labelledby="voice-mod-h" id="voice-moderation">
     <h2 class="section-title" id="voice-mod-h">Mod log and /voice</h2>
     <p class="muted">Every moderation action, including <a href="/commands#cmd-voice"><code class="inline">/voice</code></a> disconnect, move, mute, deafen and moveall, is posted under <strong>Moderation actions</strong>. Warnings, timeouts, kicks and bans are also kept as cases on <a href="${dash}/cases">Cases</a>; /voice actions are not cases, so the mod log is their only record.</p>

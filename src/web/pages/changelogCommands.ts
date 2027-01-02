@@ -127,7 +127,8 @@ export function newCommandVersions(
   for (const g of buildCommandChangelog(dated, liveCommandNames)) {
     if (!g.active) continue;
     const oldest = g.entries[g.entries.length - 1];
-    if (oldest && oldest.kind === "Added" && recentVersions.has(oldest.version)) out.set(g.name, oldest.version);
+    if (oldest && oldest.kind === "Added" && recentVersions.has(oldest.version))
+      out.set(g.name, oldest.version);
   }
   return out;
 }
