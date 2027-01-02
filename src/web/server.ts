@@ -38,6 +38,8 @@ import { liveVotesDashboard } from "./dashboard/routes/plus";
 import { mongoModTeam } from "./dashboard/modTeamData";
 import { securityHeaders } from "./securityHeaders";
 import { databaseConnected } from "../services/statusMonitor";
+import { registerMemoryTrim } from "../utils/memoryGuard";
+import { clearChangelogCache } from "./changelog";
 import { markStopping, registerApiRoutes } from "./apiRoutes";
 import { registerTopggWebhook } from "./topggWebhook";
 import { listenErrorHint } from "../utils/startupHints";
@@ -186,6 +188,11 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
   for (const [path, prepared, maxAge] of staticAssets) {
     app.get(path, (req, res) => sendAsset(req, res, prepared, assetCacheControl(req.query.v, ASSET_VERSION, maxAge)));
   }
+  // Browsers, feed readers and crawlers ask for /favicon.ico whatever the page links (4.10.0: it was a 404).
+  app.get("/favicon.ico", (_req, res) => {
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.redirect(301, "/assets/favicon.svg");
+  });
 
   registerApiRoutes(app, {
     online, databaseReady: opts.databaseReady ?? databaseConnected, stats: () => collectStats(client), version: SITE_VERSION, startedAt: STARTED_AT,
@@ -218,6 +225,9 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
   // is not an input. Live stats on the home page may be up to the TTL stale.
   // /status stays uncached; the dashboard never passes through here.
   const htmlCache = new HtmlCache(PUBLIC_HTML_TTL_MS);
+  // Under memory pressure the guard empties it; pages render again on the next request.
+  registerMemoryTrim({ name: "page cache", run: () => htmlCache.clear() });
+  registerMemoryTrim({ name: "changelogs", run: clearChangelogCache });
   for (const route of ROUTES) {
     const cacheable = route.path !== "/status";
     app.get(route.path, async (req, res, next) => {

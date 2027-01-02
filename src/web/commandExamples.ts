@@ -16,6 +16,12 @@ export const CURATED_EXAMPLES: Record<string, string[]> = {
     "/ban user:@member reason:Cooling off duration:7d",
   ],
   kick: ["/kick user:@member reason:Alt account"],
+  voice: [
+    "/voice mute user:@member reason:Mic spam or soundboard abuse",
+    "/voice move user:@member channel:#General VC",
+    "/voice moveall from:#Lobby to:#Stage include_bots:false",
+    "/voice disconnect user:@member",
+  ],
   softban: [
     "/softban user:@member reason:Spam wave",
     "/softban user:@member reason:Scam links delete_messages:7 silent:true",

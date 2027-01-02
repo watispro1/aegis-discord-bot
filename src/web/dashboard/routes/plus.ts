@@ -14,7 +14,7 @@ import { searchSettings, settingsQuery } from "../settingsSearch";
 import { renderVotes } from "../views/votes";
 import { renderModTeam } from "../views/modTeam";
 import { renderSettingsSearch } from "../views/settingsSearch";
-import type { FormBody } from "../validation";
+import { field, type FormBody } from "../validation";
 import { type GuildLocals, type RouteKit } from "./context";
 
 /** Production wiring: the live vote store (Mongo). Tests pass deps.votes or get the in-memory default. */
@@ -47,7 +47,7 @@ export function registerPlusRoutes(router: Router, k: RouteKit): void {
   router.post("/:guildId/votes/bonus", ...guildPost, async (req, res, next) => {
     try {
       const ctx = locals(res);
-      const enabled = String((req.body as FormBody)?.enabled ?? "") === "on";
+      const enabled = field(req.body as FormBody, "enabled") === "on";
       await votes.setBonus(ctx.guild.id, enabled);
       await logAudit(
         ctx,

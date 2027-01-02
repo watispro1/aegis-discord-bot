@@ -5,7 +5,7 @@ import { ACTION_PERMISSION, memberActionRefusal, type SearchHit } from "../extra
 import { parseMemberAction, searchQuery } from "../extrasValidation";
 import { renderMember, renderMemberSearch, renderSearch } from "../views/members";
 import { MODULE_NAV } from "../views/layout";
-import type { FormBody } from "../validation";
+import { field, type FormBody } from "../validation";
 import { type GuildLocals, type RouteKit } from "./context";
 
 export function registerMemberRoutes(router: Router, k: RouteKit): void {
@@ -49,7 +49,7 @@ export function registerMemberRoutes(router: Router, k: RouteKit): void {
       const member = await extras.member(ctx.guild.id, userId);
       if (!member) return fail(res, 404, "Member not found", "Discord has no user with that ID.", ctx.viewer);
       const again = async (status: number, errors: Record<string, string>) =>
-        send(res, renderMember(deps.site, ctx, { member, records: await extras.memberRecords(ctx.guild.id, userId), noticeCode: null, errors, values: { action: String(body.action ?? ""), reason: String(body.reason ?? ""), minutes: String(body.minutes ?? "") } }), status);
+        send(res, renderMember(deps.site, ctx, { member, records: await extras.memberRecords(ctx.guild.id, userId), noticeCode: null, errors, values: { action: field(body, "action"), reason: field(body, "reason"), minutes: field(body, "minutes") } }), status);
       const parsed = parseMemberAction(body);
       if (!parsed.ok) return again(400, parsed.errors);
       const input = parsed.value;

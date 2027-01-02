@@ -36,9 +36,9 @@ function fixture(name: string): string {
   return hit[1];
 }
 
-test("3.x: the dashboard is on the 3.0 redesign (3.1.0 since bot 4.8.0)", () => {
+test("3.x: the dashboard is on the 3.0 redesign (3.1.0 since bot 4.8.0, 3.1.1 since 4.10.0)", () => {
   assert.match(DASHBOARD_VERSION, /^3\.\d+\.\d+$/);
-  assert.equal(DASHBOARD_VERSION, "3.1.0");
+  assert.equal(DASHBOARD_VERSION, "3.1.1");
 });
 
 test("3.0 sidebar: every page from 2.x is still reachable, grouped by job (3.1 adds Mod team and Votes)", () => {

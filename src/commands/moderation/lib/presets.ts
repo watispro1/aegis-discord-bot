@@ -1,6 +1,6 @@
 /**
  * Reason presets for moderation commands that had no suggestions yet
- * (/purge, /lock, /unban, /removetimeout, /clearwarnings, /case edit). The
+ * (/purge, /lock, /unban, /removetimeout, /clearwarnings, /case edit, /voice). The
  * moderator can always ignore them and type their own reason: whatever they
  * typed is offered first, keeping its casing. Pure; unit-tested.
  */
@@ -47,6 +47,14 @@ export const UNTIMEOUT_REASON_PRESETS: readonly Preset[] = [
   { name: "Timeout issued by mistake", value: "Timeout issued by mistake" },
   { name: "Appeal accepted", value: "Appeal accepted" },
   { name: "Apologised / behaviour improved", value: "Apologised, behaviour improved" },
+];
+
+export const VOICE_REASON_PRESETS: readonly Preset[] = [
+  { name: "Mic spam or soundboard abuse", value: "Mic spam or soundboard abuse" },
+  { name: "Loud or disruptive audio", value: "Loud or disruptive audio" },
+  { name: "Harassment in voice", value: "Harassment in voice" },
+  { name: "Wrong channel — moving to the right one", value: "Moving to the right channel" },
+  { name: "Event or stage management", value: "Event or stage management" },
 ];
 
 export const CLEARWARNINGS_REASON_PRESETS: readonly Preset[] = [

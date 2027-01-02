@@ -1,7 +1,7 @@
 /** Guild overview and cases: /:guildId, /:guildId/cases[/:caseId[/reason|/revoke]]. */
 import type { Router } from "express";
 import { describeChanges } from "../audit";
-import { parseRevoke, parseCaseFilter, parseCaseReason, type FormBody } from "../validation";
+import { field, parseRevoke, parseCaseFilter, parseCaseReason, type FormBody } from "../validation";
 import { renderCase, renderCases, renderOverview } from "../views";
 import { CASES_PER_PAGE, type RouteKit, type GuildLocals } from "./context";
 import { casesToCsv } from "../casesCsv";
@@ -109,7 +109,7 @@ export function registerCaseRoutes(router: Router, k: RouteKit): void {
       if (!record) return fail(res, 404, "Case not found", "No case or warning with that ID exists in this server.", ctx.viewer);
       const parsed = parseCaseReason(req.body as FormBody);
       if (!parsed.ok) {
-        return send(res, renderCase(deps.site, ctx, record, { reasonError: parsed.errors.reason, reasonValue: String((req.body as FormBody).reason ?? "") }), 400);
+        return send(res, renderCase(deps.site, ctx, record, { reasonError: parsed.errors.reason, reasonValue: field(req.body as FormBody, "reason") }), 400);
       }
       const edited = await deps.data.editCaseReason(ctx.guild.id, caseId, parsed.value, actorOf(ctx));
       if (edited) await logAudit(ctx, "case.reason", caseId, describeChanges({ reason: record.reason }, { reason: parsed.value }));

@@ -104,9 +104,10 @@ LOG_LEVEL="info"
 PORT="8080"
 ```
 
-AegisDB is off by default, so no AegisDB variables are needed. To turn the mirror on,
-add `AEGIS_DB_ENABLED="true"`, `AEGIS_DB_PATH="/data/aegis-db"` and
-`AEGIS_BACKEND_SECRET="<output of: openssl rand -hex 32>"`.
+No AegisDB variables are needed: AegisDB was removed in 4.9.0. If the host still has
+`AEGIS_DB_ENABLED`, `AEGIS_DB_PORT`, `AEGIS_BACKEND_URL` or `AEGIS_BACKEND_SECRET`,
+startup logs a warning naming them; they do nothing and can be deleted (so can
+`AEGIS_DB_PATH`, which is not warned about because the Docker image sets it).
 
 `SITE_URL` defaults to `https://aegis-d7af.fadehost.app`; set it only for
 another address. Optional:
@@ -171,8 +172,7 @@ After first deploy, verify the following in the FadeHost console:
   the process stops. FadeHost keeps a free bot running; only its web address
   sleeps when idle.
 - `PORT=8080` is the port FadeHost serves the web address from.
-- AegisDB lives in `/data/aegis-db`, on the disk that survives deploys. It is
-  a directory lock, so the app runs exactly one process.
+- The app runs exactly one process (see "Run one instance" below).
 - Fly.io is no longer used; its `fly.toml` was removed in 4.5.0.
 
 ### Client IP behind the proxy
@@ -210,8 +210,6 @@ What breaks with two:
 - **Discord events**: the bot logs in without sharding, so every process receives every
   message, join and button press. Automod, logging, welcome messages, Ghost Watch alerts,
   ModMail and component replies would all run twice.
-- **AegisDB**: the engine takes a directory lock on `/data/aegis-db`; a second process
-  finds it locked and runs without the mirror (MongoDB is unaffected).
 - **In-memory state** is per process: automod spam counters and penalty cooldowns, command
   cooldowns, the watchlist and trust caches, Incident Mode join counting, giveaway end
   timers, and the dashboard and `/api` rate limits unless `RATE_LIMIT_STORE=mongo`.
@@ -263,40 +261,17 @@ earlier deploy from the app's deploy history on FadeHost.
 The app's page on FadeHost has the live console (logs), its files under
 `/data`, the environment variables, and the deploy history.
 
-### Data stores: MongoDB and AegisDB
+### Data store: MongoDB
 
-- **MongoDB is the authoritative store.** Every command, the dashboard and the
+- **MongoDB is the only store.** Every command, the dashboard and the
   schedulers read and write MongoDB. Back it up (see below); it is the data that matters.
-- **AegisDB is an optional secondary store, off by default**: the TypeScript engine in
-  `src/database/aegisDb`, run inside the bot process when `AEGIS_DB_ENABLED=true`. After a MongoDB write succeeds, the bot mirrors moderation cases,
-  warnings and config snapshots into it. The bot calls the engine in process, not over HTTP.
-- **If AegisDB is unavailable** (data directory locked by another process, disk full, missing
-  `AEGIS_BACKEND_SECRET` outside development) the bot keeps working on MongoDB: mirror writes
-  are retried from a small in-memory queue and dropped after a few attempts, and `/status`
-  shows AegisDB as degraded while the bot stays operational. Nothing is lost from MongoDB.
-- **Storage**: write-ahead log `ts-wal.jsonl` and rotated snapshots `ts-snapshot.<ts>.json`
-  (the newest three are kept) in `AEGIS_DB_PATH` (`/data/aegis-db` on FadeHost). The engine
-  compacts every 5 minutes when the WAL has new writes, and on shutdown. If the newest
-  snapshot is damaged it loads the newest one that parses and logs `SNAPSHOT FALLBACK`.
-  A WAL line corrupted mid-file is skipped with a `WAL CORRUPTION` error, and the original
-  WAL is kept as `ts-wal.jsonl.corrupt-<ts>`. To back it up, copy the newest
-  `ts-snapshot.<ts>.json` (and `ts-wal.jsonl`) out of `/data/aegis-db` (the Files tab or SFTP);
-  restore by stopping the bot and placing them in an empty data directory. An older
-  single `ts-snapshot.json` is still read.
-- **HTTP API**: the engine also listens on `127.0.0.1:$AEGIS_DB_PORT` (default 4000) for
-  outside tools, protected by `AEGIS_BACKEND_SECRET`. If that port is taken the engine still
-  runs; only the listener is skipped. `GET /api/db/stats` (with the secret) reports document
-  counts and WAL size.
-- **External AegisDB**: set `AEGIS_BACKEND_URL` only to point the bot at an AegisDB in another
-  process; the bot then talks HTTP to it and does not open a local engine.
-- **On or off**: AegisDB is off unless `AEGIS_DB_ENABLED` is `true` (also `1`, `on`, `yes`).
-  Off (unset, empty or `false`, the default since 4.2.0 and how production runs) skips
-  AegisDB entirely: no engine in the bot's heap, no WAL or snapshot writes, no mirror writes
-  and no health probe (an `AEGIS_BACKEND_URL` is ignored too). The bot runs on MongoDB alone,
-  `/status` does not list the AegisDB component and `AEGIS_BACKEND_SECRET` is not required.
-  Any other value stops startup with a clear error. Turning it on later starts from whatever
-  is in `AEGIS_DB_PATH`; nothing is backfilled from MongoDB, so delete that directory if you
-  don't plan to turn it on again.
+- **Connection pool (4.10.0)**: the bot opens at most 10 connections, closes idle ones
+  after a minute, and gives up finding a server after 15 seconds at startup
+  (`MONGO_CONNECT_OPTIONS` in `src/database/mongo.ts`). These options take precedence
+  over the same settings in `MONGO_URI`.
+- **AegisDB was removed in 4.9.0** (it was an optional in-process mirror, off in
+  production since 4.1.0). Nothing reads `/data/aegis-db` any more; delete that
+  directory and the `AEGIS_*` database variables from the host when convenient.
 
 ### MongoDB Atlas
 
@@ -328,8 +303,6 @@ If anything is missing or malformed it logs **one** error listing every problem
 and exits with code 1, so fix the whole list before redeploying. Conditionally
 required variables:
 
-- `AEGIS_BACKEND_SECRET`: required only when `AEGIS_DB_ENABLED=true` and `BOT_ENV`/`NODE_ENV`
-  is not `development` or `test`.
 - `DASHBOARD_SESSION_SECRET` (32+ characters): required once `DISCORD_CLIENT_SECRET` is set.
 - `STRIPE_*` values are optional and never stop startup. Web checkout turns on by itself
   when all four are present and valid; absent, partial or malformed values only keep it
@@ -350,8 +323,6 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `LOG_FORMAT`              | Optional | `json` or `pretty` (default: `json` when `NODE_ENV=production`, else `pretty`) |
 | `BOT_OWNER_IDS`           | Optional | Comma-separated owner user IDs for `/developer` and `/sync`. Fallback when unset (and `DISCORD_OWNER_ID` unset): `1320058519642177668`; with `BOT_ENV=production` the startup log then warns that the built-in owner is in use |
 | `DISCORD_OWNER_ID`        | Optional | Legacy single owner ID, added to `BOT_OWNER_IDS`                |
-| `AEGIS_BACKEND_SECRET`    | With AegisDB | AegisDB shared secret; required outside development/test when `AEGIS_DB_ENABLED=true` |
-| `AEGIS_DB_ENABLED`        | Optional | `true` runs the AegisDB mirror; unset or `false` runs on MongoDB only (default: off) |
 | `PORT`                    | Optional | HTTP port for web server (default: `3000`; `8080` on FadeHost)  |
 | `SITE_URL`                | Optional | Public site URL, used for SEO, canonical links and links in bot replies (e.g. `https://aegis-d7af.fadehost.app`) |
 | `BOT_INVITE_URL`          | Optional | Custom OAuth2 invite URL                                        |
@@ -371,11 +342,9 @@ A `.env` file is read only when `NODE_ENV` is not `production`; the Docker image
 | `TOPGG_WEBHOOK_AUTH`      | Optional | Shared secret for the top.gg vote webhook at `/webhooks/topgg` (see the README); the webhook answers 503 without it. Shorter than 16 characters logs a SECURITY warning |
 | `TOPGG_VOTE_COINS`        | Optional | Coins per vote, claimed with `/vote` in a server with the economy on (default `200`; `0` = off) |
 | `TOPGG_VOTE_WEEKEND_MULTIPLIER` | Optional | Weekend multiplier for the voter perk (default `2`; `1` = off; max `5`) |
-| `AEGIS_DB_PATH`           | Optional | AegisDB data directory (default `./data/aegis-db`; `/data/aegis-db` on FadeHost and in the Docker image); a path, not a URL |
+| `AEGIS_DB_PATH`           | Retired  | Unused since AegisDB was removed in 4.9.0 (startup warns about `AEGIS_DB_ENABLED`, `AEGIS_DB_PORT` and `AEGIS_BACKEND_*`) |
 | `METRICS_SECRET`          | Optional | Turns on `/metrics` (bearer secret, 16+ characters; shorter keeps it off and logs a SECURITY warning) |
 | `BETA_GUILD_ID`           | Optional | Beta test server ID (must be a Discord ID) |
-| `AEGIS_DB_PORT`           | Optional | Port of AegisDB's local HTTP API for outside tools (default `4000`) |
-| `AEGIS_BACKEND_URL`       | Optional | Use an external AegisDB over HTTP instead of the in-process engine (normally unset) |
 
 ## Web dashboard
 

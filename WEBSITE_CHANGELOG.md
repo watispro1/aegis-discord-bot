@@ -11,6 +11,26 @@ The website has its own version numbers, separate from the bot's and the
 dashboard's. Website 1.0.0 is the first: earlier site changes are recorded in
 the bot changelog of the release that shipped them.
 
+## [1.2.0] - 2027-01-01
+
+### In short
+
+- `/favicon.ico` now works (it answered 404), so browsers, feed readers and search engines find Thalor's icon.
+- `/commands` and `/features` list the new `/voice` command, and `/roadmap` marks voice moderation as shipped.
+- `/docs` and `/troubleshooting` no longer tell self-hosters to turn AegisDB on or off; the memory tips now point at `NODE_OPTIONS` and the heap numbers on `/health`.
+- The website lets go of its page cache and parsed changelogs when the host runs low on memory.
+
+Website 1.2.0, released with bot version 4.10.0 and dashboard 3.1.1. No route was removed or renamed.
+
+### Added
+- `GET /favicon.ico` (`src/web/server.ts`): a permanent redirect to `/assets/favicon.svg`, cached for a day.
+- `/voice` on `/commands` (from the command itself) with curated examples in `src/web/commandExamples.ts`, a "Voice moderation" card on `/features` (`src/web/pages/featuresData.ts`), and "Voice moderation" under Shipped on `/roadmap` (4.10.0).
+- `heap` on `/health` (see `CHANGELOG.md` 4.10.0).
+
+### Changed
+- `/docs` self-hosting copy and the `/troubleshooting` "runs out of memory" answer (`src/web/pages/docs.ts`, `src/web/pages/troubleshooting.ts`): MongoDB is the only database; suggests `NODE_OPTIONS=--max-old-space-size=192` on a 256 MB host and explains `memoryMb` against `heap.usedMb`. `PAGE_UPDATED` for `/features`, `/docs`, `/troubleshooting` and `/roadmap` is 2027-01-01.
+- The rendered page cache (`HtmlCache`, `src/web/pageCache.ts`) gained `clear()` and is emptied by the memory guard under pressure, as are the parsed changelogs behind `/changelog*`; both rebuild on the next request.
+
 ## [1.1.0] - 2026-12-28
 
 ### In short

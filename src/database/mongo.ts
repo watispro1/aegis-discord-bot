@@ -31,6 +31,12 @@ export function watchConnection(
   };
 }
 
+/**
+ * Pool sized for one small process (4.10.0): the driver defaults to 100 sockets and never closes idle
+ * ones. 10 leaves room for bursts; an unreachable server fails startup in 15 s instead of 30.
+ */
+export const MONGO_CONNECT_OPTIONS = Object.freeze({ maxPoolSize: 10, minPoolSize: 0, maxIdleTimeMS: 60_000, serverSelectionTimeoutMS: 15_000 } satisfies mongoose.ConnectOptions);
+
 /** Why connectDatabase() failed. main()'s catch logs it ("Fatal startup error") and exits 1. */
 export class DatabaseConnectError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
@@ -46,7 +52,7 @@ export class DatabaseConnectError extends Error {
  */
 export async function connectDatabase(
   uri: string | undefined = process.env.MONGO_URI,
-  connect: (uri: string) => Promise<unknown> = (u) => mongoose.connect(u),
+  connect: (uri: string) => Promise<unknown> = (u) => mongoose.connect(u, { ...MONGO_CONNECT_OPTIONS }),
 ): Promise<void> {
   if (!uri?.trim()) {
     throw new DatabaseConnectError(

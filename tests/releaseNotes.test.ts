@@ -12,13 +12,35 @@ const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).
 const botRelease = (v: string) => bot.find((r) => r.version === v)!;
 const dashRelease = (v: string) => dash.find((r) => r.version === v)!;
 
-test("4.9.0: newest bot release, djs-plugin 0.9.0, snooze jump link, hierarchy hardening and Website 1.1.0", () => {
+test("4.10.0: newest bot release, /voice, memory guard cooldown and trims, MongoDB pool, with dashboard 3.1.1", () => {
   const r = bot[0];
+  assert.equal(r.version, "4.10.0");
+  assert.equal(r.date, "2027-01-01");
+  assert.equal(VERSION, "4.10.0");
+  assert.equal(DASHBOARD_VERSION, "3.1.1");
+  assert.equal(bot[1].version, "4.9.0");
+  assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
+  for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
+  assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed"]);
+  const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
+  for (const needle of [
+    "/voice", "/voice moveall", "MOVE_ALL_MAX", "OPTIONAL_BOT_PERMISSIONS", "registerMemoryTrim", "TRIM_COOLDOWN_MS",
+    "MONGO_CONNECT_OPTIONS", "maxPoolSize", "heap.usedMb", "RETIRED_AEGIS_DB_VARS", "Dashboard 3.1.1", "Website 1.2.0",
+    "release4100.test.ts",
+  ]) assert.ok(text.includes(needle), `4.10.0 mentions ${needle}`);
+  const d = dash[0];
+  assert.equal(d.version, "3.1.1");
+  assert.equal(d.date, "2027-01-01");
+  assert.equal(dash[1].version, "3.1.0");
+  const dtext = [...d.summary, ...d.notes, ...d.sections.flatMap((s) => s.items)].join(" ");
+  for (const needle of ["field()", "bot version 4.10.0"]) assert.ok(dtext.includes(needle), `dashboard 3.1.1 mentions ${needle}`);
+});
+
+test("4.9.0: djs-plugin 0.9.0, snooze jump link, hierarchy hardening and Website 1.1.0", () => {
+  const r = botRelease("4.9.0");
   assert.equal(r.version, "4.9.0");
   assert.equal(r.date, "2026-12-28");
-  assert.equal(VERSION, "4.9.0");
-  assert.equal(DASHBOARD_VERSION, "3.1.0");
-  assert.equal(bot[1].version, "4.8.0");
+  assert.equal(bot[bot.indexOf(r) + 1].version, "4.8.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed", "Removed"]);
@@ -56,10 +78,10 @@ test("4.8.0: top.gg votes, env checks and contributor terms, with dashboard 3.1.
     "AEGIS_DB_PATH", "BETA_GUILD_ID", "DEFAULT_BOT_OWNER_ID", "DatabaseConnectError", "HEALTHCHECK", "Closes #106", "Dashboard 3.1.0",
     "envValidation48.test.ts", "mongoConnect.test.ts",
   ]) assert.ok(text.includes(needle), `4.8.0 mentions ${needle}`);
-  const d = dash[0];
+  const d = dashRelease("3.1.0");
   assert.equal(d.version, "3.1.0");
   assert.equal(d.date, "2026-12-19");
-  assert.equal(dash[1].version, "3.0.0");
+  assert.equal(dash[dash.indexOf(d) + 1].version, "3.0.0");
   assert.ok(d.summary.length >= 3 && d.summary.length <= 8);
   const dtext = [...d.summary, ...d.notes, ...d.sections.flatMap((s) => s.items)].join(" ");
   for (const needle of ["top.gg vote", "bot version 4.8.0", "TX_LABELS"]) assert.ok(dtext.includes(needle), `dashboard 3.1.0 mentions ${needle}`);

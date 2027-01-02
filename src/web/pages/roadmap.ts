@@ -87,6 +87,7 @@ export const ROADMAP: RoadmapGroup[] = [
  * under Planned. Newest first.
  */
 export const SHIPPED: ShippedItem[] = [
+  { title: "Voice moderation", text: "Disconnect, move, server-mute or server-deafen a member in voice, or move a whole channel at once, with a 60-second Undo and a mod log entry.", command: "/voice", version: "4.10.0" },
   { title: "Snooze keeps the jump link", text: "Snoozing a personal reminder from its DM keeps the link back to the message it was set from.", command: "/remindme snooze", version: "4.9.0" },
   { title: "Anti-nuke protection", text: "Opt-in: spots one account deleting channels or roles, banning or kicking far faster than normal, strips its dangerous roles or times it out, and alerts the log channel.", command: "/antinuke", version: "4.5.0" },
   { title: "Daily quests", text: "Small daily goals that pay out coins: 3 a day, 5 with Thalor Premium.", command: "/quests", version: "4.0.0" },

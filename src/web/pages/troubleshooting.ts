@@ -176,7 +176,8 @@ const ISSUES: { group: string; id: string; items: { q: string; a: string }[] }[]
       {
         q: "The bot runs out of memory on a small host",
         a: `<ol>
-          <li>Set <code>AEGIS_DB_ENABLED=false</code>. MongoDB stays the only database and the in-memory AegisDB mirror is skipped, which saves a good share of memory.</li>
+          <li>Set <code>NODE_OPTIONS=--max-old-space-size=192</code> on a 256 MB host (about three quarters of the memory limit), so Node cleans up before the host stops the process. The startup log suggests the right number when it is missing.</li>
+          <li>Open <code>/health</code>: <code>memoryMb</code> is what the host counts, and <code>heap.usedMb</code> is what Thalor really holds. A large gap is memory Node has reserved, not a leak.</li>
           <li>Turn off the Presence intent in the Developer Portal; Thalor does not need it.</li>
           <li>Check memory on the host's dashboard after a restart before raising the plan.</li>
         </ol>`,

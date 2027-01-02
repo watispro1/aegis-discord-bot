@@ -9,7 +9,7 @@ import { parseAdjustForm, parseEconomySettings, parseShopItemForm } from "../eco
 import { submittedValues } from "../views/form";
 import { ECONOMY_LEADERBOARD_PAGE, ECONOMY_TX_LIMIT, economyValues, itemValues, renderEconomy, type EconomyPageState } from "../views/economy";
 import { ECONOMY_BOOLEAN_KEYS, ECONOMY_NUMBER_KEYS, formatCoins, type EconomyConfig, type ShopItemInput } from "../../../services/economyLogic";
-import type { FormBody } from "../validation";
+import { field, type FormBody } from "../validation";
 import type { GuildContext } from "../views";
 import { type GuildLocals, type RouteKit } from "./context";
 
@@ -60,7 +60,7 @@ export function registerEconomyRoutes(router: Router, k: RouteKit): void {
   router.post("/:guildId/economy/toggle", ...guildPost, async (req, res, next) => {
     try {
       const ctx = locals(res);
-      const enabled = String((req.body as FormBody)?.enabled ?? "") === "on";
+      const enabled = field(req.body as FormBody, "enabled") === "on";
       await svc().updateConfig(ctx.guild.id, { enabled });
       await logAudit(ctx, "economy.toggle", null, enabled ? "turned the economy on" : "turned the economy off");
       back(res, ctx, enabled ? "economy-on" : "economy-off");
