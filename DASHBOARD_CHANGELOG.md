@@ -9,6 +9,21 @@ The dashboard has its own version numbers, separate from the bot's. The first
 release is 1.2.0. The running version is shown at the bottom of every dashboard
 page.
 
+## [3.2.0] - 2027-01-01
+
+### In short
+
+- The Logging page has a new **Mod log and /voice** card: where moderation actions (including `/voice`) are posted, whether voice activity is logged, and which voice permissions Thalor is missing.
+- **Tick all**, **Untick all** and **Defaults** buttons on the Logging page, with a live count of the event types that are on.
+- Nothing else changed: every page, setting and permission works as before.
+
+Dashboard 3.2.0, released with bot version 4.10.1 and Website 1.3.0.
+
+### Added
+- "Mod log and /voice" card on `/dashboard/<server>/settings/logging` (`src/web/dashboard/views/voiceModeration.ts`): reads the saved logging settings (`logRoute()`) to say whether Moderation actions and Voice activity are posted and to which channel (its own channel, the main log channel, or why it is off), notes that `/voice` actions are not cases, so the mod log is their only record, and lists the optional voice permissions Thalor's role lacks (`missingVoicePermissions()`: Move Members for disconnect, move and moveall; Mute Members; Deafen Members). Read-only.
+- `botVoicePermissions()` on the bot view (`src/web/dashboard/botView.ts`), optional like `botMissingPermissions()`; Administrator counts as all three.
+- Bulk buttons for the Logging page's event types (`src/web/dashboard/clientLogging.ts`, part of `/assets/dashboard.js`): Tick all, Untick all and Defaults (everything except Voice activity, which is opt-in). They fire `change`, so the unsaved-changes warning sees the edit, and a live status line says how many event types are on. JavaScript-only (`data-js-only`); the form saves the same way without them.
+
 ## [3.1.1] - 2027-01-01
 
 ### In short

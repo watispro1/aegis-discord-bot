@@ -316,7 +316,7 @@ ${o.noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="ro
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${canonical}">
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">
-<meta property="og:image:width" content="1200">
+${/\.png(?:$|\?)/.test(ogImage) ? '<meta property="og:image:type" content="image/png">\n' : ""}<meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Thalor: a moderation bot for Discord">` : ""}
 <meta name="twitter:card" content="${ogImage ? "summary_large_image" : "summary"}">

@@ -12,13 +12,32 @@ const dash = readChangelogFile(join(__dirname, "..", "DASHBOARD_CHANGELOG.md")).
 const botRelease = (v: string) => bot.find((r) => r.version === v)!;
 const dashRelease = (v: string) => dash.find((r) => r.version === v)!;
 
-test("4.10.0: newest bot release, /voice, memory guard cooldown and trims, MongoDB pool, with dashboard 3.1.1", () => {
+test("4.10.1: newest bot release, heap cap and public command catalog, with dashboard 3.2.0", () => {
   const r = bot[0];
-  assert.equal(r.version, "4.10.0");
+  assert.equal(r.version, "4.10.1");
   assert.equal(r.date, "2027-01-01");
-  assert.equal(VERSION, "4.10.0");
-  assert.equal(DASHBOARD_VERSION, "3.1.1");
-  assert.equal(bot[1].version, "4.9.0");
+  assert.equal(VERSION, "4.10.1");
+  assert.equal(DASHBOARD_VERSION, "3.2.0");
+  assert.equal(bot[1].version, "4.10.0");
+  assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
+  for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
+  assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed"]);
+  const text = [...r.summary, ...r.notes, ...r.sections.flatMap((s) => s.items)].join(" ");
+  for (const needle of ["--max-old-space-size=192", "INTERNAL_CATEGORIES", "/developer", "Dashboard 3.2.0", "Website 1.3.0", "release4101.test.ts"]) {
+    assert.ok(text.includes(needle), `4.10.1 mentions ${needle}`);
+  }
+  const d = dash[0];
+  assert.equal(d.version, "3.2.0");
+  assert.equal(d.date, "2027-01-01");
+  assert.equal(dash[1].version, "3.1.1");
+  const dtext = [...d.summary, ...d.notes, ...d.sections.flatMap((s) => s.items)].join(" ");
+  for (const needle of ["Mod log and /voice", "botVoicePermissions()", "bot version 4.10.1"]) assert.ok(dtext.includes(needle), `dashboard 3.2.0 mentions ${needle}`);
+});
+
+test("4.10.0: /voice, memory guard cooldown and trims, MongoDB pool, with dashboard 3.1.1", () => {
+  const r = botRelease("4.10.0");
+  assert.equal(r.date, "2027-01-01");
+  assert.equal(bot[bot.indexOf(r) + 1].version, "4.9.0");
   assert.ok(r.summary.length >= 3 && r.summary.length <= 8);
   for (const line of r.summary) assert.ok(line.replace(/<[^>]+>/g, "").length <= 160, line);
   assert.deepEqual(r.sections.map((s) => s.title), ["Added", "Changed", "Fixed"]);
@@ -28,10 +47,9 @@ test("4.10.0: newest bot release, /voice, memory guard cooldown and trims, Mongo
     "MONGO_CONNECT_OPTIONS", "maxPoolSize", "heap.usedMb", "RETIRED_AEGIS_DB_VARS", "Dashboard 3.1.1", "Website 1.2.0",
     "release4100.test.ts",
   ]) assert.ok(text.includes(needle), `4.10.0 mentions ${needle}`);
-  const d = dash[0];
-  assert.equal(d.version, "3.1.1");
+  const d = dashRelease("3.1.1");
   assert.equal(d.date, "2027-01-01");
-  assert.equal(dash[1].version, "3.1.0");
+  assert.equal(dash[dash.indexOf(d) + 1].version, "3.1.0");
   const dtext = [...d.summary, ...d.notes, ...d.sections.flatMap((s) => s.items)].join(" ");
   for (const needle of ["field()", "bot version 4.10.0"]) assert.ok(dtext.includes(needle), `dashboard 3.1.1 mentions ${needle}`);
 });

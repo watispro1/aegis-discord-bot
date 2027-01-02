@@ -113,6 +113,12 @@ export interface BotView {
    * /diagnostics checks). Optional so test fakes need not implement it.
    */
   botMissingPermissions?(guildId: string): string[];
+  /**
+   * Whether Thalor's role has the optional voice permissions /voice uses
+   * (Move, Mute, Deafen Members), server-wide; null when it cannot tell.
+   * Optional so test fakes need not implement it (dashboard 3.2.0).
+   */
+  botVoicePermissions?(guildId: string): { move: boolean; mute: boolean; deafen: boolean } | null;
   /** Bot websocket ping in ms, or null if uninitialized / unavailable. */
   pingMs?(): number | null;
   /**
@@ -253,6 +259,17 @@ export function discordBotView(client: Client): BotView {
       if (!me) return [];
       if (me.permissions.has(PermissionFlagsBits.Administrator)) return [];
       return botPermissionChecks().filter(([flag]) => !me.permissions.has(flag as PermissionsString)).map(([, label]) => label);
+    },
+
+    botVoicePermissions(guildId) {
+      const me = get(guildId)?.members.me;
+      if (!me) return null;
+      const admin = me.permissions.has(PermissionFlagsBits.Administrator);
+      return {
+        move: admin || me.permissions.has(PermissionFlagsBits.MoveMembers),
+        mute: admin || me.permissions.has(PermissionFlagsBits.MuteMembers),
+        deafen: admin || me.permissions.has(PermissionFlagsBits.DeafenMembers),
+      };
     },
 
     pingMs() {

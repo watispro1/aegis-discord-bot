@@ -10,6 +10,8 @@
 import { siteBaseUrl } from "../../config/links";
 import { buildCatalog, groupByCategory, catalogStats, type CommandInfo, type OptionInfo, type SubcommandInfo } from "../catalog";
 import { examplesFor, examplesForPath } from "../commandExamples";
+import { getChangelog } from "../changelog";
+import { newCommandVersions } from "./changelogCommands";
 import { type CommandAccess, commandAccess, hasAutocomplete, hasPremiumLimit, matchesFilter, parseCommandFilter, premiumNotes } from "./commandFilter";
 import { type SiteConfig, breadcrumb, endNote, escapeHtml as esc, fmtNum, jsonLd, page, statStrip } from "./shared";
 
@@ -115,7 +117,32 @@ function subcommands(cmd: CommandInfo, examples: string[]): string {
   return out;
 }
 
-function commandEntry(cmd: CommandInfo, catalog: CommandInfo[], hidden: boolean): string {
+/** Commands people look up most, shown as quick links above the list when they exist. */
+export const POPULAR_COMMANDS = ["ban", "warn", "timeout", "purge", "automod", "ticket", "logging", "verify"] as const;
+
+/** New commands by name (version that added them), from CHANGELOG.md; empty when it cannot be read. */
+function newCommands(catalog: CommandInfo[]): Map<string, string> {
+  try {
+    return newCommandVersions(getChangelog().releases, new Set(catalog.map(c => c.name)));
+  } catch {
+    return new Map();
+  }
+}
+
+/** The quick-link row above the list: new commands first, then popular ones. */
+export function quickLinks(catalog: CommandInfo[], fresh: ReadonlyMap<string, string>): string {
+  const names = new Set(catalog.map(c => c.name));
+  const link = (name: string, extra = "") => `<li><a class="cref-quick-link" href="#${commandAnchor(name)}">/${esc(name)}${extra}</a></li>`;
+  const newItems = [...fresh].filter(([n]) => names.has(n)).map(([n, v]) => link(n, ` <span class="tag tag-new" title="Added in version ${esc(v)}">New</span>`));
+  const popular = POPULAR_COMMANDS.filter(n => names.has(n) && !fresh.has(n)).map(n => link(n));
+  if (!newItems.length && !popular.length) return "";
+  return `<nav class="cref-quick" aria-label="Quick links to commands">
+    ${newItems.length ? `<p class="cref-quick-label">New</p><ul>${newItems.join("")}</ul>` : ""}
+    ${popular.length ? `<p class="cref-quick-label">Popular</p><ul>${popular.join("")}</ul>` : ""}
+  </nav>`;
+}
+
+function commandEntry(cmd: CommandInfo, catalog: CommandInfo[], hidden: boolean, addedIn?: string): string {
   const examples = examplesFor(cmd, catalog);
   const anchor = commandAnchor(cmd.name);
   const name = esc(cmd.name);
@@ -123,7 +150,7 @@ function commandEntry(cmd: CommandInfo, catalog: CommandInfo[], hidden: boolean)
   const subs = cmd.subcommands.length;
   const flags = [subs ? ` data-subs="1"` : "", hasAutocomplete(cmd) ? ` data-auto="1"` : "", premium.length ? ` data-premium="1"` : ""].join("");
   return `<details class="cref-cmd" id="${anchor}" data-name="${name}" data-cat="${esc(cmd.category)}" data-access="${commandAccess(cmd)}"${flags}${hidden ? " hidden" : ""}>
-<summary><span class="cref-name">/${name}</span><span class="cref-desc">${esc(cmd.description)}</span><span class="cref-meta">${accessBadge(cmd)}${subs ? `<span class="tag">${subs} subcommand${subs === 1 ? "" : "s"}</span>` : ""}${premium.length ? `<span class="tag tag-premium" title="Thalor Premium raises a limit here">✦ Premium</span>` : ""}</span></summary>
+<summary><span class="cref-name">/${name}</span><span class="cref-desc">${esc(cmd.description)}</span><span class="cref-meta">${accessBadge(cmd)}${subs ? `<span class="tag">${subs} subcommand${subs === 1 ? "" : "s"}</span>` : ""}${premium.length ? `<span class="tag tag-premium" title="Thalor Premium raises a limit here">✦ Premium</span>` : ""}${addedIn ? `<span class="tag tag-new" title="Added in version ${esc(addedIn)}">New in ${esc(addedIn)}</span>` : ""}</span></summary>
 <div class="cref-body">${facts(cmd)}${premium.length ? `<p class="cref-premium"><strong>With <a href="/pricing">Thalor Premium</a>:</strong> ${premium.map(esc).join("; ")}. Everything else stays free.</p>` : ""}${subs ? subcommands(cmd, examples) : `${usage(`/${cmd.name}`, cmd.options)}${optionList(cmd.options)}${exampleList(examples)}`}
 <p class="cref-links"><button class="copy-btn" type="button" data-js-only data-copy-link="#${anchor}" aria-label="Copy a link to /${name}">Copy link</button><a class="copy-btn" href="/changelog/commands?q=${encodeURIComponent(cmd.name)}">History</a><a class="copy-btn" href="/api/commands/${encodeURIComponent(cmd.name)}">JSON</a></p></div>
 </details>`;
@@ -143,6 +170,7 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
   const count = (a: CommandAccess) => catalog.filter(c => commandAccess(c) === a).length;
   const countText = shown.size === 1 ? "1 command" : `${fmtNum(shown.size)} commands`;
   const hidden = (name: string, on: boolean) => (on ? `<input type="hidden" name="${name}" value="1">` : "");
+  const fresh = newCommands(catalog);
 
   const sections = groups.map(g => {
     const id = esc(g.category);
@@ -150,7 +178,7 @@ export function renderCommands(cfg: SiteConfig, query?: Record<string, unknown>)
     return `<section class="cref-group" id="${id}" data-cmd-group="${id}" aria-labelledby="${id}-h"${visible ? "" : " hidden"}>
 <h2 id="${id}-h"><a href="#${id}" class="cref-self">${esc(g.label)}</a> <span class="cref-n">${g.commands.length}</span></h2>
 ${g.blurb ? `<p class="cref-blurb">${esc(g.blurb)}</p>` : ""}
-${g.commands.map(c => commandEntry(c, catalog, !shown.has(c.name))).join("\n")}
+${g.commands.map(c => commandEntry(c, catalog, !shown.has(c.name), fresh.get(c.name))).join("\n")}
 </section>`;
   }).join("\n");
 
@@ -190,6 +218,8 @@ ${g.commands.map(c => commandEntry(c, catalog, !shown.has(c.name))).join("\n")}
     </div>
     <p class="visually-hidden" id="cmd-keys">Results update as you type. Press Enter to open the first match, the down arrow to move through the results, and Escape to clear. Press slash anywhere on the page to jump here.</p>
   </form>
+
+  ${filtering ? "" : quickLinks(catalog, fresh)}
 
   <nav class="cref-cats" aria-label="Jump to a category"><ul>${groups.map(g => `<li><a href="#${esc(g.category)}">${esc(g.label)} <span class="cref-n">${g.commands.length}</span></a></li>`).join("")}</ul></nav>
 

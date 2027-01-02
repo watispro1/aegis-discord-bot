@@ -13,6 +13,7 @@ import { AUTOMOD_RULE_KEYS, normalizeAutomodConfig } from "../../../services/aut
 import { ruleExemptionsPanel, type RuleExemptionState } from "./automodExemptions";
 import { discordAutomodCard, type DiscordAutomodCardState } from "./discordAutomodCard";
 import { starboardTopPanel, type StarboardTopView } from "./starboardTop";
+import { voiceModerationPanel, voiceModerationState, type VoicePermissions } from "./voiceModeration";
 import { GOODBYE_MESSAGE_MAX } from "../../../services/configuration";
 import { moduleDocsHref, moduleMeta } from "../moduleDataCatalog";
 import { Form, MESSAGE_TOKENS, insertButtons, MULTI_FIELDS, ROLE_PICKER_HELP, type FormState, channelOptions, settingsValues, channelPickerEmptyNote, channelPicks, hiddenChannelNote, missingNote, roleOptions, rolePickerEmptyNote, rolePicks } from "./form";
@@ -46,7 +47,13 @@ function sectionForm(
       </fieldset>
       <fieldset><legend>What to log, and where</legend>
         <p class="field-help">Each event type can go to its own channel. Leave a channel on "Main log channel" to use the one above.</p>
-        <div class="log-grid">
+        <div class="log-bulk" data-js-only role="group" aria-label="Tick event types in bulk">
+          <button class="btn ghost xs" type="button" data-log-bulk="all">Tick all</button>
+          <button class="btn ghost xs" type="button" data-log-bulk="none">Untick all</button>
+          <button class="btn ghost xs" type="button" data-log-bulk="defaults" title="Everything except voice activity">Defaults</button>
+          <span class="muted" data-log-count role="status" aria-live="polite"></span>
+        </div>
+        <div class="log-grid" data-log-grid>
         ${LOG_CATEGORY_LABELS.map(([key, label]) => `<div class="log-row">
           ${f.checkbox(`cat_${key}`, label, LOG_CATEGORY_DESCRIPTIONS[key] ? esc(LOG_CATEGORY_DESCRIPTIONS[key]) : undefined)}
           ${f.select(`chan_${key}`, `Channel for ${label.toLowerCase()}`, channelOptions(channels, "Main log channel"))}
@@ -284,6 +291,7 @@ export function renderSettings(
   ruleExemptions: RuleExemptionState | null = null,
   starboardTop: StarboardTopView | null = null,
   discordAutomod: DiscordAutomodCardState | null = null,
+  voicePerms: VoicePermissions | null = null,
 ): string {
   const g = ctx.guild;
   const base = `/dashboard/${esc(g.id)}/settings`;
@@ -320,6 +328,7 @@ export function renderSettings(
   ${section === "automod" ? ruleExemptionsPanel(ctx, normalizeAutomodConfig(snapshot.automod.guildId, snapshot.automod), roles, channels, hiddenChannelIds, ruleExemptions) : ""}
   ${section === "automod" ? discordAutomodCard(ctx, discordAutomod) : ""}
   ${section === "automod" ? automodTestPanel(ctx, automodTest) : ""}
-  ${section === "starboard" && starboardTop ? starboardTopPanel(ctx, starboardTop, channels) : ""}`,
+  ${section === "starboard" && starboardTop ? starboardTopPanel(ctx, starboardTop, channels) : ""}
+  ${section === "logging" ? voiceModerationPanel(ctx, voiceModerationState(snapshot, channels, voicePerms)) : ""}`,
   });
 }

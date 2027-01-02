@@ -87,6 +87,14 @@ export const cssCommandsPage = String.raw`/* ── Commands reference ───
 .cref-examples li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 .35rem; }
 .cref-examples code { font-size: .85rem; overflow-wrap: anywhere; }
 .cref-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* Website 1.3.0: New and Popular quick links, and the New badge. */
+.cref-quick { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: 0 0 1rem; }
+.cref-quick ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.cref-quick li { margin: 0; }
+.cref-quick-label { margin: 0; font: 600 .72rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.cref-quick-link { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.25rem; padding: .25rem .6rem; border: 1px solid var(--border); border-radius: var(--r); font: 500 .85rem var(--mono); color: var(--text-2); text-decoration: none; }
+.cref-quick-link:hover, .cref-quick-link:focus-visible { border-color: var(--accent); color: var(--text); }
+.tag.tag-new { color: var(--ok, var(--accent)); border-color: currentColor; }
 .cref-foot { margin: 2rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .9rem; color: var(--text-2); }
 
 @media (max-width: 720px) {
@@ -101,6 +109,6 @@ export const cssCommandsPage = String.raw`/* ── Commands reference ───
   .cref-bar { grid-template-columns: minmax(0, 1fr); }
 }
 @media print {
-  .cref-bar, .cref-cats, .cref-links, .cref-usage .copy-btn, .cref-examples .copy-btn { display: none; }
+  .cref-bar, .cref-cats, .cref-quick, .cref-links, .cref-usage .copy-btn, .cref-examples .copy-btn { display: none; }
 }
 `;

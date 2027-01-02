@@ -51,4 +51,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health',{signal:AbortSignal.timeout(5000)}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 
-CMD ["node", "dist/main.js"]
+# Heap capped at 192 MB (three quarters of the 256 MB plan), the same flag as
+# `npm start`, so V8 collects garbage before the host's memory limit is reached.
+CMD ["node", "--max-old-space-size=192", "dist/main.js"]

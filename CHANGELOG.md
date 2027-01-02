@@ -11,6 +11,23 @@ Earlier drafts of this file also listed 2.1.1, 3.1.1 and 3.3.1; those were never
 separate bumps, so their changes are folded into 3.0.0, 3.1.0 and 3.3.2.
 3.1.0 was only ever set in `src/version.ts`, not in `package.json`.
 
+## [4.10.1] - 2027-01-01
+
+### In short
+
+- Thalor now caps its own heap at 192 MB when started with `npm start` or the Docker image, so it fits a 256 MB host without extra settings.
+- The bot-owner tools (`/developer`, `/sync`) are no longer listed on the public website; they still work in Discord for bot owners.
+- Dashboard 3.2.0 and Website 1.3.0 ship with this release (see their changelogs).
+
+Dashboard 3.2.0 (see `DASHBOARD_CHANGELOG.md`) and Website 1.3.0 (see `WEBSITE_CHANGELOG.md`). No command, environment variable, database collection or invite permission was added or removed.
+
+### Added
+- Tests: `tests/release4101.test.ts` (heap flag in `npm start` and the Dockerfile, public command catalog, page ETags, New and Popular quick links, the Logging page's mod log and /voice card and bulk buttons).
+
+### Changed
+- Heap cap: the `start` script is `node --max-old-space-size=192 dist/main.js`, and the Dockerfile `CMD` passes the same flag (it starts Node directly, not through npm). A flag on the command line wins over the same flag in `NODE_OPTIONS`. `DEPLOYMENT.md`, `/docs` and `/troubleshooting` say so.
+- Public command catalog (`buildCatalog()` in `src/web/catalog.ts`): commands in `INTERNAL_CATEGORIES` (the `developer` category: `/developer`, `/sync`) are left out of `/commands`, `/api/commands`, `/api/commands/<name>`, the command counts on `/`, `/features`, `/status` and `/api/stats`, Ctrl+K search, 404 suggestions and `/changelog/commands`. `isPublicCommand()` and `publicCommandNames()` are new helpers. Registration and the commands themselves are unchanged.
+
 ## [4.10.0] - 2027-01-01
 
 ### In short

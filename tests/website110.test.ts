@@ -37,8 +37,8 @@ before(async () => {
   clearCatalogCache();
 });
 
-test("Website 1.1.0 is in WEBSITE_CHANGELOG.md, followed by 1.0.0 (1.2.0 since bot 4.10.0)", () => {
-  assert.equal(WEBSITE_VERSION, "1.2.0");
+test("Website 1.1.0 is in WEBSITE_CHANGELOG.md, followed by 1.0.0 (1.2.0 since bot 4.10.0, 1.3.0 since 4.10.1)", () => {
+  assert.equal(WEBSITE_VERSION, "1.3.0");
   const log = getWebsiteChangelog();
   assert.equal(log.releases[0]?.version, WEBSITE_VERSION);
   const i = log.releases.findIndex((r) => r.version === "1.1.0");
