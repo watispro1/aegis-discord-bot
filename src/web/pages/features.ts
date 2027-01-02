@@ -33,7 +33,7 @@ export function featureCommandRefs(): string[] {
 /** Registered commands no feature mentions (operator-only commands are left out on purpose). */
 export function uncoveredCommands(): string[] {
   const named = new Set(featureCommandRefs().map(r => r.split(/\s+/)[0]));
-  return buildCatalog().filter(c => c.category !== "developer" && !named.has(c.name)).map(c => c.name);
+  return buildCatalog().filter(c => !named.has(c.name)).map(c => c.name);
 }
 
 function commandChips(refs: string[]): string {

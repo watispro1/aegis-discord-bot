@@ -4,6 +4,7 @@ import { dashboardModulesScript } from "./clientModules";
 import { dashboardModulePagesScript } from "./clientModulePages";
 import { dashboardTrustPagesScript } from "./clientTrustPages";
 import { dashboardCommunityPagesScript } from "./clientCommunityPages";
+import { dashboardLoggingScript } from "./clientLogging";
 import {
   dashboardPolishScript,
   dashboardQolScript,
@@ -161,4 +162,4 @@ const baseScript = String.raw`
 `;
 
 /** Everything served from /assets/dashboard.js: the original helpers, then the app shell's. */
-export const dashboardScript = baseScript + dashboardAppScript + dashboardPaletteScript + dashboardQolScript + dashboardRedesignScript + dashboardModulePagesScript + dashboardModulesScript + dashboardTrustPagesScript + dashboardCommunityPagesScript + dashboardRefreshScript + dashboardRevampScript + dashboardPolishScript;
+export const dashboardScript = baseScript + dashboardAppScript + dashboardPaletteScript + dashboardQolScript + dashboardRedesignScript + dashboardModulePagesScript + dashboardModulesScript + dashboardTrustPagesScript + dashboardCommunityPagesScript + dashboardRefreshScript + dashboardRevampScript + dashboardPolishScript + dashboardLoggingScript;

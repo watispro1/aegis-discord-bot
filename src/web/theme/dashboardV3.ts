@@ -81,4 +81,14 @@ export const cssDashboardV3 = String.raw`
   .app-body .qt-row { grid-template-columns: minmax(0, 1fr) auto; }
   .app-body .qt-state { display: none; }
 }
+
+/* Dashboard 3.2.0: Logging page bulk buttons and the "Mod log and /voice" card. */
+.log-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin: 0 0 .75rem; }
+.voice-mod-list { display: grid; gap: .6rem; margin: .75rem 0 0; }
+.voice-mod-list > div { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr); gap: .25rem 1rem; align-items: baseline; padding: .55rem 0; border-top: 1px solid var(--border); }
+.voice-mod-list dt { font-weight: 600; font-size: .9rem; }
+.voice-mod-list dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .5rem; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .voice-mod-list > div { grid-template-columns: minmax(0, 1fr); }
+}
 `;

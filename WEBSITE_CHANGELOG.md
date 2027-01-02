@@ -11,6 +11,26 @@ The website has its own version numbers, separate from the bot's and the
 dashboard's. Website 1.0.0 is the first: earlier site changes are recorded in
 the bot changelog of the release that shipped them.
 
+## [1.3.0] - 2027-01-01
+
+### In short
+
+- The bot-owner tools (`/developer`, `/sync`) are gone from `/commands`, the command API, the stats, Ctrl+K search and the command changelog.
+- `/commands` has **New** and **Popular** quick links above the list, and a **New in x.y.z** badge on commands added in the last two releases (such as `/voice`).
+- Pages answer a repeat visit with an empty `304 Not Modified` when nothing changed, so browsers and search engines download less.
+- Social previews name their image type, and `/docs` and `/troubleshooting` explain the built-in 192 MB heap cap.
+
+Website 1.3.0, released with bot version 4.10.1 and dashboard 3.2.0. No route was removed or renamed; `/api/commands/developer` and `/api/commands/sync` now answer 404.
+
+### Added
+- Weak `ETag` on every cached public page (`htmlEtag()`, `htmlNotModified()` in `src/web/htmlEtag.ts`, used in `src/web/server.ts`): a matching `If-None-Match` gets `304` with no body. Live pages (`/status` and others marked `live`) are unchanged.
+- New and Popular quick links on `/commands` (`quickLinks()`, `POPULAR_COMMANDS` in `src/web/pages/commands.ts`), hidden while a filter is applied, and a "New in x.y.z" tag on those commands' cards. "New" comes from `CHANGELOG.md` (`newCommandVersions()` in `src/web/pages/changelogCommands.ts`): a live command whose oldest note is an Added entry in one of the two newest releases.
+- `og:image:type` for the PNG social preview (`src/web/layout.ts`).
+
+### Changed
+- The public command catalog leaves out `INTERNAL_CATEGORIES` (see `CHANGELOG.md` 4.10.1), so the Developer category is gone from `/commands` and its category filter.
+- `/docs` self-hosting copy and the `/troubleshooting` memory answer: `npm start` and the Docker image already pass `--max-old-space-size=192`; only starting `node dist/main.js` directly needs the flag.
+
 ## [1.2.0] - 2027-01-01
 
 ### In short

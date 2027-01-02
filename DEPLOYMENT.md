@@ -119,8 +119,10 @@ CONTACT_EMAIL="you@example.com"
 DISCORD_CLEAR_GUILD_IDS="guild-id-1,guild-id-2"
 ```
 
-**Memory (256 MB plan).** Also set `NODE_OPTIONS="--max-old-space-size=192"`, so Node
-collects garbage before the host's 256 MB limit kills the process. At startup Thalor
+**Memory (256 MB plan).** `npm start` and the Docker image already start Node with
+`--max-old-space-size=192` (4.11.0), so Node collects garbage before the host's 256 MB
+limit kills the process; `NODE_OPTIONS` is not needed for it any more (a flag on the
+command line wins over the same flag in `NODE_OPTIONS`). At startup Thalor
 reads the container's limit and logs a `memory:` warning with the right value when the
 heap could outgrow it. While running, past 80% of the limit it drops cached messages and
 trust scores (both rebuilt on demand) and logs a `memory:` line at most every 10 minutes.

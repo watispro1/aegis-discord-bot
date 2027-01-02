@@ -110,6 +110,29 @@ export function buildCommandChangelog(
     }));
 }
 
+/**
+ * Commands that are new (website 1.3.0): a live command whose oldest
+ * changelog entry is an "Added" note in one of the `recent` newest dated
+ * releases. Maps the name to the version that added it. Pure.
+ */
+export function newCommandVersions(
+  releases: readonly ChangelogRelease[],
+  liveCommandNames: ReadonlySet<string>,
+  recent = 2,
+): Map<string, string> {
+  const dated = releases.filter((r) => r.date);
+  const recentVersions = new Set(dated.slice(0, Math.max(0, recent)).map((r) => r.version));
+  const out = new Map<string, string>();
+  if (!recentVersions.size) return out;
+  for (const g of buildCommandChangelog(dated, liveCommandNames)) {
+    if (!g.active) continue;
+    const oldest = g.entries[g.entries.length - 1];
+    if (oldest && oldest.kind === "Added" && recentVersions.has(oldest.version))
+      out.set(g.name, oldest.version);
+  }
+  return out;
+}
+
 /** Filters command history groups by command name or entry text (case-insensitive). Pure. */
 export function filterCommandChangelog(
   groups: readonly CommandHistoryGroup[],

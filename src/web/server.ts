@@ -12,14 +12,14 @@ import { statusScript } from "./client/status";
 import { type StatusPayload } from "./statusData";
 import { registerStatusRoutes } from "./statusRoutes";
 import { faviconSvg, markSvg, ogImageSvg, ogImagePng, manifest, themeInitScript } from "./assets";
-import { botPermissionBitfield } from "./catalog";
+import { botPermissionBitfield, publicCommandNames } from "./catalog";
+import { htmlEtag, htmlNotModified } from "./htmlEtag";
 import { renderNotFound, type SiteConfig, type Stats } from "./pages";
 import { ROUTES, SUGGESTABLE, type RenderContext } from "./siteRouteTable";
 import { cachedOverallState, statusBanner } from "./statusBanner";
 import { buildInviteUrl } from "./invite";
 import { SUPPORT_SERVER_INVITE } from "./layout";
 import { suggestPages } from "./notFound";
-import { commands } from "../commands/loader";
 import { publicPluginHealth } from "../framework/aegis";
 import { VERSION } from "../version";
 import { createDashboardRouter } from "./dashboard/router";
@@ -95,7 +95,8 @@ function collectStats(client: Client | undefined): Stats {
   return {
     guilds: guilds.length,
     users: guilds.reduce((acc, g) => acc + (g.memberCount ?? 0), 0),
-    commands: commands.size,
+    // Public commands only (4.11.0): the bot-owner tools are not counted on the site.
+    commands: publicCommandNames().length,
     ping: Math.max(0, Math.round(client?.ws?.ping ?? 0)),
     uptime: client?.uptime ?? 0,
   };
@@ -250,6 +251,16 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
           html = await route.render(banner ? { ...cfg, statusBanner: banner } : cfg, ctx);
           if (cacheable) htmlCache.set(key, html);
         }
+        // Website 1.3.0: a weak ETag per page, so a revisit after max-age gets an empty 304.
+        if (cacheable && !route.live) {
+          const etag = htmlEtag(html);
+          res.setHeader("ETag", etag);
+          if (htmlNotModified(req.headers["if-none-match"], etag)) {
+            res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=86400");
+            res.status(304).end();
+            return;
+          }
+        }
         // A cached page is gzipped once (async) and the bytes reused until it expires.
         if (cacheable && /\bgzip\b/.test(String(req.headers["accept-encoding"] ?? "")) && Buffer.byteLength(html, "utf8") >= GZIP_MIN_BYTES) {
           let gz = htmlCache.getGzip(key);
@@ -292,7 +303,7 @@ export function startWebServer(client: Client, opts: WebServerOptions = {}): Web
   }));
 
   app.use((req: Request, res: Response) => {
-    const suggestions = suggestPages(req.path, SUGGESTABLE, Array.from(commands.keys()));
+    const suggestions = suggestPages(req.path, SUGGESTABLE, publicCommandNames());
     void bannerFor().then(
       (banner) => send(res, renderNotFound(banner ? { ...cfg, statusBanner: banner } : cfg, suggestions, req.path), 404, "no-store"),
       () => send(res, renderNotFound(cfg, suggestions, req.path), 404, "no-store"),

@@ -222,20 +222,42 @@ interface CommandJson {
   options?: APIApplicationCommandOption[];
 }
 
+/**
+ * Command categories kept off the public website (4.11.0): the bot-owner
+ * tools (/developer, /sync) only answer bot owners, so /commands, the
+ * command API, the stats, Ctrl+K search, 404 suggestions and the command
+ * changelog leave them out. They still register and work in Discord.
+ */
+export const INTERNAL_CATEGORIES: ReadonlySet<string> = new Set(["developer"]);
+
+/** Whether a command belongs on the public website (not a bot-owner tool). */
+export function isPublicCommand(cmd: { category?: string | null }): boolean {
+  return !INTERNAL_CATEGORIES.has(String(cmd.category ?? "general"));
+}
+
+/** Names of the public commands, for 404 suggestions and the like. */
+export function publicCommandNames(): string[] {
+  return buildCatalog().map((c) => c.name);
+}
+
 let cache: CommandInfo[] | null = null;
+let cachedFrom = -1;
 let index = new Map<string, CommandInfo>();
 
 export function clearCatalogCache(): void {
   cache = null;
+  cachedFrom = -1;
   index.clear();
 }
 
+/** The public command catalog: every registered command except the bot-owner tools (INTERNAL_CATEGORIES). */
 export function buildCatalog(): CommandInfo[] {
-  if (cache && cache.length === commands.size) return cache;
+  if (cache && cachedFrom === commands.size) return cache;
 
   const list: CommandInfo[] = [];
 
   for (const cmd of commands.values()) {
+    if (!isPublicCommand(cmd)) continue;
     const builder = cmd.data as unknown as { toJSON?: () => unknown };
     const json: CommandJson =
       typeof builder?.toJSON === "function"
@@ -271,6 +293,7 @@ export function buildCatalog(): CommandInfo[] {
   list.sort((a, b) => a.name.localeCompare(b.name));
 
   cache = list;
+  cachedFrom = commands.size;
   index = new Map(list.map((command) => [command.name, command]));
   return list;
 }
@@ -302,7 +325,6 @@ const CATEGORY_META: Record<string, { label: string; icon: string; blurb: string
   autoresponder: { label: "Auto-Responder", icon: "🤖", blurb: "Custom keyword triggers and automated replies." },
   roles: { label: "Role Panels", icon: "🎭", blurb: "Self-assignable button role panels." },
   economy: { label: "Economy (Beta)", icon: "💰", blurb: "Open beta, on for everyone: daily and weekly rewards, a bank, crime and optional gambling, a shop, profiles and a leaderboard." },
-  developer: { label: "Developer", icon: "🔧", blurb: "Diagnostics for bot operators." },
 };
 
 export function groupByCategory(list: CommandInfo[] = buildCatalog()): CategoryGroup[] {

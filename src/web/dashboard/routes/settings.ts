@@ -59,6 +59,7 @@ export function registerSettingsRoutes(router: Router, k: RouteKit): void {
         { values: settingsValues(section, snapshot), errors: {} },
         deps.bot.textChannels(ctx.guild.id), rolesFor(ctx), noticeParam(req), deps.bot.hiddenChannelIds(ctx.guild.id),
         null, null, top ? { entries: top, starboardChannelId: snapshot.starboard.channelId, emoji: snapshot.starboard.emoji } : null, native,
+        section === "logging" ? deps.bot.botVoicePermissions?.(ctx.guild.id) ?? null : null,
       ));
     } catch (err) {
       next(err);
