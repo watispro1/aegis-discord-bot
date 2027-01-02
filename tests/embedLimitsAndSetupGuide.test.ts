@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { buildEmbedFromSpec, fillEmbedSpec, embedLength, EMBED_LIMITS, type EmbedSpec } from "../src/services/embedSpec";
-import { loadCommands } from "../src/commands/loader";
-import { buildCatalog, clearCatalogCache, type CommandInfo } from "../src/web/catalog";
+import { commands, loadCommands } from "../src/commands/loader";
+import { buildCatalog, clearCatalogCache, isPublicCommand, type CommandInfo } from "../src/web/catalog";
 
 const base: EmbedSpec = { title: null, description: null, color: null, authorName: null, footerText: null, imageUrl: null, thumbnailUrl: null, fields: [] };
 const values = { user: "<@1>", username: "someone", server: "S".repeat(100), memberCount: 5 };
@@ -72,6 +72,8 @@ test("setup guide: inline `/command sub` references in server.md name registered
     for (const m of line.matchAll(/`\/([a-z][a-z0-9_-]*)(?: ([a-z_][a-z0-9_-]*)(:?))?/g)) {
       const [, name, sub, colon] = m;
       const cmd = catalog.find(c => c.name === name);
+      // Bot-owner tools (4.10.1) are registered but not in the public catalog.
+      if (!cmd && commands.has(name) && !isPublicCommand(commands.get(name)!)) continue;
       if (!cmd) { problems.push(`server.md:${i + 1} /${name} is not a command`); continue; }
       if (!sub || colon) continue;
       const subs = cmd.subcommands.flatMap(s => (s.group ? [s.group, s.name] : [s.name]));

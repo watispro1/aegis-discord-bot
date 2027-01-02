@@ -5,7 +5,7 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { loadCommands, commands } from "../src/commands/loader";
-import { buildCatalog, botPermissionRows, clearCatalogCache } from "../src/web/catalog";
+import { buildCatalog, botPermissionRows, clearCatalogCache, isPublicCommand } from "../src/web/catalog";
 import { renderCommands, renderDocs, commandAnchor, docAnchors, DOC_GROUPS, SUBCOMMAND_CHECKS, type SiteConfig } from "../src/web/pages";
 import { CURATED_EXAMPLES, checkExample, choiceKeyword, examplesFor, generatedExamples, parseExample } from "../src/web/commandExamples";
 import { clientScript } from "../src/web/client";
@@ -26,7 +26,8 @@ function ids(html: string): string[] {
 test("commands page: one entry per registered command, one anchor per subcommand, ids unique", () => {
   const html = renderCommands(cfg);
   const catalog = buildCatalog();
-  assert.equal(catalog.length, commands.size);
+  // Every public command (4.10.1: the bot-owner tools in INTERNAL_CATEGORIES are left out).
+  assert.equal(catalog.length, [...commands.values()].filter((c) => isPublicCommand(c)).length);
   assert.equal((html.match(/<details class="cref-cmd"/g) ?? []).length, catalog.length);
   for (const cmd of catalog) {
     assert.ok(html.includes(`id="${commandAnchor(cmd.name)}"`), `/${cmd.name} card`);

@@ -13,7 +13,7 @@ page.
 
 ### In short
 
-- The Logging page has a new **Mod log and /voice** card: where moderation actions (including `/voice`) are posted, whether voice activity is logged, and which voice permissions Thalor is missing.
+- New **Mod log and /voice** card on the Logging page: where moderation and `/voice` actions are posted, and which voice permissions Thalor lacks.
 - **Tick all**, **Untick all** and **Defaults** buttons on the Logging page, with a live count of the event types that are on.
 - Nothing else changed: every page, setting and permission works as before.
 

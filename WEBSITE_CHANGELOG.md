@@ -15,7 +15,7 @@ the bot changelog of the release that shipped them.
 
 ### In short
 
-- `/commands` no longer lists the bot-owner tools (`/developer`, `/sync`), which only bot owners can run; neither do the command API, the stats, Ctrl+K search or the command changelog.
+- The bot-owner tools (`/developer`, `/sync`) are gone from `/commands`, the command API, the stats, Ctrl+K search and the command changelog.
 - `/commands` has **New** and **Popular** quick links above the list, and a **New in x.y.z** badge on commands added in the last two releases (such as `/voice`).
 - Pages answer a repeat visit with an empty `304 Not Modified` when nothing changed, so browsers and search engines download less.
 - Social previews name their image type, and `/docs` and `/troubleshooting` explain the built-in 192 MB heap cap.
